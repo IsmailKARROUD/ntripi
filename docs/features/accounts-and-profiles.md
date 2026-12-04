@@ -170,6 +170,13 @@ itinerary_id, stop_id}]}` — derived from the user's stops, filtered by
   screen's far edge, centred on the window once it is wider than the column
   (`ProfileIdentityFacts(alignment:)`), wrapping only when even that is too
   narrow. Loading, an error and the edit form keep to the column.
+- **A long name wraps** (since 2026-12-04) — the display name sits at the
+  avatar's foot and, when one line cannot hold it, wraps and grows the header
+  downward, never up onto the map the avatar overlaps
+  (`ProfileHeroAndIdentity`; the identity row keeps 16 px free at its end
+  edge). A name too long to share its row drops the counts below it, as on a
+  phone. Until then a long name — at large text, or one near its 50-character
+  cap — ran off the screen. Regression test: `profile_wide_layout_test.dart`.
 - **The Profile tab shows your photo** (since 2026-10-31) — `ProfileTabIcon`
   (`shared/widgets/profile_tab_icon.dart`), the last tab of the bar — along
   the bottom, or down the side on a wide window, where it keeps the same 24 px

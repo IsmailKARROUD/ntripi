@@ -69,6 +69,22 @@ Map<String, dynamic> segmentJson(String id, String fromStopId, String toStopId) 
       ],
     };
 
+/// A trip-wide note, as the trip's detail nests it.
+Map<String, dynamic> tripNoteJson(
+  String id,
+  String content, {
+  String type = 'info',
+}) =>
+    {
+      'id': id,
+      'itinerary_id': kTripId,
+      'type': type,
+      'content': content,
+      'created_at': '2026-10-21T09:00:00.000000Z',
+      'updated_at': '2026-10-21T09:00:00.000000Z',
+      'source_lang': null,
+    };
+
 /// A track holding [stops].
 Map<String, dynamic> trackJson(
   String id,
@@ -131,6 +147,7 @@ Map<String, dynamic> tripJson({
   int ratingCount = 0,
   List<Map<String, dynamic>> tracks = const [],
   List<Map<String, dynamic>> segments = const [],
+  List<Map<String, dynamic>> annotations = const [],
   bool canEdit = true,
 }) =>
     {
@@ -148,7 +165,7 @@ Map<String, dynamic> tripJson({
       'description': description,
       'tracks': tracks,
       'segments': segments,
-      'annotations': <Map<String, dynamic>>[],
+      'annotations': annotations,
       'can_edit': canEdit,
     };
 

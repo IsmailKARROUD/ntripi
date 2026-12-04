@@ -13,6 +13,7 @@ import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/core/ui/google_g_logo.dart';
 import 'package:ntripi/core/ui/ntripi_logo.dart';
 import 'package:ntripi/features/auth/data/auth_repository.dart';
+import 'package:ntripi/features/auth/presentation/widgets/auth_field_label.dart';
 import 'package:ntripi/features/auth/presentation/widgets/parked_link_notice.dart';
 import 'package:ntripi/features/auth/presentation/widgets/google_tos_consent_sheet.dart';
 import 'package:ntripi/features/auth/providers/auth_provider.dart';
@@ -22,7 +23,6 @@ import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/core/utils/appeal_link.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/widgets/content_column.dart';
-import 'package:ntripi/shared/widgets/field_help.dart';
 import 'package:ntripi/shared/widgets/loaders.dart';
 import 'package:ntripi/shared/widgets/locale_picker_button.dart';
 import 'package:ntripi/shared/widgets/theme_picker_button.dart';
@@ -342,7 +342,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 24),
 
                 // Email or username field
-                _FieldLabel(
+                AuthFieldLabel(
                   l10n.loginEmailLabel,
                   helpTitle: l10n.loginEmailLabel,
                   helpMessage: l10n.loginEmailHelp,
@@ -363,7 +363,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 14),
 
                 // Password field
-                _FieldLabel(
+                AuthFieldLabel(
                   l10n.loginPasswordLabel,
                   helpTitle: l10n.loginPasswordLabel,
                   helpMessage: l10n.loginPasswordHelp,
@@ -464,40 +464,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 }
 
 // ── Shared sub-widgets ────────────────────────────────────────────────────────
-
-class _FieldLabel extends StatelessWidget {
-  final String text;
-  final String? helpTitle;
-  final String? helpMessage;
-  const _FieldLabel(this.text, {this.helpTitle, this.helpMessage});
-
-  @override
-  Widget build(BuildContext context) {
-    final nt = context.nt;
-    final labelStyle = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      color: nt.text2,
-    );
-    if (helpTitle == null || helpMessage == null) {
-      return Text(text, style: labelStyle);
-    }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(text, style: labelStyle),
-        const SizedBox(width: 2),
-        FieldHelpIcon(
-          helpTitle: helpTitle!,
-          helpMessage: helpMessage!,
-          size: 16,
-          color: nt.text2,
-        ),
-      ],
-    );
-  }
-}
 
 class _ErrorBanner extends StatelessWidget {
   final String message;

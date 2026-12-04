@@ -103,6 +103,15 @@ User-uploaded cover image (Phase 1 — this release). 2. Auto-generated map imag
 (Phase 2 — future) … Phase 2 map-image fallback goes here."* →
 [features/sharing.md](features/sharing.md)
 
+### idea — a leg's direction is never shown to readers
+
+The leg form asks for a `direction` (200 characters, moderated with the rest
+of the leg) and the server stores it, but no reader ever sees it: the trip
+page's transit card shows the mode and the line, and the stop page's Transit
+section the same. Found on 2026-12-04, while making a long line wrap. Showing
+it — under the line, folded like the leg's thoughts — would make the field
+worth filling in. → [features/transit-segments.md](features/transit-segments.md)
+
 ---
 
 ## Error-contract cleanup
@@ -343,7 +352,7 @@ shown when a new stop duplicates one already in the trip
 margin, while the widgets around it pad themselves 16 in — so it likely runs to
 both edges of the form.
 
-### idea — the Register header overflows at very large text
+### ~~idea — the Register header overflows at very large text~~ — done 2026-12-04
 
 Found on 2026-11-03 by a widget test, and older than the change that found it.
 `register_screen.dart:130` lays the back button, logo, theme picker and language
@@ -355,7 +364,11 @@ edge. iOS's accessibility sizes and Android's largest font size reach those
 scales. `accept_terms_screen.dart:92` has the same row without the back button,
 so 48 px more room. The login screen avoids it by giving the pickers their own
 row. Under test the row overflows on anything narrower than 393 px at normal
-text, because the test font draws "Tripi" at 102 px rather than 44.
+text, because the test font draws "Tripi" at 102 px rather than 44. Fixed
+2026-12-04: `AuthHeader`, shared by Register and the terms gate, stands the
+pickers under the logo when the row cannot hold them, and a field's label wraps
+beside its "?" (`AuthFieldLabel`) ([decisions.md](decisions.md)). →
+[features/authentication.md](features/authentication.md)
 
 ### idea — the side bar on reading pages
 
@@ -381,6 +394,15 @@ Every screen keeps to the 600 px column (2026-11-07). The trip page is the one
 screen a wide window could serve better — its Map view beside the stops instead
 of behind a toggle — and that belongs in a layout of its own, not in a wider
 column for every screen. → [features/web-and-platform.md](features/web-and-platform.md)
+
+### idea — the cover's shading does not follow a very tall title
+
+Since 2026-12-04 the trip page's cover grows with its title, from 240 px. Its
+gradient stretches with it — dark at the top and the foot, clear in the middle
+— so past about six lines of title (very large text, or a long title in
+German) the upper lines sit over the clear middle, where a light photo leaves
+them hard to read. A shade that follows the title's own height would keep the
+whole title on a dark ground. → [features/itineraries.md](features/itineraries.md)
 
 ---
 
@@ -657,12 +679,15 @@ imported it from Nominatim or a Google Maps link — translating an imported
 place name breaks the match with signs and maps. Needs a provenance column on
 `stops` first.
 
-### idea — leg notes for viewers
+### ~~idea — leg notes for viewers~~ — done 2026-10-08
 
 `transport_legs.notes` is translatable on the server, but only
 `leg_form_dialog.dart` ever shows leg notes. Showing them to viewers comes
 first; the client half of translating them follows, and `TransportLeg` gains
-its `sourceLang` then.
+its `sourceLang` then. Done 2026-10-08: readers see a leg's thoughts on the
+trip page and the stop page, translated with the trip's or the stop's group,
+and `TransportLeg` carries `sourceLang`. →
+[features/transit-segments.md](features/transit-segments.md)
 
 ### idea — the surfaces that still show originals
 

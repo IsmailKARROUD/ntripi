@@ -285,6 +285,12 @@ There is no admin client — `/admin` is server-rendered. The user-facing half:
 - **`AccountStatusScreen`** — route `/settings/account-status`, the single home
   for violations and appeals. `myViolationsProvider`
   (`AsyncNotifierProvider.autoDispose`, `MyViolationsNotifier`).
+- **A long title folds, never cuts** (since 2026-12-04) — a card's title
+  (`item_title`: a trip's title, or "Your review" / "Your profile"; the action's
+  name when there is none) folds to two lines with "view more"
+  (`ExpandableText`), and the status pill beside it stays on its first line.
+  Until then a trip title past two lines ended in "…" with no way to the rest.
+  Regression test: `test/widgets/appeal_sheet_test.dart`.
 - **An appeal answers with the list, which the screen adopts** (since
   2026-10-22). `ProfileRepository.submitAppeal` sends `?return=violations`; the
   server answers the Account status list as it now stands — built by the GET's

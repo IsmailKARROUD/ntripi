@@ -121,6 +121,7 @@ RELEASES: tuple[Release, ...] = (
             "**S’inscrire avec Google, vérifié comme le reste.** Le nom d’utilisateur tiré de votre adresse e-mail, votre nom Google et votre photo de profil passent les mêmes vérifications que ce que vous écrivez ou téléversez — un nom avec un point, comme `anna.paris`, devient `anna_paris` — et l’inscription aboutit toujours.",
             "**Les mots d’un lien Google Maps sont vérifiés aussi.** Ce qu’un lien recherche s’affiche sur la carte de l’étape : il suit donc les mêmes règles que le nom et les notes de l’étape.",
             "**Ordonner par distance.** À partir de trois pistes, le mode **Organiser les étapes** peut proposer un ordre selon la distance en ligne droite entre leurs localisations enregistrées. Vous le voyez d’abord, puis vous l’enregistrez ou l’annulez.",
+            "**Plus rien de ce qu’on écrit n’est coupé.** Une note au niveau du voyage ou un avis trop long pour sa ligne se termine par « … » : touchez-le pour le lire en entier, et touchez n’importe où ailleurs pour le replier — un avis ouvert peut toujours être sélectionné et copié. Les noms, les titres de voyage et les lignes de transport passent à la ligne au lieu de déborder de l’écran, et un long titre agrandit la couverture du voyage. Replier un long texte ramène à son début. Aux plus grandes tailles de texte, les boutons de thème et de langue de l’écran d’inscription passent sous le logo.",
         ),
     ),
     Release(
@@ -723,7 +724,9 @@ C’est là qu’a sa place tout ce qui concerne une entrée précise, une file,
                 kind=KIND_STEP,
                 body="""Depuis l’itinéraire lui-même, une note s’applique au voyage dans son ensemble — formalités de visa, saison, quelle carte SIM fonctionne, quoi emporter.
 
-Les notes au niveau du voyage s’affichent près du haut, avant les étapes, parce qu’il faut généralement les lire avant de planifier une journée.""",
+Les notes au niveau du voyage s’affichent près du haut, avant les étapes, parce qu’il faut généralement les lire avant de planifier une journée.
+
+Une longue note au niveau du voyage n’affiche que sa première ligne — touchez-la pour la lire en entier ; touchez-la de nouveau, ou n’importe où ailleurs, pour la replier.""",
             ),
             Block(
                 anchor="notes-vs-notes",
@@ -754,7 +757,7 @@ Les lecteurs dont l’application est réglée sur une autre langue peuvent trad
             "add-places-to-an-itinerary", "plan-a-trip-itinerary",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-04",
         cta="Écrivez ce que vous auriez aimé qu’on vous dise.",
     ),
     Article(
@@ -1174,7 +1177,9 @@ L’exigence de l’e-mail est ce qui tient les comptes jetables à l’écart d
 
 Les commentaires sont soumis aux [règles de la communauté](/guidelines) comme tout ce qui est publié.
 
-Un avis écrit dans une autre langue porte **Voir la traduction** en dessous.""",
+Un avis écrit dans une autre langue porte **Voir la traduction** en dessous.
+
+Un long avis n’affiche que sa première ligne — touchez-le pour lire la suite (vous pouvez le sélectionner et le copier) ; touchez n’importe où ailleurs pour le replier.""",
             ),
             Block(
                 anchor="disagreeing",
@@ -1203,7 +1208,7 @@ Si une évaluation enfreint les règles plutôt que de simplement vous déplaire
             "save-trips-and-find-new-ones", "report-and-block",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-04",
         cta="Évaluez un voyage que vous avez vraiment fait.",
     ),
     Article(

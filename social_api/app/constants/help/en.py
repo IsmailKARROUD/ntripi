@@ -244,6 +244,14 @@ RELEASES: tuple[Release, ...] = (
             "**Order by distance.** With three or more tracks, arrange mode can "
             "suggest an order for them by straight-line distance between their "
             "saved locations. You see it first, then save it or cancel.",
+            "**Nothing anyone wrote is cut off.** A trip-wide note or a review "
+            "too long for its line ends in \"…\": tap it to read all of it, and "
+            "tap anywhere else to fold it — an open review can still be selected "
+            "and copied. Names, trip titles and transport lines wrap instead of "
+            "running off the screen, and a long title makes a trip's cover "
+            "taller. Folding a long text scrolls back up to where it starts. At "
+            "the largest text sizes, the theme and language buttons on the "
+            "sign-up screen move under the logo.",
         ),
     ),
     Release(
@@ -1050,7 +1058,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="building",
         schema=SCHEMA_HOWTO,
-        updated="2026-10-07",
+        updated="2026-12-04",
         keywords=(
             "note", "notes", "warning", "warnings", "tip", "tips", "advice",
             "caution", "avoid", "info", "annotation", "safety", "scam",
@@ -1103,7 +1111,9 @@ ARTICLES: tuple[Article, ...] = (
                     "whole — visa requirements, the season, which SIM card works, "
                     "what to pack.\n\n"
                     "Trip-level notes are shown near the top, before the stops, "
-                    "because they usually need reading before anyone plans a day."
+                    "because they usually need reading before anyone plans a day.\n\n"
+                    "A long trip-wide note shows its first line — tap it to read "
+                    "it all; tap it again, or anywhere else, to fold it."
                 ),
             ),
             Block(
@@ -1659,7 +1669,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="community",
         schema=SCHEMA_FAQ,
-        updated="2026-10-07",
+        updated="2026-12-04",
         keywords=(
             "rating", "ratings", "rate", "review", "reviews", "stars", "score",
             "safety", "accessibility", "family friendly", "crowded", "crowdedness",
@@ -1727,7 +1737,9 @@ ARTICLES: tuple[Article, ...] = (
                     "Notes are subject to the [community "
                     "guidelines](/guidelines) like anything else published.\n\n"
                     "A review written in another language has **See translation** "
-                    "under it."
+                    "under it.\n\n"
+                    "A long review shows its first line — tap it to read the rest "
+                    "(you can select and copy it); tap anywhere else to fold it."
                 ),
             ),
             Block(

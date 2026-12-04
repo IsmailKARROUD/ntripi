@@ -266,7 +266,8 @@ config), `data/translation_repository.dart`,
   group's members; every `TranslatableText` in the group watches the same
   `contentTranslationProvider((contentType, contentId, targetLang))` notifier,
   so the whole group swaps at once. A one-line note chip has no room for a link
-  of its own.
+  of its own (a tap on it opens the note in place, since 2026-12-04 —
+  [annotations.md](annotations.md)).
 - **A leg's thoughts join the group already on screen** (2026-10-08) — the
   trip's on the trip page, the stop's on a stop page — rather than bringing a
   toggle of their own. `legThoughtsMembers` (`widgets/leg_thoughts.dart`) is
@@ -278,7 +279,13 @@ config), `data/translation_repository.dart`,
 - **A swap keeps the text's state.** While translation is offered,
   `TranslatableText` returns one shape — a `Directionality` around the builder
   — for the original and the translation alike, so state inside the builder
-  survives a swap: an unfolded "view more" stays unfolded.
+  survives a swap: an unfolded "view more" stays unfolded. An opened one-line
+  text (a note chip, a review note) stays open too, though it folds on a tap
+  anywhere else: the toggle draws inside `KeepFoldsOpen`
+  (`shared/widgets/expandable_text.dart`), whose taps fold nothing — the swap
+  changes the very text being read (since 2026-12-04,
+  `translation_toggle_test.dart`). The note chips on the trip page are keyed by
+  their note's id, so an open one stays with its note when the list changes.
 - **The toggle is absent when a tap could do nothing:** the config is off or
   unread (`translationConfigProvider` falls back to `TranslationConfig.disabled`),
   the app language is not a server target, or every member's `sourceLang`

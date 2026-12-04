@@ -14,6 +14,7 @@ import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/widgets/appeal_sheet.dart';
 import 'package:ntripi/shared/widgets/content_column.dart';
+import 'package:ntripi/shared/widgets/expandable_text.dart';
 import 'package:ntripi/shared/widgets/loaders.dart';
 import 'package:ntripi/shared/widgets/reload_report.dart';
 
@@ -144,13 +145,15 @@ class _ViolationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            // The pill stays on the title's first line however long it grows.
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
             children: [
               Expanded(
-                child: Text(
+                child: ExpandableText(
                   violation.itemTitle ?? _actionLabel(l10n),
+                  expandOnTextTap: true,
                   style: TextStyle(fontWeight: FontWeight.w700, color: nt.bark),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),

@@ -680,9 +680,9 @@ class _PendingRequestRowState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Wraps: this row opens no profile where the rest could be read.
                     Text(
                       displayName,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,

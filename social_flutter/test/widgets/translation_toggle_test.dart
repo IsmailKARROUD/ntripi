@@ -18,6 +18,7 @@ import 'package:ntripi/features/translation/domain/translation.dart';
 import 'package:ntripi/features/translation/presentation/translatable_text.dart';
 import 'package:ntripi/features/translation/providers/translation_providers.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
+import 'package:ntripi/shared/widgets/expandable_text.dart';
 
 class _FixedLocale extends LocaleNotifier {
   _FixedLocale(this.code);
@@ -307,6 +308,36 @@ void main() {
         findRichText: true));
     await tester.pumpAndSettle();
     expect(find.text('$_original · taps: 1'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Given a one-line note the reader opened, When the group swaps to the '
+      'translation and back, Then the note stays open — the toggle is not a '
+      'tap elsewhere', (tester) async {
+    await tester.pumpWidget(_harness(
+      repository: repository,
+      // Narrow enough that the original and its translation both fold.
+      builder: (context, text) => SizedBox(
+        width: 200,
+        child: ExpandableText(text, maxLines: 1, expandOnTextTap: true),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    int? maxLines(String text) => tester.widget<Text>(find.text(text)).maxLines;
+    expect(maxLines(_original), 1);
+
+    await tester.tap(find.text(_original));
+    await tester.pumpAndSettle();
+    expect(maxLines(_original), isNull);
+
+    await tester.tap(find.text('See translation'));
+    await tester.pumpAndSettle();
+    expect(maxLines('fr: translated notes'), isNull);
+
+    await tester.tap(find.text('Automatically translated · See original',
+        findRichText: true));
+    await tester.pumpAndSettle();
+    expect(maxLines(_original), isNull);
   });
 
   testWidgets(

@@ -121,6 +121,7 @@ RELEASES: tuple[Release, ...] = (
             "**Mit Google registrieren, geprüft wie alles andere.** Der aus Ihrer E-Mail-Adresse gebildete Benutzername, Ihr Google-Name und Ihr Profilfoto durchlaufen dieselben Prüfungen wie das, was Sie schreiben oder hochladen — ein Name mit Punkt wie `anna.paris` wird zu `anna_paris` —, und die Registrierung gelingt immer.",
             "**Auch die Wörter in einem Google-Maps-Link werden geprüft.** Wonach ein Link sucht, erscheint auf der Karte des Stopps; deshalb gelten dafür dieselben Regeln wie für Name und Notizen des Stopps.",
             "**Nach Entfernung ordnen.** Ab drei Spalten kann der Modus **Stopps anordnen** eine Reihenfolge nach der Luftlinie zwischen ihren gespeicherten Standorten vorschlagen. Sie sehen den Vorschlag zuerst und speichern oder verwerfen ihn dann.",
+            "**Nichts, was jemand schreibt, wird mehr abgeschnitten.** Eine Notiz auf Reiseebene oder eine Rezension, die nicht in ihre Zeile passt, endet mit „…“: Tippen Sie darauf, um sie ganz zu lesen, und irgendwo anders hin, um sie wieder einzuklappen — eine geöffnete Rezension lässt sich weiterhin markieren und kopieren. Namen, Reisetitel und die Linien von Teilstrecken brechen um, statt über den Bildschirmrand zu laufen, und ein langer Titel macht das Titelbild einer Reise höher. Wer einen langen Text einklappt, landet wieder an seinem Anfang. Bei den größten Schriftgrößen rücken die Schaltflächen für Design und Sprache auf dem Registrierungsbildschirm unter das Logo.",
         ),
     ),
     Release(
@@ -722,7 +723,9 @@ Dorthin gehört alles zu einem bestimmten Eingang, einer Schlange, einer Öffnun
                 kind=KIND_STEP,
                 body="""Von der Route selbst aus gilt eine Notiz für die Reise als Ganzes — Visabestimmungen, die Jahreszeit, welche SIM-Karte funktioniert, was einzupacken ist.
 
-Notizen auf Reiseebene stehen oben, vor den Stopps, weil man sie meist lesen muss, bevor man einen Tag plant.""",
+Notizen auf Reiseebene stehen oben, vor den Stopps, weil man sie meist lesen muss, bevor man einen Tag plant.
+
+Eine lange Notiz auf Reiseebene zeigt nur ihre erste Zeile — tippen Sie darauf, um sie ganz zu lesen; tippen Sie erneut darauf oder irgendwo anders hin, um sie wieder einzuklappen.""",
             ),
             Block(
                 anchor="notes-vs-notes",
@@ -753,7 +756,7 @@ Wer die App in einer anderen Sprache nutzt, kann beide mit **Übersetzung anzeig
             "add-places-to-an-itinerary", "plan-a-trip-itinerary",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-04",
         cta="Schreiben Sie auf, was Ihnen jemand hätte sagen sollen.",
     ),
     Article(
@@ -1170,7 +1173,9 @@ Die E-Mail-Pflicht hält Wegwerfkonten aus den Noten heraus.""",
 
 Kommentare unterliegen wie alles Veröffentlichte den [Community-Richtlinien](/guidelines).
 
-Unter einer Rezension in einer anderen Sprache steht **Übersetzung anzeigen**.""",
+Unter einer Rezension in einer anderen Sprache steht **Übersetzung anzeigen**.
+
+Eine lange Rezension zeigt nur ihre erste Zeile — tippen Sie darauf, um den Rest zu lesen (Sie können sie markieren und kopieren); tippen Sie irgendwo anders hin, um sie wieder einzuklappen.""",
             ),
             Block(
                 anchor="disagreeing",
@@ -1198,7 +1203,7 @@ Verstößt eine Bewertung gegen die Richtlinien, statt Ihnen nur zu missfallen, 
             "save-trips-and-find-new-ones", "report-and-block",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-04",
         cta="Bewerten Sie eine Reise, die Sie wirklich gemacht haben.",
     ),
     Article(

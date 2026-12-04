@@ -1,7 +1,8 @@
 // presentation/itinerary_detail_screen.dart — Full itinerary view with map.
 //
 // Layout (CustomScrollView so pull-to-refresh works over the whole page):
-//   Cover hero   — 240px full-bleed image + back / share / flag (non-owner) /
+//   Cover hero   — full-bleed image, at least 240px (taller for a long title)
+//                  + back / share / flag (non-owner) /
 //                  edit-details / edit-pencil chrome; ✓ to leave edit mode;
 //                  a tap on the cover opens it full screen
 //   Owner row    — avatar, the viewer's own rating, community average
@@ -1321,7 +1322,7 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
                         _InertWhileArranging(
                           arranging: arrangement != null,
                           slivers: [
-                            // ── Cover hero (240px full-bleed) ──────────────────
+                            // ── Cover hero (full-bleed, at least 240px) ────────
                             SliverToBoxAdapter(
                               child: _CoverHero(
                                 coverUrl: coverUrl,
@@ -1609,6 +1610,9 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
                                             children: itinerary.annotations
                                                 .map(
                                                   (a) => TranslatableText(
+                                                    // An open note stays open
+                                                    // when one before it goes.
+                                                    key: ValueKey(a.id),
                                                     anchor: translationAnchor,
                                                     contentType:
                                                         'itinerary_annotation',
@@ -2128,9 +2132,13 @@ class _DescriptionEditRow extends StatelessWidget {
   }
 }
 
-// ─── Cover hero (240 px full-bleed) ──────────────────────────────────────────
+/// The cover's height below the status bar when its title fits at its foot.
+const double _coverHeight = 240;
+
+// ─── Cover hero (full-bleed, at least 240 px) ───────────────────────────────
 // Back button top-left; share / edit / done top-right (glassmorphism).
-// Visibility badge + title + location overlay at the bottom.
+// Visibility badge + title + location overlay at the bottom. A title too long
+// for that grows the cover rather than climbing into the buttons.
 // A tap on the cover opens it full screen in the profile's photo viewer, for
 // anyone who can see the trip; the placeholder keeps its own tap.
 class _CoverHero extends StatefulWidget {
@@ -2192,62 +2200,65 @@ class _CoverHeroState extends State<_CoverHero> {
     final topPad = MediaQuery.of(context).padding.top;
     final itinerary = widget.itinerary;
 
+    // Cover image or branded trip-map placeholder
+    final Widget picture;
+    if (widget.coverUrl != null &&
+        widget.coverUrl!.isNotEmpty &&
+        !_imgError) {
+      // A tap opens the cover in the viewer a profile's photo uses, grown
+      // out of the tap point; a screen reader's tap opens it from the
+      // centre (its TapUpDetails would carry no position).
+      picture = Semantics(
+        container: true,
+        button: true,
+        label: AppLocalizations.of(context)!.coverImageLabel,
+        onTap: () =>
+            showFullscreenImage(context, imageUrl: widget.coverUrl!),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTapUp: (details) => showFullscreenImage(context,
+              imageUrl: widget.coverUrl!,
+              sourcePosition: details.globalPosition),
+          child: CachedNetworkImage(
+            imageUrl: widget.coverUrl!,
+            cacheManager: NtripiImageCacheManager(),
+            fit: BoxFit.cover,
+            errorWidget: (_, __, ___) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) setState(() => _imgError = true);
+              });
+              // pill mid-frame — clear of the glass buttons above and the
+              // title/badge overlay below
+              return const ItineraryCoverPlaceholder(
+                  labelAlignment: Alignment(0, 0.1));
+            },
+          ),
+        ),
+      );
+    } else {
+      picture = GestureDetector(
+        // opaque: the trip-map CustomPaint doesn't hit-test, so without
+        // this only the label pill would register the tap
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onCoverTap,
+        child: const ItineraryCoverPlaceholder(
+            labelAlignment: Alignment(0, 0.1)),
+      );
+    }
+
     return LongPressToEdit(
       onEdit: widget.onLongPressEdit,
-      child: SizedBox(
-      height: 240 + topPad,
+      // Sized by the chrome and title in flow; the picture fills what they need.
       child: Stack(
-        fit: StackFit.expand,
         children: [
-          // Cover image or branded trip-map placeholder
-          if (widget.coverUrl != null &&
-              widget.coverUrl!.isNotEmpty &&
-              !_imgError)
-            // A tap opens the cover in the viewer a profile's photo uses, grown
-            // out of the tap point; a screen reader's tap opens it from the
-            // centre (its TapUpDetails would carry no position).
-            Semantics(
-              container: true,
-              button: true,
-              label: AppLocalizations.of(context)!.coverImageLabel,
-              onTap: () =>
-                  showFullscreenImage(context, imageUrl: widget.coverUrl!),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onTapUp: (details) => showFullscreenImage(context,
-                    imageUrl: widget.coverUrl!,
-                    sourcePosition: details.globalPosition),
-                child: CachedNetworkImage(
-                  imageUrl: widget.coverUrl!,
-                  cacheManager: NtripiImageCacheManager(),
-                  fit: BoxFit.cover,
-                  errorWidget: (_, __, ___) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) setState(() => _imgError = true);
-                    });
-                    // pill mid-frame — clear of the glass buttons above and the
-                    // title/badge overlay below
-                    return const ItineraryCoverPlaceholder(
-                        labelAlignment: Alignment(0, 0.1));
-                  },
-                ),
-              ),
-            )
-          else
-            GestureDetector(
-              // opaque: the trip-map CustomPaint doesn't hit-test, so without
-              // this only the label pill would register the tap
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onCoverTap,
-              child: const ItineraryCoverPlaceholder(
-                  labelAlignment: Alignment(0, 0.1)),
-            ),
+          Positioned.fill(child: picture),
 
           // Gradient overlay: dark at top + bottom, transparent in middle.
           // IgnorePointer: a BoxDecoration hit-tests as opaque, which would
           // swallow taps meant for the cover or the placeholder below.
-          IgnorePointer(
+          Positioned.fill(
+          child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -2265,12 +2276,20 @@ class _CoverHeroState extends State<_CoverHero> {
               ),
             ),
           ),
+          ),
 
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: _coverHeight + topPad),
+            child: Padding(
+            padding: EdgeInsets.only(top: topPad),
+            child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
           // Top chrome: back button left, actions right
-          Positioned(
-            top: topPad + 8,
-            left: 12,
-            right: 12,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
             child: Row(
               children: [
                 if (widget.editMode) ...[
@@ -2325,10 +2344,8 @@ class _CoverHeroState extends State<_CoverHero> {
           ),
 
           // Bottom overlay: visibility badge + title + location
-          Positioned(
-            bottom: 16,
-            left: 16,
-            right: 16,
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -2356,8 +2373,11 @@ class _CoverHeroState extends State<_CoverHero> {
               ],
             ),
           ),
+            ],
+            ),
+            ),
+          ),
         ],
-      ),
       ),
     );
   }

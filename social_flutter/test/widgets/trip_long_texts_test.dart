@@ -6,13 +6,20 @@
 // with "view more" opening it in place, formatted. The folded lines are the
 // words without the markup — a `**` or a `#` is never shown as typed — and a
 // text short enough to need no fold shows formatted at once.
+//
+// A trip-wide note is a chip one line tall: a long one opens in place on a
+// tap and folds on a tap on it or anywhere else (until 2026-12-04 the rest of
+// it could not be read outside edit mode). A title too long for the cover's
+// foot grows the cover instead of climbing into its buttons.
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ntripi/features/itineraries/data/itinerary_repository.dart';
+import 'package:ntripi/features/itineraries/domain/annotation.dart';
 import 'package:ntripi/features/itineraries/domain/itinerary.dart';
+import 'package:ntripi/features/itineraries/domain/itinerary_annotation.dart';
 import 'package:ntripi/features/itineraries/domain/recommended_period.dart';
 import 'package:ntripi/features/itineraries/presentation/itinerary_detail_screen.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
@@ -20,9 +27,16 @@ import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/models/user.dart';
 
 class _FakeRepo extends ItineraryRepository {
+  final String title;
   final String? description;
   final String? note;
-  _FakeRepo({this.description, this.note}) : super(Dio());
+  final List<ItineraryAnnotation> annotations;
+  _FakeRepo({
+    required this.title,
+    this.description,
+    this.note,
+    required this.annotations,
+  }) : super(Dio());
 
   @override
   Future<Itinerary> getItinerary(String id, {bool forceRefresh = false}) async {
@@ -30,7 +44,7 @@ class _FakeRepo extends ItineraryRepository {
     return Itinerary(
       id: 'itin-1',
       userId: 'user-1',
-      title: 'Trip',
+      title: title,
       description: description,
       recommendedPeriod:
           note == null ? null : RecommendedPeriod(weekdays: const [6], note: note),
@@ -40,6 +54,7 @@ class _FakeRepo extends ItineraryRepository {
       visibility: ItineraryVisibility.public,
       createdAt: ts,
       updatedAt: ts,
+      annotations: annotations,
     );
   }
 }
@@ -57,15 +72,24 @@ class _Reader extends MyProfileNotifier {
       );
 }
 
-Future<AppLocalizations> _pumpTrip(WidgetTester tester,
-    {String? description, String? note}) async {
+Future<AppLocalizations> _pumpTrip(
+  WidgetTester tester, {
+  String title = 'Trip',
+  String? description,
+  String? note,
+  List<ItineraryAnnotation> annotations = const [],
+}) async {
   tester.view.physicalSize = const Size(400, 2000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
     overrides: [
-      itineraryRepositoryProvider
-          .overrideWithValue(_FakeRepo(description: description, note: note)),
+      itineraryRepositoryProvider.overrideWithValue(_FakeRepo(
+        title: title,
+        description: description,
+        note: note,
+        annotations: annotations,
+      )),
       myProfileProvider.overrideWith(_Reader.new),
     ],
     child: const MaterialApp(
@@ -78,6 +102,28 @@ Future<AppLocalizations> _pumpTrip(WidgetTester tester,
   return AppLocalizations.of(
       tester.element(find.byType(ItineraryDetailScreen)))!;
 }
+
+/// A trip-wide note.
+ItineraryAnnotation _tripNote(String id, String content) => ItineraryAnnotation(
+      id: id,
+      itineraryId: 'itin-1',
+      type: AnnotationType.info,
+      content: content,
+      createdAt: DateTime.utc(2026, 12, 4),
+      updatedAt: DateTime.utc(2026, 12, 4),
+    );
+
+/// Several lines' worth at 14 px in the 400 px window (one em per glyph).
+const _longNote = 'Carry cash: the ferry kiosk takes no cards, and the machine '
+    'by the harbour is often empty by noon.';
+const _otherLongNote = 'The last boat back leaves at six, and it does not wait '
+    'for anyone still on the beach.';
+
+bool _isOpen(WidgetTester tester, String text) =>
+    tester.widget<Text>(find.text(text)).maxLines == null;
+
+final _cover =
+    find.byWidgetPredicate((w) => w.runtimeType.toString() == '_CoverHero');
 
 /// A long markdown text: a heading, bold words, then many sentences.
 String _markdown(String heading, int sentences) =>
@@ -138,6 +184,94 @@ void main() {
       expect(find.byType(MarkdownBody), findsOneWidget);
       expect(find.text('Go for the **blossom**.'), findsNothing);
       expect(find.text(l10n.viewMore), findsNothing);
+    });
+  });
+
+  group('trip-wide notes', () {
+    testWidgets(
+        'Given a long note, Then one line ending in "…" shows; a tap opens it '
+        'in place and a tap on it folds it', (tester) async {
+      final l10n = await _pumpTrip(tester,
+          annotations: [_tripNote('note-1', _longNote)]);
+
+      expect(tester.widget<Text>(find.text(_longNote)).maxLines, 1);
+      expect(find.text(l10n.viewMore), findsNothing);
+
+      await tester.tap(find.text(_longNote));
+      await tester.pumpAndSettle();
+      expect(_isOpen(tester, _longNote), isTrue);
+
+      await tester.tap(find.text(_longNote));
+      await tester.pumpAndSettle();
+      expect(_isOpen(tester, _longNote), isFalse);
+    });
+
+    testWidgets(
+        'Given one note open, When another is tapped, Then only that one is '
+        'open; a tap elsewhere on the page folds it', (tester) async {
+      final l10n = await _pumpTrip(tester, annotations: [
+        _tripNote('note-1', _longNote),
+        _tripNote('note-2', _otherLongNote),
+      ]);
+      await tester.tap(find.text(_longNote));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(_otherLongNote));
+      await tester.pumpAndSettle();
+      expect(_isOpen(tester, _otherLongNote), isTrue);
+      expect(_isOpen(tester, _longNote), isFalse);
+
+      await tester.tap(find.text(l10n.annotationsSection));
+      await tester.pumpAndSettle();
+      expect(_isOpen(tester, _otherLongNote), isFalse);
+    });
+
+    testWidgets('Given an open note, When the page is dragged, Then it stays open',
+        (tester) async {
+      await _pumpTrip(tester, annotations: [_tripNote('note-1', _longNote)]);
+      await tester.tap(find.text(_longNote));
+      await tester.pumpAndSettle();
+
+      await tester.drag(
+          find.byType(CustomScrollView).first, const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(_isOpen(tester, _longNote), isTrue);
+    });
+  });
+
+  group('the title on the cover', () {
+    testWidgets(
+        'Given a title that fits, Then the cover is 240 tall with the title '
+        'at its foot', (tester) async {
+      await _pumpTrip(tester, title: 'Coast walk');
+
+      final cover = tester.getRect(_cover);
+      expect(cover.height, 240);
+      final title = tester.getRect(
+          find.descendant(of: _cover, matching: find.text('Coast walk')));
+      expect(title.bottom, moreOrLessEquals(cover.bottom - 16));
+    });
+
+    testWidgets(
+        'Given a title of many lines at twice the text size, Then the cover '
+        'grows to hold it below its buttons, with nothing overflowing',
+        (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const long = 'A slow week on the Atlantic coast, from the old harbour '
+          'to the lighthouse';
+      await _pumpTrip(tester, title: long);
+      expect(tester.takeException(), isNull);
+
+      final cover = tester.getRect(_cover);
+      final back = tester.getRect(find.byIcon(Icons.arrow_back_rounded));
+      final title =
+          tester.getRect(find.descendant(of: _cover, matching: find.text(long)));
+      expect(title.height, greaterThan(6 * 44 * 1.1 - 1),
+          reason: 'six lines or more of 44 px text');
+      expect(title.top, greaterThan(back.bottom));
+      expect(title.bottom, moreOrLessEquals(cover.bottom - 16));
+      expect(cover.height, greaterThan(240));
     });
   });
 }

@@ -218,6 +218,11 @@ beside every existing link, `NOT VALID` checks, the table) and `87528b459c5b`
   `_locationPayload()` sends `place_source` and the Google fields only when the
   location changed this session, so an ID the refresh replaced meanwhile is
   never written back.
+- The form's Google place card (`googlePlaceCardKey`) names the pick by the
+  words the user searched, "Searched: “…”", folded to two lines with "view
+  more" (`ExpandableText`, since 2026-12-04 — until then a long search was cut
+  after two lines with no way to the rest). Regression test:
+  `test/widgets/stop_form_google_segment_test.dart`.
 - `presentation/widgets/google_map_embed.dart` + `map_embed_web_view_web.dart`
   — every Google map; `link_preview_card.dart` — the stop page's card (link,
   coordinates, Google place).

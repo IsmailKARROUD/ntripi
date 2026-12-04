@@ -211,9 +211,10 @@ class InertMarkdownBody extends StatelessWidget {
 
 /// A markdown text folded to [maxLines] lines of its words without the markup
 /// — never a `**` or a `#` — with "view more" opening it in place, formatted
-/// by [InertMarkdownBody]. A text short enough to need no fold shows formatted
-/// at once. A trip's description and best-time note, a stop's notes on its
-/// card and a review's note fold through it.
+/// by [InertMarkdownBody]. Folded to one line there is no link: a tap on the
+/// line opens it (see [ExpandableText.maxLines]). A text short enough to need
+/// no fold shows formatted at once. A trip's description and best-time note, a
+/// stop's notes on its card and a review's note fold through it.
 class FoldedMarkdown extends StatelessWidget {
   const FoldedMarkdown(
     this.data, {

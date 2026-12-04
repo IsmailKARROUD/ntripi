@@ -81,11 +81,35 @@ normally reads them.
 
 ## Flutter surface
 
-- **`AnnotationScreen`** (`features/itineraries/presentation/annotation_screen.dart:24`)
+- **`AnnotationScreen`** (`features/itineraries/presentation/annotation_screen.dart:29`)
   serves **both** systems. It is **not a go_router route** — it is pushed through
-  the free function `showAnnotationScreen()` (same file, line 381) via
-  `Navigator.push`, from six call sites: `stop_detail_screen.dart:133`,
-  `stop_form_screen.dart:811,846`, and `itinerary_detail_screen.dart:368,380,418,433`.
+  the free function `showAnnotationScreen()` (same file, line 407) via
+  `Navigator.push`, from seven call sites: `stop_detail_screen.dart:303`,
+  `stop_form_screen.dart:1002,1037`, and
+  `itinerary_detail_screen.dart:678,693,731,746`.
+- **`AnnotationChip`** (`widgets/annotation_chip.dart`) draws a note as a
+  coloured chip, one line tall: the trip's notes on the trip page, a stop card's
+  notes in edit mode, and the stop form's notes (read-only, and the ones queued
+  on a new stop). The stop page draws its notes whole (`_AnnotationFullRow`).
+  - **Edit mode** (`onEdit` set): the note stays on one line, cut with "…"; a
+    tap opens its editor, which shows all of it; pencil and × as before.
+  - **Read** (since 2026-12-04): a note longer than its line ends in "…", with
+    no "view more" — a tap opens the chip in place to the whole note (180 ms,
+    `AnimatedSize`), and a tap on it or anywhere else on the page folds it, so
+    one note is open at a time. A scroll, a drag, **See translation** and a tap
+    in a sheet or dialog above leave it open. The fold is `ExpandableText`'s
+    one-line mode ([itineraries.md](itineraries.md), "Long texts fold"). A note
+    that fits takes no tap. Until then a trip-wide note longer than the screen
+    could only be read in full by someone who could edit it.
+  - The chip is a pill folded and a tile while open (a pill's round ends draw a
+    capsule round a tall note), and keeps its icon and × on the first line, so
+    opening moves neither. Entering edit mode folds it.
+  - Long-press is unchanged: report for a reader, the editor for the owner.
+  - Each chip is keyed by its note (`ValueKey(a.id)`; a queued note, which has
+    no id yet, by `ObjectKey`), so an open note stays open across a reload and
+    a note removed before it does not hand its state to the next.
+  - Tests: `annotation_chip_test.dart`, `trip_long_texts_test.dart`,
+    `trip_reload_keeps_content_test.dart`, `stop_form_queued_notes_test.dart`.
 - Returns an `AnnotationFormResult` to its caller rather than writing directly.
 - **Models** — `Annotation`, `AnnotationType`
   (`features/itineraries/domain/`), manual `fromJson`/`toJson`.

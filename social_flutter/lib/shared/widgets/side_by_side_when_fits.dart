@@ -12,8 +12,8 @@ import 'package:flutter/widgets.dart';
 
 /// Lays [start] and [end] side by side when both fit at their natural widths
 /// with [spacing] between them — [start] against the start edge, [end] against
-/// the end edge — and otherwise stacks them, [start] above [end], each as wide
-/// as the box: the phone layout.
+/// the end edge — and otherwise stacks them, [start] above [end] with
+/// [runSpacing] between, each as wide as the box: the phone layout.
 ///
 /// Decided at every layout from each child's max intrinsic width, so it
 /// follows a resize live. A child must therefore answer intrinsic sizes: no
@@ -28,12 +28,16 @@ class SideBySideWhenFits extends MultiChildRenderObjectWidget {
     required Widget end,
     Widget? stackedEnd,
     this.spacing = 16,
+    this.runSpacing = 0,
     this.crossAxisAlignment = CrossAxisAlignment.center,
     this.expandEnd = false,
   }) : super(children: [start, end, if (stackedEnd != null) stackedEnd]);
 
   /// The least room between the two when they share a row.
   final double spacing;
+
+  /// The room between the two when the end piece stands below the start one.
+  final double runSpacing;
 
   /// Where the shorter of the two sits in a shared row: [CrossAxisAlignment.start],
   /// [CrossAxisAlignment.center] or [CrossAxisAlignment.end].
@@ -47,6 +51,7 @@ class SideBySideWhenFits extends MultiChildRenderObjectWidget {
   RenderSideBySideWhenFits createRenderObject(BuildContext context) =>
       RenderSideBySideWhenFits(
         spacing: spacing,
+        runSpacing: runSpacing,
         crossAxisAlignment: crossAxisAlignment,
         expandEnd: expandEnd,
         textDirection: Directionality.of(context),
@@ -57,6 +62,7 @@ class SideBySideWhenFits extends MultiChildRenderObjectWidget {
       BuildContext context, RenderSideBySideWhenFits renderObject) {
     renderObject
       ..spacing = spacing
+      ..runSpacing = runSpacing
       ..crossAxisAlignment = crossAxisAlignment
       ..expandEnd = expandEnd
       ..textDirection = Directionality.of(context);
@@ -76,10 +82,12 @@ class RenderSideBySideWhenFits extends RenderBox
         RenderBoxContainerDefaultsMixin<RenderBox, _SlotData> {
   RenderSideBySideWhenFits({
     required double spacing,
+    double runSpacing = 0,
     required CrossAxisAlignment crossAxisAlignment,
     required bool expandEnd,
     required TextDirection textDirection,
   })  : _spacing = spacing,
+        _runSpacing = runSpacing,
         _crossAxisAlignment = crossAxisAlignment,
         _expandEnd = expandEnd,
         _textDirection = textDirection;
@@ -88,6 +96,13 @@ class RenderSideBySideWhenFits extends RenderBox
   set spacing(double value) {
     if (value == _spacing) return;
     _spacing = value;
+    markNeedsLayout();
+  }
+
+  double _runSpacing;
+  set runSpacing(double value) {
+    if (value == _runSpacing) return;
+    _runSpacing = value;
     markNeedsLayout();
   }
 
@@ -178,7 +193,8 @@ class RenderSideBySideWhenFits extends RenderBox
     final start = layoutChild(_start, fullWidth);
     final end = layoutChild(_endWhenStacked, fullWidth);
     return (
-      size: constraints.constrain(Size(width, start.height + end.height)),
+      size: constraints.constrain(
+          Size(width, start.height + _runSpacing + end.height)),
       sideBySide: false,
     );
   }
@@ -199,7 +215,7 @@ class RenderSideBySideWhenFits extends RenderBox
     final endData = _shownEnd.parentData! as _SlotData;
     if (!_sideBySide) {
       startData.offset = Offset.zero;
-      endData.offset = Offset(0, _start.size.height);
+      endData.offset = Offset(0, _start.size.height + _runSpacing);
       return;
     }
     double top(RenderBox child) => switch (_crossAxisAlignment) {
@@ -233,7 +249,7 @@ class RenderSideBySideWhenFits extends RenderBox
           _expandEnd ? width - _spacing - startWidth : _naturalWidth(_end);
       return math.max(of(_start, startWidth), of(_end, endWidth));
     }
-    return of(_start, width) + of(_endWhenStacked, width);
+    return of(_start, width) + _runSpacing + of(_endWhenStacked, width);
   }
 
   @override
@@ -285,6 +301,7 @@ class RenderSideBySideWhenFits extends RenderBox
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('spacing', _spacing))
+      ..add(DoubleProperty('runSpacing', _runSpacing, defaultValue: 0.0))
       ..add(EnumProperty('crossAxisAlignment', _crossAxisAlignment))
       ..add(FlagProperty('expandEnd', value: _expandEnd, ifTrue: 'expand end'))
       ..add(FlagProperty('sideBySide',

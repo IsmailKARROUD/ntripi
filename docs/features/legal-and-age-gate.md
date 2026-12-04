@@ -217,7 +217,9 @@ New error codes: `tos_required`, `underage`, `dob_required`.
 
 - **`AcceptTermsScreen`** — **no route**; mounted by `TosGate`
   (`features/auth/presentation/widgets/tos_gate.dart`) inside
-  `MaterialApp.router`'s builder.
+  `MaterialApp.router`'s builder. Its header is `AuthHeader`, Register's: the
+  theme and language pickers stand under the logo when one row cannot hold
+  them (since 2026-12-04, [authentication.md](authentication.md)).
 - **Accepting adopts the answered profile; nothing re-reads `/users/me`**
   (since 2026-10-22). `POST /auth/accept-tos` answers `UserPrivateProfile`, and
   `AuthRepository.acceptTos` returns it as a `User`; the screen hands it to

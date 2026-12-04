@@ -26,6 +26,10 @@ const double _identityFoot = 6;
 /// counts, when they share the name's row.
 const double _countsGap = 24;
 
+/// The identity row's margin at its end edge — where a name too long for one
+/// line wraps. Taken back from the counts' own inset, so nothing else moves.
+const double _identityEndMargin = 16;
+
 /// Renders the OSM map hero (260 px) with the avatar + name/handle row
 /// overlapping it by 36 px at the bottom, and the Followers / Following counts
 /// in that row when they fit — inline, spread evenly — or below it as on a
@@ -140,7 +144,8 @@ class ProfileHeroAndIdentity extends StatelessWidget {
           // Not positioned: the Stack takes its height from this, so counts
           // that drop below the name make room for themselves.
           Padding(
-            padding: const EdgeInsets.only(top: heroH - overlap),
+            padding: const EdgeInsetsDirectional.only(
+                top: heroH - overlap, end: _identityEndMargin),
             child: SideBySideWhenFits(
               crossAxisAlignment: CrossAxisAlignment.end,
               // The counts take the rest of the row and spread out, so the
@@ -148,7 +153,8 @@ class ProfileHeroAndIdentity extends StatelessWidget {
               spacing: 0,
               expandEnd: true,
               end: Padding(
-                padding: const EdgeInsetsDirectional.only(end: overlap),
+                padding: const EdgeInsetsDirectional.only(
+                    end: overlap - _identityEndMargin),
                 child: Row(
                   children: [
                     const Expanded(child: SizedBox(width: _countsGap)),
@@ -160,7 +166,8 @@ class ProfileHeroAndIdentity extends StatelessWidget {
               ),
               // Below the name, each count stands above its label, as on a phone.
               stackedEnd: Padding(
-                padding: const EdgeInsets.fromLTRB(25, 10, 25, 5),
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                    25, 10, 25 - _identityEndMargin, 5),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -173,7 +180,7 @@ class ProfileHeroAndIdentity extends StatelessWidget {
               start: Padding(
             padding: const EdgeInsetsDirectional.only(start: 16),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -186,31 +193,39 @@ class ProfileHeroAndIdentity extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 14),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: _identityFoot),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        user.nameForDisplay,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                          color: nt.bark,
-                          letterSpacing: -0.3,
-                          height: 1.15,
+                // At the avatar's foot; a name that wraps grows the header
+                // down, never up onto the map the avatar overlaps.
+                Flexible(
+                  child: Container(
+                    constraints:
+                        const BoxConstraints(minHeight: AvatarWithBadge.size),
+                    padding: const EdgeInsets.only(
+                        top: overlap + _identityFoot, bottom: _identityFoot),
+                    alignment: AlignmentDirectional.bottomStart,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          user.nameForDisplay,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: nt.bark,
+                            letterSpacing: -0.3,
+                            height: 1.15,
+                          ),
                         ),
-                      ),
-                      Text(
-                        user.handle,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: nt.text2,
+                        Text(
+                          user.handle,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: nt.text2,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -592,6 +607,9 @@ class AvatarWithBadge extends StatelessWidget {
   final String? avatarUrl;
   final bool isPrivate;
 
+  /// The ring's diameter.
+  static const double size = 96;
+
   const AvatarWithBadge({
     super.key,
     required this.avatarUrl,
@@ -605,8 +623,8 @@ class AvatarWithBadge extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          width: 96,
-          height: 96,
+          width: size,
+          height: size,
           padding: const EdgeInsets.all(4),
           decoration: const BoxDecoration(
             shape: BoxShape.circle,

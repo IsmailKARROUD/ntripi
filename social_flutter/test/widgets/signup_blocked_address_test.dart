@@ -275,8 +275,7 @@ void main() {
         'When the refusal comes back, '
         'Then it is on screen without scrolling back up to look for it',
         (tester) async {
-      // Not 390 wide: the test font draws "Tripi" at 102 px, not 44, and overflows the header.
-      const phone = Size(412, 732);
+      const phone = Size(390, 732);
       final repo = _FakeAuthRepository();
       final l10n = await _pump(tester, const RegisterScreen(), repo, size: phone);
 

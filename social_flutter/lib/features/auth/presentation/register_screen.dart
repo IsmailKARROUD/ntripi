@@ -11,8 +11,9 @@ import 'package:ntripi/core/api/api_client.dart';
 import 'package:ntripi/core/text/link_rule.dart';
 import 'package:ntripi/core/text/text_limits.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
-import 'package:ntripi/core/ui/ntripi_logo.dart';
 import 'package:ntripi/features/auth/domain/username_validator.dart';
+import 'package:ntripi/features/auth/presentation/widgets/auth_header.dart';
+import 'package:ntripi/features/auth/presentation/widgets/auth_field_label.dart';
 import 'package:ntripi/features/auth/presentation/widgets/parked_link_notice.dart';
 import 'package:ntripi/features/auth/presentation/widgets/tos_agreement_row.dart';
 import 'package:ntripi/features/auth/providers/auth_provider.dart';
@@ -22,10 +23,7 @@ import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/widgets/content_column.dart';
 import 'package:ntripi/shared/widgets/date_of_birth_field.dart';
-import 'package:ntripi/shared/widgets/field_help.dart';
 import 'package:ntripi/shared/widgets/loaders.dart';
-import 'package:ntripi/shared/widgets/locale_picker_button.dart';
-import 'package:ntripi/shared/widgets/theme_picker_button.dart';
 import 'package:ntripi/shared/widgets/offline_gate.dart';
 import 'package:ntripi/shared/widgets/saving_overlay.dart';
 import 'package:ntripi/shared/widgets/text_rules.dart';
@@ -128,19 +126,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 // Back + logo row
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Row(
-                    children: [
-                      _CircleIconButton(
-                        icon: Icons.arrow_back_ios_new_rounded,
-                        onTap: () => context.go('/login'),
-                      ),
-                      const SizedBox(width: 12),
-                      const NtripiLogo(size: 28, showWordmark: true),
-                      const Spacer(),
-                      const ThemePickerButton(),
-                      const SizedBox(width: 8),
-                      const LocalePickerButton(),
-                    ],
+                  child: AuthHeader(
+                    leading: _CircleIconButton(
+                      icon: Icons.arrow_back_ios_new_rounded,
+                      onTap: () => context.go('/login'),
+                    ),
                   ),
                 ),
 
@@ -164,7 +154,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const ParkedLinkNotice(),
 
                 // Display name
-                _FieldLabel(
+                AuthFieldLabel(
                   l10n.registerDisplayName,
                   helpTitle: l10n.registerDisplayName,
                   helpMessage: l10n.registerDisplayNameHelp,
@@ -187,7 +177,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 14),
 
                 // Date of birth
-                _FieldLabel(
+                AuthFieldLabel(
                   l10n.registerDob,
                   helpTitle: l10n.registerDob,
                   helpMessage: l10n.registerDobHelp,
@@ -200,7 +190,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 14),
 
                 // Username
-                _FieldLabel(
+                AuthFieldLabel(
                   l10n.registerUsername,
                   helpTitle: l10n.registerUsername,
                   helpMessage: l10n.registerUsernameHelp,
@@ -244,7 +234,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 14),
 
                 // Email
-                _FieldLabel(
+                AuthFieldLabel(
                   l10n.registerEmail,
                   helpTitle: l10n.registerEmail,
                   helpMessage: l10n.registerEmailHelp,
@@ -273,7 +263,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 14),
 
                 // Password
-                _FieldLabel(
+                AuthFieldLabel(
                   l10n.registerPassword,
                   helpTitle: l10n.registerPassword,
                   helpMessage: l10n.registerPasswordHelp,
@@ -318,7 +308,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 14),
 
                 // Confirm password
-                _FieldLabel(
+                AuthFieldLabel(
                   l10n.registerConfirmPassword,
                   helpTitle: l10n.registerConfirmPassword,
                   helpMessage: l10n.registerConfirmPasswordHelp,
@@ -414,40 +404,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 }
 
 // ── Sub-widgets ───────────────────────────────────────────────────────────────
-
-class _FieldLabel extends StatelessWidget {
-  final String text;
-  final String? helpTitle;
-  final String? helpMessage;
-  const _FieldLabel(this.text, {this.helpTitle, this.helpMessage});
-
-  @override
-  Widget build(BuildContext context) {
-    final nt = context.nt;
-    final labelStyle = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-      color: nt.text2,
-    );
-    if (helpTitle == null || helpMessage == null) {
-      return Text(text, style: labelStyle);
-    }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(text, style: labelStyle),
-        const SizedBox(width: 2),
-        FieldHelpIcon(
-          helpTitle: helpTitle!,
-          helpMessage: helpMessage!,
-          size: 16,
-          color: nt.text2,
-        ),
-      ],
-    );
-  }
-}
 
 class _ErrorBanner extends StatelessWidget {
   final String message;

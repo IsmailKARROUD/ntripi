@@ -115,6 +115,13 @@ endpoints are defined in the backend for future API consumers."*
   Transit section (`_TransitFullRow`), both through one widget, `LegThoughts`
   (`widgets/leg_thoughts.dart`). Folded to two lines by `ExpandableText`, with
   "… view more" / "view less"; tapping the folded text unfolds it too.
+- **A leg's line wraps beside its mode** (since 2026-12-04) — in the read-mode
+  transit card the mode and its line ("**Bus** 42 towards …") are one text that
+  wraps, and the leg's duration and cost keep their place at the row's end.
+  Until then a line near its 30-character cap ran off the card at large text.
+  Regression test: `test/widgets/segment_card_long_line_test.dart`. A leg's
+  `direction` is written in the leg form and shown to no reader
+  ([backlog](../backlog.md)).
 - **Plain text, never markdown.** The leg form is a plain `TextField` with no
   toolbar, so a typed `#` or `*` stays a character — unlike stop notes, which
   are written with the markdown editor and rendered with `InertMarkdownBody`.

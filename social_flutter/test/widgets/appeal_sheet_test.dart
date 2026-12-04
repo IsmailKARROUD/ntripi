@@ -14,11 +14,15 @@
 //
 // Appeal is pinned below the body (SheetActionBar); unlike the other sheets,
 // the error stays on the field it is about, and the bar carries none.
+//
+// On Account status a long trip title folds to two lines behind "view more"
+// (until 2026-12-04 the rest was cut off), its status pill on the first line.
 
 import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ntripi/features/profile/data/profile_repository.dart';
@@ -30,12 +34,13 @@ import 'package:ntripi/shared/widgets/appeal_sheet.dart';
 import 'package:ntripi/shared/widgets/editorial_widgets.dart';
 
 /// One hidden itinerary, before and after its appeal.
-Violation _hidden({bool appealed = false}) => Violation(
+Violation _hidden({bool appealed = false, String title = 'Coast walk'}) =>
+    Violation(
       id: 'log-1',
       action: ModerationAction.hide,
       targetType: 'itinerary',
       targetId: 'itin-1',
-      itemTitle: 'Coast walk',
+      itemTitle: title,
       createdAt: DateTime.utc(2026, 10, 1),
       active: true,
       appealable: !appealed,
@@ -71,6 +76,31 @@ class _RecordingRepo extends ProfileRepository {
     this.reason = reason;
     return [_hidden(appealed: true)];
   }
+}
+
+/// Answers Account status with [violations].
+class _ListRepo extends ProfileRepository {
+  _ListRepo(this.violations) : super(Dio());
+
+  final List<Violation> violations;
+
+  @override
+  Future<List<Violation>> getViolations({bool forceRefresh = false}) async =>
+      violations;
+}
+
+/// Where the first line of [text] has its alphabetic baseline, on screen.
+double _firstBaseline(WidgetTester tester, Finder text) {
+  final paragraph = tester.renderObject<RenderParagraph>(text);
+  final painter = TextPainter(
+    text: paragraph.text,
+    textDirection: paragraph.textDirection,
+    textScaler: paragraph.textScaler,
+  )..layout(maxWidth: paragraph.size.width);
+  final baseline =
+      painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+  painter.dispose();
+  return paragraph.localToGlobal(Offset.zero).dy + baseline;
 }
 
 /// Rejects with the coded 409 the backend returns for a duplicate appeal.
@@ -346,5 +376,44 @@ void main() {
     expect(repo.calls, 1);
     expect(find.text('Appeal under review'), findsOneWidget);
     expect(repo.listReads, 1, reason: 'the answer was the list');
+  });
+
+  testWidgets(
+      'Given a trip title longer than two lines on Account status, Then two '
+      'lines show with "view more", which opens the rest, and the status '
+      'stays beside the first line', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    const long = 'A slow week on the Atlantic coast, from the old harbour to '
+        'the lighthouse and back along the cliffs';
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          profileRepositoryProvider
+              .overrideWithValue(_ListRepo([_hidden(title: long)])),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AccountStatusScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final title = find.text(long);
+    expect(tester.widget<Text>(title).maxLines, 2);
+    expect(_firstBaseline(tester, find.text('Appeal available')),
+        moreOrLessEquals(_firstBaseline(tester, title)));
+
+    await tester.tap(find.text('... view more'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(title).maxLines, isNull);
+    expect(find.text('view less'), findsOneWidget);
+    expect(_firstBaseline(tester, find.text('Appeal available')),
+        moreOrLessEquals(_firstBaseline(tester, title)));
   });
 }

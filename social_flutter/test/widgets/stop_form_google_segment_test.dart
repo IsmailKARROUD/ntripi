@@ -310,6 +310,27 @@ void main() {
         reason: "nothing Google returned is ever sent back to be stored");
   });
 
+  testWidgets(
+      'a long search shown under the picked place folds to two lines behind '
+      '"view more", which opens the rest', (tester) async {
+    final h = await _pumpForm(tester);
+    await _openGoogleSegment(tester, h);
+    const query = 'chez marcel, the little bistro behind the old covered '
+        'market by the cathedral square';
+    await _search(tester, query);
+    await tester.tap(find.text(_googleName));
+    await tester.pumpAndSettle();
+
+    final searched = find.text(h.l10n.googlePlaceSearchedAs(query));
+    expect(tester.widget<Text>(searched).maxLines, 2);
+    final viewMore = find.text(h.l10n.viewMore);
+    expect(viewMore, findsOneWidget);
+    await tester.ensureVisible(viewMore);
+    await tester.tap(viewMore);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(searched).maxLines, isNull);
+  });
+
   testWidgets('OSM results offer Google, which asks only when tapped',
       (tester) async {
     final h = await _pumpForm(tester, osmResults: [_louvre]);

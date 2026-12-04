@@ -431,6 +431,38 @@ void main() {
       });
 
       testWidgets(
+          'Given a requester whose name is longer than its line, '
+          'Then all of it shows, wrapped — the row opens no profile',
+          (tester) async {
+        tester.view.physicalSize = const Size(1080, 1920);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        const long = 'Karim Maalouf, who walked the whole Atlantic coast from '
+            'the old harbour to the lighthouse and back';
+
+        await tester.pumpWidget(_buildScreen(
+          userId: _ownUserId,
+          type: FollowListType.followers,
+          requests: [
+            FollowRequestItem(
+              followId: 'req-1',
+              followerId: 'req-user-1',
+              username: 'kma',
+              displayName: long,
+              requestedAt: DateTime(2025),
+            ),
+          ],
+        ));
+        await tester.pump();
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+        // The test font's 14 px line is 14 px tall: two lines or more.
+        expect(tester.getSize(find.text(long)).height, greaterThan(14 * 1.5));
+      });
+
+      testWidgets(
           'Given own profile without pending requests, '
           'When on followers tab, Then no requests section', (tester) async {
         tester.view.physicalSize = const Size(1080, 1920);

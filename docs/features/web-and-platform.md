@@ -390,7 +390,12 @@ ProviderScope
   so neither may hold a control that takes keyboard focus. The Itineraries tab
   puts its title and All / Mine / Shared side by side through it, and a profile
   its name and the Followers / Following counts — inline and spread beside the
-  name, each count above its label below it.
+  name, each count above its label below it. `runSpacing` (default 0, since
+  2026-12-04) is the gap between the two pieces once stacked, counted in the
+  stacked height and the intrinsics; `AuthHeader` (Register and the terms
+  gate, [authentication.md](authentication.md)) stacks its pickers under the
+  logo with it. `RenderSideBySideWhenFits.sideBySide` says which form the last
+  layout chose.
 - **The tabs' bar moves down the side once it fits beside the column**:
   `sideBarFits` — a window at least the column plus a `kSideBarWidth` (80 px)
   bar on each side, 760 px — puts the shell's `SideTabBar`

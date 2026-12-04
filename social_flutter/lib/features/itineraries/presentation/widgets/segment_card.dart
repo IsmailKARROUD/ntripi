@@ -359,25 +359,25 @@ class _TransitRow extends StatelessWidget {
                       Icon(legs[i].mode.icon,
                           size: 16, color: nt.transitIcon),
                       const SizedBox(width: 8),
-                      Text(
-                        legs[i].mode.label(l10n),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: nt.transitText,
-                        ),
-                      ),
-                      // line / direction if present
-                      if (legs[i].line != null &&
-                          legs[i].line!.isNotEmpty) ...[
-                        const SizedBox(width: 4),
-                        Text(
-                          legs[i].line!,
+                      // The mode and its line wrap together: a long line ran
+                      // off the card.
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(children: [
+                            TextSpan(
+                              text: legs[i].mode.label(l10n),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            if (legs[i].line != null &&
+                                legs[i].line!.isNotEmpty)
+                              TextSpan(text: ' ${legs[i].line!}'),
+                          ]),
                           style:
                               TextStyle(fontSize: 12, color: nt.transitText),
                         ),
-                      ],
-                      const Spacer(),
+                      ),
+                      const SizedBox(width: 8),
                       // per-leg duration
                       if (_fmtMin(legs[i].durationMin, l10n).isNotEmpty) ...[
                         Text(

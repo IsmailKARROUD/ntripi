@@ -121,6 +121,7 @@ RELEASES: tuple[Release, ...] = (
             "**Registrarse con Google, revisado como lo demás.** El nombre de usuario que sale de tu correo, tu nombre de Google y tu foto de perfil pasan las mismas revisiones que lo que escribes o subes —un nombre con punto, como `anna.paris`, pasa a ser `anna_paris`— y el registro siempre se completa.",
             "**Las palabras de un enlace de Google Maps también se revisan.** Lo que busca un enlace aparece en el mapa de la parada, así que sigue las mismas normas que el nombre y las notas de la parada.",
             "**Ordenar por distancia.** Con tres columnas o más, el modo **Organizar paradas** puede proponer un orden según la distancia en línea recta entre sus ubicaciones guardadas. Primero lo ves y luego lo guardas o lo cancelas.",
+            "**Ya no se corta nada de lo que alguien escribe.** Una nota del viaje o una reseña demasiado larga para su línea termina en «…»: tócala para leerla entera y toca en cualquier otro sitio para plegarla; una reseña abierta se puede seguir seleccionando y copiando. Los nombres, los títulos de los viajes y las líneas de transporte pasan a la línea siguiente en vez de salirse de la pantalla, y un título largo agranda la portada del viaje. Al plegar un texto largo, la página vuelve a su principio. Con los tamaños de texto más grandes, los botones de tema e idioma de la pantalla de registro pasan debajo del logotipo.",
         ),
     ),
     Release(
@@ -721,7 +722,9 @@ Ahí encaja todo lo relativo a una entrada concreta, una cola, un horario de ape
                 kind=KIND_STEP,
                 body="""Desde el propio itinerario, una nota se aplica al viaje en conjunto: requisitos de visado, la temporada, qué tarjeta SIM funciona, qué llevar.
 
-Las notas del viaje se muestran arriba, antes de las paradas, porque normalmente hay que leerlas antes de planificar un día.""",
+Las notas del viaje se muestran arriba, antes de las paradas, porque normalmente hay que leerlas antes de planificar un día.
+
+Una nota del viaje larga muestra solo su primera línea: tócala para leerla entera; vuelve a tocarla, o toca en cualquier otro sitio, para plegarla.""",
             ),
             Block(
                 anchor="notes-vs-notes",
@@ -752,7 +755,7 @@ Quienes tengan la aplicación en otro idioma pueden traducir ambas con **Ver tra
             "add-places-to-an-itinerary", "plan-a-trip-itinerary",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-04",
         cta="Escribe lo que te habría gustado que te contaran.",
     ),
     Article(
@@ -1171,7 +1174,9 @@ El requisito del correo es lo que mantiene las cuentas desechables fuera de las 
 
 Los comentarios están sujetos a las [normas de la comunidad](/guidelines) como todo lo que se publica.
 
-Una reseña escrita en otro idioma lleva **Ver traducción** debajo.""",
+Una reseña escrita en otro idioma lleva **Ver traducción** debajo.
+
+Una reseña larga muestra solo su primera línea: tócala para leer el resto (puedes seleccionarla y copiarla); toca en cualquier otro sitio para plegarla.""",
             ),
             Block(
                 anchor="disagreeing",
@@ -1200,7 +1205,7 @@ Si una valoración incumple las normas en vez de limitarse a no gustarte, [denú
             "save-trips-and-find-new-ones", "report-and-block",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-04",
         cta="Valora un viaje que hayas hecho de verdad.",
     ),
     Article(

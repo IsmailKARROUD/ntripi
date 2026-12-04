@@ -8,6 +8,9 @@
 //
 //   followRequestsProvider is keep-alive, so the second visit rendered whatever
 //   the first one fetched. A request that arrived in between stayed invisible.
+//
+// And a long name wraps: a request row opens no profile where the rest of a
+// name cut to "…" could be read (until 2026-12-04 it was cut).
 
 import 'dart:async';
 
@@ -249,5 +252,30 @@ void main() {
     expect(find.textContaining('Display ada'), findsOneWidget);
     // The error view said it; a recovered Retry has nothing to report.
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets(
+      'Given a requester whose name is longer than its line, '
+      'Then all of it shows, wrapped', (tester) async {
+    const long = 'Ada, who walked the whole Atlantic coast from the old '
+        'harbour to the lighthouse and back';
+    final repo = _FakeFollowRepo(rows: [
+      FollowRequestItem(
+        followId: 'follow-ada',
+        followerId: 'user-ada',
+        username: 'ada',
+        displayName: long,
+        avatarUrl: null,
+        requestedAt: DateTime.utc(2026, 8, 3),
+      ),
+    ]);
+    final container = _container(repo);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(_screen(container));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    // The test font's 14 px line is 14 px tall: two lines or more.
+    expect(tester.getSize(find.text(long)).height, greaterThan(14 * 1.5));
   });
 }

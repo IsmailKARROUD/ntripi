@@ -14,6 +14,7 @@ import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/features/translation/domain/translation.dart';
 import 'package:ntripi/features/translation/providers/translation_providers.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
+import 'package:ntripi/shared/widgets/expandable_text.dart';
 import 'package:ntripi/shared/widgets/offline_gate.dart';
 
 /// The reader's language — the only language anything is translated into.
@@ -182,18 +183,21 @@ class TranslationToggle extends ConsumerWidget {
       );
     }
 
-    return Padding(
-      padding: padding,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 1),
-            child: Icon(Icons.translate_rounded, size: 15, color: nt.text3),
-          ),
-          const SizedBox(width: 6),
-          Flexible(child: line),
-        ],
+    // Swapping a note or review the reader opened must leave it open.
+    return KeepFoldsOpen(
+      child: Padding(
+        padding: padding,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(Icons.translate_rounded, size: 15, color: nt.text3),
+            ),
+            const SizedBox(width: 6),
+            Flexible(child: line),
+          ],
+        ),
       ),
     );
   }

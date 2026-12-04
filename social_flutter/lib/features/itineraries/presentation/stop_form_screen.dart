@@ -53,6 +53,7 @@ import 'package:ntripi/shared/widgets/content_column.dart';
 import 'package:ntripi/shared/widgets/duration_picker_sheet.dart';
 import 'package:ntripi/shared/widgets/editorial_widgets.dart';
 import 'package:ntripi/shared/widgets/device_location_dot.dart';
+import 'package:ntripi/shared/widgets/expandable_text.dart';
 import 'package:ntripi/shared/widgets/field_help.dart';
 import 'package:ntripi/shared/widgets/loaders.dart';
 import 'package:ntripi/shared/widgets/location_error.dart';
@@ -1167,10 +1168,9 @@ class _StopFormScreenState extends ConsumerState<StopFormScreen> {
                             ),
                           ),
                           if (pick.query.isNotEmpty)
-                            Text(
+                            ExpandableText(
                               l10n.googlePlaceSearchedAs(pick.query),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
+                              expandOnTextTap: true,
                               style: TextStyle(fontSize: 12, color: nt.text2),
                             ),
                         ],
@@ -2394,6 +2394,8 @@ class _StopFormScreenState extends ConsumerState<StopFormScreen> {
             annos
                 .map(
                   (a) => AnnotationChip(
+                    // Read-only, a long note opens in place; it stays with its note.
+                    key: ValueKey(a.id),
                     annotation: a,
                     onEdit:
                         readOnly
@@ -2419,6 +2421,8 @@ class _StopFormScreenState extends ConsumerState<StopFormScreen> {
             _pendingAnnotations
                 .map(
                   (p) => AnnotationChip(
+                    // Removing a note must not hand its open state to the next.
+                    key: ObjectKey(p),
                     annotation: Annotation(
                       id: 'pending-${p.content.hashCode}',
                       stopId: '',

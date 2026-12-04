@@ -19,6 +19,7 @@ Widget _boxes({
   required double width,
   TextDirection direction = TextDirection.ltr,
   CrossAxisAlignment cross = CrossAxisAlignment.center,
+  double runSpacing = 0,
   Widget? end,
 }) =>
     Directionality(
@@ -29,6 +30,7 @@ Widget _boxes({
           width: width,
           child: SideBySideWhenFits(
             crossAxisAlignment: cross,
+            runSpacing: runSpacing,
             start: const SizedBox(key: _start, width: 200, height: 40),
             end: end ?? const SizedBox(key: _end, width: 100, height: 20),
           ),
@@ -99,6 +101,26 @@ void main() {
         const Rect.fromLTWH(0, 40, 300, 20));
     expect(tester.getSize(find.byType(SideBySideWhenFits)),
         const Size(300, 60));
+  });
+
+  testWidgets(
+      'Given run spacing, When they stack, Then the end piece stands that far '
+      'below the start piece and the box counts it, intrinsics included; side '
+      'by side it changes nothing', (tester) async {
+    await tester.pumpWidget(_boxes(width: 300, runSpacing: 12));
+    expect(tester.getRect(find.byKey(_end)),
+        const Rect.fromLTWH(0, 52, 300, 20));
+    expect(tester.getSize(find.byType(SideBySideWhenFits)),
+        const Size(300, 72));
+    final box = tester.renderObject<RenderBox>(find.byType(SideBySideWhenFits));
+    expect(box.getMinIntrinsicHeight(300), 72);
+    expect(box.getMaxIntrinsicHeight(300), 72);
+
+    await tester.pumpWidget(_boxes(width: 400, runSpacing: 12));
+    expect(_sideBySide(tester), isTrue);
+    expect(tester.getSize(find.byType(SideBySideWhenFits)),
+        const Size(400, 40));
+    expect(box.getMinIntrinsicHeight(400), 40);
   });
 
   testWidgets('Given right-to-left, Then the start piece is on the right',

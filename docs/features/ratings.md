@@ -171,9 +171,14 @@ ratings: [RatingWithUser]}`.
   Crowdedness renders **person glyphs instead of stars**. The note takes 2,000
   characters, counted from 1,800, and Submit waits past the cap (text_rules.dart).
 - **A review's note folds to one line** on the Ratings page (`FoldedMarkdown`):
-  the words without the markup, a tap or "view more" opening it formatted, and
-  a note short enough to need no fold formatted at once — until 2026-11-09 a
-  short note showed its `**` as typed ([itineraries.md](itineraries.md)).
+  the words without the markup, and a note short enough to need no fold
+  formatted at once — until 2026-11-09 a short note showed its `**` as typed
+  ([itineraries.md](itineraries.md)). Since 2026-12-04 the line ends in "…"
+  alone, with no "view more": a tap on it opens it formatted, and it stays
+  selectable — a tap on the open note moves the selection, a long press offers
+  Copy, and neither the toolbar nor the handles fold it. A tap anywhere else on
+  the page folds it, a scroll does not, and **See translation** leaves it open.
+  Regression tests: `expandable_text_test.dart`, `translation_toggle_test.dart`.
 - **`DimensionKey`** (`features/itineraries/domain/dimension_key.dart:9`) —
   `overall, safety, experience, accessibility, familyFriendly, crowdedness`, with
   `fromPath()` mapping the route segment (`family_friendly` → `familyFriendly`).

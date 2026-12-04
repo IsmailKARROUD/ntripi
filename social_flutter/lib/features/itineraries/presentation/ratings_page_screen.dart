@@ -849,8 +849,9 @@ class _ReviewNote extends StatelessWidget {
     );
   }
 
-  /// The note as shown — its original, or the translation. Tapping the
-  /// one-line preview reveals the rest, as the link does.
+  /// The note as shown — its original, or the translation. Folded to one line
+  /// ending in "…": a tap opens it, still selectable, and a tap anywhere else
+  /// folds it.
   Widget _note(BuildContext context, String note) => FoldedMarkdown(
         note,
         maxLines: 1,

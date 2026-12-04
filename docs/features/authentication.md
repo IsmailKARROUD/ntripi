@@ -135,6 +135,21 @@ username, refresh_expires_at}`.
   or create a free account to open the trip you were sent" (or profile). It
   listens to `parkedAppLink`, so it appears for a link tapped while the screen is
   open and goes when the sign-in takes it. See [app-links.md](app-links.md).
+- **The header row stacks when it cannot hold everything** (since 2026-12-04)
+  — `AuthHeader` (`features/auth/presentation/widgets/auth_header.dart`) is
+  the row atop `RegisterScreen` (with its back button) and
+  `AcceptTermsScreen`: the logo at the start, the theme and language pickers at
+  the end, in one row when they fit (`SideBySideWhenFits`, `runSpacing: 12`),
+  the pickers below the logo at the end edge when they do not. Until then
+  Register's row ran off a 360 px phone from about 1.6× text.
+  `LoginScreen` already gives its pickers a row of their own.
+- **A field's label wraps** — `AuthFieldLabel` (same folder) is the small label
+  over Login's and Register's fields, with its "?" (`FieldHelpIcon`) beside it
+  when the field has help. In one Row, a long label ran off a narrow phone at
+  large text and took the "?" with it; Login and Register each kept a copy of
+  that Row until 2026-12-04. Regression tests: `auth_header_test.dart`,
+  `auth_field_label_test.dart`, `signup_blocked_address_test.dart` (Register
+  on a 390 px phone).
 - **Providers** (`features/auth/providers/auth_provider.dart`):
   | Provider | Type | Holds |
   |---|---|---|

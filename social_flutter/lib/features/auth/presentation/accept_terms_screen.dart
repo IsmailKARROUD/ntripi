@@ -13,16 +13,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ntripi/core/api/api_client.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
-import 'package:ntripi/core/ui/ntripi_logo.dart';
+import 'package:ntripi/features/auth/presentation/widgets/auth_header.dart';
 import 'package:ntripi/features/auth/presentation/widgets/tos_agreement_row.dart';
 import 'package:ntripi/features/auth/providers/auth_provider.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/widgets/content_column.dart';
 import 'package:ntripi/shared/widgets/date_of_birth_field.dart';
-import 'package:ntripi/shared/widgets/locale_picker_button.dart';
 import 'package:ntripi/shared/widgets/saving_overlay.dart';
-import 'package:ntripi/shared/widgets/theme_picker_button.dart';
 
 class AcceptTermsScreen extends ConsumerStatefulWidget {
   const AcceptTermsScreen({super.key});
@@ -85,15 +83,7 @@ class _AcceptTermsScreenState extends ConsumerState<AcceptTermsScreen> {
                   children: [
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 20),
-                      child: Row(
-                        children: [
-                          NtripiLogo(size: 28, showWordmark: true),
-                          Spacer(),
-                          ThemePickerButton(),
-                          SizedBox(width: 8),
-                          LocalePickerButton(),
-                        ],
-                      ),
+                      child: AuthHeader(),
                     ),
                     const SizedBox(height: 24),
                     Text(

@@ -265,6 +265,7 @@ class _AnnotationChipsRow extends StatelessWidget {
       children: [
         ...annotations.map(
           (a) => AnnotationChip(
+            key: ValueKey(a.id),
             annotation: a,
             onEdit: onEdit != null ? () => onEdit!(a) : null,
             onDelete: onDelete != null ? () => onDelete!(a) : null,

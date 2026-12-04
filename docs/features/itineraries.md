@@ -309,7 +309,7 @@ registered from the same router under the `/users` prefix.
   hands a tap on the cover to `showFullscreenImage`
   (`shared/widgets/fullscreen_image_viewer.dart`), the viewer a profile's cover
   and photo open in: pinch or double-tap to zoom, ✕ to close, grown out of the
-  tap point. The hero cuts the cover to fit its 240 px banner, so this is where
+  tap point. The hero cuts the cover to fit its banner, so this is where
   the whole picture is seen. Anyone who can open the trip, in read and edit
   mode; deaf to it while arranging (`_InertWhileArranging`). The viewer is a
   pageless route on the root navigator — no URL, nothing to classify in
@@ -368,6 +368,37 @@ registered from the same router under the `/users` prefix.
   row a single line. Regression tests: `test/widgets/trip_long_texts_test.dart`,
   `test/widgets/expandable_text_test.dart`,
   `test/shared/utils/markdown_plain_text_test.dart`.
+- **A one-line fold has no link** (since 2026-12-04) — the trip's notes
+  ([annotations.md](annotations.md)) and review notes
+  ([ratings.md](ratings.md)) fold to one line, which ends in "…" alone; "view
+  more" / "view less" belong to folds of two lines or more (`ExpandableText`
+  with `maxLines: 1`, which asserts `expandOnTextTap`). A tap on the line opens
+  it, and a tap on it or anywhere else on its page folds it. A tap is a
+  pointer that lifts within the touch slop of where it went down: `TapRegion`
+  hears the pointer go down and `GestureBinding.instance.pointerRouter`
+  follows it, so a scroll or a drag that starts elsewhere leaves the text open,
+  and so do a tap in a sheet or dialog above the page, a route or tab out of
+  sight (`TickerMode`), **See translation** (`KeepFoldsOpen`) and the
+  selection's toolbar and handles. An open text drawn by an `expandedBuilder`
+  (a review's selectable `InertMarkdownBody`) keeps its own taps for the
+  selection and folds only on a tap elsewhere. A text that fits takes no tap;
+  a foldable one is its own semantics node, with `expanded`. Until then a
+  trip-wide note longer than the screen could not be read in full outside edit
+  mode, and a review note ended in "… view more" on a line of its own.
+- **Folding brings the text back into view** (since 2026-12-04) — after any
+  fold ("view less", a tap on the text, a tap elsewhere), when the text's top
+  has scrolled above the top of its vertical scroll view, the view scrolls up
+  to it (180 ms). It never scrolls down, and the visible top is below the status
+  bar, which the trip page draws under. Until then "view less" at the end of a
+  long description left the reader deep in the stops.
+- **The cover grows with its title** (since 2026-12-04) — `_CoverHero` is at
+  least 240 px below the status bar (`_coverHeight`), and taller when the title
+  needs it: the buttons stay at the top, the badge and the title at the foot,
+  and the picture and its shading fill the height between. Until then a long
+  title — at large text, or in German — climbed into the buttons and off the
+  top of a fixed banner. The shading stretches with the cover, so past about
+  six lines the top lines sit on its clear middle ([backlog](../backlog.md)).
+  Regression test: `trip_long_texts_test.dart`.
 - **The note is written like the description** (since 2026-11-09) —
   `RecommendedPeriodScreen` puts `MarkdownNotesEditor` (bold, italic,
   headings, lists, Preview) under "Why this time?", with the hint

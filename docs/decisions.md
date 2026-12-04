@@ -3865,3 +3865,81 @@ Two problems surfaced:
   half a second per choice.
 - **Testing a copy of each move's formula**: a copy proves nothing about the
   scan that runs. The probe shows the scan's own numbers.
+
+### 2026-12-04 — Nothing a person wrote is cut off with no way to the rest
+
+**Context.** On the trip page a trip-wide note longer than its chip was cut to
+one line, and in read mode a tap on it did nothing. Only someone who could edit
+the trip could read the rest, in the note's editor. A note holds up to 2,000
+characters.
+
+The owner asked for two things:
+- the note opens in place on a tap and folds back on a tap on it or anywhere
+  else;
+- every other text cut the same way is fixed too.
+
+The audit found:
+- a long profile name ran off the screen;
+- a long trip title climbed into the cover's buttons and off its top;
+- Follow requests cut a requester's name to one line;
+- a transit leg's line ran off its card;
+- Account status cut a title to two lines, and the stop form cut "Searched:
+  “…”" to two lines;
+- Register's header ran off a narrow phone at large text (from the backlog).
+
+A review note folded to one line ended in "… view more", on a line of its own.
+
+**Decision.**
+- **A one-line fold has no link** (the owner's rule: one line shows only
+  "…"). `ExpandableText` with `maxLines: 1` ends the line in "…". A tap on it
+  opens it, and a tap on it or anywhere else on its page folds it. Folds of two
+  lines or more keep "view more" / "view less".
+- **A tap elsewhere must be a tap, not a touch.** `TapRegion` hears the
+  pointer go down, and the pointer router follows it to its lift: the text
+  folds only if the pointer lifts within the touch slop. These fold nothing:
+  - a scroll or a drag;
+  - a tap in a sheet or dialog above;
+  - a route or tab out of sight;
+  - **See translation** (`KeepFoldsOpen`);
+  - the selection's toolbar and handles.
+- **Three choices from the owner:**
+  - Edit mode is unchanged: a tap on a chip opens the note's editor.
+  - See translation leaves an open note or review open.
+  - An open review stays selectable: its own taps move the selection, and it
+    folds on a tap elsewhere.
+- **Every fold brings the text's top back into view** when it has scrolled
+  off.
+- **The other texts wrap or fold:**
+  - the profile name and the requesters' names wrap;
+  - the cover grows with its title, from 240 px;
+  - a transit line wraps beside its mode;
+  - Account status titles and "Searched" fold to two lines with "view more";
+  - `AuthHeader` puts the pickers under the logo through
+    `SideBySideWhenFits`, which gains `runSpacing`;
+  - `AuthFieldLabel` wraps a field's label beside its "?".
+- **Chips are keyed by their note**, so an open chip stays with its note
+  through a reload or a removal.
+
+**Consequences.**
+- One widget decides how every fold behaves.
+- A chip resizes over 180 ms whenever its text changes length: opening,
+  folding, and a translation swap. Never at zero: an `AnimatedSize` at a zero
+  duration asserts inside its own layout.
+- While a one-line text is open, a tap elsewhere on its page does two things:
+  whatever it hits, and the fold.
+- `AuthFieldLabel` replaces a private copy in Login and one in Register.
+- Two things are left for later, in [backlog.md](backlog.md):
+  - no reader sees a leg's direction;
+  - the cover's shading does not follow a very tall title.
+
+**Alternatives rejected.**
+- **A "view more" inside each chip, or under it**: a one-line chip has no room
+  for one, and links under a Wrap of chips do not say which note they open.
+- **Stretching the chip in edit mode**: a tap there opens the editor, which
+  shows the whole note.
+- **Folding on pointer-down**: a scroll that starts elsewhere would fold the
+  note being scrolled to.
+- **Folding an open review on its own tap**: a tap moves the selection, so
+  copying would fold the text being copied.
+- **Animating only while opening or folding, at zero otherwise**: the zero
+  duration asserts.

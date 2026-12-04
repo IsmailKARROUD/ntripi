@@ -6,6 +6,8 @@
 // below the name, each count above its label — the phone layout. Passport,
 // Lives in and Speaks are the one part of a profile not held to the column:
 // once their row is the wider, it is centred on the window, as the column is.
+// A name too long for one line wraps (until 2026-12-04 it was cut to "…"),
+// growing the header down, never up onto the map.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -167,6 +169,34 @@ void main() {
     expect(_countsBesideName(tester), isFalse);
     expect(tester.getRect(find.text('Followers')).top,
         greaterThan(tester.getRect(find.byType(AvatarWithBadge)).bottom));
+  });
+
+  testWidgets(
+      'Given a short name on a phone, Then it sits at the avatar\'s foot, as '
+      'it always has', (tester) async {
+    await _pump(tester, width: 390);
+
+    final avatar = tester.getRect(find.byType(AvatarWithBadge));
+    expect(tester.getRect(find.text('@aminad')).bottom,
+        moreOrLessEquals(avatar.bottom - 6));
+  });
+
+  testWidgets(
+      'Given a name too long for one line, Then it wraps whole, clear of the '
+      'screen\'s edge, and grows the header down — never up onto the map',
+      (tester) async {
+    const long = 'Amina Diallo of the Atlantic Coast and the River Valleys';
+    await _pump(tester, width: 390, user: _user(displayName: long));
+    expect(tester.takeException(), isNull);
+
+    final name = tester.getRect(find.text(long));
+    // The test font draws 22 px glyphs; one line is 22 × 1.15 tall.
+    expect(name.height, greaterThan(3 * 22 * 1.15 - 1));
+    expect(name.right, lessThanOrEqualTo(390 - 16));
+    expect(name.top,
+        greaterThanOrEqualTo(tester.getRect(find.byType(ProfileMapHero)).bottom));
+    expect(tester.getRect(find.text('@aminad')).top,
+        greaterThanOrEqualTo(name.bottom));
   });
 
   testWidgets(

@@ -8,7 +8,8 @@
 // replaces the trip in place, and a failure leaves it and says so in a
 // SnackBar. A trip with a cover drops it from the image cache first, so a
 // cover replaced under the same key shows — and that step can never stop the
-// reload or escape into the pull.
+// reload or escape into the pull. An open trip-wide note stays open, and stays
+// with its own note when one before it is gone from the answer.
 
 import 'dart:io';
 
@@ -94,6 +95,21 @@ Future<void> _pumpTrip(
   await tester.pumpAndSettle();
 }
 
+/// Long enough to fold to its first line at 14 px in the 1080 px window.
+String _noteText(String id) =>
+    '$id: ${List.filled(5, 'Bring water for the ridge.').join(' ')}';
+
+/// The trip with a trip-wide note for each of [ids], in that order.
+Map<String, dynamic> _tripWithNotes(List<String> ids) => tripJson(
+      tracks: [
+        trackJson('t1', [stopJson('stop-1')]),
+      ],
+      annotations: [for (final id in ids) tripNoteJson(id, _noteText(id))],
+    );
+
+bool _noteIsOpen(WidgetTester tester, String id) =>
+    tester.widget<Text>(find.text(_noteText(id))).maxLines == null;
+
 int _tripGets(RecordingDio api) =>
     api.sent.where((o) => o.method == 'GET' && o.path == _trip).length;
 
@@ -172,6 +188,26 @@ void main() {
     expect(find.text('view less'), findsOneWidget);
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text(_offline), findsOneWidget);
+  });
+
+  testWidgets(
+      'a pull keeps an open trip-wide note open — the same note, when one '
+      'before it is gone from the answer', (tester) async {
+    final api = RecordingDio();
+    await _pumpTrip(tester, api, _tripWithNotes(['note-1', 'note-2']));
+    await tester.tap(find.text(_noteText('note-2')));
+    await tester.pumpAndSettle();
+    expect(_noteIsOpen(tester, 'note-2'), isTrue);
+    expect(_noteIsOpen(tester, 'note-1'), isFalse);
+
+    // Someone deleted the first note; the pull itself is a drag, not a tap.
+    api.adapter
+        .onGet(_trip, (server) => server.reply(200, _tripWithNotes(['note-2'])));
+    await _pull(tester, api);
+    await tester.pumpAndSettle();
+
+    expect(find.text(_noteText('note-1')), findsNothing);
+    expect(_noteIsOpen(tester, 'note-2'), isTrue);
   });
 
   testWidgets(

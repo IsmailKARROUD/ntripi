@@ -192,6 +192,11 @@ Note the follows router has **no prefix** — its paths are literal `/users/…`
 - **Screens** — `FollowListScreen` (routes `/profile/:userId/followers` and
   `/following`, plus the `/search/profile/:userId/...` nested pair),
   `FollowRequestsScreen` (`/follow-requests`).
+- **A requester's name wraps** (since 2026-12-04) — on Follow requests and the
+  requests shown above your followers (`_PendingRequestRow`) the name may take
+  several lines, beside Confirm and the ✕ that declines. Until then it was cut
+  to one line with "…" and no way to the rest. Regression tests:
+  `follow_requests_screen_test.dart`, `follow_list_screen_test.dart`.
 - **Own lists carry a row action** in place of the chevron: **Remove** on each
   follower, **Following** on each followed account (which unfollows). Someone
   else's lists get none. The pill confirms, shows a spinner from confirmation
