@@ -626,6 +626,24 @@ websockets 16 → 17, …). The suite happened to pass against that resolution
 constraints file generated from the tested venv and installed with `-c` would
 make the image reproducible. → [web-and-platform.md](features/web-and-platform.md)
 
+### planned — Android builds on built-in Kotlin, with the next Flutter upgrade
+
+Flutter 3.44 warns on every Android build that the app applies the Kotlin
+Gradle Plugin, which "will cause build failures in future versions of Flutter"
+(no date given). Flutter's guide says built-in Kotlin needs AGP 9 and Flutter
+3.47 or later; the app is on Flutter 3.44.2 and AGP 8.13.2. The plugin that
+blocked it, `shake`, is gone (decisions.md, 2026-12-07). With the upgrade:
+- AGP 9 and the Gradle version it requires;
+- in `android/app/build.gradle.kts`, remove `id("kotlin-android")` and replace
+  `kotlinOptions` with `kotlin { compilerOptions { jvmTarget = JVM_17 } }`; drop
+  the KGP declaration from `settings.gradle.kts` if the guide allows;
+- `android.builtInKotlin=true` in `gradle.properties` (and decide
+  `android.newDsl`);
+- rework the root `android/build.gradle.kts` block that names `KotlinCompile` and
+  `BaseExtension` (it pins every module to Java/Kotlin 17 for `tflite_flutter`),
+  since KGP leaves the build classpath;
+- confirm the build no longer lists any plugin that applies KGP.
+
 ### idea — Redis-backed rate limiting, gated on horizontal scaling
 
 The in-memory store is documented as single-instance-only in **four** places

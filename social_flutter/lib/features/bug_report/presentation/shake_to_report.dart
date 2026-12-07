@@ -11,9 +11,10 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shake/shake.dart';
 import 'package:ntripi/core/router/app_router.dart';
+import 'package:ntripi/features/bug_report/domain/shake_detector.dart';
 import 'package:ntripi/features/bug_report/presentation/bug_report_entry.dart';
+import 'package:ntripi/features/bug_report/providers/accelerometer_events_provider.dart';
 import 'package:ntripi/features/bug_report/providers/shake_report_enabled_provider.dart';
 
 /// How long after one shake before another can open the reporter. Covers the
@@ -34,6 +35,13 @@ class _ShakeToReportState extends ConsumerState<ShakeToReport>
   ShakeDetector? _detector;
   DateTime? _lastShake;
 
+  /// Whether the app is in the foreground. Starts true: the detector has
+  /// always listened from mount, whatever the lifecycle said then.
+  bool _foreground = true;
+
+  /// The Settings switch, as last heard.
+  bool _enabled = true;
+
   @override
   void initState() {
     super.initState();
@@ -42,18 +50,29 @@ class _ShakeToReportState extends ConsumerState<ShakeToReport>
     // is the entry point there.
     if (kIsWeb) return;
     WidgetsBinding.instance.addObserver(this);
-    _detector = ShakeDetector.autoStart(
-      onPhoneShake: (_) => _onShake(),
-      // Two shakes rather than the default one: a single spike is a phone
-      // being set down, picked up, or jostled while walking.
+    _detector = ShakeDetector(
+      events: ref.read(accelerometerEventsProvider),
+      onShake: _onShake,
+      // Two shakes rather than one: a single spike is a phone being set down,
+      // picked up, or jostled while walking.
       minimumShakeCount: 2,
-      shakeSlopTimeMS: 500,
+    );
+    // Read from mount, not on the first shake: a first read answers the
+    // default (on) while the saved "off" is still loading, so a switched-off
+    // gesture opened the reporter on the first shake after every launch.
+    ref.listenManual<bool>(
+      shakeReportEnabledProvider,
+      (_, enabled) {
+        _enabled = enabled;
+        _syncDetector();
+      },
+      fireImmediately: true,
     );
   }
 
   @override
   void dispose() {
-    _detector?.stopListening();
+    _detector?.stop();
     if (!kIsWeb) WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -62,10 +81,17 @@ class _ShakeToReportState extends ConsumerState<ShakeToReport>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Keeps the accelerometer stream off the battery while backgrounded, and
     // stops a shake during a phone call from queueing up a report.
-    if (state == AppLifecycleState.resumed) {
-      _detector?.startListening();
+    _foreground = state == AppLifecycleState.resumed;
+    _syncDetector();
+  }
+
+  /// The accelerometer runs only while the gesture is on and the app is in
+  /// front — a switched-off gesture costs no battery either.
+  void _syncDetector() {
+    if (_enabled && _foreground) {
+      _detector?.start();
     } else {
-      _detector?.stopListening();
+      _detector?.stop();
     }
   }
 

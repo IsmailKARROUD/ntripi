@@ -3943,3 +3943,51 @@ A review note folded to one line ended in "… view more", on a line of its own.
   copying would fold the text being copied.
 - **Animating only while opening or folding, at zero otherwise**: the zero
   duration asserts.
+
+### 2026-12-07 — The shake gesture is detected by our own code; the `shake` package is gone
+
+**Context.** Building the 0.3.12+23 release on Flutter 3.44.2 printed two
+warnings: the app applies the Kotlin Gradle Plugin (KGP), and so does the
+`sensors_plus` plugin. Flutter is moving Android builds to AGP 9's built-in
+Kotlin and says KGP support "will be removed in a future version", with no date.
+Flutter's guide says turning built-in Kotlin on needs AGP 9 and Flutter 3.47 or
+later, so the app's own half waits for the next Flutter upgrade (recorded in
+[backlog.md](backlog.md)). The plugin half would not wait out an upgrade:
+`sensors_plus` came in through `shake` 3.0.0, which allows only
+`sensors_plus ^6.1.1`, and 6.x always applies KGP. sensors_plus 7.1.0 added
+built-in Kotlin support. `shake` has had no release since 2025-04-02.
+
+**Decision.**
+- Drop `shake`; depend on `sensors_plus ^7.1.1` directly.
+- `ShakeDetector` (`features/bug_report/domain/shake_detector.dart`) applies
+  `shake` 3.0.0's rule unchanged — over 2.7 g is a spike, a spike within 500 ms
+  of the last is ignored, the count starts over after 3 s — at the same 200 ms
+  sampling, now pinned in `accelerometerEventsProvider`.
+- It measures the readings' own sensor times rather than arrival time, and its
+  `start()` is idempotent.
+- AGP goes from 8.11.1 to 8.13.2: sensors_plus 7 needs 8.12.1 or later.
+- `ShakeToReport` listens to the Settings switch from mount and runs the
+  accelerometer only while the gesture is on and the app is in front. The new
+  widget test found that the switch was first read on the first shake, which
+  answered the default (on) while the saved "off" loaded, so a switched-off
+  gesture opened the reporter on the first shake after every launch.
+
+**Consequences.**
+- Nothing in the app keeps it on a KGP-only plugin; the built-in Kotlin
+  migration is now Flutter, AGP 9 and the app's own Gradle files.
+- Both KGP warnings still print until that migration: the app applies KGP, and
+  sensors_plus 7.1.1 does too while `android.builtInKotlin=false`.
+- The `shake` package's leak is gone: its `startListening()` replaced a live
+  subscription without cancelling it, so an app resuming while it listened —
+  possible at launch — kept an accelerometer listener nothing could stop.
+- A switched-off gesture no longer reads the accelerometer.
+- Tests drive the gesture with `test/support/fake_accelerometer.dart`.
+
+**Alternatives rejected.**
+- **`dependency_overrides` forcing sensors_plus 7 under `shake`**: one line, and
+  `shake`'s call still exists in 7.1.1, but it runs a package on a version it
+  never declared, pub warns on every `pub get`, and the app keeps depending on
+  an abandoned package.
+- **Waiting for `shake`'s author**: no release in 20 months.
+- **Doing it with the Flutter upgrade**: possible, but it is independent of the
+  SDK, and the upgrade is smaller without it.

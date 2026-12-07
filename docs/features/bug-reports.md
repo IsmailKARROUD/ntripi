@@ -70,10 +70,19 @@ against a user.
 
 ### The Flutter plumbing
 
-- **Two packages, one custom sheet.** `shake` (accelerometer, pulls
-  `sensors_plus`) and `feedback` (screenshot + draw layer). The compose UI is ours
-  via `feedbackBuilder` — `bug_report_sheet.dart`, mirroring
+- **Two packages, one custom sheet.** `sensors_plus` (the accelerometer) and
+  `feedback` (screenshot + draw layer). The compose UI is ours via
+  `feedbackBuilder` — `bug_report_sheet.dart`, mirroring
   `report_content_sheet.dart`.
+- **The shake is detected by our own `ShakeDetector`**
+  (`domain/shake_detector.dart`, since 2026-12-07; it replaced the `shake`
+  package, which pinned sensors_plus 6). A reading above 2.7 g is a spike; a
+  spike within 500 ms of the last is the same movement; the count starts over
+  after 3 s without one; the readings' own sensor times are what is measured.
+  `start()` is idempotent — the package's left a second listener nothing could
+  stop when the app resumed while it listened. The readings come from
+  `accelerometerEventsProvider` (200 ms, pinned), which tests override with
+  `test/support/fake_accelerometer.dart`.
 - **Cancel / Send report are pinned in a `SheetActionBar` below the sheet's list,
   and the message comes before the optional category** (since 2026-10-29). The
   package opens its sheet at `feedbackSheetHeight` — 0.45 of the screen, set in
@@ -145,6 +154,14 @@ against a user.
   default on) and guarded: `minimumShakeCount: 2`, paused whenever the app is not
   `resumed`, a **3 s cooldown**, and skipped on `/splash`. **No-op on web**
   (`kIsWeb`) — the Settings ▸ Support row is the entry point there.
+- **`ShakeToReport` listens to the switch from mount** (`ref.listenManual`,
+  `fireImmediately`), and the accelerometer runs only while the gesture is on
+  and the app is in front. Until 2026-12-07 the switch was first read on the
+  first shake, which answered the default (on) while the saved "off" loaded: a
+  switched-off gesture opened the reporter on the first shake after every
+  launch, and the sensor ran all along. Tests:
+  `test/features/bug_report/shake_to_report_test.dart`,
+  `shake_detector_test.dart`.
 
 ### Jira hand-off
 
@@ -240,7 +257,8 @@ from id.atlassian.com. The Jira Cloud REST API carries no per-call charge.
   the message field, the attachment notice, then the optional categories; Cancel
   / Send report pinned below in a `SheetActionBar`
   (`shared/widgets/editorial_widgets.dart`).
-- **`ShakeToReport`** — inside `MaterialApp.builder`.
+- **`ShakeToReport`** — inside `MaterialApp.builder`; drives `ShakeDetector`
+  (`domain/shake_detector.dart`).
 - **`NtripiFeedback`** (`ntripi_feedback.dart`) — the one `BetterFeedback`
   configuration, around `MaterialApp.router` in `main.dart`; the pens are
   `NtripiBrand.markerPens` (`core/ui/app_theme.dart`), the same in both themes.
@@ -248,7 +266,8 @@ from id.atlassian.com. The Jira Cloud REST API carries no per-call charge.
   only entry point (it explains the shake gesture on mobile).
 - **Providers** — `bugReportRepositoryProvider`, `packageInfoProvider`
   (`FutureProvider`), `shakeReportEnabledProvider` (`NotifierProvider`, secure
-  storage).
+  storage), `accelerometerEventsProvider` (the readings; device data, so not
+  user-scoped).
 - `diagnostics_service.dart` collects the version/platform/route fields.
 
 ## Known gaps / TODOs
