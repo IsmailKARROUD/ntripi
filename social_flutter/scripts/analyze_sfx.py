@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
-"""Derive the haptic tap patterns in lib/core/services/haptics_service.dart
-from the waveforms in assets/SFX/.
+"""Derive the haptic cues in lib/core/services/haptics_service.dart from the
+waveforms in assets/SFX/.
 
 Run from the Flutter project root:
 
     python3 scripts/analyze_sfx.py
 
 and paste the printed `Haptic` enum members into haptics_service.dart. This
-script never ships and never runs on a device — its whole output is twelve
-numbers that end up as const enum data.
+script never ships and never runs on a device — its whole output is a handful
+of numbers that end up as const enum data.
+
+A cue is a short burst: how many taps and how hard each lands come from the
+sound's strongest accents, at most the number its CUES entry allows. Open and
+fold allow one since 2026-12-07, when both sounds were cut to under half a
+second and their old tap patterns ran on long after them; the owner chose a
+single tap over a re-timed run of taps and over a buzz held as long as the
+sound.
 
 Why this exists: the tap patterns were originally guessed from what each cue is
-called, and the guesses were wrong in kind. Open_itinerary.wav opens with 450 ms
-of silence; New_notification.wav has exactly one onset, not two. Committing the
-derivation makes the numbers auditable and re-derivable when a sound changes.
+called, and the guesses were wrong in kind — New_notification.wav has exactly
+one onset, not two. Committing the derivation makes the numbers auditable and
+re-derivable when a sound changes, and test/services/haptics_service_test.dart
+fails when a cue outlasts its sound.
 
 Pure stdlib on purpose — numpy is not installed on the dev machine, and audioop
 was removed from Python in 3.13, so the PCM handling is hand-rolled below.
@@ -32,11 +40,12 @@ SFX_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets
 # switch-flip cue, which does — deliberately reuses that same smallest tap rather
 # than the heavy thud its full-scale onset derives, because a settings row can be
 # flipped ten times in a row. So Turn_on_SFX.wav is absent here on purpose.
+# The number is the most taps the cue may have, never more than MAX_TAPS.
 CUES = [
-    ('Open_itinerary.wav', 'open'),
-    ('fold-a-map.wav', 'fold'),
-    ('Delete_itinerary.wav', 'delete'),
-    ('New_notification.wav', 'arrival'),
+    ('Open_itinerary.wav', 'open', 1),
+    ('fold-a-map.wav', 'fold', 1),
+    ('Delete_itinerary.wav', 'delete', 3),
+    ('New_notification.wav', 'arrival', 3),
 ]
 
 WIN_S = 0.010          # RMS window
@@ -137,7 +146,7 @@ def sparkline(samples, rate, cell_s=0.05):
 
 def main():
     dart = []
-    for fname, cue in CUES:
+    for fname, cue, max_taps in CUES:
         path = os.path.join(SFX_DIR, fname)
         if not os.path.exists(path):
             raise SystemExit('missing asset: %s' % path)
@@ -154,7 +163,8 @@ def main():
 
         # the strongest few accents, restored to the order they occur in
         picked = [o for o in onsets if o[1] >= SIGNIFICANT]
-        picked = sorted(sorted(picked, key=lambda o: -o[1])[:MAX_TAPS], key=lambda o: o[0])
+        limit = min(max_taps, MAX_TAPS)
+        picked = sorted(sorted(picked, key=lambda o: -o[1])[:limit], key=lambda o: o[0])
         if not picked:
             raise SystemExit('%s: no onset above %.2f — lower SIGNIFICANT' % (fname, SIGNIFICANT))
 

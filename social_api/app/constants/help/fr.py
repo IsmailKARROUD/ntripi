@@ -122,6 +122,8 @@ RELEASES: tuple[Release, ...] = (
             "**Les mots d’un lien Google Maps sont vérifiés aussi.** Ce qu’un lien recherche s’affiche sur la carte de l’étape : il suit donc les mêmes règles que le nom et les notes de l’étape.",
             "**Ordonner par distance.** À partir de trois pistes, le mode **Organiser les étapes** peut proposer un ordre selon la distance en ligne droite entre leurs localisations enregistrées. Vous le voyez d’abord, puis vous l’enregistrez ou l’annulez.",
             "**Plus rien de ce qu’on écrit n’est coupé.** Une note au niveau du voyage ou un avis trop long pour sa ligne se termine par « … » : touchez-le pour le lire en entier, et touchez n’importe où ailleurs pour le replier — un avis ouvert peut toujours être sélectionné et copié. Les noms, les titres de voyage et les lignes de transport passent à la ligne au lieu de déborder de l’écran, et un long titre agrandit la couverture du voyage. Replier un long texte ramène à son début. Aux plus grandes tailles de texte, les boutons de thème et de langue de l’écran d’inscription passent sous le logo.",
+            "**Les dates précises se complètent.** Pour la meilleure période, choisissez le jour où commence une période et sa fin se remplit avec le dernier jour du mois ; choisissez la fin et le début se remplit avec le 1er — tant que vous n’avez pas choisi ce jour vous-même. Une période avec une date précise affiche désormais un jour aux deux bouts, comme « 15 juin – 31 août ».",
+            "**Un signal plus court à l’ouverture et à la fermeture d’un voyage.** Le son est plus court, et la vibration n’est plus qu’une seule impulsion au lieu d’une série.",
         ),
     ),
     Release(
@@ -231,7 +233,7 @@ Les nouveaux voyages ne sont visibles que par **vous seul** tant que vous ne cha
 - **Titre** — ce qu’est le voyage. « Quatre jours à Marrakech » vaut mieux que « Maroc ».
 - **Devise** — chaque coût que vous notez l’utilise, pour que le total ait un sens. Choisissez celle que vous allez réellement dépenser.
 - **Image de couverture** — facultative, et vous pouvez l’ajouter plus tard. C’est ce que les gens voient dans le fil et dans un lien partagé.
-- **Meilleure période** — les mois où ce voyage fonctionne et, sous **Pourquoi cette période ?**, vos raisons : météo, fêtes, affluence. Jusqu’à 4 000 caractères, avec gras, listes et titres, comme la description.
+- **Meilleure période** — les mois où ce voyage fonctionne et, sous **Pourquoi cette période ?**, vos raisons : météo, fêtes, affluence. Jusqu’à 4 000 caractères, avec gras, listes et titres, comme la description. Touchez une période sous **Périodes** pour ses **Dates précises** : choisissez le jour où elle commence et la fin se remplit avec le dernier jour de son mois, ou choisissez la fin et le début se remplit avec le 1er — tant que vous n’avez pas choisi ce jour vous-même.
 - **Temps recommandé à passer** — le temps minimum que demande le voyage, sur les roues jours, heures et minutes. C’est la durée du voyage partout où elle s’affiche, sous la forme « 3j+ » ; remettez chaque roue à zéro pour le retirer.
 - **Description** — elle s’écrit sur la page du voyage une fois créé : en mode modification, appuyez sur **Description**. Jusqu’à 10 000 caractères ; les lecteurs en voient les trois premières lignes et touchent **voir plus** pour la suite.""",
             ),
@@ -291,7 +293,7 @@ Voir [comment partager un voyage sans le rendre public](/help/share-an-itinerary
             "durée du voyage",
         ),
         related=("plan-alternative-options", "share-an-itinerary-privately", "getting-started"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Planifiez votre propre itinéraire — comptez une dizaine de minutes.",
     ),
     Article(

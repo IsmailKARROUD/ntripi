@@ -252,6 +252,14 @@ RELEASES: tuple[Release, ...] = (
             "taller. Folding a long text scrolls back up to where it starts. At "
             "the largest text sizes, the theme and language buttons on the "
             "sign-up screen move under the logo.",
+            "**Exact days fill in the other end.** For the best time to "
+            "visit, pick the day a window starts and its end fills in as the "
+            "last day of the month; pick the end and the start fills in as "
+            "the 1st — until you choose that day yourself. A window with an "
+            "exact day now shows a day at both ends, such as "
+            "\"Jun 15 – Aug 31\".",
+            "**A shorter cue as a trip opens or closes.** The sound is shorter, "
+            "and the vibration is one tap instead of a run of them.",
         ),
     ),
     Release(
@@ -395,7 +403,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="getting-started",
         schema=SCHEMA_HOWTO,
-        updated="2026-11-09",
+        updated="2026-12-07",
         keywords=(
             "trip planner", "travel itinerary", "itineraries", "day by day",
             "plan a holiday", "vacation planner", "route", "schedule",
@@ -432,7 +440,11 @@ ARTICLES: tuple[Article, ...] = (
                     "- **Best time to visit** — the months this trip works, and "
                     "under **Why this time?** your reasons: weather, festivals, "
                     "crowds. Up to 4,000 characters, with bold, lists and "
-                    "headings, as in the description.\n"
+                    "headings, as in the description. Tap a window under "
+                    "**Windows** for **Exact days**: pick the day it starts and "
+                    "the end fills in as the last day of its month, or pick the "
+                    "end and the start fills in as the 1st — until you choose "
+                    "that day yourself.\n"
                     "- **Recommended time to spend** — the least time the trip "
                     "needs, on the days, hours and minutes wheels. It is the "
                     "trip's length wherever one shows, as \"3d+\"; set every "

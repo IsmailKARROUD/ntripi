@@ -212,14 +212,42 @@ void main() {
       expect(window.label('en'), 'September – March');
     });
 
-    test('any exact day switches both edges to the short form', () {
-      // Mixing "September" with "15 Mar" in one range reads badly.
+    test('any exact day puts a day on both edges, in the short form', () {
+      // Mixing "September" with "Mar 15" in one range reads badly, and so does
+      // "Sep – Mar 15": the edge without a day reads as the day it means.
       const window =
           PeriodWindow(fromMonth: 9, toMonth: 3, toDay: 15);
-      final label = window.label('en');
-      expect(label, contains('Sep'));
-      expect(label, isNot(contains('September')));
-      expect(label, contains('15'));
+      expect(window.label('en'), 'Sep 1 – Mar 15');
+    });
+
+    test(
+        'a start day alone reads to the last day of the last month, '
+        'never "Jun 15 – Aug"', () {
+      const window = PeriodWindow(fromMonth: 6, fromDay: 15, toMonth: 8);
+      expect(window.label('en'), 'Jun 15 – Aug 31');
+    });
+
+    test('an end day alone reads from the 1st', () {
+      const window = PeriodWindow(fromMonth: 6, toMonth: 8, toDay: 10);
+      expect(window.label('en'), 'Jun 1 – Aug 10');
+    });
+
+    test('one month with a start day reads to its own last day', () {
+      // Before, this read "Jun 15 – Jun".
+      const window = PeriodWindow(fromMonth: 6, fromDay: 15, toMonth: 6);
+      expect(window.label('en'), 'Jun 15 – Jun 30');
+    });
+
+    test('a window ending in February reads to the 29th — it has no year', () {
+      const window = PeriodWindow(fromMonth: 1, fromDay: 15, toMonth: 2);
+      expect(window.label('en'), 'Jan 15 – Feb 29');
+    });
+
+    test('both days set read as set', () {
+      const window =
+          PeriodWindow(fromMonth: 4, fromDay: 10, toMonth: 6, toDay: 20);
+      expect(window.label('en'), 'Apr 10 – Jun 20');
+      expect(window.label('fr'), '10 avr. – 20 juin');
     });
 
     test('dateLabel joins multiple windows', () {
@@ -243,6 +271,26 @@ void main() {
     test('short months stop at 30', () {
       expect(daysInMonth(4), 30);
       expect(daysInMonth(1), 31);
+    });
+  });
+
+  group('firstDay and lastDay', () {
+    test('an edge with no exact day means the month\'s 1st or its last day', () {
+      const window = PeriodWindow(fromMonth: 6, toMonth: 8);
+      expect(window.firstDay, 1);
+      expect(window.lastDay, 31);
+    });
+
+    test('the last day follows the LAST month, February at 29', () {
+      expect(const PeriodWindow(fromMonth: 1, toMonth: 2).lastDay, 29);
+      expect(const PeriodWindow(fromMonth: 9, toMonth: 4).lastDay, 30);
+    });
+
+    test('an exact day is its own answer', () {
+      const window =
+          PeriodWindow(fromMonth: 6, fromDay: 15, toMonth: 8, toDay: 10);
+      expect(window.firstDay, 15);
+      expect(window.lastDay, 10);
     });
   });
 

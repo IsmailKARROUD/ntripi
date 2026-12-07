@@ -14,15 +14,24 @@
 //     standing over it, because Android's Vibrator does not consult the
 //     OS-level touch-vibration setting the way performHapticFeedback does.
 //
+// And one the assets can break without a line of code changing: no cue may
+// outlast the sound it is paired with. Trim a file in assets/SFX/ and the
+// guard below fails until scripts/analyze_sfx.py has re-derived its cue.
+//
 // The fake platform is what makes the buzz branch reachable at all: the test
 // host is neither Android nor iOS, so the real implementation answers
 // hasVibrator() false before it ever reaches a method channel.
+
+import 'dart:io';
+import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ntripi/core/providers/haptics_enabled_provider.dart';
 import 'package:ntripi/core/services/haptics_service.dart';
+import 'package:ntripi/core/services/sfx_service.dart';
 import 'package:vibration_platform_interface/vibration_platform_interface.dart';
 
 // ── Fakes ─────────────────────────────────────────────────────────────────
@@ -61,6 +70,78 @@ class _FixedHapticsEnabled extends HapticsEnabledNotifier {
   final bool _value;
   @override
   bool build() => _value;
+}
+
+// ── Lengths ───────────────────────────────────────────────────────────────
+
+/// How long a WAV plays, from its header: the data chunk's size over the
+/// format chunk's byte rate. [source] only names it in an error.
+int _wavLengthMs(Uint8List bytes, String source) {
+  final view = ByteData.sublistView(bytes);
+  int? byteRate;
+  int? dataBytes;
+  // 'RIFF' <size> 'WAVE', then chunks: a 4-byte id, a 4-byte size, the body.
+  var offset = 12;
+  while (offset + 8 <= bytes.length) {
+    final id = String.fromCharCodes(bytes.sublist(offset, offset + 4));
+    final size = view.getUint32(offset + 4, Endian.little);
+    final body = offset + 8;
+    if (id == 'fmt ') byteRate = view.getUint32(body + 8, Endian.little);
+    // Never more than the file holds — an inflated size must not let a cue
+    // that outlasts its sound pass.
+    if (id == 'data') dataBytes = min(size, bytes.length - body);
+    offset = body + size + size % 2; // chunks are padded to an even length
+  }
+  if (byteRate == null || byteRate == 0 || dataBytes == null) {
+    throw StateError('$source is not a WAV this test can read');
+  }
+  return dataBytes * 1000 ~/ byteRate;
+}
+
+/// A 16-bit stereo PCM WAV of [ms] at [rate] Hz, with an odd-sized LIST chunk
+/// ahead of the data — its padding byte is what a careless reader trips on.
+/// [declaredDataBytes] writes a size other than the real one into the header.
+Uint8List _wav({required int rate, required int ms, int? declaredDataBytes}) {
+  const channels = 2;
+  const blockAlign = channels * 2;
+  final byteRate = rate * blockAlign;
+  final dataBytes = byteRate * ms ~/ 1000;
+  final out = BytesBuilder();
+  void tag(String id) => out.add(id.codeUnits);
+  void u32(int v) =>
+      out.add(Uint8List(4)..buffer.asByteData().setUint32(0, v, Endian.little));
+  void u16(int v) =>
+      out.add(Uint8List(2)..buffer.asByteData().setUint16(0, v, Endian.little));
+  tag('RIFF');
+  u32(0); // the RIFF size is never read
+  tag('WAVE');
+  tag('fmt ');
+  u32(16);
+  u16(1); // PCM
+  u16(channels);
+  u32(rate);
+  u32(byteRate);
+  u16(blockAlign);
+  u16(16);
+  tag('LIST');
+  u32(3);
+  out.add([1, 2, 3, 0]);
+  tag('data');
+  u32(declaredDataBytes ?? dataBytes);
+  out.add(Uint8List(dataBytes));
+  return out.toBytes();
+}
+
+/// When the last step of [haptic] ends: every delay, plus the held length of
+/// the step that finishes last.
+int _cueLengthMs(Haptic haptic) {
+  var at = 0;
+  var end = 0;
+  for (final step in haptic.steps) {
+    at += step.delayMs;
+    end = max(end, at + step.durationMs);
+  }
+  return end;
 }
 
 // ── Harness ───────────────────────────────────────────────────────────────
@@ -135,6 +216,55 @@ void main() {
         expect(haptic.steps.every((s) => s.durationMs == 0), isTrue,
             reason: '${haptic.name} should not have grown a duration');
       }
+    });
+  });
+
+  group('Haptic.open and Haptic.fold', () {
+    test(
+        'Given the two trip cues, Then each is one tap as its sound starts, as '
+        'hard as the sound\'s strongest accent', () {
+      // scripts/analyze_sfx.py derives both: Open_itinerary.wav peaks low and
+      // dull (heavy), fold-a-map.wav loud but bright (medium).
+      final open = Haptic.open.steps;
+      expect(open, hasLength(1));
+      expect(open.single.delayMs, 0);
+      expect(open.single.durationMs, 0);
+      expect(open.single.weight, HapticWeight.heavy);
+
+      final fold = Haptic.fold.steps;
+      expect(fold, hasLength(1));
+      expect(fold.single.delayMs, 0);
+      expect(fold.single.durationMs, 0);
+      expect(fold.single.weight, HapticWeight.medium);
+    });
+  });
+
+  group('every cue fits inside its sound', () {
+    test(
+        'Given each sound in assets/SFX, Then the cue paired with it has '
+        'finished by the time the sound has', () {
+      for (final sfx in Sfx.values) {
+        final path = 'assets/${sfx.path}';
+        final soundMs = _wavLengthMs(File(path).readAsBytesSync(), path);
+        expect(_cueLengthMs(sfx.haptic), lessThanOrEqualTo(soundMs),
+            reason: '$path now plays $soundMs ms — re-derive '
+                'Haptic.${sfx.haptic.name} with scripts/analyze_sfx.py');
+      }
+    });
+
+    test(
+        'Given a WAV, Then its length comes from the data chunk and the byte '
+        'rate, never from a size the file does not hold', () {
+      // The guard is only as good as this reader: one that overstated every
+      // length would pass whatever the cues did.
+      expect(_wavLengthMs(_wav(rate: 48000, ms: 471), 'wav'), 471);
+      expect(_wavLengthMs(_wav(rate: 24000, ms: 334), 'wav'), 334);
+      // A streaming writer leaves the data size at its maximum.
+      expect(
+        _wavLengthMs(
+            _wav(rate: 48000, ms: 471, declaredDataBytes: 0xFFFFFFFF), 'wav'),
+        471,
+      );
     });
   });
 

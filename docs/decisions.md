@@ -4049,3 +4049,86 @@ but no dua glyph.
 - **One icon per faith** (`Icons.mosque`, `Icons.synagogue`,
   `Icons.temple_hindu`…): Pray is one category, so choosing among faiths would
   need a new field and would still leave shrines and others out.
+
+### 2026-12-07 — An exact day at one end of a window fills in the other
+
+**Context.** In Best time to visit, a tap on a window opens the Exact days
+sheet: Starts on and Ends on, each "Whole month" until a day is picked. With a
+start day picked, the end still read "Whole month", an exact day beside a
+whole month, and the window's label read "Jun 15 – Aug" ("Jun 15 – Jun" for a
+one-month window). The data was right all along: a null day means the
+month's 1st at the start and its last day at the end, in the API
+(`RecommendedPeriodWindow`) and in the app (`PeriodWindow`). Only the screen
+said otherwise. The owner asked that an end the user has not chosen follow the
+other: a start day shows the month's last day as the end, and an end day shows
+the 1st as the start.
+
+**Decision.**
+- An end not picked in the sheet shows the day its null already means, as soon
+  as the other end has a day. `PeriodWindow.lastDay` (`toDay ??
+  daysInMonth(toMonth)`) and `firstDay` (`fromDay ?? 1`) are the one place
+  that decides it.
+- February's end is the 29th, the owner's choice: a window has no year, and the
+  day picker already offers the 29th.
+- Shown, never stored. Done saves only what was picked, so a filled-in end is
+  null on the wire, and it goes back to Whole month the moment the end it
+  follows does, in this session or a later one.
+- "Picked" means touched: an end set to Whole month on purpose stays Whole
+  month.
+- Labels never mix the two forms: a window with any exact day reads with a day
+  at both ends ("Jun 15 – Aug 31"). Whole months are unchanged.
+
+**Consequences.**
+- No backend change and no migration: the API already took one-sided windows,
+  and they mean what the sheet now shows.
+- Windows saved earlier with one exact day read with a day at both ends too,
+  and their sheet opens with the other end filled in.
+- Builds from before the change still label such a window "Jun 15 – Aug"
+  ([itineraries.md](features/itineraries.md), Known gaps).
+- The one-month check (start ≤ end) reads the days shown, so a start after a
+  filled-in end turns Done off.
+
+**Alternatives rejected.**
+- **Storing the filled-in day**: it would stop following its start. A later
+  start back to Whole month would leave the reverse mix (Whole month to the
+  31st), and one window would have two spellings, so Done with nothing picked
+  would look like a change.
+- **Filling in over a Whole month the user picked**: the owner's rule is that
+  the fill applies only while the user has not chosen the other end.
+- **Normalising on the server**: the stored data was never wrong; only what the
+  sheet and the labels showed was.
+- **February 28 as the end**: offered; not chosen.
+
+### 2026-12-07 — Opening and closing a trip: one tap each
+
+**Context.** The owner cut the trip page's two sounds: `Open_itinerary.wav`
+from 2,445 to 471 ms and `fold-a-map.wav` from 1,488 to 334 ms. Their haptics
+were 17 taps over 2,000 ms (`Haptic.open`) and 9 taps over 1,040 ms
+(`Haptic.fold`), timed to the old sounds, so each ran four and three times as
+long as its new sound. The taps could not simply be squeezed: 17 taps in under
+half a second fall below the 60 ms spacing at which taps smear into one.
+
+**Decision.**
+- Each is one tap as its sound starts, the owner's choice: "one vibration tap
+  is enough". Open is heavy, because its sound's strongest accent is low and
+  dull; close is medium, because its accent is loud but bright.
+- `scripts/analyze_sfx.py` derives both. Each cue now carries the most taps it
+  may have, one for open and close, and the existing pick of the strongest
+  accents gives these two weights.
+- They are `HapticFeedback` taps, like every cue but the star rating's, so the
+  phone's own haptics setting governs them as well as the app's switch.
+
+**Consequences.**
+- The star rating's buzz stays the only cue on the vibration package, the one
+  Android's own vibration setting does not reach.
+- `test/services/haptics_service_test.dart` reads each sound's length from its
+  WAV header and fails when a cue outlasts it, so the next trimmed sound fails
+  the suite until its cue is re-derived.
+
+**Alternatives rejected.**
+- **Squeezing the taps into the shorter sounds**: 17 taps in 471 ms are 28 ms
+  apart, under the 60 ms floor, so they blur into one.
+- **One buzz held as long as the sound** (400 and 300 ms): built first, then
+  the owner chose a single tap. It would also have bypassed Android's own
+  vibration setting, like the star rating's buzz.
+- **A few taps on the sound's accents**: offered; not chosen.

@@ -122,6 +122,8 @@ RELEASES: tuple[Release, ...] = (
             "**Auch die Wörter in einem Google-Maps-Link werden geprüft.** Wonach ein Link sucht, erscheint auf der Karte des Stopps; deshalb gelten dafür dieselben Regeln wie für Name und Notizen des Stopps.",
             "**Nach Entfernung ordnen.** Ab drei Spalten kann der Modus **Stopps anordnen** eine Reihenfolge nach der Luftlinie zwischen ihren gespeicherten Standorten vorschlagen. Sie sehen den Vorschlag zuerst und speichern oder verwerfen ihn dann.",
             "**Nichts, was jemand schreibt, wird mehr abgeschnitten.** Eine Notiz auf Reiseebene oder eine Rezension, die nicht in ihre Zeile passt, endet mit „…“: Tippen Sie darauf, um sie ganz zu lesen, und irgendwo anders hin, um sie wieder einzuklappen — eine geöffnete Rezension lässt sich weiterhin markieren und kopieren. Namen, Reisetitel und die Linien von Teilstrecken brechen um, statt über den Bildschirmrand zu laufen, und ein langer Titel macht das Titelbild einer Reise höher. Wer einen langen Text einklappt, landet wieder an seinem Anfang. Bei den größten Schriftgrößen rücken die Schaltflächen für Design und Sprache auf dem Registrierungsbildschirm unter das Logo.",
+            "**Genaue Tage ergänzen das andere Ende.** Bei der besten Reisezeit füllt sich das Ende eines Zeitraums mit dem letzten Tag des Monats, sobald Sie seinen ersten Tag wählen, und der Beginn mit dem 1., sobald Sie das Ende wählen – bis Sie diesen Tag selbst wählen. Ein Zeitraum mit einem genauen Tag zeigt jetzt an beiden Enden einen Tag, etwa „15. Juni – 31. Aug.“, auch wenn nur einer gewählt wurde.",
+            "**Ein kürzeres Signal beim Öffnen und Schließen einer Reise.** Der Ton ist kürzer, und die Vibration ist ein einzelner Impuls statt einer ganzen Folge.",
         ),
     ),
     Release(
@@ -230,7 +232,7 @@ Neue Reisen sind **nur für Sie** sichtbar, bis Sie das ändern — Ausprobieren
 - **Titel** — worum es geht. „Vier Tage in Marrakesch“ ist besser als „Marokko“.
 - **Währung** — jede Kostenangabe verwendet sie, damit die Summe stimmt. Wählen Sie die, die Sie tatsächlich ausgeben.
 - **Titelbild** — optional, und später nachtragbar. Es ist das, was andere im Feed und in einem geteilten Link sehen.
-- **Beste Reisezeit** — die Monate, in denen diese Reise funktioniert, und unter **Warum diese Zeit?** Ihre Gründe: Wetter, Feste, Andrang. Bis zu 4.000 Zeichen, mit Fett, Listen und Überschriften wie in der Beschreibung.
+- **Beste Reisezeit** — die Monate, in denen diese Reise funktioniert, und unter **Warum diese Zeit?** Ihre Gründe: Wetter, Feste, Andrang. Bis zu 4.000 Zeichen, mit Fett, Listen und Überschriften wie in der Beschreibung. Tippen Sie einen Zeitraum unter **Zeiträume** an, um **Genaue Tage** festzulegen: Wählen Sie den Tag, an dem er beginnt, füllt sich das Ende mit dem letzten Tag seines Monats; wählen Sie das Ende, füllt sich der Beginn mit dem 1. – bis Sie diesen Tag selbst wählen.
 - **Empfohlene Aufenthaltsdauer** — die Zeit, die die Reise mindestens braucht, auf den Rädern für Tage, Stunden und Minuten. Überall, wo die Dauer der Reise steht, erscheint sie als „3T+“; stellen Sie jedes Rad auf null, um sie zu entfernen.
 - **Beschreibung** — entsteht auf der Seite der Reise, sobald sie angelegt ist: Tippen Sie im Bearbeitungsmodus auf **Beschreibung**. Bis zu 10.000 Zeichen; Lesende sehen die ersten drei Zeilen und tippen für den Rest auf **mehr anzeigen**.""",
             ),
@@ -290,7 +292,7 @@ Siehe [wie Sie eine Reise teilen, ohne sie zu veröffentlichen](/help/share-an-i
             "reisedauer",
         ),
         related=("plan-alternative-options", "share-an-itinerary-privately", "getting-started"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Planen Sie Ihre eigene Reiseroute — etwa zehn Minuten.",
     ),
     Article(

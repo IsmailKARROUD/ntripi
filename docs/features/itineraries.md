@@ -404,6 +404,36 @@ registered from the same router under the `/users` prefix.
   headings, lists, Preview) under "Why this time?", with the hint
   `periodWhyHint`. Done follows the text rules: no new link, at most 4,000
   characters, counted from 3,600 ([constraints.md](../constraints.md)).
+- **Exact days fill in the other end** (since 2026-12-07) — a tap on a window
+  in `RecommendedPeriodScreen` opens the Exact days sheet (`_ExactDaysSheet`):
+  Starts on and Ends on, each "Whole month" until a day is picked. Once one end
+  has a day and the other has not been touched in the sheet, the other shows
+  the day "Whole month" already meant there: the end the last day of its month
+  (`PeriodWindow.lastDay`, February 29 — a window has no year), the start the
+  1st (`firstDay`). Shown, never saved: Done saves only what was picked, since
+  a null day already means that day, so a filled-in end goes back to Whole
+  month the moment the end it follows does, and Done with nothing picked
+  changes nothing. An end picked by hand, Whole month included, is never
+  changed. The one-month check (start ≤ end) reads the days shown. Labels never
+  mix the two forms (`PeriodWindow.label`): a window with any exact day reads
+  with a day at both ends — "Jun 15 – Aug 31", "Jun 1 – Aug 10" — on the
+  window row, the form's Best time row and the trip page, windows saved
+  earlier included; whole months still read "June", "September – March".
+  Until then a start day sat beside a Whole month end, and the window read
+  "Jun 15 – Aug". Regression tests: `test/models/recommended_period_test.dart`,
+  `test/widgets/recommended_period_screen_test.dart` (`exact days`).
+- **Opening and closing a trip is one tap** (since 2026-12-07) — the trip page
+  plays `Sfx.openItinerary` after its first load and `Sfx.closeItinerary` on
+  the way out, and each cue's haptic is one tap as its sound starts: heavy for
+  open, whose sound peaks low and dull, medium for close, whose peak is bright
+  (`Haptic.open` / `Haptic.fold` in `core/services/haptics_service.dart`,
+  derived by `scripts/analyze_sfx.py` as each sound's strongest accent). The
+  two sounds were cut the same day, to 471 and 334 ms; until then the cues
+  were 17 and 9 taps over two seconds and one. They are ordinary
+  `HapticFeedback` taps, so the phone's own haptics setting stops them as well
+  as the app's Haptics switch. Regression test:
+  `test/services/haptics_service_test.dart`, whose guard fails when any cue
+  outlasts its sound.
 - **A trip's length is `TripLength.of`** (since 2026-11-09,
   `domain/trip_length.dart`) — the author's recommended minimum when set,
   marked as one (`tripLengthAtLeastShort`: "3d+", "3j+", "3ي فأكثر", "3天以上"),
@@ -456,6 +486,10 @@ registered from the same router under the `/users` prefix.
 - **A failed delete after a removal is not retried.** The row is committed
   without the cover and the object stays reachable at its key; the failure is
   logged at ERROR and nothing comes back for it.
+- **Builds from before 2026-12-07 and exact days.** They label a window with
+  one exact day by month at its other end ("Jun 15 – Aug"), and their Exact
+  days sheet shows that end as Whole month. Nothing is stored differently, so
+  both builds read the same window, and a save from either keeps it.
 - **Builds from before the recommended time to spend** ignore
   `recommended_duration_min`: they show the computed length, and their form
   neither shows nor sends it — a save from one leaves it as it was.

@@ -122,6 +122,8 @@ RELEASES: tuple[Release, ...] = (
             "**Las palabras de un enlace de Google Maps también se revisan.** Lo que busca un enlace aparece en el mapa de la parada, así que sigue las mismas normas que el nombre y las notas de la parada.",
             "**Ordenar por distancia.** Con tres columnas o más, el modo **Organizar paradas** puede proponer un orden según la distancia en línea recta entre sus ubicaciones guardadas. Primero lo ves y luego lo guardas o lo cancelas.",
             "**Ya no se corta nada de lo que alguien escribe.** Una nota del viaje o una reseña demasiado larga para su línea termina en «…»: tócala para leerla entera y toca en cualquier otro sitio para plegarla; una reseña abierta se puede seguir seleccionando y copiando. Los nombres, los títulos de los viajes y las líneas de transporte pasan a la línea siguiente en vez de salirse de la pantalla, y un título largo agranda la portada del viaje. Al plegar un texto largo, la página vuelve a su principio. Con los tamaños de texto más grandes, los botones de tema e idioma de la pantalla de registro pasan debajo del logotipo.",
+            "**Los días exactos completan el otro extremo.** En la mejor época para viajar, elige el día en que empieza un periodo y su final se completa con el último día del mes; elige el final y el inicio se completa con el día 1, hasta que elijas ese día tú. Un periodo con un día exacto muestra ahora un día en ambos extremos, como «15 jun – 31 ago».",
+            "**Una señal más corta al abrir y cerrar un viaje.** El sonido es más corto, y la vibración es un solo toque en lugar de una serie.",
         ),
     ),
     Release(
@@ -230,7 +232,7 @@ Los viajes nuevos son visibles **solo para ti** hasta que lo cambies, así que e
 - **Título** — qué es el viaje. «Cuatro días en Marrakech» es mejor que «Marruecos».
 - **Moneda** — cada coste que anotes la usa, para que el total tenga sentido. Elige la que vayas a gastar de verdad.
 - **Imagen de portada** — opcional, y puedes añadirla más tarde. Es lo que la gente ve en el feed y en un enlace compartido.
-- **Mejor época para viajar** — los meses en que este viaje funciona y, en **¿Por qué esta época?**, tus razones: el clima, las fiestas, la afluencia. Hasta 4000 caracteres, con negrita, listas y títulos, como la descripción.
+- **Mejor época para viajar** — los meses en que este viaje funciona y, en **¿Por qué esta época?**, tus razones: el clima, las fiestas, la afluencia. Hasta 4000 caracteres, con negrita, listas y títulos, como la descripción. Toca un periodo en **Periodos** para sus **Días exactos**: elige el día en que empieza y el final se completa con el último día de su mes, o elige el final y el inicio se completa con el día 1, hasta que elijas ese día tú.
 - **Tiempo recomendado de estancia** — el tiempo mínimo que pide el viaje, en las ruedas de días, horas y minutos. Es la duración del viaje allí donde se muestra, como «3d+»; pon todas las ruedas a cero para quitarlo.
 - **Descripción** — se escribe en la página del viaje una vez creado: en modo edición, toca **Descripción**. Hasta 10 000 caracteres; los lectores ven las tres primeras líneas y tocan **ver más** para el resto.""",
             ),
@@ -290,7 +292,7 @@ Consulta [cómo compartir un viaje sin hacerlo público](/help/share-an-itinerar
             "duración del viaje",
         ),
         related=("plan-alternative-options", "share-an-itinerary-privately", "getting-started"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Planifica tu propio itinerario: son unos diez minutos.",
     ),
     Article(

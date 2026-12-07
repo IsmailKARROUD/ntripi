@@ -47,15 +47,17 @@ class HapticStep {
 
 /// The haptic cues the app can fire.
 ///
-/// Every pattern below except `selection` and `rating` is derived from the
+/// Every cue below except `selection` and `rating` is derived from the
 /// waveform of the sound it is paired with in Sfx, by `scripts/analyze_sfx.py`
-/// — re-run it to retune, and after
-/// swapping any asset in assets/SFX/. How many taps and how hard each lands
-/// come from the analysis; *when* they land does not. The taps fire as a short
-/// burst at the head of the cue rather than at the accents' real times, because
-/// those times are useless: Open_itinerary.wav opens with 450 ms of silence and
-/// Delete_itinerary.wav saves its loudest moment for 2913 ms, long after the
-/// trip is gone.
+/// — re-run it after swapping any asset in assets/SFX/. A cue that outlasts its
+/// sound fails test/services/haptics_service_test.dart until it is re-derived.
+///
+/// How many taps and how hard each lands come from the analysis; *when* they
+/// land does not. The taps fire as a short burst at the head of the cue rather
+/// than at the accents' real times, because Delete_itinerary.wav saves its
+/// loudest moment for 2913 ms, long after the trip is gone. `open` and `fold`
+/// are one tap each, as hard as their sound's strongest accent — the owner's
+/// choice on 2026-12-07, when both sounds were cut to under half a second.
 ///
 /// The 60 ms spacing is the perceptual floor — closer together and two taps
 /// smear into one buzz.
@@ -75,57 +77,11 @@ enum Haptic {
   /// one that reaches past HapticFeedback to the vibration package.
   rating([HapticStep.buzz(20, 0, HapticWeight.medium)]),
 
-  /// A trip opening — loud and low, so it lands as weight rather than detail.
-  /// The first to revisit if it feels heavy: that sound is both loud and dull,
-  /// and the dull-brightness rule pushes every tier up a step.
-  open([
-    // PHASE 1: Initial Tug & First Flap (0ms - 450ms)
-    // Breaking the primary fold open.
-    HapticStep(HapticWeight.medium, 50),
-    HapticStep(HapticWeight.light, 100),
-    HapticStep(HapticWeight.light, 300), // Pause: map swings open in hands
+  /// A trip opening: one tap, heavy — Open_itinerary.wav peaks low and dull.
+  open([HapticStep(HapticWeight.heavy, 0)]),
 
-    // PHASE 2: Main Unfold & Center Creases (450ms - 1400ms)
-    // Rapid burst of panel flips and paper friction.
-    HapticStep(HapticWeight.light, 40),
-    HapticStep(HapticWeight.light, 30),
-    HapticStep(HapticWeight.medium, 120), // Heavy center crease popping
-    HapticStep(HapticWeight.light, 60),
-    HapticStep(HapticWeight.light, 200), // Pause: hand repositions on edges
-    HapticStep(HapticWeight.medium, 80),
-    HapticStep(HapticWeight.light, 40),
-    HapticStep(HapticWeight.light, 50),
-    HapticStep(HapticWeight.medium, 330), // Lull: pulling the last corner open
-
-    // PHASE 3: Flattening & Snap Taut (1400ms - 2000ms)
-    // Smoothing out the paper and locking it flat.
-    HapticStep(HapticWeight.light, 40),
-    HapticStep(HapticWeight.light, 60),
-    HapticStep(HapticWeight.light, 150),
-    HapticStep(HapticWeight.medium, 350), // Tension building as it reaches full extension
-    HapticStep(HapticWeight.heavy, 0),    // Final taut snap (2000ms mark)
-  ]),
-
-  /// Folding closed — the thump, then the two bright crinkles after it.
-  fold([
-  // PHASE 1: Initial Swing & Collapse (0.0s – 0.25s)
-  // Gathering the open panels inward. Light sliding surface friction.
-  HapticStep(HapticWeight.light, 100),
-  HapticStep(HapticWeight.medium, 150),  // First wide crease swinging shut
-
-  // PHASE 2: Multi-Layer Stack Compression (0.25s – 0.70s)
-  // Rapid micro-bursts as multiple accordion folds trap air and slap together
-  HapticStep(HapticWeight.light, 50),
-  HapticStep(HapticWeight.light, 60),
-  HapticStep(HapticWeight.medium, 100),  // Center stack catching
-  HapticStep(HapticWeight.light, 40),
-  HapticStep(HapticWeight.medium, 200),  // Pause as hands press the stack flat
-
-  // PHASE 3: The Final Fold & Slap Shut (0.70s – 1.04s)
-  // The final half-fold that locks the map into its compact rectangle
-  HapticStep(HapticWeight.medium, 140),  // Edges aligning
-  HapticStep(HapticWeight.heavy, 200),   // Final firm press locking the stack shut
-]),
+  /// Folding closed: one tap, medium — fold-a-map.wav peaks loud but bright.
+  fold([HapticStep(HapticWeight.medium, 0)]),
 
   /// Two light crinkles and the dull thud that ends the sound (brightness 0.05,
   /// the deepest onset in any of the four assets).

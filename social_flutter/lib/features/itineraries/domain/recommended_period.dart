@@ -91,31 +91,34 @@ class PeriodWindow {
   /// A single unrefined month, e.g. the author tapped only June.
   bool get isSingleMonth => fromMonth == toMonth && isWholeMonths;
 
-  /// Localized label, e.g. "September – March", "1 Sep – 15 Mar", "June".
+  /// The day the window starts on: [fromDay], or the 1st — what a start with
+  /// no exact day has always meant.
+  int get firstDay => fromDay ?? 1;
+
+  /// The day the window ends on: [toDay], or the last of its last month — 29
+  /// for February, since a window carries no year.
+  int get lastDay => toDay ?? daysInMonth(toMonth);
+
+  /// Localized label, e.g. "September – March", "June", "Sep 1 – Mar 15".
   ///
-  /// Full month names read better on their own, but mixing "September" with
-  /// "15 Mar" in one range does not — so a window with any day set uses the
-  /// short month form on both edges.
+  /// Whole months read as month names. Once either edge has an exact day, both
+  /// do: an edge without one reads as its [firstDay] or [lastDay], because
+  /// "Jun 15 – Aug" mixes a day with a month and reads as unfinished.
   String label(String localeName) {
     if (isSingleMonth) {
       return intl.DateFormat.MMMM(localeName)
           .format(DateTime(_formatYear, fromMonth));
     }
-    final short = !isWholeMonths;
-    return '${_edge(fromMonth, fromDay, localeName, short)}'
-        ' – '
-        '${_edge(toMonth, toDay, localeName, short)}';
-  }
-
-  static String _edge(int month, int? day, String localeName, bool short) {
-    if (day == null) {
-      final format = short
-          ? intl.DateFormat.MMM(localeName)
-          : intl.DateFormat.MMMM(localeName);
-      return format.format(DateTime(_formatYear, month));
+    if (isWholeMonths) {
+      final month = intl.DateFormat.MMMM(localeName);
+      return '${month.format(DateTime(_formatYear, fromMonth))}'
+          ' – '
+          '${month.format(DateTime(_formatYear, toMonth))}';
     }
-    return intl.DateFormat.MMMd(localeName)
-        .format(DateTime(_formatYear, month, day));
+    final day = intl.DateFormat.MMMd(localeName);
+    return '${day.format(DateTime(_formatYear, fromMonth, firstDay))}'
+        ' – '
+        '${day.format(DateTime(_formatYear, toMonth, lastDay))}';
   }
 
   @override
@@ -199,7 +202,7 @@ class RecommendedPeriod {
         note: clearNote ? null : (note ?? this.note),
       );
 
-  /// All window labels joined, e.g. "1 Sep – 15 Mar · June". Null when unset.
+  /// All window labels joined, e.g. "Sep 1 – Mar 15 · June". Null when unset.
   String? dateLabel(String localeName) => windows.isEmpty
       ? null
       : windows.map((w) => w.label(localeName)).join(' · ');

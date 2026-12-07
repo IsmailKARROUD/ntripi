@@ -248,6 +248,195 @@ void main() {
     });
   });
 
+  group('exact days', () {
+    // The sheet's two menus, in order: Starts on, Ends on.
+    final menus = find.byType(DropdownButton<int?>);
+    const start = 0;
+    const end = 1;
+
+    /// The day a menu shows; null is "Whole month".
+    int? shown(WidgetTester tester, int edge) =>
+        tester.widget<DropdownButton<int?>>(menus.at(edge)).value;
+
+    /// Picks [item] — a day, or the Whole month label — from an edge's menu.
+    Future<void> pick(WidgetTester tester, int edge, String item) async {
+      await tester.tap(menus.at(edge));
+      await tester.pumpAndSettle();
+      // The open menu is drawn last, above the button showing the same text.
+      await tester.tap(find.text(item).last);
+      await tester.pumpAndSettle();
+    }
+
+    /// Opens the editor on [window] and taps its row, which opens the sheet.
+    Future<void> openSheet(
+      WidgetTester tester,
+      PeriodWindow window, {
+      required List<RecommendedPeriod?> popped,
+    }) async {
+      await pumpScreen(tester,
+          initial: RecommendedPeriod(windows: [window]), popped: popped);
+      await tester.tap(find.text(window.label('en')));
+      await tester.pumpAndSettle();
+    }
+
+    // A function: `en` is only loaded once setUpAll has run.
+    Finder sheetDone() => find.widgetWithText(FilledButton, en.done);
+
+    Future<void> closeSheet(WidgetTester tester) async {
+      await tester.tap(sheetDone());
+      await tester.pumpAndSettle();
+    }
+
+    /// Taps the screen's own Done and returns the one window it saved.
+    Future<PeriodWindow> save(
+        WidgetTester tester, List<RecommendedPeriod?> popped) async {
+      await tester.tap(find.widgetWithText(TextButton, en.done));
+      await tester.pumpAndSettle();
+      return popped.single!.windows.single;
+    }
+
+    const summer = PeriodWindow(fromMonth: 6, toMonth: 8);
+
+    testWidgets(
+        'Given June – August, When a start day is picked, Then the end shows '
+        'the last day of August, not "Whole month"', (tester) async {
+      final popped = <RecommendedPeriod?>[];
+      await openSheet(tester, summer, popped: popped);
+      expect(shown(tester, end), isNull);
+
+      await pick(tester, start, '15');
+
+      expect(shown(tester, start), 15);
+      expect(shown(tester, end), 31);
+      await closeSheet(tester);
+      expect(find.text('Jun 15 – Aug 31'), findsOneWidget);
+      // Shown, not saved: an end with no day already means the 31st.
+      expect(await save(tester, popped),
+          const PeriodWindow(fromMonth: 6, fromDay: 15, toMonth: 8));
+    });
+
+    testWidgets(
+        'Given June – August, When an end day is picked, Then the start shows '
+        'the 1st', (tester) async {
+      final popped = <RecommendedPeriod?>[];
+      await openSheet(tester, summer, popped: popped);
+
+      await pick(tester, end, '10');
+
+      expect(shown(tester, start), 1);
+      expect(shown(tester, end), 10);
+      await closeSheet(tester);
+      expect(find.text('Jun 1 – Aug 10'), findsOneWidget);
+      expect(await save(tester, popped),
+          const PeriodWindow(fromMonth: 6, toMonth: 8, toDay: 10));
+    });
+
+    testWidgets(
+        'Given a start day filled the end in, When the start goes back to '
+        'Whole month, Then so does the end', (tester) async {
+      final popped = <RecommendedPeriod?>[];
+      await openSheet(tester, summer, popped: popped);
+      await pick(tester, start, '15');
+      expect(shown(tester, end), 31);
+
+      await pick(tester, start, en.periodWholeMonth);
+
+      expect(shown(tester, start), isNull);
+      expect(shown(tester, end), isNull);
+      await closeSheet(tester);
+      expect(find.text('June – August'), findsOneWidget);
+      expect(await save(tester, popped), summer);
+    });
+
+    testWidgets(
+        'Given an end day the author picked, When a start day is picked, '
+        'Then the end keeps it', (tester) async {
+      final popped = <RecommendedPeriod?>[];
+      await openSheet(tester, summer, popped: popped);
+      await pick(tester, end, '20');
+
+      await pick(tester, start, '15');
+
+      expect(shown(tester, start), 15);
+      expect(shown(tester, end), 20);
+      await closeSheet(tester);
+      expect(await save(tester, popped),
+          const PeriodWindow(fromMonth: 6, fromDay: 15, toMonth: 8, toDay: 20));
+    });
+
+    testWidgets(
+        'Given the author picked Whole month for the end, When a start day is '
+        'picked, Then the end stays Whole month', (tester) async {
+      final popped = <RecommendedPeriod?>[];
+      await openSheet(tester, summer, popped: popped);
+      await pick(tester, end, en.periodWholeMonth);
+
+      await pick(tester, start, '15');
+
+      expect(shown(tester, start), 15);
+      expect(shown(tester, end), isNull);
+      await closeSheet(tester);
+      expect(await save(tester, popped),
+          const PeriodWindow(fromMonth: 6, fromDay: 15, toMonth: 8));
+    });
+
+    testWidgets(
+        'Given June alone, When a start day is picked, Then the end shows the '
+        '30th', (tester) async {
+      await openSheet(tester, const PeriodWindow(fromMonth: 6, toMonth: 6),
+          popped: <RecommendedPeriod?>[]);
+
+      await pick(tester, start, '15');
+
+      expect(shown(tester, end), 30);
+      await closeSheet(tester);
+      expect(find.text('Jun 15 – Jun 30'), findsOneWidget);
+    });
+
+    testWidgets(
+        'Given January – February, When a start day is picked, Then the end '
+        'shows the 29th — a window has no year', (tester) async {
+      await openSheet(tester, const PeriodWindow(fromMonth: 1, toMonth: 2),
+          popped: <RecommendedPeriod?>[]);
+
+      await pick(tester, start, '15');
+
+      expect(shown(tester, end), 29);
+    });
+
+    testWidgets(
+        'Given a window saved with only a start day, Then the sheet opens with '
+        'the end filled in, and Done without a pick changes nothing',
+        (tester) async {
+      final popped = <RecommendedPeriod?>[];
+      await openSheet(tester,
+          const PeriodWindow(fromMonth: 6, fromDay: 15, toMonth: 8),
+          popped: popped);
+
+      expect(shown(tester, start), 15);
+      expect(shown(tester, end), 31);
+
+      await closeSheet(tester);
+      await tapBack(tester);
+      expect(find.text(en.discardChangesTitle), findsNothing);
+      expect(popped, [null]);
+    });
+
+    testWidgets(
+        'Given June alone with an end day, When a later start day is picked, '
+        'Then Done is off', (tester) async {
+      await openSheet(tester, const PeriodWindow(fromMonth: 6, toMonth: 6),
+          popped: <RecommendedPeriod?>[]);
+      await pick(tester, end, '10');
+      expect(shown(tester, start), 1);
+      expect(tester.widget<FilledButton>(sheetDone()).onPressed, isNotNull);
+
+      await pick(tester, start, '20');
+
+      expect(tester.widget<FilledButton>(sheetDone()).onPressed, isNull);
+    });
+  });
+
   group('the note', () {
     TextButton done(WidgetTester tester) =>
         tester.widget<TextButton>(find.widgetWithText(TextButton, en.done));

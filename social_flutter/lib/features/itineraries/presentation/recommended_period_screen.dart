@@ -402,6 +402,13 @@ class _RecommendedPeriodScreenState extends State<RecommendedPeriodScreen> {
 // and independently clearable, and a refinement can only ever move a boundary
 // INWARD within that window's own months — so it can never reach a neighbour
 // and reintroduce an overlap.
+//
+// An edge the author has not picked follows the other: once one edge has a
+// day, the other shows the day it already means — the 1st, or its month's
+// last — rather than "Whole month" beside a date. Shown, never saved (null
+// already means that day), so it falls back to "Whole month" the moment the
+// edge it follows does. An edge the author picked, "Whole month" included,
+// stays as picked.
 class _ExactDaysSheet extends StatefulWidget {
   final PeriodWindow window;
 
@@ -412,16 +419,40 @@ class _ExactDaysSheet extends StatefulWidget {
 }
 
 class _ExactDaysSheetState extends State<_ExactDaysSheet> {
+  /// Each edge as the author has it, null meaning "Whole month" — exactly what
+  /// Done saves.
   late int? _fromDay = widget.window.fromDay;
   late int? _toDay = widget.window.toDay;
 
+  /// Whether the author has picked from that edge's menu in this sheet.
+  bool _fromPicked = false;
+  bool _toPicked = false;
+
+  PeriodWindow get _chosen => PeriodWindow(
+        fromMonth: widget.window.fromMonth,
+        fromDay: _fromDay,
+        toMonth: widget.window.toMonth,
+        toDay: _toDay,
+      );
+
+  /// What each menu shows — see the header. The day an unpicked edge means
+  /// comes from [PeriodWindow.firstDay] / [PeriodWindow.lastDay], the same
+  /// rule the window's label reads it with.
+  int? get _shownFromDay =>
+      _fromDay ?? (_fromPicked || _toDay == null ? null : _chosen.firstDay);
+  int? get _shownToDay =>
+      _toDay ?? (_toPicked || _fromDay == null ? null : _chosen.lastDay);
+
   /// A single-month window is a plain range, so a start after the end would be
   /// nonsense (20 Jun → 10 Jun). Mirrors the backend's same-month rule.
-  bool get _valid =>
-      widget.window.fromMonth != widget.window.toMonth ||
-      _fromDay == null ||
-      _toDay == null ||
-      _fromDay! <= _toDay!;
+  bool get _valid {
+    final from = _shownFromDay;
+    final to = _shownToDay;
+    return widget.window.fromMonth != widget.window.toMonth ||
+        from == null ||
+        to == null ||
+        from <= to;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -459,17 +490,23 @@ class _ExactDaysSheetState extends State<_ExactDaysSheet> {
             _DayPickerRow(
               label: l10n.periodStartsOn,
               month: widget.window.fromMonth,
-              day: _fromDay,
+              day: _shownFromDay,
               localeName: localeName,
-              onChanged: (day) => setState(() => _fromDay = day),
+              onChanged: (day) => setState(() {
+                _fromDay = day;
+                _fromPicked = true;
+              }),
             ),
             const SizedBox(height: 12),
             _DayPickerRow(
               label: l10n.periodEndsOn,
               month: widget.window.toMonth,
-              day: _toDay,
+              day: _shownToDay,
               localeName: localeName,
-              onChanged: (day) => setState(() => _toDay = day),
+              onChanged: (day) => setState(() {
+                _toDay = day;
+                _toPicked = true;
+              }),
             ),
             const SizedBox(height: 20),
             Row(
