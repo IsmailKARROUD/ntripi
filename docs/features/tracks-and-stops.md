@@ -245,20 +245,31 @@ trip edit.
   `waypoint`; the real role is assigned after deserialisation by
   `Itinerary._parseTracks()`. **Always use `PlaceType.fromString()`** — it handles
   legacy values and returns null for unknowns.
-- **The place type is what a stop looks like in the list and on the map.**
+- **The place type is what a stop looks like in the list.**
   `StopCard`'s number badge is tinted and ringed in `PlaceType.color(nt)` with
   the type's icon on its trailing-bottom corner (a `PositionedDirectional`, so it
-  flips for Arabic). The detail screen's map marker takes the same color and
-  icon. Two rules keep it legible: the digit stays `nt.bark`, never the place
-  color, because Sight and Play & watch fall under 4.5:1 for 14 px text; and a
-  glyph drawn on a place-color fill is `nt.surface`, which is white on the
-  saturated light palette and black on the pastel dark one. The corner icon
-  carries a `Semantics` label, so a screen reader announces the row as
-  "3, Sleep, …". An untyped stop keeps the plain `nt.mist` badge, and its marker
-  keeps the start/middle/end color (`_markerColors`). Arrange mode's chips
-  wear the type's icon too; its track numbers stay neutral, since a track can
-  mix types. Regression test:
+  flips for Arabic). Two rules keep it legible: the digit stays `nt.bark`, never
+  the place color, because Sight and Play & watch fall under 4.5:1 for 14 px
+  text; and a glyph drawn on a place-color fill is `nt.surface`, which is white
+  on the saturated light palette and black on the pastel dark one. The corner
+  icon carries a `Semantics` label, so a screen reader announces the row as
+  "3, Sleep, …". An untyped stop keeps the plain `nt.mist` badge. Arrange mode's
+  chips wear the type's icon too; its track numbers stay neutral, since a track
+  can mix types. No map draws the type: the trip's Map view is Google's route
+  since 2026-10-31, and the stop form's map shows a plain pin. Regression test:
   `test/widgets/stop_card_place_type_test.dart`.
+- **`PlaceTypeIcon` (`widgets/place_type_icon.dart`) is the one way a type's
+  glyph is drawn** — the stop card's corner, the stop page's chip, arrange
+  mode's chips, the stop form's row and its type sheet. Ten types are Material
+  icons. **Pray is raised palms** (🤲, Font Awesome's `handsHolding`, the
+  closest it has to the dua gesture), not the church it was until 2026-12-07:
+  the type covers church, mosque, temple, synagogue and shrine, so no one faith's
+  building may stand for it. Font Awesome's glyph is 1.25 em wide and fills its
+  em box, which a plain `Icon` draws off-centre, so `PlaceTypeIcon` fits it into
+  the middle 20 of 24 px where Material draws its own icons. `PlaceType` carries
+  no `IconData`, so there is nothing to hand to an `Icon` by mistake; a size or
+  color left out comes from the ambient `IconTheme`, as with `Icon`. Regression
+  test: `test/widgets/place_type_icon_test.dart`.
 - **Any editing route claims the edit lock before pushing.** `_openStopForm` does
   the round trip first and abandons the push if the claim is refused — no form
   claims a lock for itself, so a route pushed without one looks editable and then

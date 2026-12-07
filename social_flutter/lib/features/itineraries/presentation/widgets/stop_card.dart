@@ -16,6 +16,7 @@ import 'package:ntripi/features/itineraries/presentation/widgets/annotation_chip
 import 'package:ntripi/features/itineraries/presentation/widgets/edit_pencil_button.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/long_press_to_edit.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/markdown_notes_editor.dart';
+import 'package:ntripi/features/itineraries/presentation/widgets/place_type_icon.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 
 class StopCard extends StatelessWidget {
@@ -353,7 +354,7 @@ class _NumberBadge extends StatelessWidget {
               ),
               alignment: Alignment.center,
               // surface is white on the saturated light palette, black on the pastel dark one.
-              child: Icon(type.icon, size: 10, color: nt.surface),
+              child: PlaceTypeIcon(type, size: 10, color: nt.surface),
             ),
           ),
         ),

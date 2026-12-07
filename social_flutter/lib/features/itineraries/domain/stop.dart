@@ -116,19 +116,8 @@ enum PlaceType {
         PlaceType.sight => nt.placeSight,
       };
 
-  IconData get icon => switch (this) {
-        PlaceType.eatDrink => Icons.restaurant,
-        PlaceType.sleep => Icons.hotel,
-        PlaceType.pray => Icons.church,
-        PlaceType.learnSee => Icons.museum,
-        PlaceType.buy => Icons.shopping_bag_outlined,
-        PlaceType.playWatch => Icons.sports,
-        PlaceType.nature => Icons.park_outlined,
-        PlaceType.transport => Icons.directions_transit,
-        PlaceType.healBathe => Icons.spa_outlined,
-        PlaceType.entertainment => Icons.theater_comedy_outlined,
-        PlaceType.sight => Icons.photo_camera_outlined,
-      };
+  // The glyph is drawn by PlaceTypeIcon (presentation/widgets/place_type_icon.dart):
+  // Pray's is Font Awesome's, which an Icon cannot draw centred.
 }
 
 /// Where a stop's location came from (`place_source`). Decides the credit line

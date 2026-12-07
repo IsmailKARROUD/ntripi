@@ -743,7 +743,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="building",
         schema=SCHEMA_HOWTO,
-        updated="2026-11-09",
+        updated="2026-12-07",
         keywords=(
             "stop", "stops", "place", "places", "add", "budget", "price",
             "duration", "how long", "category", "restaurant", "hotel", "museum",
@@ -775,12 +775,12 @@ ARTICLES: tuple[Article, ...] = (
                 heading="Choose a place type",
                 kind=KIND_STEP,
                 body=(
-                    "The place type draws the right icon on the map and in the "
-                    "list, so a day reads at a glance. There are eleven:\n\n"
-                    "- **Eat & drink** · **Sleep** · **Buy**\n"
-                    "- **Learn & see** · **Sight** · **Entertainment**\n"
-                    "- **Play & watch** · **Nature** · **Heal & bathe**\n"
-                    "- **Pray** · **Travel**\n\n"
+                    "The place type draws the right icon in the list, so a day "
+                    "reads at a glance. There are eleven:\n\n"
+                    "- **Eat & Drink** · **Sleep** · **Buy**\n"
+                    "- **Learn & See** · **Sight** · **Entertainment**\n"
+                    "- **Play & Watch** · **Nature** · **Heal & Bathe**\n"
+                    "- **Pray** · **Transport**\n\n"
                     "It is optional. A stop with no type still works; it just "
                     "looks the same as every other untyped one."
                 ),

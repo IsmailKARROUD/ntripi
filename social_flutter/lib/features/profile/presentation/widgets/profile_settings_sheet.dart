@@ -92,78 +92,81 @@ class _SettingsSheet extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: nt.surface,
-                      borderRadius: BorderRadius.circular(NtripiRadius.card),
-                      border: Border.all(color: nt.border),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (var i = 0; i < languages.length; i++) ...[
-                          if (i > 0)
-                            Container(
-                              height: 1,
-                              color: nt.border,
-                              margin: const EdgeInsetsDirectional.only(
-                                start: 16,
-                              ),
-                            ),
-                          InkWell(
-                            onTap: () {
-                              ref
-                                  .read(localeProvider.notifier)
-                                  .setLocale(Locale(languages[i].code));
-                              Navigator.pop(ctx);
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                14,
-                                12,
-                                14,
-                                12,
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 32,
-                                    height: 32,
-                                    decoration: BoxDecoration(
-                                      color: nt.mist,
-                                      borderRadius: BorderRadius.circular(NtripiRadius.icon),
+                  // The sheet is capped at 9/16 of the screen: on a short
+                  // one, or at a large text size, the list scrolls rather
+                  // than cutting off its last languages.
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: nt.surface,
+                          borderRadius: BorderRadius.circular(NtripiRadius.card),
+                          border: Border.all(color: nt.border),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < languages.length; i++) ...[
+                              if (i > 0)
+                                Container(
+                                  height: 1,
+                                  color: nt.border,
+                                  margin: const EdgeInsetsDirectional.only(
+                                    start: 16,
+                                  ),
+                                ),
+                              InkWell(
+                                onTap: () {
+                                  ref
+                                      .read(localeProvider.notifier)
+                                      .setLocale(Locale(languages[i].code));
+                                  Navigator.pop(ctx);
+                                },
+                                // The name alone would leave a row under
+                                // Material's 48 px touch target.
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: kMinInteractiveDimension,
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      14,
+                                      12,
+                                      14,
+                                      12,
                                     ),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      languages[i].flag,
-                                      style: const TextStyle(fontSize: 18),
+                                    child: Row(
+                                      children: [
+                                        // No flag: a language is no one
+                                        // country's, and its name is in its
+                                        // own words.
+                                        Expanded(
+                                          child: Text(
+                                            localeLabel(l10n, languages[i].code),
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              color: nt.bark,
+                                            ),
+                                          ),
+                                        ),
+                                        if (currentCode == languages[i].code)
+                                          Icon(
+                                            Icons.check_rounded,
+                                            size: 18,
+                                            color: nt.forest,
+                                          ),
+                                      ],
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      localeLabel(l10n, languages[i].code),
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        color: nt.bark,
-                                      ),
-                                    ),
-                                  ),
-                                  if (currentCode == languages[i].code)
-                                    Icon(
-                                      Icons.check_rounded,
-                                      size: 18,
-                                      color: nt.forest,
-                                    ),
-                                ],
+                                ),
                               ),
-                            ),
-                          ),
-                        ],
-                      ],
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ],

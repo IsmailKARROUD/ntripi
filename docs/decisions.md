@@ -3991,3 +3991,61 @@ built-in Kotlin support. `shake` has had no release since 2025-04-02.
 - **Waiting for `shake`'s author**: no release in 20 months.
 - **Doing it with the Flutter upgrade**: possible, but it is independent of the
   SDK, and the upgrade is smaller without it.
+
+### 2026-12-07 — No country's flag for a language, no one faith's building for prayer
+
+**Context.** The app's two language lists, Settings ▸ Language and the pill on
+the sign-in and register screens, drew a country's flag beside each language:
+🇬🇧 for English, 🇨🇳 for 简体中文, 🇪🇸, 🇩🇪, 🇫🇷, and a 🌐 for Arabic alone,
+because it "spans many countries". So did the others. The owner asked for the
+flags to go, since many countries speak the same language. The Pray place type
+was drawn as `Icons.church`, although its own hint reads "church, mosque,
+temple, synagogue, shrine". The owner asked for two raised hands instead.
+Material Icons has no hands-in-prayer glyph. Font Awesome, already a
+dependency, has praying hands (🙏) and open palms facing up (`handsHolding`),
+but no dua glyph.
+
+**Decision.**
+- No flag in either language list. Each language is named in its own words,
+  as every locale already did (`localeLabel`). The pill shows the Settings ▸
+  Language row's globe (`Icons.language_rounded`), then the code. This was the
+  owner's choice over the code alone and over code badges in the lists.
+- Pray is raised palms, 🤲: Font Awesome's `handsHolding`, the closest it has
+  to the dua gesture. This was the owner's choice over 🙏 `handsPraying`.
+- `PlaceTypeIcon` (`features/itineraries/presentation/widgets/place_type_icon.dart`)
+  is the one way a place type's glyph is drawn, and `PlaceType` loses its
+  `IconData` getter. Font Awesome's glyph is 1.25 em wide and fills its em box,
+  so it is fitted into the middle 20 of 24 px, where Material draws its own
+  icons.
+
+**Consequences.**
+- The Settings language rows lost their 32 px tile. Each row keeps Material's
+  48 px touch target (`kMinInteractiveDimension`).
+- The language sheet is capped at 9/16 of the screen and never scrolled. It
+  overflowed in a 600 px test window, and by the same arithmetic it cut off its
+  last rows on a 667 pt iPhone SE even at the usual text size. Its list now
+  scrolls (`language_picker_test.dart`).
+- A new place type fails to compile until `PlaceTypeIcon` gives it a glyph.
+  `place_type_icon_test.dart` pins the other ten Material icons and where the
+  palms sit.
+- No new dependency: font_awesome_flutter 11 was already used for the map apps'
+  logos, and release builds keep only the glyphs in use.
+- The help article's place-type block no longer says the icon shows on the
+  map: no map has drawn it since the trip's Map view became Google's route on
+  2026-10-31. The block now names the eleven types as the app does
+  (Transport, not Travel).
+
+**Alternatives rejected.**
+- **🙏 `handsPraying`**: the sign most widely read as "pray"; offered, not
+  chosen.
+- **Code badges (EN, FR…) in the lists**: offered, not chosen. The name alone
+  already says which language it is.
+- **Font Awesome's glyph straight into `Icon`, through `FaIconData.data`**: a
+  glyph wider than its square is laid out from the start edge and spills over
+  one side, off-centre and on the other side in Arabic. font_awesome_flutter
+  11 wraps its icons in `FaIconData` to stop exactly that.
+- **The Material Symbols package**: a new dependency for one glyph, and it has
+  no dua glyph either.
+- **One icon per faith** (`Icons.mosque`, `Icons.synagogue`,
+  `Icons.temple_hindu`…): Pray is one category, so choosing among faiths would
+  need a new field and would still leave shrines and others out.

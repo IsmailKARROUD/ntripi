@@ -33,6 +33,7 @@ import 'package:ntripi/features/itineraries/domain/stop.dart';
 import 'package:ntripi/features/itineraries/domain/track.dart';
 import 'package:ntripi/features/itineraries/domain/transit_segment.dart';
 import 'package:ntripi/features/itineraries/domain/trip_arrangement.dart';
+import 'package:ntripi/features/itineraries/presentation/widgets/place_type_icon.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 
 /// What is being moved: one stop, or a whole track.
@@ -722,7 +723,7 @@ class _StopChip extends StatelessWidget {
           children: [
             if (handle != null) handle!,
             if (type != null) ...[
-              Icon(type.icon, size: 14, color: type.color(nt)),
+              PlaceTypeIcon(type, size: 14, color: type.color(nt)),
               const SizedBox(width: 4),
             ],
             Flexible(

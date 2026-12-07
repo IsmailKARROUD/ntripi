@@ -24,23 +24,19 @@ class LocalePickerButton extends ConsumerWidget {
       color: nt.surface,
       itemBuilder: (_) => kAppLocales
           .map(
+            // No flag: a language is no one country's, and its name is in
+            // its own words.
             (l) => PopupMenuItem<String>(
               value: l.code,
-              child: Row(
-                children: [
-                  Text(l.flag, style: const TextStyle(fontSize: 16)),
-                  const SizedBox(width: 10),
-                  Text(
-                    localeLabel(l10n, l.code),
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: nt.bark,
-                      fontWeight: l.code == currentCode
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                    ),
-                  ),
-                ],
+              child: Text(
+                localeLabel(l10n, l.code),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: nt.bark,
+                  fontWeight: l.code == currentCode
+                      ? FontWeight.w700
+                      : FontWeight.w400,
+                ),
               ),
             ),
           )
@@ -55,7 +51,8 @@ class LocalePickerButton extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(current.flag, style: const TextStyle(fontSize: 14)),
+            // The Settings ▸ Language row's globe, not a country's flag.
+            Icon(Icons.language_rounded, size: 16, color: nt.text2),
             const SizedBox(width: 5),
             Text(
               current.code.toUpperCase(),

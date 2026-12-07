@@ -39,6 +39,7 @@ import 'package:ntripi/features/itineraries/domain/map_point.dart';
 import 'package:ntripi/features/itineraries/domain/search_bias.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/google_map_embed.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/place_search_box.dart';
+import 'package:ntripi/features/itineraries/presentation/widgets/place_type_icon.dart';
 import 'package:ntripi/features/itineraries/providers/places_providers.dart';
 import 'package:ntripi/features/itineraries/data/itinerary_repository.dart';
 import 'package:ntripi/features/itineraries/domain/edit_lock.dart';
@@ -1676,7 +1677,7 @@ class _StopFormScreenState extends ConsumerState<StopFormScreen> {
                               _locationMode == _LocationMode.coordinates) ...[
                             const FieldDivider(),
                             _SFPickerRow(
-                              icon: Icons.map_rounded,
+                              icon: const Icon(Icons.map_rounded),
                               label: l10n.locationLabel.toUpperCase(),
                               value: l10n.mapPickLocationTitle,
                               onTap: _pickOnMap,
@@ -1951,7 +1952,9 @@ class _StopFormScreenState extends ConsumerState<StopFormScreen> {
                           children: [
                             // Place type
                             _SFPickerRow(
-                              icon: _placeType?.icon ?? Icons.category_rounded,
+                              icon: _placeType == null
+                                  ? const Icon(Icons.category_rounded)
+                                  : PlaceTypeIcon(_placeType!),
                               iconColor: _placeType?.color(nt) ?? nt.forest,
                               label: l10n.placeTypeLabel.toUpperCase(),
                               value: _placeType?.label(l10n) ?? '—',
@@ -1960,7 +1963,7 @@ class _StopFormScreenState extends ConsumerState<StopFormScreen> {
                             const FieldDivider(),
                             // Duration
                             _SFPickerRow(
-                              icon: Icons.schedule_rounded,
+                              icon: const Icon(Icons.schedule_rounded),
                               label: l10n.timeToSpendModalTitle.toUpperCase(),
                               value: _durationLabel,
                               onTap: readOnly ? null : _showDurationPicker,
@@ -2307,8 +2310,8 @@ class _StopFormScreenState extends ConsumerState<StopFormScreen> {
                                   borderRadius: BorderRadius.circular(NtripiRadius.icon),
                                 ),
                                 alignment: Alignment.center,
-                                child: Icon(
-                                  t.icon,
+                                child: PlaceTypeIcon(
+                                  t,
                                   size: 18,
                                   color: t.color(nt),
                                 ),
@@ -2493,7 +2496,9 @@ class _SFBorderlessFieldState extends State<_SFBorderlessField> {
 }
 
 class _SFPickerRow extends StatelessWidget {
-  final IconData icon;
+  /// Drawn at 16 px in [iconColor] — an `Icon` or a `PlaceTypeIcon` with no
+  /// size or color of its own.
+  final Widget icon;
   final Color? iconColor;
   final String label;
   final String value;
@@ -2525,7 +2530,10 @@ class _SFPickerRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(NtripiRadius.icon),
               ),
               alignment: Alignment.center,
-              child: Icon(icon, size: 16, color: tint),
+              child: IconTheme.merge(
+                data: IconThemeData(size: 16, color: tint),
+                child: icon,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(

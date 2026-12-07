@@ -484,12 +484,12 @@ Les étapes s’ajoutent dans l’ordre de visite. Pour les mettre dans un autre
                 anchor="place-type",
                 heading="Choisir un type de lieu",
                 kind=KIND_STEP,
-                body="""Le type de lieu dessine la bonne icône sur la carte et dans la liste, pour qu’une journée se lise d’un coup d’œil. Il y en a onze :
+                body="""Le type de lieu dessine la bonne icône dans la liste, pour qu’une journée se lise d’un coup d’œil. Il y en a onze :
 
-- **Manger & boire** · **Dormir** · **Acheter**
-- **Apprendre & voir** · **Site** · **Divertissement**
-- **Jouer & regarder** · **Nature** · **Soin & bains**
-- **Prier** · **Voyager**
+- **Manger & Boire** · **Dormir** · **Acheter**
+- **Apprendre & Voir** · **Site** · **Divertissement**
+- **Jouer & Regarder** · **Nature** · **Soins & Bains**
+- **Prier** · **Transport**
 
 C’est facultatif. Une étape sans type fonctionne quand même ; elle ressemble simplement à toutes les autres étapes sans type.""",
             ),
@@ -537,7 +537,7 @@ Une note ne peut pas contenir de lien — ni adresse web, ni adresse e-mail, ni 
             "musée",
         ),
         related=("plan-a-trip-itinerary", "add-locations-from-google-maps", "travel-notes-and-warnings"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Lancez un voyage et ajoutez votre première étape.",
     ),
     Article(

@@ -32,6 +32,7 @@ import 'package:ntripi/shared/widgets/editorial_widgets.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/long_press_to_edit.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/markdown_notes_editor.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/open_in_maps_sheet.dart';
+import 'package:ntripi/features/itineraries/presentation/widgets/place_type_icon.dart';
 import 'package:ntripi/features/itineraries/providers/edit_lock_provider.dart';
 import 'package:ntripi/features/itineraries/providers/itinerary_providers.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
@@ -890,7 +891,7 @@ class _PlaceTypeChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(placeType.icon, size: 14, color: placeType.color(nt)),
+          PlaceTypeIcon(placeType, size: 14, color: placeType.color(nt)),
           const SizedBox(width: 5),
           Text(
             placeType.label(l10n),

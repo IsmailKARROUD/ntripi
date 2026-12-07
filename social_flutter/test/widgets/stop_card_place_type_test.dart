@@ -1,13 +1,16 @@
 // test/widgets/stop_card_place_type_test.dart — The stop list's number badge
 // takes its tint and corner icon from the place type, and an untyped stop keeps
-// the plain mist circle it always had.
+// the plain mist circle it always had. Pray's corner is raised palms, never a
+// church: the type covers every faith's place of worship.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:ntripi/core/connectivity/connectivity_service.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/features/itineraries/domain/stop.dart';
+import 'package:ntripi/features/itineraries/presentation/widgets/place_type_icon.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/stop_card.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 
@@ -98,9 +101,27 @@ void main() {
     final circle = _numberCircle(tester);
     expect(circle.color, NtripiColors.light.mist);
     expect(circle.border, isNull);
-    for (final type in PlaceType.values) {
-      expect(find.byIcon(type.icon), findsNothing);
-    }
+    expect(find.byType(PlaceTypeIcon), findsNothing);
+  });
+
+  testWidgets(
+      'Given a Pray stop, When rendered, Then its corner shows raised palms, '
+      'not a church', (tester) async {
+    await tester.pumpWidget(_wrap(
+      StopCard(
+        stop: _stop(placeType: PlaceType.pray),
+        currency: 'EUR',
+        trackIndex: 3,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(FontAwesomeIcons.handsHolding.data), findsOneWidget);
+    expect(find.byIcon(Icons.church), findsNothing);
+    // On the place-color fill, like every other corner glyph.
+    final palms =
+        tester.widget<FaIcon>(find.byIcon(FontAwesomeIcons.handsHolding.data));
+    expect(palms.color, NtripiColors.light.surface);
   });
 
   testWidgets(

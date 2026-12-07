@@ -226,6 +226,15 @@ fallback.
   whole language list for the first one the app ships, so a shared link's page
   and the web app's sign-in screen behind it agree. A language picked in the app
   wins, as the cookie does here.
+- **No flag stands for a language, in the app or here** (since 2026-12-07): a
+  language is no one country's — English, Arabic, Spanish and French are each
+  spoken in many. The app's two lists, Settings ▸ Language and the pill on the
+  sign-in and register screens (`LocalePickerButton`), name each language in its
+  own words (`localeLabel`, untranslated in every locale, as `LANG_NAMES` is
+  here); the pill shows the globe of the Settings ▸ Language row, then the code. The
+  Settings list scrolls when the sheet, capped at 9/16 of the screen, is
+  shorter than its rows. Regression test:
+  `social_flutter/test/widgets/language_picker_test.dart`.
 - `translator(lang)` falls back **per key**; a missing key returns the key itself,
   surfacing loudly in dev.
 - **`LanguageCookieMiddleware`** touches HTML responses only, adds

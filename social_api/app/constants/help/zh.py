@@ -482,12 +482,12 @@ ARTICLES: tuple[Article, ...] = (
                 anchor="place-type",
                 heading="选择地点类型",
                 kind=KIND_STEP,
-                body="""地点类型决定地图和列表里画出哪个图标，让一天的安排一眼可读。共有十一种：
+                body="""地点类型决定列表里画出哪个图标，让一天的安排一眼可读。共有十一种：
 
 - **餐饮** · **住宿** · **购物**
 - **学习与参观** · **景点** · **娱乐**
-- **运动与观赛** · **自然** · **理疗与沐浴**
-- **宗教场所** · **交通**
+- **运动与观赛** · **自然** · **疗养与沐浴**
+- **祈祷** · **交通**
 
 这一项可选。没有类型的停靠点照样能用；只是看起来和其他没类型的一样。""",
             ),
@@ -534,7 +534,7 @@ ARTICLES: tuple[Article, ...] = (
             "博物馆",
         ),
         related=("plan-a-trip-itinerary", "add-locations-from-google-maps", "travel-notes-and-warnings"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="开一趟行程，添加你的第一个停靠点。",
     ),
     Article(

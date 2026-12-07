@@ -22,7 +22,6 @@ import 'package:ntripi/core/connectivity/connectivity_service.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/features/itineraries/data/itinerary_repository.dart';
 import 'package:ntripi/features/itineraries/domain/itinerary.dart';
-import 'package:ntripi/features/itineraries/domain/stop.dart';
 import 'package:ntripi/features/itineraries/domain/track.dart';
 import 'package:ntripi/features/itineraries/domain/trip_arrangement.dart';
 import 'package:ntripi/features/itineraries/presentation/itinerary_detail_screen.dart';
@@ -218,7 +217,8 @@ void main() {
     for (final name in ['Harbour', 'Museum', 'Market', 'Beach']) {
       expect(_inArrangement(find.text(name)), findsOneWidget);
     }
-    expect(_inArrangement(find.byIcon(PlaceType.eatDrink.icon)), findsOneWidget,
+    // Eat & drink's glyph, drawn by PlaceTypeIcon.
+    expect(_inArrangement(find.byIcon(Icons.restaurant)), findsOneWidget,
         reason: "Harbour's chip says what kind of place it is");
     expect(find.text(l10n.addParallelStopLabel), findsNothing);
     // The hero's ✓ is still drawn but deaf: the one ✓ that answers is Save.

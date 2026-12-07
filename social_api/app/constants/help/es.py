@@ -482,12 +482,12 @@ Las paradas se añaden en orden de visita. Para ponerlas en otro orden después,
                 anchor="place-type",
                 heading="Elegir un tipo de lugar",
                 kind=KIND_STEP,
-                body="""El tipo de lugar dibuja el icono correcto en el mapa y en la lista, para que un día se lea de un vistazo. Hay once:
+                body="""El tipo de lugar dibuja el icono correcto en la lista, para que un día se lea de un vistazo. Hay once:
 
 - **Comer y beber** · **Dormir** · **Comprar**
-- **Aprender y ver** · **Monumento** · **Ocio**
-- **Jugar y ver** · **Naturaleza** · **Salud y baños**
-- **Rezar** · **Viajar**
+- **Aprender y ver** · **Lugar de interés** · **Entretenimiento**
+- **Jugar y ver** · **Naturaleza** · **Salud y baño**
+- **Rezar** · **Transporte**
 
 Es opcional. Una parada sin tipo funciona igual; simplemente se ve como todas las demás sin tipo.""",
             ),
@@ -535,7 +535,7 @@ Una nota no puede contener enlaces: ni direcciones web, ni de correo, ni nombres
             "museo",
         ),
         related=("plan-a-trip-itinerary", "add-locations-from-google-maps", "travel-notes-and-warnings"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Empieza un viaje y añade tu primera parada.",
     ),
     Article(

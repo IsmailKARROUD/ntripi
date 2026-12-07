@@ -3,16 +3,17 @@ import 'dart:ui' show Locale;
 import 'package:ntripi/l10n/app_localizations.dart';
 
 /// A UI language the app ships translations for.
+///
+/// No flag: a language is no one country's (English, Arabic, Spanish and French
+/// are each spoken in many) — every list names it in its own words instead.
 class AppLocale {
   final String code;
-  final String flag;
 
   /// Native/self name — fallback label when [localeLabel] can't resolve one.
   final String nativeLabel;
 
   const AppLocale({
     required this.code,
-    required this.flag,
     required this.nativeLabel,
   });
 }
@@ -21,13 +22,12 @@ class AppLocale {
 /// Keep in sync with the l10n .arb files (main.dart wires supportedLocales
 /// from AppLocalizations.supportedLocales, so no separate list to update).
 const List<AppLocale> kAppLocales = [
-  AppLocale(code: 'en', flag: '🇬🇧', nativeLabel: 'English'),
-  AppLocale(code: 'fr', flag: '🇫🇷', nativeLabel: 'Français'),
-  // globe, not a country flag — Arabic spans many countries
-  AppLocale(code: 'ar', flag: '🌐', nativeLabel: 'العربية'),
-  AppLocale(code: 'es', flag: '🇪🇸', nativeLabel: 'Español'),
-  AppLocale(code: 'de', flag: '🇩🇪', nativeLabel: 'Deutsch'),
-  AppLocale(code: 'zh', flag: '🇨🇳', nativeLabel: '简体中文'),
+  AppLocale(code: 'en', nativeLabel: 'English'),
+  AppLocale(code: 'fr', nativeLabel: 'Français'),
+  AppLocale(code: 'ar', nativeLabel: 'العربية'),
+  AppLocale(code: 'es', nativeLabel: 'Español'),
+  AppLocale(code: 'de', nativeLabel: 'Deutsch'),
+  AppLocale(code: 'zh', nativeLabel: '简体中文'),
 ];
 
 /// Codes only — for membership checks (e.g. system-locale fallback).

@@ -483,12 +483,12 @@ Stopps werden in Besuchsreihenfolge angelegt. Um sie später anders zu ordnen, t
                 anchor="place-type",
                 heading="Einen Ortstyp wählen",
                 kind=KIND_STEP,
-                body="""Der Ortstyp zeichnet das passende Symbol auf der Karte und in der Liste, sodass sich ein Tag auf einen Blick lesen lässt. Es gibt elf:
+                body="""Der Ortstyp zeichnet das passende Symbol in der Liste, sodass sich ein Tag auf einen Blick lesen lässt. Es gibt elf:
 
 - **Essen & Trinken** · **Schlafen** · **Einkaufen**
 - **Lernen & Sehen** · **Sehenswürdigkeit** · **Unterhaltung**
 - **Spielen & Zuschauen** · **Natur** · **Heilen & Baden**
-- **Beten** · **Reisen**
+- **Beten** · **Transport**
 
 Das ist optional. Ein Stopp ohne Typ funktioniert genauso; er sieht nur aus wie alle anderen ohne Typ.""",
             ),
@@ -536,7 +536,7 @@ Eine Notiz darf keinen Link enthalten — keine Webadresse, keine E-Mail-Adresse
             "museum",
         ),
         related=("plan-a-trip-itinerary", "add-locations-from-google-maps", "travel-notes-and-warnings"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Legen Sie eine Reise an und fügen Sie den ersten Stopp hinzu.",
     ),
     Article(
