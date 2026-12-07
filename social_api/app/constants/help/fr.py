@@ -124,6 +124,7 @@ RELEASES: tuple[Release, ...] = (
             "**Plus rien de ce qu’on écrit n’est coupé.** Une note au niveau du voyage ou un avis trop long pour sa ligne se termine par « … » : touchez-le pour le lire en entier, et touchez n’importe où ailleurs pour le replier — un avis ouvert peut toujours être sélectionné et copié. Les noms, les titres de voyage et les lignes de transport passent à la ligne au lieu de déborder de l’écran, et un long titre agrandit la couverture du voyage. Replier un long texte ramène à son début. Aux plus grandes tailles de texte, les boutons de thème et de langue de l’écran d’inscription passent sous le logo.",
             "**Les dates précises se complètent.** Pour la meilleure période, choisissez le jour où commence une période et sa fin se remplit avec le dernier jour du mois ; choisissez la fin et le début se remplit avec le 1er — tant que vous n’avez pas choisi ce jour vous-même. Une période avec une date précise affiche désormais un jour aux deux bouts, comme « 15 juin – 31 août ».",
             "**Un signal plus court à l’ouverture et à la fermeture d’un voyage.** Le son est plus court, et la vibration n’est plus qu’une seule impulsion au lieu d’une série.",
+            "**Appuyez sur la carte d’un voyage pour l’ouvrir dans Google Maps.** Dans la vue **Carte** d’un voyage, appuyer sur la carte fait désormais comme la flèche au-dessus des étapes : elle demande d’où partir, puis ouvre le trajet dans Google Maps. Une carte d’un seul lieu ouvre ce lieu.",
         ),
     ),
     Release(
@@ -591,7 +592,7 @@ Il demande l’autorisation de localisation la première fois. **Refuser ne bloq
 
 La flèche au-dessus des étapes ouvre tout le voyage dans Google Maps, la seule application de cartes qui accepte plusieurs étapes à la fois, et demande d’où partir. **Depuis ma position** vous donne l’itinéraire depuis l’endroit où vous êtes, par les étapes du voyage — c’est Google Maps qui trouve où vous êtes, Ntripi ne demande donc jamais votre position. **Depuis la première étape** montre seulement le voyage, de sa première étape à la dernière. Là où le voyage propose des alternatives, le trajet passe par celle affichée à l’écran. Google Maps accepte jusqu’à 10 étapes depuis votre position et 11 depuis la première étape ; un voyage plus long s’ouvre avec ses premières étapes et la dernière, et Ntripi vous le signale.
 
-La vue **Carte** d’un voyage montre ce même trajet sur la carte de Google, par les étapes affichées à l’écran. Une étape qu’elle ne peut pas placer — un lien court — est laissée de côté, et la carte indique combien.""",
+La vue **Carte** d’un voyage montre ce même trajet sur la carte de Google, par les étapes affichées à l’écran. Une étape qu’elle ne peut pas placer — un lien court — est laissée de côté, et la carte indique combien. Appuyer sur la carte ouvre le voyage dans Google Maps, comme la flèche ; une carte d’un seul lieu ouvre ce lieu.""",
             ),
             Block(
                 anchor="place-not-found",
@@ -622,7 +623,7 @@ La vue **Carte** d’un voyage montre ce même trajet sur la carte de Google, pa
             "introuvable",
         ),
         related=("add-places-to-an-itinerary", "permissions"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Placez votre première étape sur la carte.",
     ),
     Article(

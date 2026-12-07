@@ -316,4 +316,30 @@ void main() {
       expect(launches, isEmpty);
     });
   });
+
+  // A trip map of one place: what a tap on it opens, read as the route link
+  // reads its points.
+  group('openPoint', () {
+    test('a Google place opens in Google Maps by its ID', () async {
+      final launches = recordUrlLaunches();
+      const tower = PlacePoint('ChIJLU7jZClu5kcR4PcOOO6p3I0', 'eiffel tower');
+
+      await service.openPoint(tower);
+
+      final launch = launches.single;
+      expect(launch.url,
+          service.googlePlaceUri(tower.placeId, tower.fallbackText));
+      expect(launch.inApp, isFalse);
+      expect(launch.appOnly, isFalse);
+    });
+
+    test('coordinates open in Google Maps, searched for there', () async {
+      final launches = recordUrlLaunches();
+
+      await service.openPoint(const CoordPoint(48.85, 2.35));
+
+      expect(launches.single.url,
+          service.placeUri(ExternalMapApp.googleMaps, lat: 48.85, lng: 2.35));
+    });
+  });
 }

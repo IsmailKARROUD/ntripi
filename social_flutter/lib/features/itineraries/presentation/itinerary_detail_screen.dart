@@ -121,6 +121,8 @@ import 'package:ntripi/shared/widgets/visibility_badge.dart';
 class ItineraryDetailScreen extends ConsumerStatefulWidget {
   // Test key: the Map view when no stop can be placed on it.
   static const tripMapEmptyKey = Key('itineraryDetail.tripMapEmpty');
+  // Test key: the Map view's map, which opens the trip in Google Maps.
+  static const tripMapKey = Key('itineraryDetail.tripMap');
 
   final String itineraryId;
   // Set only when navigated here right after creation → auto-show the add-stop hint once.
@@ -1799,9 +1801,15 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
                           SliverToBoxAdapter(
                             child: _TripRouteMap(
                               route: route,
-                              onOpenRoute: routePoints.length >= 2
-                                  ? () => _openRouteInGoogleMaps(routePoints)
-                                  : null,
+                              // What the route arrow opens; one place, which
+                              // has no arrow, opens that place.
+                              onOpen: switch (routePoints.length) {
+                                0 => null,
+                                1 => () => ref
+                                    .read(mapsLauncherServiceProvider)
+                                    .openPoint(routePoints.single),
+                                _ => () => _openRouteInGoogleMaps(routePoints),
+                              },
                             ),
                           ),
 
@@ -3074,13 +3082,14 @@ class _InertWhileArranging extends StatelessWidget {
 
 /// The trip page's Map view: Google's directions through one point per track
 /// (Maps Embed, free), or the place itself when there is only one. Display
-/// only — a tap opens the route sheet, as the route button does. Stops nothing
-/// locates (a short link, a place Google lost) are left out and counted.
+/// only — a tap opens the trip in Google Maps: the route sheet, as the route
+/// button does, or the one place. Stops nothing locates (a short link, a place
+/// Google lost) are left out and counted.
 class _TripRouteMap extends StatelessWidget {
   final TripRoute route;
-  final VoidCallback? onOpenRoute;
+  final VoidCallback? onOpen;
 
-  const _TripRouteMap({required this.route, required this.onOpenRoute});
+  const _TripRouteMap({required this.route, required this.onOpen});
 
   @override
   Widget build(BuildContext context) {
@@ -3115,9 +3124,21 @@ class _TripRouteMap extends StatelessWidget {
                     child: Text(l10n.tripMapEmpty,
                         style: TextStyle(fontSize: 13, color: nt.text2)),
                   )
-                : GestureDetector(
-                    onTap: onOpenRoute,
-                    child: GoogleMapEmbed(url: url, height: 200),
+                // One button for a screen reader, as the trip's cover is: the
+                // map's own page would only read out Google's frame.
+                : Semantics(
+                    key: ItineraryDetailScreen.tripMapKey,
+                    button: true,
+                    label: shown.length == 1
+                        ? l10n.linkPreviewOpensInMaps
+                        : l10n.openRouteInMaps,
+                    onTap: onOpen,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      onTap: onOpen,
+                      excludeFromSemantics: true,
+                      child: GoogleMapEmbed(url: url, height: 200),
+                    ),
                   ),
           ),
           for (final note in notes)

@@ -124,6 +124,7 @@ RELEASES: tuple[Release, ...] = (
             "**Ya no se corta nada de lo que alguien escribe.** Una nota del viaje o una reseña demasiado larga para su línea termina en «…»: tócala para leerla entera y toca en cualquier otro sitio para plegarla; una reseña abierta se puede seguir seleccionando y copiando. Los nombres, los títulos de los viajes y las líneas de transporte pasan a la línea siguiente en vez de salirse de la pantalla, y un título largo agranda la portada del viaje. Al plegar un texto largo, la página vuelve a su principio. Con los tamaños de texto más grandes, los botones de tema e idioma de la pantalla de registro pasan debajo del logotipo.",
             "**Los días exactos completan el otro extremo.** En la mejor época para viajar, elige el día en que empieza un periodo y su final se completa con el último día del mes; elige el final y el inicio se completa con el día 1, hasta que elijas ese día tú. Un periodo con un día exacto muestra ahora un día en ambos extremos, como «15 jun – 31 ago».",
             "**Una señal más corta al abrir y cerrar un viaje.** El sonido es más corto, y la vibración es un solo toque en lugar de una serie.",
+            "**Toca el mapa de un viaje para abrirlo en Google Maps.** En la vista **Mapa** de un viaje, tocar el mapa hace ahora lo mismo que la flecha sobre las paradas: te pregunta desde dónde empezar y abre la ruta en Google Maps. Un mapa de un solo lugar abre ese lugar.",
         ),
     ),
     Release(
@@ -589,7 +590,7 @@ Pide permiso de ubicación la primera vez. **Rechazarlo no bloquea nada**: el ma
 
 La flecha sobre las paradas abre todo el viaje en Google Maps, la única aplicación de mapas que admite varias paradas a la vez, y te pregunta desde dónde empezar. **Desde mi ubicación** te da indicaciones desde donde estás, por las paradas del viaje — Google Maps te localiza por sí mismo, así que Ntripi nunca te pide tu ubicación. **Desde la primera parada** muestra solo el viaje, de su primera parada a la última. Donde el viaje tiene alternativas, la ruta pasa por la que ves en pantalla. Google Maps admite hasta 10 paradas desde tu ubicación y 11 desde la primera parada; un viaje más largo se abre con sus primeras paradas y la última, y Ntripi te lo avisa.
 
-La vista **Mapa** de un viaje muestra esa misma ruta en el mapa de Google, por las paradas que ves en pantalla. Una parada que no puede situar — un enlace corto — se deja fuera, y el mapa dice cuántas.""",
+La vista **Mapa** de un viaje muestra esa misma ruta en el mapa de Google, por las paradas que ves en pantalla. Una parada que no puede situar — un enlace corto — se deja fuera, y el mapa dice cuántas. Tocar el mapa abre el viaje en Google Maps, igual que la flecha; un mapa de un solo lugar abre ese lugar.""",
             ),
             Block(
                 anchor="place-not-found",
@@ -620,7 +621,7 @@ La vista **Mapa** de un viaje muestra esa misma ruta en el mapa de Google, por l
             "no encontrado",
         ),
         related=("add-places-to-an-itinerary", "permissions"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Coloca tu primera parada en el mapa.",
     ),
     Article(

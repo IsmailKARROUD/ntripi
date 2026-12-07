@@ -4132,3 +4132,56 @@ half a second fall below the 60 ms spacing at which taps smear into one.
   the owner chose a single tap. It would also have bypassed Android's own
   vibration setting, like the star rating's buzz.
 - **A few taps on the sound's accents**: offered; not chosen.
+
+### 2026-12-07 — A tap on the trip's map opens it in Google Maps; Google's maps stay still
+
+**Context.** The owner asked whether Google's embedded maps should be tappable
+and zoomable. They are display-only by design (2026-10-31): they sit in
+scrolling screens, and the trip page's Map view was meant to open the route
+sheet on a tap, as the arrow above the stops does. That tap had never worked.
+`GoogleMapEmbed` put the map under `IgnorePointer`, so nothing under the finger
+was hit, and `_TripRouteMap`'s `GestureDetector` (the default `deferToChild`)
+answers only a tap on a hit child. The stop page's card worked only because its
+`InkWell` is opaque.
+
+**Decision.**
+- Google's maps stay still: no zoom and no pan, the owner's choice ("let it as
+  is").
+- `GoogleMapEmbed` absorbs pointers instead of ignoring them (`AbsorbPointer`):
+  the WebView or iframe still gets none, but the box counts as hit, so
+  whatever holds a map hears the tap.
+- A tap on the trip's Map view opens the trip in Google Maps, in read and edit
+  mode: the route sheet, as the arrow does. A map of one place has no route and
+  no arrow, so its tap opens that place (`MapsLauncherService.openPoint`: by its
+  place ID, else its coordinates, as the route link reads its points).
+- For a screen reader the map is one button, named as the arrow
+  (`openRouteInMaps`) or, for one place, `linkPreviewOpensInMaps`. Google's
+  frame is excluded, as the trip cover's picture is (2026-11-07).
+
+**Consequences.**
+- The stop page's card and the stop form's maps behave as before.
+- A test can now build a Google map: `test/support/fake_webview_platform.dart`
+  is a WebView platform for tests, which brings
+  `webview_flutter_platform_interface` in as a dev dependency.
+- Tests: `test/widgets/google_map_embed_test.dart` (a plain `GestureDetector`
+  around a map hears a tap; no pointer reaches the map; a drag over it still
+  scrolls), `test/widgets/trip_route_map_test.dart` (the route sheet, the one
+  place, the screen reader), `test/services/maps_launcher_service_test.dart`
+  (`openPoint`).
+- Help centre: `add-locations-from-google-maps` says what a tap on the map
+  does, in all six languages, and 0.4.0's release notes say so.
+
+**Alternatives rejected.**
+- **A full-screen map on a tap, to zoom and move**: offered first. The Maps
+  Embed API keeps Google's own phone rule even full screen — two fingers move
+  and zoom the map, and one finger only shows "Use two fingers to move the
+  map" — and the API has no setting to change it. The owner chose to keep the
+  map still.
+- **A map zoomable in place**: on the web the mouse wheel stops scrolling the
+  page while the pointer is over the map (its events stay in Google's frame),
+  and a WebView inside a scrolling page needs its own gesture handling on both
+  phones.
+- **The Maps JavaScript API**, which can let one finger move the map: billed
+  per map load, where the Embed API is free.
+- **`HitTestBehavior.opaque` on the trip page's one detector**: it fixes that
+  caller only, and the next detector around a map would be deaf again.

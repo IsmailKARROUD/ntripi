@@ -109,6 +109,15 @@ class MapsLauncherService {
   Future<void> openGooglePlace(String placeId, String query) =>
       _launch(googlePlaceUri(placeId, query));
 
+  /// Opens one point of the trip's map in Google Maps, read as the route link
+  /// reads it: a Google place by its ID, anything else by its coordinates.
+  Future<void> openPoint(MapPoint point) => switch (point) {
+        PlacePoint(:final placeId, :final fallbackText) =>
+          openGooglePlace(placeId, fallbackText),
+        CoordPoint(:final lat, :final lng) =>
+          openPlace(ExternalMapApp.googleMaps, lat: lat, lng: lng),
+      };
+
   /// Searches Google Maps for [query] — a Google place whose ID Google lost.
   Future<void> searchGoogleMaps(String query) => _launch(googleSearchUri(query));
 

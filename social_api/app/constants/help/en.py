@@ -260,6 +260,10 @@ RELEASES: tuple[Release, ...] = (
             "\"Jun 15 – Aug 31\".",
             "**A shorter cue as a trip opens or closes.** The sound is shorter, "
             "and the vibration is one tap instead of a run of them.",
+            "**Tap a trip's map to open it in Google Maps.** In a trip's "
+            "**Map** view, a tap on the map now does what the arrow above the "
+            "stops does: it asks where to start, then opens the route in "
+            "Google Maps. A map of a single place opens that place.",
         ),
     ),
     Release(
@@ -854,7 +858,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="building",
         schema=SCHEMA_HOWTO,
-        updated="2026-11-09",
+        updated="2026-12-07",
         keywords=(
             "google maps", "search", "find a place", "autocomplete", "place id",
             "link", "paste", "short link", "coordinates", "gps", "pin",
@@ -956,7 +960,9 @@ ARTICLES: tuple[Article, ...] = (
                     "says so.\n\n"
                     "The **Map** view of a trip shows the same route on Google's "
                     "map, through the stops on your screen. A stop it cannot place "
-                    "— a short link — is left out, and the map says how many."
+                    "— a short link — is left out, and the map says how many. "
+                    "Tapping the map opens the trip in Google Maps just as the "
+                    "arrow does; a map of a single place opens that place."
                 ),
             ),
             Block(

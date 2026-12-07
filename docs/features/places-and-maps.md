@@ -146,8 +146,17 @@ Google's route through the stops on screen.
   `frame-ancestors` from `EMBED_FRAME_ANCESTORS` (default `'self'`; a bare
   `self` is quoted), `X-Frame-Options: SAMEORIGIN` for old browsers, and nothing
   loadable but Google's frame. Every other path keeps `DENY` / `'none'`.
-- **Maps are display-only** on both platforms; the card or route around them
-  takes the tap.
+- **Maps are display-only** on both platforms — no zoom, no pan, by the
+  owner's choice (decisions.md 2026-12-07) — and the card or route around them
+  takes the tap. `GoogleMapEmbed` **absorbs** pointers (`AbsorbPointer`), never
+  ignores them: the WebView or iframe gets none, yet the box counts as hit, so
+  whatever holds it hears the tap. Under `IgnorePointer` (until 2026-12-07) the
+  trip page's `GestureDetector` was never hit and its map opened nothing; the
+  stop page's card worked only because its `InkWell` is opaque.
+- **A tap opens what the map shows in Google Maps**: the stop page's card its
+  place or link (a coordinate stop, the map-app picker); the trip's Map view its
+  route, through the route sheet, or its one place. The stop form's two maps
+  take no tap.
 
 ### Opening in Google Maps
 
@@ -231,7 +240,13 @@ beside every existing link, `NOT VALID` checks, the table) and `87528b459c5b`
   `providers/places_providers.dart`.
 - Guards: `test/stop_form_link_fetch_guard_test.dart` (the form never reaches
   the link fetcher), `test/google_embed_source_guard_test.dart` (no embed URL or
-  key in `lib/`, the Dockerfile or the scripts).
+  key in `lib/`, the Dockerfile or the scripts),
+  `test/widgets/google_map_embed_test.dart` (a plain `GestureDetector` around a
+  map hears a tap; no pointer reaches the map; a drag over it still scrolls).
+- A test builds a Google map on `test/support/fake_webview_platform.dart`
+  (`useFakeWebViewPlatform()`): no WebView platform registers under test. It
+  keeps the addresses loaded and the pointers that reach the web view, and
+  reports each page loaded so the map's loader gives way.
 
 ## Config
 
@@ -276,4 +291,4 @@ month is paid: watch it with a Google Cloud budget alert.
 - [help-centre.md](help-centre.md) — `/help/add-locations-from-google-maps`
 - [reference/error-codes.md](../reference/error-codes.md) — `place_search_rate_limited`, `place_search_unavailable`
 - [order-by-distance.md](order-by-distance.md) — measures only a stop's own coordinates, never a Google place or a link's text
-- [decisions.md](../decisions.md) — 2026-10-31
+- [decisions.md](../decisions.md) — 2026-10-31; 2026-12-07 (maps stay still, a tap opens Google Maps)

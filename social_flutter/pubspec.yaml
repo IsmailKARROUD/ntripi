@@ -155,6 +155,10 @@ dev_dependencies:
   # hasVibrator() false without ever reaching a channel — mocking the channel
   # could therefore only ever exercise the fallback tap, never the buzz.
   vibration_platform_interface: ^0.1.2
+  # Lets a test build a Google map (test/support/fake_webview_platform.dart):
+  # no WebView platform registers under test, and webview_flutter does not
+  # re-export the classes a fake platform has to extend.
+  webview_flutter_platform_interface: ^2.15.1
 
 flutter:
   generate: true

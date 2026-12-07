@@ -124,6 +124,7 @@ RELEASES: tuple[Release, ...] = (
             "**Nichts, was jemand schreibt, wird mehr abgeschnitten.** Eine Notiz auf Reiseebene oder eine Rezension, die nicht in ihre Zeile passt, endet mit „…“: Tippen Sie darauf, um sie ganz zu lesen, und irgendwo anders hin, um sie wieder einzuklappen — eine geöffnete Rezension lässt sich weiterhin markieren und kopieren. Namen, Reisetitel und die Linien von Teilstrecken brechen um, statt über den Bildschirmrand zu laufen, und ein langer Titel macht das Titelbild einer Reise höher. Wer einen langen Text einklappt, landet wieder an seinem Anfang. Bei den größten Schriftgrößen rücken die Schaltflächen für Design und Sprache auf dem Registrierungsbildschirm unter das Logo.",
             "**Genaue Tage ergänzen das andere Ende.** Bei der besten Reisezeit füllt sich das Ende eines Zeitraums mit dem letzten Tag des Monats, sobald Sie seinen ersten Tag wählen, und der Beginn mit dem 1., sobald Sie das Ende wählen – bis Sie diesen Tag selbst wählen. Ein Zeitraum mit einem genauen Tag zeigt jetzt an beiden Enden einen Tag, etwa „15. Juni – 31. Aug.“, auch wenn nur einer gewählt wurde.",
             "**Ein kürzeres Signal beim Öffnen und Schließen einer Reise.** Der Ton ist kürzer, und die Vibration ist ein einzelner Impuls statt einer ganzen Folge.",
+            "**Tippen Sie auf die Karte einer Reise, um sie in Google Maps zu öffnen.** In der **Karten**-Ansicht einer Reise tut ein Tippen auf die Karte jetzt dasselbe wie der Pfeil über den Stopps: Es fragt, wo es losgehen soll, und öffnet dann die Route in Google Maps. Eine Karte mit nur einem Ort öffnet diesen Ort.",
         ),
     ),
     Release(
@@ -590,7 +591,7 @@ Beim ersten Mal wird die Standortberechtigung angefragt. **Ablehnen blockiert ni
 
 Der Pfeil über den Stopps öffnet die ganze Reise in Google Maps, der einzigen Karten-App, die mehrere Stopps auf einmal annimmt, und fragt, wo es losgehen soll. **Von meinem Standort** gibt Ihnen die Route von dort, wo Sie gerade sind, durch die Stopps der Reise — Google Maps ermittelt Ihren Standort selbst, Ntripi fragt also nie danach. **Ab dem ersten Stopp** zeigt nur die Reise, vom ersten bis zum letzten Stopp. Wo die Reise Alternativen hat, führt die Route über die, die Sie auf dem Bildschirm sehen. Google Maps nimmt bis zu 10 Stopps ab Ihrem Standort und 11 ab dem ersten Stopp; eine längere Reise öffnet sich mit ihren ersten Stopps und dem letzten, und Ntripi weist darauf hin.
 
-Die **Karten**-Ansicht einer Reise zeigt dieselbe Route auf der Karte von Google, durch die Stopps auf Ihrem Bildschirm. Einen Stopp, den sie nicht platzieren kann — einen kurzen Link —, lässt sie aus, und die Karte sagt, wie viele.""",
+Die **Karten**-Ansicht einer Reise zeigt dieselbe Route auf der Karte von Google, durch die Stopps auf Ihrem Bildschirm. Einen Stopp, den sie nicht platzieren kann — einen kurzen Link —, lässt sie aus, und die Karte sagt, wie viele. Ein Tippen auf die Karte öffnet die Reise in Google Maps, genau wie der Pfeil; eine Karte mit nur einem Ort öffnet diesen Ort.""",
             ),
             Block(
                 anchor="place-not-found",
@@ -621,7 +622,7 @@ Die **Karten**-Ansicht einer Reise zeigt dieselbe Route auf der Karte von Google
             "nicht gefunden",
         ),
         related=("add-places-to-an-itinerary", "permissions"),
-        updated="2026-11-09",
+        updated="2026-12-07",
         cta="Setzen Sie Ihren ersten Stopp auf die Karte.",
     ),
     Article(

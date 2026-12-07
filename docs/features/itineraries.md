@@ -349,7 +349,16 @@ registered from the same router under the `/users` prefix.
   `_TripRouteMap`) — the Maps Embed API's directions through the `tripRoute`
   points (≤ 22: origin, 20 waypoints, destination), Google choosing the travel
   mode; one point shows that place, none an empty state; a note counts the
-  stops it could not place. Display only: a tap opens the route sheet. The
+  stops it could not place. Display only — the map takes no gesture, no zoom
+  and no pan, by the owner's choice (2026-12-07) — but a tap on it opens the
+  trip in Google Maps, in read and edit mode: the route sheet, as the arrow
+  does, or, for a map of one place (which has no arrow), that place
+  (`MapsLauncherService.openPoint`: by its place ID, else its coordinates). A
+  screen reader hears one button, named as the arrow or "Opens in Google Maps".
+  Until 2026-12-07 the tap never reached its handler: `GoogleMapEmbed` ignored
+  pointers, so the `GestureDetector` around it was never hit (decisions.md).
+  Regression tests: `test/widgets/trip_route_map_test.dart`,
+  `test/widgets/google_map_embed_test.dart`. The
   List/Map toggle is hidden while the server has no embed key. The OSM
   `flutter_map` that drew every stop with coordinates, alternatives included,
   is gone from this screen. See [places-and-maps.md](places-and-maps.md).

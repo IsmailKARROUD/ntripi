@@ -6,7 +6,8 @@
 // the old WebView built from an HTML string sent none. The web app frames the
 // same page (MapEmbedWebView). The map takes no gestures on either platform:
 // it sits in scrolling screens, and the caller's tap opens Google Maps or the
-// route sheet instead.
+// route sheet instead. It absorbs pointers rather than ignoring them: an
+// ignored box is never hit, so a GestureDetector around it never heard a tap.
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -45,7 +46,9 @@ class GoogleMapEmbed extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: height,
-      child: IgnorePointer(
+      // Hit, yet deaf: the box counts as hit for whoever holds it, and the
+      // WebView or iframe underneath gets no pointer at all.
+      child: AbsorbPointer(
         child: kIsWeb
             ? MapEmbedWebView(embedUrl: url.toString())
             : _MapEmbedView(url: url),
