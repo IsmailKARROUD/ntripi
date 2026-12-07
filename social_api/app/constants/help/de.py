@@ -116,7 +116,7 @@ RELEASES: tuple[Release, ...] = (
             "**Der Google-Maps-Link eines Stopps führt nur zu Google Maps.** Eine Google-Adresse, die Leser auf eine andere Website weiterleiten würde, wird abgelehnt, und bereits gespeicherte werden entfernt. Aus Google Maps kopierte Links funktionieren wie bisher.",
             "**Keine Links in dem, was man schreibt.** Titel, Beschreibungen, Notizen, Bewertungen, Namen und Bios nehmen keine Webadressen, E-Mail-Adressen oder Seitennamen mehr an — eine rote Zeile nennt, was zu entfernen ist —, und ein in einen Text geschriebenes Bild wird nie angezeigt. Der Google-Maps-Link eines Stopps, in seinem eigenen Feld, ist der einzige verbliebene Link. Die öffentliche Seite einer Reise zeigt jetzt Fettdruck, Listen und Überschriften ihrer Beschreibung.",
             "**Längere Beschreibungen und Platz für das Warum.** Die Beschreibung einer Reise fasst jetzt bis zu 10.000 Zeichen und **Warum diese Zeit?** unter der besten Reisezeit bis zu 4.000 – mit Fett, Listen und Überschriften wie die Beschreibung. Auf der Seite einer Reise werden sie auf drei und zwei Zeilen eingeklappt, mit **mehr anzeigen** für den Rest, und eine kurze Notiz erscheint gleich formatiert. Nahe am Limit eines Textes erscheint darunter ein Zähler, und darüber hinaus wartet Speichern – nichts, was Sie tippen oder einfügen, wird je abgeschnitten.",
-            "**Sagen, wie lange eine Reise dauert.** Unter der besten Reisezeit legt **Empfohlene Aufenthaltsdauer** fest, wie viel Zeit eine Reise mindestens braucht – auf den Rädern für Tage, Stunden und Minuten. Sie wird zur Dauer der Reise auf ihrer Seite, auf Karten und beim Teilen, angezeigt als „3T+“; die aus den Stopps errechnete Summe erscheint nur, wenn keine festgelegt ist.",
+            "**Sagen, wie lange eine Reise dauert.** Unter der besten Reisezeit legt **Empfohlene Aufenthaltsdauer** fest, wie viel Zeit eine Reise mindestens braucht – auf den Rädern für Tage und Stunden. Sie wird zur Dauer der Reise auf ihrer Seite, auf Karten und beim Teilen, angezeigt als „3T+“; die aus den Stopps errechnete Summe erscheint nur, wenn keine festgelegt ist.",
             "**Der Name einer ausgeblendeten Reise bleibt vom Sperrbildschirm fern.** Eine Benachrichtigung über eine ausgeblendete oder entfernte Reise zeigt ihren Titel nicht mehr, für niemanden — **Einstellungen ▸ Kontostatus** sagt, um welche Reise es geht.",
             "**Mit Google registrieren, geprüft wie alles andere.** Der aus Ihrer E-Mail-Adresse gebildete Benutzername, Ihr Google-Name und Ihr Profilfoto durchlaufen dieselben Prüfungen wie das, was Sie schreiben oder hochladen — ein Name mit Punkt wie `anna.paris` wird zu `anna_paris` —, und die Registrierung gelingt immer.",
             "**Auch die Wörter in einem Google-Maps-Link werden geprüft.** Wonach ein Link sucht, erscheint auf der Karte des Stopps; deshalb gelten dafür dieselben Regeln wie für Name und Notizen des Stopps.",
@@ -125,6 +125,7 @@ RELEASES: tuple[Release, ...] = (
             "**Genaue Tage ergänzen das andere Ende.** Bei der besten Reisezeit füllt sich das Ende eines Zeitraums mit dem letzten Tag des Monats, sobald Sie seinen ersten Tag wählen, und der Beginn mit dem 1., sobald Sie das Ende wählen – bis Sie diesen Tag selbst wählen. Ein Zeitraum mit einem genauen Tag zeigt jetzt an beiden Enden einen Tag, etwa „15. Juni – 31. Aug.“, auch wenn nur einer gewählt wurde.",
             "**Ein kürzeres Signal beim Öffnen und Schließen einer Reise.** Der Ton ist kürzer, und die Vibration ist ein einzelner Impuls statt einer ganzen Folge.",
             "**Tippen Sie auf die Karte einer Reise, um sie in Google Maps zu öffnen.** In der **Karten**-Ansicht einer Reise tut ein Tippen auf die Karte jetzt dasselbe wie der Pfeil über den Stopps: Es fragt, wo es losgehen soll, und öffnet dann die Route in Google Maps. Eine Karte mit nur einem Ort öffnet diesen Ort.",
+            "**Räder, die man spürt.** Auf Android geben die Räder für die Aufenthaltsdauer eines Stopps, die Dauer eines Transports und die empfohlene Aufenthaltsdauer einer Reise jetzt bei jedem Schritt einen leichten Impuls, wie auf dem iPhone – außer die **Vibration** ist ausgeschaltet.",
         ),
     ),
     Release(
@@ -234,7 +235,7 @@ Neue Reisen sind **nur für Sie** sichtbar, bis Sie das ändern — Ausprobieren
 - **Währung** — jede Kostenangabe verwendet sie, damit die Summe stimmt. Wählen Sie die, die Sie tatsächlich ausgeben.
 - **Titelbild** — optional, und später nachtragbar. Es ist das, was andere im Feed und in einem geteilten Link sehen.
 - **Beste Reisezeit** — die Monate, in denen diese Reise funktioniert, und unter **Warum diese Zeit?** Ihre Gründe: Wetter, Feste, Andrang. Bis zu 4.000 Zeichen, mit Fett, Listen und Überschriften wie in der Beschreibung. Tippen Sie einen Zeitraum unter **Zeiträume** an, um **Genaue Tage** festzulegen: Wählen Sie den Tag, an dem er beginnt, füllt sich das Ende mit dem letzten Tag seines Monats; wählen Sie das Ende, füllt sich der Beginn mit dem 1. – bis Sie diesen Tag selbst wählen.
-- **Empfohlene Aufenthaltsdauer** — die Zeit, die die Reise mindestens braucht, auf den Rädern für Tage, Stunden und Minuten. Überall, wo die Dauer der Reise steht, erscheint sie als „3T+“; stellen Sie jedes Rad auf null, um sie zu entfernen.
+- **Empfohlene Aufenthaltsdauer** — die Zeit, die die Reise mindestens braucht, auf den Rädern für Tage und Stunden. Überall, wo die Dauer der Reise steht, erscheint sie als „3T+“; stellen Sie jedes Rad auf null, um sie zu entfernen.
 - **Beschreibung** — entsteht auf der Seite der Reise, sobald sie angelegt ist: Tippen Sie im Bearbeitungsmodus auf **Beschreibung**. Bis zu 10.000 Zeichen; Lesende sehen die ersten drei Zeilen und tippen für den Rest auf **mehr anzeigen**.""",
             ),
             Block(
@@ -1473,7 +1474,7 @@ Der dunkle Modus ist ein echtes Schwarz, kein Grau — gut zu wissen, wenn Sie P
             Block(
                 anchor="sounds-and-haptics",
                 heading="Toneffekte und Vibration",
-                body="""Zwei unabhängige Schalter. **Toneffekte** sind die kleinen Signale — eine eintreffende Benachrichtigung, eine abgegebene Bewertung. **Vibration** sind die spürbaren Impulse, darunter ein kurzes Brummen pro Stern beim Bewerten.
+                body="""Zwei unabhängige Schalter. **Toneffekte** sind die kleinen Signale — eine eintreffende Benachrichtigung, eine abgegebene Bewertung. **Vibration** sind die spürbaren Impulse: ein kurzes Brummen pro Stern beim Bewerten und ein leichter Impuls bei jedem Schritt eines Zeitrads.
 
 Jeder bestätigt sich selbst mit der gerade gewählten Einstellung, damit Sie hören oder spüren, was Sie einschalten.""",
             ),
@@ -1511,7 +1512,7 @@ Passwort ändern oder Konto löschen finden Sie im Bearbeitungsbildschirm Ihres 
         related=(
             "app-map", "notifications", "permissions", "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-07",
         cta="Machen Sie die App zu Ihrer.",
     ),
     Article(

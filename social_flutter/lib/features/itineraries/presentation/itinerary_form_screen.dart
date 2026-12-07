@@ -475,12 +475,12 @@ class _ItineraryFormScreenState extends ConsumerState<ItineraryFormScreen> {
 
   Future<void> _showRecommendedTimePicker() async {
     final initial = durationPartsOf(_recommendedDurationMin);
+    // No minutes wheel: a whole trip's minimum is days and hours.
     final picked = await showDurationPickerSheet(
       context: context,
       title: AppLocalizations.of(context)!.recommendedTimeLabel,
       days: initial.days,
       hours: initial.hours,
-      minutes: initial.minutes,
     );
     if (picked == null || !mounted) return;
     // Every wheel at zero clears it: null stays the one "not set".

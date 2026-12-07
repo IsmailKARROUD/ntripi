@@ -607,6 +607,10 @@ void main() {
           matching: find.byType(InkWell))
       .first;
 
+  /// [matching] inside the open duration sheet only, never the screen under it.
+  Finder inSheet(Finder matching) =>
+      find.descendant(of: find.byType(BottomSheet), matching: matching);
+
   group('recommended time to spend, in the form', () {
     testWidgets('shows the trip\'s minimum, and Save sends it back',
         (tester) async {
@@ -639,6 +643,20 @@ void main() {
       await tester.pumpAndSettle();
       // An editor's form: the minimum is content, not an owner's setting.
       expect(repo.lastUpdate!['recommended_duration_min'], 2 * 24 * 60);
+    });
+
+    testWidgets('the wheels are days and hours — no minutes wheel',
+        (tester) async {
+      await _pump(tester, const ItineraryFormScreen(itineraryId: 'itin-1'),
+          viewerId: 'user-1', canEdit: true, duration: threeDays);
+
+      await tester.tap(formRow());
+      await tester.pumpAndSettle();
+
+      expect(inSheet(find.text('3 d')), findsOneWidget);
+      expect(inSheet(find.text('0 h')), findsOneWidget);
+      // A minutes wheel's every row ends in " min" ("00 min").
+      expect(inSheet(find.textContaining(' min')), findsNothing);
     });
 
     testWidgets('unset reads "Not set", and Save sends null', (tester) async {
@@ -707,6 +725,33 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.lastUpdate, isNull);
+    });
+
+    testWidgets(
+        'a minimum saved with minutes shows as saved, opens on its whole days '
+        'and hours, and Done saves what the wheels show', (tester) async {
+      // Builds from 2026-11-09 to 2026-12-07 had a minutes wheel here.
+      const withMinutes = 2 * 24 * 60 + 3 * 60 + 30;
+      final repo = await _pump(
+          tester, const ItineraryDetailScreen(itineraryId: 'itin-1'),
+          viewerId: 'user-1', canEdit: true, duration: withMinutes);
+      await tester.tap(find.byType(EditPencilButton));
+      await tester.pumpAndSettle();
+      expect(
+          find.descendant(
+              of: editRow(),
+              matching: find.text('At least 2 days, 3 hours, 30 minutes')),
+          findsOneWidget);
+      final getsBefore = repo.gets;
+
+      await tester.tap(editRow());
+      await tester.pumpAndSettle();
+      expect(inSheet(find.textContaining(' min')), findsNothing);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+
+      expect(repo.lastUpdate, {'recommended_duration_min': 2 * 24 * 60 + 3 * 60});
+      expect(repo.gets, getsBefore);
     });
 
     testWidgets('every wheel at zero clears it', (tester) async {

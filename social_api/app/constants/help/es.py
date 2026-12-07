@@ -116,7 +116,7 @@ RELEASES: tuple[Release, ...] = (
             "**El enlace de Google Maps de una parada solo lleva a Google Maps.** Se rechaza una dirección de Google que llevaría a los lectores a otro sitio, y las que ya estaban guardadas se eliminan. Los enlaces copiados de Google Maps funcionan como antes.",
             "**Sin enlaces en lo que se escribe.** Títulos, descripciones, notas, reseñas, nombres y biografías ya no admiten direcciones web, de correo ni nombres de sitio —una línea roja indica qué quitar— y una imagen escrita en un texto nunca se muestra. El enlace de Google Maps de una parada, en su propio campo, es el único enlace que queda. La página pública de un viaje muestra ahora las negritas, listas y títulos de su descripción.",
             "**Descripciones más largas, y espacio para explicar por qué.** La descripción de un viaje admite ahora hasta 10 000 caracteres, y **¿Por qué esta época?**, bajo la mejor época para viajar, hasta 4000, con negrita, listas y títulos como la descripción. En la página de un viaje se pliegan a tres y dos líneas, con **ver más** para el resto, y una nota corta se ve con su formato desde el principio. Cerca del límite de un texto aparece un contador debajo, y pasado el límite Guardar espera: nunca se corta nada de lo que escribes o pegas.",
-            "**Di cuánto lleva un viaje.** Bajo la mejor época para viajar, **Tiempo recomendado de estancia** fija el tiempo mínimo que pide un viaje, en las ruedas de días, horas y minutos. Pasa a ser la duración del viaje en su página, en las tarjetas y al compartirlo, como «3d+»; el total calculado a partir de las paradas solo se muestra si no hay ninguno.",
+            "**Di cuánto lleva un viaje.** Bajo la mejor época para viajar, **Tiempo recomendado de estancia** fija el tiempo mínimo que pide un viaje, en las ruedas de días y horas. Pasa a ser la duración del viaje en su página, en las tarjetas y al compartirlo, como «3d+»; el total calculado a partir de las paradas solo se muestra si no hay ninguno.",
             "**El nombre de un viaje oculto no aparece en tu pantalla bloqueada.** Una notificación sobre un viaje ocultado o retirado ya no muestra su título, a nadie; **Ajustes ▸ Estado de la cuenta** dice de qué viaje se trata.",
             "**Registrarse con Google, revisado como lo demás.** El nombre de usuario que sale de tu correo, tu nombre de Google y tu foto de perfil pasan las mismas revisiones que lo que escribes o subes —un nombre con punto, como `anna.paris`, pasa a ser `anna_paris`— y el registro siempre se completa.",
             "**Las palabras de un enlace de Google Maps también se revisan.** Lo que busca un enlace aparece en el mapa de la parada, así que sigue las mismas normas que el nombre y las notas de la parada.",
@@ -125,6 +125,7 @@ RELEASES: tuple[Release, ...] = (
             "**Los días exactos completan el otro extremo.** En la mejor época para viajar, elige el día en que empieza un periodo y su final se completa con el último día del mes; elige el final y el inicio se completa con el día 1, hasta que elijas ese día tú. Un periodo con un día exacto muestra ahora un día en ambos extremos, como «15 jun – 31 ago».",
             "**Una señal más corta al abrir y cerrar un viaje.** El sonido es más corto, y la vibración es un solo toque en lugar de una serie.",
             "**Toca el mapa de un viaje para abrirlo en Google Maps.** En la vista **Mapa** de un viaje, tocar el mapa hace ahora lo mismo que la flecha sobre las paradas: te pregunta desde dónde empezar y abre la ruta en Google Maps. Un mapa de un solo lugar abre ese lugar.",
+            "**Ruedas que se notan al girar.** En Android, las ruedas del tiempo de estancia de una parada, la duración de un transporte y el tiempo recomendado de un viaje dan ahora un toque suave en cada paso, como en un iPhone, salvo que la **vibración** esté desactivada.",
         ),
     ),
     Release(
@@ -234,7 +235,7 @@ Los viajes nuevos son visibles **solo para ti** hasta que lo cambies, así que e
 - **Moneda** — cada coste que anotes la usa, para que el total tenga sentido. Elige la que vayas a gastar de verdad.
 - **Imagen de portada** — opcional, y puedes añadirla más tarde. Es lo que la gente ve en el feed y en un enlace compartido.
 - **Mejor época para viajar** — los meses en que este viaje funciona y, en **¿Por qué esta época?**, tus razones: el clima, las fiestas, la afluencia. Hasta 4000 caracteres, con negrita, listas y títulos, como la descripción. Toca un periodo en **Periodos** para sus **Días exactos**: elige el día en que empieza y el final se completa con el último día de su mes, o elige el final y el inicio se completa con el día 1, hasta que elijas ese día tú.
-- **Tiempo recomendado de estancia** — el tiempo mínimo que pide el viaje, en las ruedas de días, horas y minutos. Es la duración del viaje allí donde se muestra, como «3d+»; pon todas las ruedas a cero para quitarlo.
+- **Tiempo recomendado de estancia** — el tiempo mínimo que pide el viaje, en las ruedas de días y horas. Es la duración del viaje allí donde se muestra, como «3d+»; pon todas las ruedas a cero para quitarlo.
 - **Descripción** — se escribe en la página del viaje una vez creado: en modo edición, toca **Descripción**. Hasta 10 000 caracteres; los lectores ven las tres primeras líneas y tocan **ver más** para el resto.""",
             ),
             Block(
@@ -1475,7 +1476,7 @@ El modo oscuro es un negro de verdad, no un gris: conviene saberlo si lees plane
             Block(
                 anchor="sounds-and-haptics",
                 heading="Efectos de sonido y vibración",
-                body="""Dos interruptores independientes. Los **efectos de sonido** son las pequeñas señales: una notificación que llega, una valoración que se registra. La **vibración** son los toques que notas, incluido un zumbido corto por estrella al poner una valoración.
+                body="""Dos interruptores independientes. Los **efectos de sonido** son las pequeñas señales: una notificación que llega, una valoración que se registra. La **vibración** son los toques que notas: un zumbido corto por estrella al poner una valoración, y un toque suave en cada paso de una rueda de tiempo.
 
 Cada uno se confirma a sí mismo con el ajuste que acabas de elegir, para que oigas o notes lo que estás activando.""",
             ),
@@ -1514,7 +1515,7 @@ Cambiar tu contraseña o eliminar tu cuenta está en la pantalla de edición de 
         related=(
             "app-map", "notifications", "permissions", "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-07",
         cta="Haz que la aplicación sea tuya.",
     ),
     Article(

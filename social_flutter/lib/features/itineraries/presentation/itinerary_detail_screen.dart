@@ -344,12 +344,12 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
     if (!_editMode) await _enterEditMode();
     if (!mounted || !_editMode) return;
     final initial = durationPartsOf(current);
+    // No minutes wheel: a whole trip's minimum is days and hours.
     final picked = await showDurationPickerSheet(
       context: context,
       title: AppLocalizations.of(context)!.recommendedTimeLabel,
       days: initial.days,
       hours: initial.hours,
-      minutes: initial.minutes,
     );
     if (picked == null || !mounted) return;
     final minutes = minutesOrNull(picked);

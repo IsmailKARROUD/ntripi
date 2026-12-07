@@ -4185,3 +4185,59 @@ answers only a tap on a hit child. The stop page's card worked only because its
   per map load, where the Embed API is free.
 - **`HitTestBehavior.opaque` on the trip page's one detector**: it fixes that
   caller only, and the next detector around a map would be deaf again.
+
+### 2026-12-07 — A trip's recommended time is picked in days and hours; the duration wheels tick on Android too
+
+**Context.** The owner asked for two things. First, the recommended time to
+spend (2026-11-09) "just days and hours": it opened the shared duration sheet
+with three wheels, and a minimum for a whole trip in minutes ("at least 2 days,
+3 hours, 25 minutes") is false precision. Second, the vibration an iPhone's
+timer gives as its wheels turn. The wheels already ticked, but only on an
+iPhone: the wheel was rewritten from CupertinoPicker (for legible rows) and
+kept its rule of ticking on iOS alone, so nothing was felt on Android.
+
+**Decision.**
+- **The recommended time has no minutes wheel**, in the form and on the trip
+  page: `showDurationPickerSheet` with `minutes` left out draws days and hours
+  and answers `minutes: 0`. A stop's Time to spend and a transport's Duration
+  keep their minutes — a 45-minute viewpoint or a 1 h 20 train are real
+  answers.
+- **A minimum saved with minutes is left as it is.** It shows as saved, and its
+  sheet opens on its whole days and hours (`durationPartsOf` already splits
+  them), so Done saves what the wheels show; Cancel keeps it.
+- **The server is unchanged.** It still takes 1 … 527,039 minutes; only the
+  comment on `_MAX_RECOMMENDED_DURATION_MIN` changed.
+- **Every row a duration wheel passes ticks, on every platform**
+  (`Haptic.selection` through `HapticsService`, so the app's Haptics switch
+  governs it). On Android `selectionClick` plays `CLOCK_TICK`, the light tick
+  of Android's own clock picker, meant to repeat value after value; on the
+  web, the browser's 10 ms vibrate where there is one.
+
+**Consequences.**
+- Builds from before 2026-12-07 still show a minutes wheel for the recommended
+  time, and tick on an iPhone only.
+- Tests: `test/widgets/duration_picker_sheet_test.dart` (the two-wheel sheet;
+  one tick per row passed, tapped or dragged, on Android and iOS at 60 Hz —
+  at pumpAndSettle's 100 ms a row is skipped, and its tick with it),
+  `test/widgets/itinerary_edit_form_access_test.dart` (no minutes wheel in the
+  form; a value saved with minutes opens on its whole hours on the trip page).
+- Help centre: `plan-a-trip-itinerary` says days and hours, `app-settings`
+  says Haptics covers the wheels' tick, and 0.4.0's release notes say both, in
+  all six languages.
+
+**Alternatives rejected.**
+- **A whole-hours rule on the server**: it would refuse saves from installed
+  builds that still have the minutes wheel, and a trip's computed length has
+  minutes anyway, so no display would gain from it.
+- **Rounding an old value to the nearest hour when the sheet opens**: the wheel
+  then shows a value nobody saved; opening on the whole hours already shown is
+  simpler, and Done saves what is on the wheels.
+- **Keeping CupertinoPicker's iOS-only rule**: Flutter judged Android's
+  vibration motors unfit for a tick per row, but `CLOCK_TICK` is Android's own
+  tick for a value changing under the finger, and the phone's own haptics
+  setting still decides whether it is felt.
+- **A firmer click on Android** (`lightImpact`, Android's `VIRTUAL_KEY`):
+  Android's own picker tick comes first; the device check decides whether it
+  is strong enough.
+- **The iPhone picker's tick sound** (`SystemSoundType.tick`, which
+  CupertinoPicker plays on iOS): not asked for.

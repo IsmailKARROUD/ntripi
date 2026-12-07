@@ -226,7 +226,7 @@ RELEASES: tuple[Release, ...] = (
             "ever cut.",
             "**Say how long a trip takes.** Under the best time to visit, "
             "**Recommended time to spend** sets the least time a trip needs, "
-            "on the days, hours and minutes wheels. It becomes the trip's "
+            "on the days and hours wheels. It becomes the trip's "
             "length on its page, on cards and when you share it, shown as "
             "\"3d+\" — the total worked out from the stops shows only when "
             "none is set.",
@@ -264,6 +264,10 @@ RELEASES: tuple[Release, ...] = (
             "**Map** view, a tap on the map now does what the arrow above the "
             "stops does: it asks where to start, then opens the route in "
             "Google Maps. A map of a single place opens that place.",
+            "**Time wheels you can feel.** On Android, the wheels for a stop's "
+            "time to spend, a transport's duration and a trip's recommended "
+            "time now give a light tick at each step, as on an iPhone — unless "
+            "**Haptics** is off.",
         ),
     ),
     Release(
@@ -450,7 +454,7 @@ ARTICLES: tuple[Article, ...] = (
                     "end and the start fills in as the 1st — until you choose "
                     "that day yourself.\n"
                     "- **Recommended time to spend** — the least time the trip "
-                    "needs, on the days, hours and minutes wheels. It is the "
+                    "needs, on the days and hours wheels. It is the "
                     "trip's length wherever one shows, as \"3d+\"; set every "
                     "wheel to zero to remove it.\n"
                     "- **Description** — written on the trip's page once it "
@@ -2113,7 +2117,7 @@ ARTICLES: tuple[Article, ...] = (
             "changes."
         ),
         category="account",
-        updated="2026-10-07",
+        updated="2026-12-07",
         keywords=(
             "settings", "language", "translate", "dark mode", "light mode",
             "theme", "sound", "sounds", "haptics", "vibration", "preferences",
@@ -2160,8 +2164,8 @@ ARTICLES: tuple[Article, ...] = (
                 body=(
                     "Two independent switches. **Sound effects** are the small cues "
                     "— a notification arriving, a rating landing. **Haptics** are "
-                    "the taps you feel, including one short buzz per star as you "
-                    "set a rating.\n\n"
+                    "the taps you feel: one short buzz per star as you set a "
+                    "rating, and a light tick at each step a time wheel turns.\n\n"
                     "Each acknowledges itself with the setting you just chose, so "
                     "you can hear or feel what you are turning on."
                 ),

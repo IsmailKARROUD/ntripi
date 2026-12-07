@@ -7,19 +7,46 @@
 // tests pin the two properties that fixed it (the rows carry the app's own ink,
 // selected and not) and the contract the call sites depend on: Cancel applies
 // nothing.
+//
+// Two later rules (2026-12-07): a trip's recommended time leaves `minutes` out
+// and gets days and hours only; and every row a wheel passes ticks once, on
+// Android as on an iPhone, where CupertinoPicker ticks on iOS alone.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ntripi/core/services/haptics_service.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/widgets/duration_picker_sheet.dart';
 
+/// Records every cue instead of firing it.
+class _RecordingHaptics implements HapticsService {
+  final fired = <Haptic>[];
+
+  @override
+  void fire(Haptic haptic, {int scale = 1}) => fired.add(haptic);
+}
+
+/// A wheel turning at 60 Hz. pumpAndSettle's default 100 ms step moves the
+/// wheel past more than one row per frame, and a skipped row never ticks.
+const _frame = Duration(milliseconds: 16);
+
+/// The tick is felt on both phones; until 2026-12-07 it was the iPhone's alone.
+final _phones = TargetPlatformVariant(
+  const {TargetPlatform.android, TargetPlatform.iOS},
+);
+
 /// Pumps a themed host and returns a context under its Navigator.
-Future<BuildContext> _pumpHost(WidgetTester tester) async {
+Future<BuildContext> _pumpHost(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+}) async {
   late BuildContext ctx;
   await tester.pumpWidget(
     ProviderScope(
+      overrides: overrides,
       child: MaterialApp(
         theme: buildNtripiTheme(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -92,8 +119,102 @@ void main() {
       minutes: 3,
     );
     await tester.pumpAndSettle();
+    expect(find.text('03 min'), findsOneWidget); // a stop's minutes wheel
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(await done, (days: 1, hours: 2, minutes: 3));
+  });
+
+  testWidgets(
+    'left without minutes, the sheet is days and hours, and Done answers '
+    'minutes 0',
+    (tester) async {
+      final ctx = await _pumpHost(tester);
+      final done = showDurationPickerSheet(
+        context: ctx,
+        title: 'Recommended time to spend',
+        days: 1,
+        hours: 2,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 d'), findsOneWidget);
+      expect(find.text('2 h'), findsOneWidget);
+      // Every row of a minutes wheel ends in " min" ("03 min" above).
+      expect(find.textContaining(' min'), findsNothing);
+
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(await done, (days: 1, hours: 2, minutes: 0));
+    },
+  );
+
+  group('the tick', () {
+    testWidgets(
+      'opening ticks nothing; a tapped row ticks once for every row the wheel '
+      'passes, either way',
+      (tester) async {
+        final haptics = _RecordingHaptics();
+        final ctx = await _pumpHost(
+          tester,
+          overrides: [hapticsServiceProvider.overrideWith((_) => haptics)],
+        );
+        showDurationPickerSheet(
+          context: ctx,
+          title: 'Time to spend',
+          days: 0,
+          hours: 2,
+          minutes: 0,
+        );
+        await tester.pumpAndSettle();
+        expect(haptics.fired, isEmpty);
+
+        await tester.tap(find.text('5 h')); // 3 h, 4 h, 5 h
+        await tester.pumpAndSettle(_frame);
+        expect(haptics.fired, List.filled(3, Haptic.selection));
+
+        haptics.fired.clear();
+        await tester.tap(find.text('3 h')); // 4 h, 3 h
+        await tester.pumpAndSettle(_frame);
+        expect(haptics.fired, List.filled(2, Haptic.selection));
+      },
+      variant: _phones,
+    );
+
+    testWidgets(
+      'a drag ticks once for every row it turns the wheel by',
+      (tester) async {
+        final haptics = _RecordingHaptics();
+        final ctx = await _pumpHost(
+          tester,
+          overrides: [hapticsServiceProvider.overrideWith((_) => haptics)],
+        );
+        final done = showDurationPickerSheet(
+          context: ctx,
+          title: 'Recommended time to spend',
+          days: 0,
+          hours: 2,
+        );
+        await tester.pumpAndSettle();
+
+        // Upward, in finger-sized steps, as a real drag arrives.
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.text('2 h')),
+        );
+        for (var i = 0; i < 14; i++) {
+          await gesture.moveBy(const Offset(0, -10));
+          await tester.pump(_frame);
+        }
+        await gesture.up();
+        await tester.pumpAndSettle(_frame);
+
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+        final picked = (await done)!;
+        expect(picked.hours, greaterThan(2));
+        expect(haptics.fired, List.filled(picked.hours - 2, Haptic.selection));
+      },
+      variant: _phones,
+    );
   });
 }

@@ -55,8 +55,9 @@ _MAX_PERIOD_NOTE = 4000
 # 12 alternating months (Jan, Mar, May, …) is the densest arrangement of
 # disjoint non-adjacent windows, so 6 is the true ceiling, not a guess.
 _MAX_PERIOD_WINDOWS = 6
-# The recommended time to spend is set on the app's days/hours/minutes wheel,
-# whose largest value is 365 d 23 h 59 min.
+# The top of the days/hours/minutes wheel (365 d 23 h 59 min). The app picks
+# the recommended time in whole hours since 2026-12-07; builds before it still
+# show minutes, so the bound stays theirs.
 _MAX_RECOMMENDED_DURATION_MIN = 365 * 24 * 60 + 23 * 60 + 59  # 527,039
 
 # Days per month with February at 29: a window carries no year, so a boundary

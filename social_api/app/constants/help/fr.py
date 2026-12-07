@@ -116,7 +116,7 @@ RELEASES: tuple[Release, ...] = (
             "**Le lien Google Maps d’une étape ne mène qu’à Google Maps.** Une adresse Google qui renverrait les lecteurs vers un autre site est refusée, et celles déjà enregistrées sont supprimées. Les liens copiés depuis Google Maps fonctionnent comme avant.",
             "**Pas de liens dans ce que l’on écrit.** Titres, descriptions, notes, avis, noms et bios n’acceptent plus d’adresses web, d’adresses e-mail ni de noms de site — une ligne rouge indique quoi retirer — et une image écrite dans un texte n’est jamais affichée. Le lien Google Maps d’une étape, dans son propre champ, est le seul lien qui reste. La page publique d’un voyage affiche désormais le gras, les listes et les titres de sa description.",
             "**Des descriptions plus longues, et la place de dire pourquoi.** La description d’un voyage accepte désormais jusqu’à 10 000 caractères, et **Pourquoi cette période ?**, sous la meilleure période, jusqu’à 4 000, avec gras, listes et titres comme la description. Sur la page d’un voyage, elles se replient sur trois et deux lignes, avec **voir plus** pour la suite, et une note courte s’affiche mise en forme d’emblée. Près de la limite d’un texte, un compteur apparaît dessous, et au-delà Enregistrer attend — rien de ce que vous tapez ou collez n’est jamais coupé.",
-            "**Dire combien de temps prend un voyage.** Sous la meilleure période, **Temps recommandé à passer** fixe le temps minimum que demande un voyage, sur les roues jours, heures et minutes. Il devient la durée du voyage sur sa page, sur les cartes et quand vous le partagez, affiché « 3j+ » — le total calculé à partir des étapes ne s’affiche que si aucun temps n’est fixé.",
+            "**Dire combien de temps prend un voyage.** Sous la meilleure période, **Temps recommandé à passer** fixe le temps minimum que demande un voyage, sur les roues jours et heures. Il devient la durée du voyage sur sa page, sur les cartes et quand vous le partagez, affiché « 3j+ » — le total calculé à partir des étapes ne s’affiche que si aucun temps n’est fixé.",
             "**Le nom d’un voyage masqué reste hors de votre écran verrouillé.** Une notification sur un voyage masqué ou supprimé n’affiche plus son titre, pour personne — **Paramètres ▸ État du compte** indique de quel voyage il s’agit.",
             "**S’inscrire avec Google, vérifié comme le reste.** Le nom d’utilisateur tiré de votre adresse e-mail, votre nom Google et votre photo de profil passent les mêmes vérifications que ce que vous écrivez ou téléversez — un nom avec un point, comme `anna.paris`, devient `anna_paris` — et l’inscription aboutit toujours.",
             "**Les mots d’un lien Google Maps sont vérifiés aussi.** Ce qu’un lien recherche s’affiche sur la carte de l’étape : il suit donc les mêmes règles que le nom et les notes de l’étape.",
@@ -125,6 +125,7 @@ RELEASES: tuple[Release, ...] = (
             "**Les dates précises se complètent.** Pour la meilleure période, choisissez le jour où commence une période et sa fin se remplit avec le dernier jour du mois ; choisissez la fin et le début se remplit avec le 1er — tant que vous n’avez pas choisi ce jour vous-même. Une période avec une date précise affiche désormais un jour aux deux bouts, comme « 15 juin – 31 août ».",
             "**Un signal plus court à l’ouverture et à la fermeture d’un voyage.** Le son est plus court, et la vibration n’est plus qu’une seule impulsion au lieu d’une série.",
             "**Appuyez sur la carte d’un voyage pour l’ouvrir dans Google Maps.** Dans la vue **Carte** d’un voyage, appuyer sur la carte fait désormais comme la flèche au-dessus des étapes : elle demande d’où partir, puis ouvre le trajet dans Google Maps. Une carte d’un seul lieu ouvre ce lieu.",
+            "**Des roues que l’on sent tourner.** Sur Android, les roues du temps à passer d’une étape, de la durée d’un transport et du temps recommandé d’un voyage donnent désormais une légère impulsion à chaque cran, comme sur iPhone — sauf si les **retours haptiques** sont désactivés.",
         ),
     ),
     Release(
@@ -235,7 +236,7 @@ Les nouveaux voyages ne sont visibles que par **vous seul** tant que vous ne cha
 - **Devise** — chaque coût que vous notez l’utilise, pour que le total ait un sens. Choisissez celle que vous allez réellement dépenser.
 - **Image de couverture** — facultative, et vous pouvez l’ajouter plus tard. C’est ce que les gens voient dans le fil et dans un lien partagé.
 - **Meilleure période** — les mois où ce voyage fonctionne et, sous **Pourquoi cette période ?**, vos raisons : météo, fêtes, affluence. Jusqu’à 4 000 caractères, avec gras, listes et titres, comme la description. Touchez une période sous **Périodes** pour ses **Dates précises** : choisissez le jour où elle commence et la fin se remplit avec le dernier jour de son mois, ou choisissez la fin et le début se remplit avec le 1er — tant que vous n’avez pas choisi ce jour vous-même.
-- **Temps recommandé à passer** — le temps minimum que demande le voyage, sur les roues jours, heures et minutes. C’est la durée du voyage partout où elle s’affiche, sous la forme « 3j+ » ; remettez chaque roue à zéro pour le retirer.
+- **Temps recommandé à passer** — le temps minimum que demande le voyage, sur les roues jours et heures. C’est la durée du voyage partout où elle s’affiche, sous la forme « 3j+ » ; remettez chaque roue à zéro pour le retirer.
 - **Description** — elle s’écrit sur la page du voyage une fois créé : en mode modification, appuyez sur **Description**. Jusqu’à 10 000 caractères ; les lecteurs en voient les trois premières lignes et touchent **voir plus** pour la suite.""",
             ),
             Block(
@@ -1478,7 +1479,7 @@ Le mode sombre est un vrai noir, pas un gris — bon à savoir si vous lisez vos
             Block(
                 anchor="sounds-and-haptics",
                 heading="Effets sonores et retours haptiques",
-                body="""Deux interrupteurs indépendants. Les **effets sonores** sont les petits repères — une notification qui arrive, une évaluation qui se pose. Les **retours haptiques** sont les impulsions que vous sentez, dont une courte vibration par étoile quand vous donnez une note.
+                body="""Deux interrupteurs indépendants. Les **effets sonores** sont les petits repères — une notification qui arrive, une évaluation qui se pose. Les **retours haptiques** sont les impulsions que vous sentez : une courte vibration par étoile quand vous donnez une note, et une légère impulsion à chaque cran d’une roue de durée.
 
 Chacun s’annonce lui-même avec le réglage que vous venez de choisir, pour que vous entendiez ou sentiez ce que vous activez.""",
             ),
@@ -1517,7 +1518,7 @@ Changer votre mot de passe ou supprimer votre compte se trouve sur l’écran de
         related=(
             "app-map", "notifications", "permissions", "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-07",
         cta="Faites de l’application la vôtre.",
     ),
     Article(

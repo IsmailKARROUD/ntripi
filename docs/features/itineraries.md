@@ -141,7 +141,7 @@ column list. Field limits enforced in `schemas/itinerary.py`:
 | `currency` | a code from `constants/currencies.py` (unchanged stored values pass) |
 | `recommended_period_note` | ≤ 4,000 (`_MAX_PERIOD_NOTE`; 200 until 2026-11-09) |
 | recommended period windows | ≤ 6 (`_MAX_PERIOD_WINDOWS`) |
-| `recommended_duration_min` | 1 … 527,039 or null (`_MAX_RECOMMENDED_DURATION_MIN`: the wheel's 365 d 23 h 59 min); null clears it |
+| `recommended_duration_min` | 1 … 527,039 or null (`_MAX_RECOMMENDED_DURATION_MIN`: 365 d 23 h 59 min, the top of the minutes wheel builds before 2026-12-07 still show; the app now picks whole hours); null clears it |
 
 Characters are Unicode code points, as Pydantic counts them. A long text is
 moderated in pieces ([text-moderation.md](text-moderation.md)). The app holds
@@ -202,8 +202,10 @@ rating_avg, rating_count, stops_count, recommended_duration_min}`.
 `title_translation`, `recommended_duration_min`.
 
 **The recommended time to spend** (`recommended_duration_min`, since
-2026-11-09) is the author's minimum: one value in minutes, set on the
-days/hours/minutes wheel. Every trip answer carries it, last, because it is the
+2026-11-09) is the author's minimum: one value in minutes, set in days and
+hours (with a minutes wheel too until 2026-12-07; the server takes any minute
+count in range, so a save from such a build still passes). Every trip answer
+carries it, last, because it is the
 trip's length wherever one shows; null means not set, and the app shows
 `total_duration_min` — the sum of every stop, parallel alternatives included,
 and the transport — as before. Regression test: `test_recommended_duration.py`
@@ -443,6 +445,20 @@ registered from the same router under the `/users` prefix.
   as the app's Haptics switch. Regression test:
   `test/services/haptics_service_test.dart`, whose guard fails when any cue
   outlasts its sound.
+- **The duration wheels tick** (on Android too since 2026-12-07) — every row a
+  wheel passes fires `Haptic.selection`, one tick per row, as an iPhone's
+  timer does: a stop's Time to spend, a leg's Duration and the trip's
+  recommended time, all one widget (`_DurationWheel` in
+  `shared/widgets/duration_picker_sheet.dart`). CupertinoPicker ticks on iOS
+  only, and the wheel had copied that rule; on Android `selectionClick` plays
+  `CLOCK_TICK`, the light tick of Android's own clock picker, meant to repeat
+  value after value. On the web it is the browser's 10 ms vibrate where
+  there is one (Android Chrome). `ListWheelScrollView` reports a new row once
+  per scroll update, so a fling fast enough to pass two rows in one frame
+  ticks once for both.
+  The app's Haptics switch and the phone's own haptics setting both stop it.
+  Regression test: `test/widgets/duration_picker_sheet_test.dart` (`the tick`,
+  on Android and iOS, at 60 Hz).
 - **A trip's length is `TripLength.of`** (since 2026-11-09,
   `domain/trip_length.dart`) — the author's recommended minimum when set,
   marked as one (`tripLengthAtLeastShort`: "3d+", "3j+", "3ي فأكثر", "3天以上"),
@@ -453,9 +469,13 @@ registered from the same router under the `/users` prefix.
 - **Setting it** — a row under Best time, in the form's Basics card
   (`formLabelRecommendedTime`) and on the trip page in edit mode
   (`_RecommendedTimeEditRow`, labelled `recommendedTimeLabel` with
-  `recommendedTimeHelp`), both opening the shared duration wheels
-  (`showDurationPickerSheet`; `durationPartsOf` / `minutesOrNull`). Every wheel
-  at zero clears it. Each row reads "At least 3 days"
+  `recommendedTimeHelp`), both opening the shared duration sheet without its
+  minutes wheel (since 2026-12-07): days and hours, since a minimum for a whole
+  trip in minutes is false precision (`showDurationPickerSheet` with `minutes`
+  left out, which answers `minutes: 0`; `durationPartsOf` / `minutesOrNull`).
+  Every wheel at zero clears it. A minimum saved with minutes shows as saved,
+  and its sheet opens on its whole days and hours, so Done saves what the
+  wheels show. Each row reads "At least 3 days"
   (`recommendedTimeAtLeast` + `formatDurationLong`, each unit in its own
   plural form); unset, the form says "Not set" and the trip page offers
   `addRecommendedTime`. The trip page claims the edit lock first, like Best
@@ -495,6 +515,15 @@ registered from the same router under the `/users` prefix.
 - **A failed delete after a removal is not retried.** The row is committed
   without the cover and the object stays reachable at its key; the failure is
   logged at ERROR and nothing comes back for it.
+- **A recommended time saved with minutes keeps them until it is picked
+  again.** Builds from 2026-11-09 to 2026-12-07 could set one, and the API
+  still takes one. It shows as saved ("At least 2 days, 3 hours, 30 minutes",
+  "2d 3h 30min+"); its sheet opens on the whole days and hours, so Done saves
+  2 d 3 h — and one under an hour opens on zero, so Done clears it. Cancel
+  keeps it.
+- **Builds from before 2026-12-07 and the duration wheels.** They show a
+  minutes wheel for the recommended time, and their wheels tick on an iPhone
+  only.
 - **Builds from before 2026-12-07 and exact days.** They label a window with
   one exact day by month at its other end ("Jun 15 – Aug"), and their Exact
   days sheet shows that end as Whole month. Nothing is stored differently, so

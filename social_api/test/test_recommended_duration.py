@@ -1,9 +1,11 @@
 """
 test_recommended_duration.py — the author's recommended time to spend on a trip.
 
-`recommended_duration_min` is one minimum, set on the app's days/hours/minutes
-wheel and stored in minutes (1 … 527,039, the wheel's 365 d 23 h 59 min); null
-means not set, and the app then shows the length it computes from the stops.
+`recommended_duration_min` is one minimum, set on the app's days and hours
+wheels and stored in minutes (1 … 527,039: 365 d 23 h 59 min, the top of the
+minutes wheel builds before 2026-12-07 still show, so their saves still pass);
+null means not set, and the app then shows the length it computes from the
+stops.
 It is the trip's length wherever one shows, so every trip answer carries it —
 the summary (/me, /saved, a profile's trips), the feed item (/feed,
 shared-with-me) and the detail — always as the LAST key: JSON key order is part

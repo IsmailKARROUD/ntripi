@@ -62,10 +62,10 @@ class HapticStep {
 /// The 60 ms spacing is the perceptual floor — closer together and two taps
 /// smear into one buzz.
 enum Haptic {
-  /// A bare acknowledgement: the long-press affordance, and every switch flip.
-  /// The analysis does not derive it — the long press has no sound at all, and
-  /// a toggle wants the smallest tap there is however loud its own 136 ms blip
-  /// happens to be.
+  /// A bare acknowledgement: the long-press affordance, every switch flip, and
+  /// each row a duration wheel passes. The analysis does not derive it — the
+  /// long press and the wheel have no sound at all, and a toggle wants the
+  /// smallest tap there is however loud its own 136 ms blip happens to be.
   selection([HapticStep(HapticWeight.selection, 0)]),
 
   /// A rating glyph taking a score — 20 ms *per star*, so the buzz runs 20 ms

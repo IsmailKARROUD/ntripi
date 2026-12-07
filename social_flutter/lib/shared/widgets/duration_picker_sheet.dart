@@ -1,8 +1,9 @@
 // shared/widgets/duration_picker_sheet.dart — the days/hours/minutes wheel.
 //
-// One sheet for the two places that ask for a duration: the stop form's "Time
-// to spend" and the transport leg's "Duration", which until now carried two
-// copies of the same block.
+// One sheet for every place that asks for a duration: the stop form's "Time
+// to spend", the transport leg's "Duration" and a trip's "Recommended time to
+// spend". The trip's is a minimum for a whole trip, so it leaves the minutes
+// wheel out and is picked in days and hours.
 //
 // Deliberately NOT a CupertinoPicker. That widget hard-codes
 // overAndUnderCenterOpacity = 0.447 (cupertino/picker.dart) and does not expose
@@ -14,7 +15,6 @@
 // ancestor supplies a brightness — wrong in an app whose theme is chosen
 // independently of the system (themeModeProvider).
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ntripi/core/services/haptics_service.dart';
@@ -65,12 +65,15 @@ const Curve _tapToScrollCurve = Curves.easeInOut;
 /// Callers apply the result only when it is non-null, so a dismissed sheet
 /// cannot half-apply — unlike the two `temp*`-locals-plus-outer-`setState`
 /// blocks this replaces.
+///
+/// Leave [minutes] out for a duration picked in days and hours: the sheet then
+/// has no minutes wheel and answers `minutes: 0`.
 Future<DurationParts?> showDurationPickerSheet({
   required BuildContext context,
   required String title,
   required int days,
   required int hours,
-  required int minutes,
+  int? minutes,
 }) {
   // No backgroundColor: bottomSheetTheme already paints nt.surface, the one ground.
   return showModalBottomSheet<DurationParts>(
@@ -97,7 +100,9 @@ class _DurationPickerSheet extends StatefulWidget {
   final String title;
   final int days;
   final int hours;
-  final int minutes;
+
+  /// Null: no minutes wheel.
+  final int? minutes;
 
   @override
   State<_DurationPickerSheet> createState() => _DurationPickerSheetState();
@@ -106,7 +111,7 @@ class _DurationPickerSheet extends StatefulWidget {
 class _DurationPickerSheetState extends State<_DurationPickerSheet> {
   late int _days = widget.days;
   late int _hours = widget.hours;
-  late int _minutes = widget.minutes;
+  late int _minutes = widget.minutes ?? 0;
 
   @override
   Widget build(BuildContext context) {
@@ -206,17 +211,18 @@ class _DurationPickerSheetState extends State<_DurationPickerSheet> {
                         onChanged: (i) => _hours = i,
                       ),
                     ),
-                    Expanded(
-                      child: _DurationWheel(
-                        count: 60,
-                        initialItem: _minutes,
-                        labelBuilder:
-                            (i) =>
-                                '${i.toString().padLeft(2, '0')} '
-                                '${l10n.minutesLabel}',
-                        onChanged: (i) => _minutes = i,
+                    if (widget.minutes != null)
+                      Expanded(
+                        child: _DurationWheel(
+                          count: 60,
+                          initialItem: _minutes,
+                          labelBuilder:
+                              (i) =>
+                                  '${i.toString().padLeft(2, '0')} '
+                                  '${l10n.minutesLabel}',
+                          onChanged: (i) => _minutes = i,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ],
@@ -260,13 +266,10 @@ class _DurationWheelState extends ConsumerState<_DurationWheel> {
   void _handleChanged(int index) {
     setState(() => _selected = index); // repaints the bold/ink centre row
     widget.onChanged(index);
-    // The gate CupertinoPicker itself applies (iOS only — picker.dart:271),
-    // but routed through HapticsService, which is where the user's haptics
-    // switch is read; a raw HapticFeedback call would be the one cue in the
-    // app that ignores it.
-    if (defaultTargetPlatform == TargetPlatform.iOS) {
-      ref.read(hapticsServiceProvider).fire(Haptic.selection);
-    }
+    // One tick per row on every platform, not iOS only as CupertinoPicker does:
+    // on Android selectionClick is CLOCK_TICK, Android's own clock-picker tick.
+    // Through HapticsService, which reads the app's Haptics switch.
+    ref.read(hapticsServiceProvider).fire(Haptic.selection);
   }
 
   @override
