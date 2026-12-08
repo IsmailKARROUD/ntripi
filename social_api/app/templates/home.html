@@ -19,7 +19,7 @@
   <meta name="twitter:description" content="{{ page_description or 'Plan, share, and discover travel itineraries.' }}">
   <meta name="twitter:image" content="https://ntripi.app/static/ntripi-og-default.png">
 
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231F5E3A'/><polyline points='8,24 8,10 16,20 24,10' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='24' cy='10' r='3' fill='%23C89030'/><circle cx='24' cy='10' r='1.5' fill='white'/></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='{{ brand_forest | urlencode }}'/><polyline points='8,24 8,10 16,20 24,10' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='24' cy='10' r='3' fill='%23C89030'/><circle cx='24' cy='10' r='1.5' fill='white'/></svg>">
 
   {# Standalone template — nothing to inherit these from. canonical_url and
      alternates are injected by the context processor in templating.py. #}
@@ -55,7 +55,7 @@
       --shadow-md:   0 4px 16px rgba(0,40,20,.10), 0 12px 40px rgba(0,40,20,.08);
 
       /* Exact Flutter light-theme tokens (app_theme.dart) — app-replica mockups only */
-      --nt-forest:         #1F5E3A;
+      --nt-forest:         {{ brand_forest }};
       --nt-canopy:         #2D7D52;
       --nt-mist:           #D0EBDA;
       --nt-amber:          #C89030;
@@ -151,7 +151,7 @@
     .pm-chip { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 50px; background: rgba(26,42,30,.04); font-size: 8px; font-weight: 500; color: var(--nt-bark); }
     .pm-desc { padding: 0 10px 6px; font-size: 8px; line-height: 1.45; color: var(--nt-bark); }
     /* Advice annotation chip — app editorial pair adviceBg/adviceFg */
-    .pm-annot { display: flex; align-items: center; gap: 3px; align-self: flex-start; max-width: calc(100% - 20px); margin: 0 10px 7px; padding: 3px 7px; border-radius: 9px; background: #E0EBE4; color: #1F5E3A; font-size: 8px; font-weight: 500; }
+    .pm-annot { display: flex; align-items: center; gap: 3px; align-self: flex-start; max-width: calc(100% - 20px); margin: 0 10px 7px; padding: 3px 7px; border-radius: 9px; background: #E0EBE4; color: var(--nt-forest); font-size: 8px; font-weight: 500; }
     .pm-annot svg { flex-shrink: 0; }
     .pm-annot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pm-stops { margin: 0 9px; background: #fff; border: 1px solid var(--nt-border); border-radius: 12px; overflow: hidden; }

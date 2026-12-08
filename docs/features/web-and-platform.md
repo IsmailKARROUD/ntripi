@@ -491,6 +491,19 @@ ProviderScope
   any case: Android 16 ignores the lock on large screens for apps targeting SDK
   36, and iPad ignores it while the app can multitask (`UIRequiresFullScreen`
   is not set).
+- **The launch screen is the splash's green and nothing else** (since
+  2026-12-08). Before Flutter's first frame the phone shows plain
+  `NtripiBrand.forest`, the background `SplashScreen` then draws its logo and
+  words on, so a cold start does not flash. iOS: `LaunchScreen.storyboard` is a
+  single sRGB view in that green, with no image. Flutter's 1×1 placeholder
+  `LaunchImage` is gone, so `flutter build ipa` no longer warns "Launch image is
+  set to the default placeholder icon". Until then an iPhone opened on the
+  template's white screen. Android: `launch_background` paints
+  `@color/ntripi_forest`. An installed web app's splash takes the manifest's
+  `background_color`. There is no logo: it could not sit exactly where the
+  splash draws its own on every screen size and language, so it would jump at
+  the first frame. Held by `test/brand_green_copies_test.dart`; the brand
+  green's rule is in [constraints.md](../constraints.md).
 - **Build-time config is `--dart-define`**: `API_BASE_URL`, `SHARE_BASE_URL`.
   The Maps Embed key left the build on 2026-10-31: it is the backend's
   `GOOGLE_MAPS_EMBED_API_KEY`, used inside `/embed/*`.
@@ -506,6 +519,10 @@ ProviderScope
   with no network change reported, still fails the request sent down it:
   dart:io never retries, and the pool is retired only when the app is hidden or
   the network changes.
+- **Android 12 and later draws its own splash first**, the launcher icon on a
+  background it derives from the launch theme. Whether that background comes
+  out as the brand green has not been checked on a device; if it does not,
+  `android:windowSplashScreenBackground` in a `values-v31` launch theme sets it.
 - **`POST /waitlist/join` has no rate limit** while every other public POST does.
 - **`waitlist.platform` is written and read nowhere** — no admin lane, no export.
 - `WaitlistJoinBody` is the only inline router schema.

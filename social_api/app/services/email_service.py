@@ -18,6 +18,7 @@ import logging
 from html import escape
 
 from app.config import get_settings
+from app.constants.brand import FOREST
 from app.i18n import RTL_LANGS, translator
 
 logger = logging.getLogger(__name__)
@@ -45,10 +46,10 @@ def branded_email_html(
     link = escape(link, quote=True)
     return f"""\
 <div{direction} style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1b2a22">
-  <h2 style="color:#1F5E3A;margin:0 0 12px">Ntripi</h2>
+  <h2 style="color:{FOREST};margin:0 0 12px">Ntripi</h2>
   <h3 style="margin:0 0 8px">{heading}</h3>
   <p style="color:#52615a;font-size:14px;margin:0 0 20px">{body}</p>
-  <a href="{link}" style="display:inline-block;background:#1F5E3A;color:#fff;
+  <a href="{link}" style="display:inline-block;background:{FOREST};color:#fff;
      text-decoration:none;font-weight:700;padding:12px 22px;border-radius:14px">{button_label}</a>
   <p style="color:#8a9690;font-size:12px;margin:24px 0 0">
     {fallback}<br>{link}

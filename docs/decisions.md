@@ -4310,3 +4310,69 @@ named only the password.
   cause.
 - **Showing Google's own description**: English only, and written for
   developers. It goes to the device log instead.
+
+### 2026-12-08 — One brand green, and the launch screens show it
+
+**Context.** `flutter build ipa` warned "Launch image is set to the default
+placeholder icon". The iOS launch screen was still Flutter's template, a white
+view around a 1×1 transparent `LaunchImage`, so an iPhone opened on white and
+then on the splash's green. Checking the other launch screens showed that the
+green itself had split. On 2026-07-20, `57843db4` ("refactor(theme): dedupe
+repeated color literals into a private primitive palette") changed the app's
+brand green from #1F5E3A to #1F6E3A. It was the only value that commit changed,
+so almost certainly a typo. From then on the app used #1F6E3A, and so did the
+share pages, the help diagrams and Android's Copy link icon, all written later.
+The homepage, the other web pages, the favicons, the emails, Android's launch
+screen and the web manifest kept #1F5E3A. Each was a copy typed by hand, and
+nothing compared it with the app's value.
+
+**Decision.**
+- #1F6E3A, the app's green, everywhere: the owner's choice.
+- The launch screens are that green and nothing else. The iOS storyboard is one
+  sRGB view in it, and the placeholder `LaunchImage` is deleted. Android's
+  `ntripi_forest` takes the app's value, and so do the web manifest's
+  `background_color` and `theme_color`.
+- One source on each side, held by a test.
+  - The app: `NtripiBrand.forest`. Android's launch screen and Copy link icon
+    paint `@color/ntripi_forest`; the icon had its own literal until now.
+    `test/brand_green_copies_test.dart` holds the storyboard, `ntripi_forest`,
+    the manifest and the favicon to the Dart value.
+  - The server: `app/constants/brand.py` `FOREST`. Every template reads it as
+    the Jinja global `brand_forest` (CSS variables, favicons, inline SVG), and
+    `branded_email_html` imports it.
+  - `test/test_brand_green.py` reads `app_theme.dart` and fails when `FOREST`
+    differs from the app's value. It also fails when any template, module or
+    static file types the green or the former #1F5E3A, and when a template names
+    a `brand_*` global that does not exist, since Jinja would render it empty.
+    It renders the homepage, a web page, a share page, the help diagrams and the
+    email.
+
+**Consequences.**
+- The emails, the homepage, the other web pages and the favicons turn the app's
+  slightly lighter green. White text on it has a contrast of 6.27:1 instead of
+  7.72:1, still above AA's 4.5:1.
+- Changing `NtripiBrand.forest` now fails both tests until `FOREST` and the
+  native and web copies follow, so a commit that moves the brand green has to
+  show every copy moving with it.
+- A backend deploy carries the website and the emails. The launch screens ship
+  with the next app builds. iOS keeps a picture of an app's launch screen, so a
+  phone that already had the app may keep showing the white one until the app
+  is reinstalled.
+- The homepage's phone mockup and the share layout still copy the app's other
+  light-theme colours by hand. All of them matched on 2026-12-08, but nothing
+  tests them ([backlog.md](backlog.md)).
+- Not yet checked on a device: the background of Android 12's own splash
+  ([web-and-platform.md](features/web-and-platform.md#known-gaps--todos)).
+
+**Alternatives rejected.**
+- **#1F5E3A, undoing the typo**: the original April green, darker, with better
+  contrast. The owner kept the green the app has shown for five months.
+- **A logo on the launch screen**: it could not sit exactly where the splash
+  draws its own on every screen size and language, so it would jump at the
+  first frame.
+- **`flutter_native_splash`**: a generator and a dev dependency, to set one
+  colour on three platforms.
+- **A CSS-variable partial, as `_radius_tokens.html` is for corners**:
+  data-URI favicons, SVG attributes and email styles cannot read a CSS
+  variable, so the green would still be typed in those places. A Jinja global
+  reaches all of them.

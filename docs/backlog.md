@@ -25,6 +25,19 @@ rank columns and both partial feed indexes are never exercised. Migration
 `__table_args__` or add a PostgreSQL-backed test lane. →
 [reference/data-model.md](reference/data-model.md#migration-only-objects)
 
+### idea — the web pages' other copies of the app's colours are untested
+
+The brand green has one source on the server and a test
+(`test_brand_green.py`). The app's other light-theme colours are still typed by
+hand in two places. The homepage's `--nt-*` variables are the phone mockup's
+"exact Flutter light-theme tokens". The share layout's `:root` block says "keep
+these in step". The help diagrams also type literals of mist, sand, border and
+bark. All of them matched `app_theme.dart` on 2026-12-08, so nothing has
+drifted, but nothing would fail if one did. A test could compare each named
+variable with the `NtripiColors.light` field of the same name, as
+`test_radius_scale.py` does for corners. →
+[decisions.md](decisions.md#2026-12-08--one-brand-green-and-the-launch-screens-show-it)
+
 ---
 
 ## Half-built features

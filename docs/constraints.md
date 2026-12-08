@@ -607,6 +607,17 @@ block appears a second time anywhere, extract it instead of copying.**
   `nt.ratingRed` and not `colorScheme.error`. Note **`Theme.of(context).dividerColor`
   is NOT `nt.border`** — the theme sets `dividerTheme.color` but never
   `dividerColor`, so that getter falls through to M3's `outlineVariant` grey.
+- **The brand green is `NtripiBrand.forest` (#1F6E3A), and no copy of it goes
+  unchecked.** The copies that cannot read Dart are held to it by tests. The
+  launch screens and the web app's manifest and favicon: the iOS storyboard,
+  and Android's `ntripi_forest`, which its launch screen and the Copy link icon
+  paint by reference (`test/brand_green_copies_test.dart`). The server: one
+  constant, `app/constants/brand.py` `FOREST`, which templates read as
+  `{{ brand_forest }}` and the email builder imports; no template, module or
+  static file types the green (`social_api/test/test_brand_green.py`). On
+  2026-07-20 a refactor moved the app's green by one digit, and the homepage,
+  the emails, the favicons and Android's launch screen kept the old one for
+  five months.
 - **A sheet that fails must say so inline.** `ScaffoldMessenger` snackbars render
   behind the modal barrier and are never seen. A sheet with buttons hands its
   `SheetErrorRow` message to its `SheetActionBar`, so it shows above them

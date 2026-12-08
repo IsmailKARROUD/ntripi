@@ -388,13 +388,14 @@ class TestAdmin:
 
 class TestEmailBuilder:
     # The builder's output before it moved out of auth_service and became
-    # translatable — every English email still reads exactly this.
+    # translatable — every English email still reads exactly this. Its green
+    # became the app's on 2026-12-08 (constants/brand.py).
     ENGLISH = """\
 <div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1b2a22">
-  <h2 style="color:#1F5E3A;margin:0 0 12px">Ntripi</h2>
+  <h2 style="color:#1F6E3A;margin:0 0 12px">Ntripi</h2>
   <h3 style="margin:0 0 8px">Heading</h3>
   <p style="color:#52615a;font-size:14px;margin:0 0 20px">Body.</p>
-  <a href="https://ntripi.app/x" style="display:inline-block;background:#1F5E3A;color:#fff;
+  <a href="https://ntripi.app/x" style="display:inline-block;background:#1F6E3A;color:#fff;
      text-decoration:none;font-weight:700;padding:12px 22px;border-radius:14px">Go</a>
   <p style="color:#8a9690;font-size:12px;margin:24px 0 0">
     If the button doesn't work, paste this link into your browser:<br>https://ntripi.app/x
