@@ -156,8 +156,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get googleSignInUnavailableLogin =>
-      'El inicio de sesión con Google no está disponible en este dispositivo. Inicia sesión con tu correo y tu contraseña.';
+  String googleSignInUnavailableLogin(String address) {
+    return 'El inicio de sesión con Google no está disponible en este dispositivo. Inicia sesión con tu correo y tu contraseña, o con Google desde un navegador, en $address.';
+  }
 
   @override
   String get googleSignInUnavailableVerify =>

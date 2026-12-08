@@ -4376,3 +4376,38 @@ nothing compared it with the app's value.
   data-URI favicons, SVG attributes and email styles cannot read a CSS
   variable, so the green would still be typed in those places. A Jinja global
   reaches all of them.
+
+### 2026-12-08 — When Google sign-in can't run, the login screen also names a browser
+
+Supersedes one decision of
+[2026-12-08 — A failed Google sign-in says what happened and what to do](#2026-12-08--a-failed-google-sign-in-says-what-happened-and-what-to-do):
+"email and password on login".
+
+**Context.** An account created with Google has no password, and
+forgot-password sends nothing to an account without one. On a device that
+cannot run Google sign-in, the login message named only email and password, a
+way in that account does not have. Only the help centre's troubleshooting
+article named the one it does: Google sign-in in a browser, which needs no
+Play services.
+
+**Decision.** `googleSignInUnavailableLogin` reads "Sign in with your email and
+password, or with Google in a browser at {address}", in all six languages.
+`{address}` is the web app's host and path (`kWebAppUrl`, `$kApiBaseUrl/app`;
+`ntripi.app/app` in a release build), written as text like the deletion page's
+on the delete screen. One helper, `addressAsTyped` in
+`core/api/api_endpoints.dart`, builds both addresses.
+
+**Consequences.**
+- One sentence serves both kinds of account: the login screen cannot know which
+  one is trying.
+- The app still cannot sign such an account in on that device; the browser is
+  its way in.
+- The help centre already said so in all six languages and is unchanged.
+- Test: `test/widgets/google_sign_in_failures_test.dart`.
+
+**Alternatives rejected.**
+- **A separate sentence only for accounts created with Google** ("If you signed
+  up with Google…"): longer, and the reader would have to work out that their
+  account has no password.
+- **Naming the help article instead of the address**: someone at the sign-in
+  screen needs where to go, not where to read about it.

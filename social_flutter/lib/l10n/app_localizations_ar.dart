@@ -153,8 +153,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get googleSignInUnavailableLogin =>
-      'تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. سجّل الدخول ببريدك الإلكتروني وكلمة المرور بدلًا من ذلك.';
+  String googleSignInUnavailableLogin(String address) {
+    return 'تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. سجّل الدخول ببريدك الإلكتروني وكلمة المرور، أو باستخدام Google من متصفح، على العنوان $address.';
+  }
 
   @override
   String get googleSignInUnavailableVerify =>

@@ -146,7 +146,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get googleSignInUnavailableLogin => '此设备无法使用 Google 登录。请改用邮箱和密码登录。';
+  String googleSignInUnavailableLogin(String address) {
+    return '此设备无法使用 Google 登录。请改用邮箱和密码登录，或在浏览器中访问 $address 使用 Google 登录。';
+  }
 
   @override
   String get googleSignInUnavailableVerify => '此设备无法使用 Google 登录。请改用验证邮件。';

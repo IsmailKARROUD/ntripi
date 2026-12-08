@@ -179,12 +179,15 @@ sign-in: `DELETE /users/me` (account deletion) answers 401
 
   | Screen | Unavailable | Interrupted | 409 `google_email_unverified` |
   |---|---|---|---|
-  | Login (the banner beside the Google button) | `googleSignInUnavailableLogin` — email and password | `googleSignInInterrupted` | `apiErrorGoogleEmailUnverified` — the password, or verify with Google |
+  | Login (the banner beside the Google button) | `googleSignInUnavailableLogin` — email and password, or Google in a browser at the web app (`kWebAppUrl`, as host and path): an account created with Google has no password | `googleSignInInterrupted` | `apiErrorGoogleEmailUnverified` — the password, or verify with Google |
   | Verify-email banner (a snackbar) | `googleSignInUnavailableVerify` — the verification email | `googleSignInInterrupted` | `verifyEmailGoogleUnverified` — verify with Google, or the verification email: this person is already signed in |
   | Delete account, with a password | `googleSignInUnavailableUsePassword` | `googleSignInInterrupted` | — (re-authentication, not sign-in) |
   | Delete account, no password | `googleSignInUnavailableDeleteInBrowser` — names the web deletion page (`kDeleteAccountPageUrl`, as host and path) | `googleSignInInterrupted` | — |
 
-  Any other failure keeps the screen's generic message. Tests:
+  Both addresses are written as text the way a reader types them, host and
+  path with no scheme, by one helper: `addressAsTyped` in
+  `core/api/api_endpoints.dart`. Any other failure keeps the screen's generic
+  message. Tests:
   `test/widgets/google_sign_in_failures_test.dart`,
   `test/widgets/delete_account_screen_test.dart`.
 - A logcat warning `Google Play services out of date … Requires 252400000`
@@ -224,9 +227,10 @@ sign-in: `DELETE /users/me` (account deletion) answers 401
   message reads correctly for it, but no iPhone has shown it.
 - **A Google-only account on a device that cannot run Google sign-in cannot sign
   in to the app there**: it has no password, and forgot-password sends nothing to
-  an account without one. The login message names email and password; a browser
-  (the web app's Google button needs no Play services) is the way in, as the help
-  centre's troubleshooting article says.
+  an account without one. A browser is its way in (the web app's Google button
+  needs no Play services): the login message names the web app's address beside
+  email and password, and the help centre's troubleshooting article says the
+  same.
 - `require_verified_email`'s error message says verification happens **only** by
   signing in with Google, which is no longer true — see OPEN QUESTIONS in
   [passwords-and-email.md](passwords-and-email.md).

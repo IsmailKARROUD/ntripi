@@ -4,7 +4,8 @@
 // that offers Google (docs/features/google-sign-in.md):
 //
 //   - the device cannot run Google sign-in → the other way in on that screen
-//     (email and password on login, the verification email on the banner);
+//     (on login email and password, or Google in a browser at the web app's
+//     address; the verification email on the banner);
 //   - the sign-in was interrupted → check the connection and try again;
 //   - Google has not verified an address an Ntripi account already uses
 //     (409 `google_email_unverified`) → verify it with Google, or the other way
@@ -114,8 +115,8 @@ void main() {
     testWidgets(
         'Given a device that cannot run Google sign-in, '
         'When the person continues with Google, '
-        'Then the screen sends them to email and password, and nothing is posted',
-        (tester) async {
+        'Then the screen sends them to email and password, or to Google in a '
+        'browser at the web app, and nothing is posted', (tester) async {
       final repo = _FakeAuthRepository();
       final l10n = await _pump(
         tester,
@@ -126,7 +127,13 @@ void main() {
 
       await continueWithGoogle(tester, l10n);
 
-      expect(find.text(l10n.googleSignInUnavailableLogin), findsOneWidget);
+      // An account created with Google has no password: the browser is its
+      // way in, named as a reader types it.
+      final app = Uri.parse(kWebAppUrl);
+      final address = '${app.authority}${app.path}';
+      expect(address, endsWith('/app'));
+      expect(find.text(l10n.googleSignInUnavailableLogin(address)), findsOneWidget);
+      expect(find.textContaining('://'), findsNothing);
       expect(find.text(l10n.errorGenericRetry), findsNothing);
       expect(repo.googlePosts, 0);
     });

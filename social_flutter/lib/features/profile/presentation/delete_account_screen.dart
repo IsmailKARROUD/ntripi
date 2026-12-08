@@ -120,7 +120,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
             GoogleSignInUnavailableException() => user.hasPassword
                 ? l10n.googleSignInUnavailableUsePassword
                 : l10n.googleSignInUnavailableDeleteInBrowser(
-                    _deletionPageAddress()),
+                    addressAsTyped(kDeleteAccountPageUrl)),
             GoogleSignInInterruptedException() => l10n.googleSignInInterrupted,
             _ => l10n.deleteAccountGenericError,
           };
@@ -134,13 +134,6 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       return;
     }
     await _deleteWithGoogleToken(idToken);
-  }
-
-  /// The deletion page as a reader types it: host and path, no scheme
-  /// (`ntripi.app/delete-account`).
-  static String _deletionPageAddress() {
-    final uri = Uri.parse(kDeleteAccountPageUrl);
-    return '${uri.authority}${uri.path}';
   }
 
   /// Web: reveal the rendered Google button only after the type-to-confirm step.

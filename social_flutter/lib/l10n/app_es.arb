@@ -45,7 +45,7 @@
   "loginSignUp": "Regístrate",
   "loginOrWithEmail": "o con tu correo",
   "loginContinueWithProvider": "Continuar con {provider}",
-  "googleSignInUnavailableLogin": "El inicio de sesión con Google no está disponible en este dispositivo. Inicia sesión con tu correo y tu contraseña.",
+  "googleSignInUnavailableLogin": "El inicio de sesión con Google no está disponible en este dispositivo. Inicia sesión con tu correo y tu contraseña, o con Google desde un navegador, en {address}.",
   "googleSignInUnavailableVerify": "El inicio de sesión con Google no está disponible en este dispositivo. Usa el correo de verificación.",
   "googleSignInUnavailableUsePassword": "El inicio de sesión con Google no está disponible en este dispositivo. Usa tu contraseña.",
   "googleSignInUnavailableDeleteInBrowser": "El inicio de sesión con Google no está disponible en este dispositivo. Aun así, puedes eliminar tu cuenta desde un navegador, en {address}.",

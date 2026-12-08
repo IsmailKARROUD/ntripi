@@ -45,7 +45,7 @@
   "loginSignUp": "S'inscrire",
   "loginOrWithEmail": "ou par e-mail",
   "loginContinueWithProvider": "Continuer avec {provider}",
-  "googleSignInUnavailableLogin": "La connexion avec Google n'est pas disponible sur cet appareil. Connectez-vous plutôt avec votre e-mail et votre mot de passe.",
+  "googleSignInUnavailableLogin": "La connexion avec Google n'est pas disponible sur cet appareil. Connectez-vous avec votre e-mail et votre mot de passe, ou avec Google depuis un navigateur, à l'adresse {address}.",
   "googleSignInUnavailableVerify": "La connexion avec Google n'est pas disponible sur cet appareil. Utilisez plutôt l'e-mail de vérification.",
   "googleSignInUnavailableUsePassword": "La connexion avec Google n'est pas disponible sur cet appareil. Utilisez plutôt votre mot de passe.",
   "googleSignInUnavailableDeleteInBrowser": "La connexion avec Google n'est pas disponible sur cet appareil. Vous pouvez tout de même supprimer votre compte depuis un navigateur, à l'adresse {address}.",

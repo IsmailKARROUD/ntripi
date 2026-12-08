@@ -45,7 +45,7 @@
   "loginSignUp": "إنشاء حساب",
   "loginOrWithEmail": "أو بالبريد الإلكتروني",
   "loginContinueWithProvider": "تسجيل الدخول باستخدام {provider}",
-  "googleSignInUnavailableLogin": "تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. سجّل الدخول ببريدك الإلكتروني وكلمة المرور بدلًا من ذلك.",
+  "googleSignInUnavailableLogin": "تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. سجّل الدخول ببريدك الإلكتروني وكلمة المرور، أو باستخدام Google من متصفح، على العنوان {address}.",
   "googleSignInUnavailableVerify": "تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. استخدم رسالة التأكيد بدلًا من ذلك.",
   "googleSignInUnavailableUsePassword": "تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. استخدم كلمة المرور بدلًا من ذلك.",
   "googleSignInUnavailableDeleteInBrowser": "تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. لا يزال بإمكانك حذف حسابك من متصفح، على العنوان {address}.",

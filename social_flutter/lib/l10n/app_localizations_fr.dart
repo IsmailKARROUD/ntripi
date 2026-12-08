@@ -156,8 +156,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get googleSignInUnavailableLogin =>
-      'La connexion avec Google n\'est pas disponible sur cet appareil. Connectez-vous plutôt avec votre e-mail et votre mot de passe.';
+  String googleSignInUnavailableLogin(String address) {
+    return 'La connexion avec Google n\'est pas disponible sur cet appareil. Connectez-vous avec votre e-mail et votre mot de passe, ou avec Google depuis un navigateur, à l\'adresse $address.';
+  }
 
   @override
   String get googleSignInUnavailableVerify =>

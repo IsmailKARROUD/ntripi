@@ -46,6 +46,18 @@ const kChangePasswordEndpoint = '/auth/change-password';
 /// sign-in cannot run on the device.
 const kDeleteAccountPageUrl = '$kApiBaseUrl/delete-account';
 
+/// The web app, served by the API host at `/app`. The login screen names it
+/// when Google sign-in cannot run on the device: an account created with Google
+/// has no password, and Google sign-in in a browser needs no Play services.
+const kWebAppUrl = '$kApiBaseUrl/app';
+
+/// A page as a reader types it into a browser: host and path, no scheme
+/// (`ntripi.app/delete-account`) — how a message names a page to open there.
+String addressAsTyped(String url) {
+  final uri = Uri.parse(url);
+  return '${uri.authority}${uri.path}';
+}
+
 /// Google **web/server** OAuth client id, passed to the Google SDK as
 /// `serverClientId` so the issued ID token's `aud` equals the backend audience.
 /// Supply at build time: --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>

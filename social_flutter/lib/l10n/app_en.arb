@@ -54,9 +54,15 @@
       }
     }
   },
-  "googleSignInUnavailableLogin": "Google sign-in isn't available on this device. Sign in with your email and password instead.",
+  "googleSignInUnavailableLogin": "Google sign-in isn't available on this device. Sign in with your email and password, or with Google in a browser at {address}.",
   "@googleSignInUnavailableLogin": {
-    "description": "Login screen, beside the Google button: this device cannot run Google sign-in (Android: Google Play services missing, turned off or too old; iOS: a keychain or device-management error)."
+    "description": "Login screen, beside the Google button: this device cannot run Google sign-in (Android: Google Play services missing, turned off or too old; iOS: a keychain or device-management error). An account created with Google has no password, so the message also names the web app, where Google sign-in works in a browser. {address} is the web app's host and path, written as text.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "ntripi.app/app"
+      }
+    }
   },
   "googleSignInUnavailableVerify": "Google sign-in isn't available on this device. Use the verification email instead.",
   "@googleSignInUnavailableVerify": {

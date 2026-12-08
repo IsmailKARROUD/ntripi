@@ -154,8 +154,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get googleSignInUnavailableLogin =>
-      'Google sign-in isn\'t available on this device. Sign in with your email and password instead.';
+  String googleSignInUnavailableLogin(String address) {
+    return 'Google sign-in isn\'t available on this device. Sign in with your email and password, or with Google in a browser at $address.';
+  }
 
   @override
   String get googleSignInUnavailableVerify =>

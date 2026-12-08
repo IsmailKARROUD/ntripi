@@ -376,11 +376,11 @@ abstract class AppLocalizations {
   /// **'Continue with {provider}'**
   String loginContinueWithProvider(String provider);
 
-  /// Login screen, beside the Google button: this device cannot run Google sign-in (Android: Google Play services missing, turned off or too old; iOS: a keychain or device-management error).
+  /// Login screen, beside the Google button: this device cannot run Google sign-in (Android: Google Play services missing, turned off or too old; iOS: a keychain or device-management error). An account created with Google has no password, so the message also names the web app, where Google sign-in works in a browser. {address} is the web app's host and path, written as text.
   ///
   /// In en, this message translates to:
-  /// **'Google sign-in isn\'t available on this device. Sign in with your email and password instead.'**
-  String get googleSignInUnavailableLogin;
+  /// **'Google sign-in isn\'t available on this device. Sign in with your email and password, or with Google in a browser at {address}.'**
+  String googleSignInUnavailableLogin(String address);
 
   /// Verify-email banner snackbar: this device cannot run Google sign-in. The banner's 'Resend verification email' is the other way to verify.
   ///

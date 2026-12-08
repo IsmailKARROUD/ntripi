@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ntripi/core/router/app_links.dart';
 import 'package:ntripi/core/api/api_client.dart';
+import 'package:ntripi/core/api/api_endpoints.dart';
 import 'package:ntripi/core/auth/google_people_client.dart';
 import 'package:ntripi/core/auth/google_signin_service.dart';
 import 'package:ntripi/core/auth/google_web_button.dart';
@@ -130,9 +131,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _showDioError(e);
       }
     } on GoogleSignInUnavailableException {
-      // Trying again can't help on this device — name the way in that can.
+      // Trying again can't help on this device — name the ways in that can: an
+      // account created with Google has no password, but a browser still works.
       if (mounted) {
-        _showError(AppLocalizations.of(context)!.googleSignInUnavailableLogin);
+        _showError(AppLocalizations.of(context)!
+            .googleSignInUnavailableLogin(addressAsTyped(kWebAppUrl)));
       }
     } on GoogleSignInInterruptedException {
       if (mounted) {

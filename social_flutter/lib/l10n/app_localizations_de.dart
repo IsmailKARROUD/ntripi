@@ -157,8 +157,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get googleSignInUnavailableLogin =>
-      'Die Anmeldung mit Google ist auf diesem Gerät nicht verfügbar. Melde dich stattdessen mit deiner E-Mail-Adresse und deinem Passwort an.';
+  String googleSignInUnavailableLogin(String address) {
+    return 'Die Anmeldung mit Google ist auf diesem Gerät nicht verfügbar. Melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder mit Google in einem Browser unter $address.';
+  }
 
   @override
   String get googleSignInUnavailableVerify =>
