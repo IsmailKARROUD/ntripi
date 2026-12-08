@@ -133,6 +133,12 @@ Change-password errors all arrive as 403/400 with the generic
   change.
 - Reset and verification both complete **in the browser**, not in the app: the
   emailed link opens a server-rendered page.
+- `VerifyEmailBanner` (on the user's own profile) offers **Verify with Google**
+  and **Resend verification email**. When Google cannot do it, its snackbar
+  points at the email (since 2026-12-08): `googleSignInUnavailableVerify` when
+  the device cannot run Google sign-in, and `verifyEmailGoogleUnverified` when
+  the server answers 409 `google_email_unverified` — Google has not verified the
+  address either. See [google-sign-in.md](google-sign-in.md#flutter-surface).
 - No dedicated providers; both flows call `AuthRepository` directly.
 
 ## Known gaps / TODOs

@@ -126,6 +126,7 @@ RELEASES: tuple[Release, ...] = (
             "**打开和关闭行程时的提示更短了。** 提示音变短了，震动也只剩轻触一下，不再是一连串。",
             "**点按行程的地图即可在 Google 地图中打开。** 在行程的 **地图** 视图中，点按地图现在和停靠点上方的箭头一样：先询问从哪里出发，再在 Google 地图中打开路线。只显示一个地点的地图会打开那个地点。",
             "**转动时能感觉到的滚轮。** 在 Android 上，停靠点的停留时间、交通的时长和行程的建议停留时间这几个滚轮，现在每转一格都会轻触一下，和 iPhone 上一样——除非关闭了**震动**。",
+            "**Google 登录出问题时会告诉你该怎么做。** 手机无法运行 Google 登录时，提示会给出另一种登录方式——你的密码、验证邮件或浏览器——而不是「请重试」；因网络中断的登录会明确说明；Google 尚未验证的邮箱地址也会用你的语言解释。",
         ),
     ),
     Release(
@@ -1980,6 +1981,24 @@ ARTICLES: tuple[Article, ...] = (
 用同一个邮箱通过 Google 登录也能完成验证。""",
             ),
             Block(
+                anchor="google-unavailable",
+                heading="「此设备无法使用 Google 登录」",
+                kind=KIND_FAQ,
+                body="""你的手机目前无法运行 Google 登录。在 Android 上，这几乎总是因为 **Google Play 服务**缺失、已停用或版本过旧：请在 Google Play 商店中更新它，或在手机设置中重新启用，然后重试。在 iPhone 或 iPad 上这种情况较少见，原因是设备的钥匙串，或雇主、学校安装的描述文件。
+
+在此之前，请使用邮箱和密码登录。用 Google 创建的账号没有密码：请改为在浏览器中登录，网址是 [ntripi.app/app](/app/)，那里的 Google 登录不需要 Google Play 服务。这样的账号也可以不用 Google 删除：[ntripi.app/delete-account](/delete-account) 会通过邮件给你发送一个链接。""",
+            ),
+            Block(
+                anchor="google-email-in-use",
+                heading="「已有 Ntripi 账号使用此邮箱地址，而 Google 尚未验证该地址属于你」",
+                kind=KIND_FAQ,
+                body="""已经有一个 Ntripi 账号使用这个地址，而你的 Google 账号无法证明这个地址属于你——当 Google 账号是用其他服务商的邮箱开通、且该邮箱从未确认过时，就会这样。如果仍然放行，任何人只要用别人的邮箱开一个 Google 账号，就能拿到对方的 Ntripi 账号。
+
+请改用该账号的密码登录：登录页面上的 **忘记密码？** 会给你发送一个设置新密码的链接。或者先在你的 Google 账号中确认这个地址，再重新选择 **使用 Google 继续**。
+
+在个人资料的验证横幅上，同样的问题显示为「Google 尚未验证此邮箱地址」：请改用 **重新发送验证邮件**。""",
+            ),
+            Block(
                 anchor="offline",
                 heading="有一条横幅说我处于离线状态",
                 kind=KIND_FAQ,
@@ -2014,9 +2033,19 @@ ARTICLES: tuple[Article, ...] = (
             "灰色",
             "太长",
             "字数限制",
+            "google",
+            "谷歌",
+            "谷歌登录",
+            "登录",
+            "play 服务",
+            "无法使用",
+            "不可用",
+            "中断",
+            "邮箱已被使用",
+            "未验证",
         ),
         related=("contact", "getting-started"),
-        updated="2026-11-09",
+        updated="2026-12-08",
     ),
     Article(
         slug="report-a-bug",

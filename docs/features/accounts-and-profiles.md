@@ -192,6 +192,14 @@ itinerary_id, stop_id}]}` — derived from the user's stops, filtered by
 - Profile screens use the Editorial layout; the map is `flutter_map` +
   OpenStreetMap.
 - The delete flow is Tier-3 destructive: `confirmTypedDestructiveAction()`.
+- **When Google sign-in cannot run on the device, the delete screen names what
+  still works** (since 2026-12-08): the password, on an account that has one
+  (`googleSignInUnavailableUsePassword`); otherwise the web page that deletes by
+  emailed link, written as host and path (`googleSignInUnavailableDeleteInBrowser`
+  with `kDeleteAccountPageUrl`). An interrupted sign-in says so
+  (`googleSignInInterrupted`); any other picker failure keeps
+  `deleteAccountGenericError`. See
+  [google-sign-in.md](google-sign-in.md#flutter-surface).
 - **A reload keeps the profile on screen** — the pull reloads the profile, its
   trips, the places map and (on your own) the follow requests through
   `ReloadKeepsContent` ([itineraries.md](itineraries.md)): the content stays,
@@ -220,8 +228,9 @@ itinerary_id, stop_id}]}` — derived from the user's stops, filtered by
   a fresh token) and `reauth_required` (fail-closed, for an account with neither
   a password nor a provider). `google_account_mismatch` — the user picked a
   different Google account in the re-auth picker — is localized, and it is the
-  one failure `_deleteWithGoogleToken` names instead of the generic message,
-  since it is the only one the user can fix.
+  one server answer `_deleteWithGoogleToken` names instead of the generic
+  message, since it is the only one the user can fix. (The picker's own
+  failures are named before any request — see Flutter surface.)
 
 ## Related
 

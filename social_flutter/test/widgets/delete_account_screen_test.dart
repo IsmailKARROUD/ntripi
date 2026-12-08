@@ -6,17 +6,26 @@
 // notifier (never mock providers directly) and assert on the rendered
 // re-auth affordance. Deletion itself hits the Google plugin / go_router and
 // is covered end-to-end by the backend integration tests.
+//
+// When Google sign-in fails on the device, the screen names what still works:
+// the password, or for an account without one, the web page that deletes by
+// emailed link. The plugin is replaced through `googleSignInServiceProvider`.
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ntripi/core/api/api_endpoints.dart';
+import 'package:ntripi/core/auth/google_signin_service.dart';
+import 'package:ntripi/core/connectivity/connectivity_service.dart';
 import 'package:ntripi/features/profile/data/profile_repository.dart';
 import 'package:ntripi/features/profile/presentation/delete_account_screen.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/models/user.dart';
+
+import '../support/fake_google_sign_in.dart';
 
 User _user({required bool hasPassword, bool hasGoogle = false}) => User(
       id: 'user-1',
@@ -48,12 +57,20 @@ class _RecordingRepo extends ProfileRepository {
   }
 }
 
-Widget _buildScreen(User user, {ProfileRepository? repo}) {
+Widget _buildScreen(
+  User user, {
+  ProfileRepository? repo,
+  GoogleSignInService? google,
+}) {
   FlutterSecureStorage.setMockInitialValues({});
   return ProviderScope(
     overrides: [
       myProfileProvider.overrideWith(() => _FakeMyProfile(user)),
       if (repo != null) profileRepositoryProvider.overrideWithValue(repo),
+      if (google != null) ...[
+        googleSignInServiceProvider.overrideWithValue(google),
+        isOnlineProvider.overrideWith((ref) => Stream.value(true)),
+      ],
     ],
     child: MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -147,6 +164,106 @@ void main() {
 
       expect(
           find.text('Please enter your password to continue.'), findsOneWidget);
+      expect(repo.deleteCalled, isFalse);
+    });
+  });
+
+  group('DeleteAccountScreen, Google sign-in fails on the device', () {
+    final l10n = lookupAppLocalizations(const Locale('en'));
+
+    /// Taps the red button that re-authenticates with Google — the only one on a
+    /// Google-only account, the one under "OR" beside a password — and passes
+    /// the type-to-confirm dialog, which is what starts the Google picker.
+    Future<void> deleteWithGoogle(WidgetTester tester) async {
+      final button =
+          find.widgetWithText(ElevatedButton, l10n.deleteAccountButton).last;
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+        l10n.deleteAccountRequiredText,
+      );
+      await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, l10n.deleteAccountConfirmLabel),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> pumpScreen(
+      WidgetTester tester,
+      User user,
+      FakeGoogleSignIn google,
+      _RecordingRepo repo,
+    ) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(_buildScreen(user, repo: repo, google: google));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+        'Given an account with a password and Google, '
+        'When Google sign-in cannot run on the device, '
+        'Then the screen sends them to their password and deletes nothing',
+        (tester) async {
+      final google =
+          FakeGoogleSignIn(error: const GoogleSignInUnavailableException());
+      final repo = _RecordingRepo();
+      await pumpScreen(
+          tester, _user(hasPassword: true, hasGoogle: true), google, repo);
+
+      await deleteWithGoogle(tester);
+
+      expect(google.idTokenRequests, 1);
+      expect(find.text(l10n.googleSignInUnavailableUsePassword), findsOneWidget);
+      expect(find.text(l10n.deleteAccountGenericError), findsNothing);
+      expect(repo.deleteCalled, isFalse);
+    });
+
+    testWidgets(
+        'Given an account with no password, '
+        'When Google sign-in cannot run on the device, '
+        'Then the screen names the web page that deletes it, without a scheme',
+        (tester) async {
+      final google =
+          FakeGoogleSignIn(error: const GoogleSignInUnavailableException());
+      final repo = _RecordingRepo();
+      await pumpScreen(tester, _user(hasPassword: false), google, repo);
+
+      await deleteWithGoogle(tester);
+
+      final page = Uri.parse(kDeleteAccountPageUrl);
+      final address = '${page.authority}${page.path}';
+      expect(address, endsWith('/delete-account'));
+      expect(
+        find.text(l10n.googleSignInUnavailableDeleteInBrowser(address)),
+        findsOneWidget,
+      );
+      expect(find.textContaining('://'), findsNothing);
+      expect(repo.deleteCalled, isFalse);
+    });
+
+    testWidgets(
+        'Given a sign-in cut off part-way, '
+        'When the person deletes with Google, '
+        'Then the screen says it was interrupted and deletes nothing',
+        (tester) async {
+      final google =
+          FakeGoogleSignIn(error: const GoogleSignInInterruptedException());
+      final repo = _RecordingRepo();
+      await pumpScreen(tester, _user(hasPassword: false), google, repo);
+
+      await deleteWithGoogle(tester);
+
+      expect(find.text(l10n.googleSignInInterrupted), findsOneWidget);
       expect(repo.deleteCalled, isFalse);
     });
   });

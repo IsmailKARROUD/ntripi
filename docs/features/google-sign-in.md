@@ -36,7 +36,14 @@ Flips `email_verified = True` if Google says the address is verified. 403
 
 **2 — Link to an existing account** (`auth_service.py:243`): matched on email,
 **and only if Google reports `email_verified`** — otherwise anyone could claim
-an address they do not control. A **verified** account keeps `password_hash`,
+an address they do not control. Unverified, the answer is **409
+`google_email_unverified`** (`auth_service.py:261`), its English `detail`
+unchanged from before the code ("This email is already registered. Sign in with
+your password."), which installed builds still show. The app words it from the
+code: verify the address in the Google account and try again, or sign in with
+the password. A second account is no way round it — emails are unique — and
+when no account uses the address, branch 3 creates one with
+`email_verified = False`. A **verified** account keeps `password_hash`,
 producing a dual-method account that can then delete itself with either
 credential. **An unverified one loses its password and every session**
 (`unverified_password_dropped_on_google_link` in `security_audit_log`):
@@ -133,7 +140,7 @@ nullable. `users.dob_source` VARCHAR(16). Migration `0a2c5b2f918e` added
 
 | Method | Path | Auth | Rate | Request | Response | Errors |
 |---|---|---|---|---|---|---|
-| POST | `/auth/google` | none | 10/min | `GoogleAuthRequest` | `TokenPair` | 401 `google_token_invalid`, 403 `account_deactivated`, 400 `tos_required` / `dob_required` / `underage` / `email_unavailable`, 409 (uncoded) email already registered |
+| POST | `/auth/google` | none | 10/min | `GoogleAuthRequest` | `TokenPair` | 401 `google_token_invalid`, 403 `account_deactivated`, 400 `tos_required` / `dob_required` / `underage` / `email_unavailable`, 409 `google_email_unverified` |
 
 `GoogleAuthRequest` = `{id_token, tos_accepted=false, date_of_birth=null,
 google_access_token=null}`. **`tos_accepted` defaults `false`** — never `true`,
@@ -146,11 +153,43 @@ sign-in: `DELETE /users/me` (account deletion) answers 401
 
 ## Flutter surface
 
-- `core/auth/google_signin_service.dart` — the plugin wrapper. The login screen
-  reaches it through `googleSignInServiceProvider`, because the plugin cannot run
-  under test: `test/widgets/signup_blocked_address_test.dart` drives the Google
-  flow with a fake. The web button (`kIsWeb`) shares `_completeGoogleSignIn` with
-  that path but cannot be driven there.
+- `core/auth/google_signin_service.dart` — the plugin wrapper. Every screen
+  reaches it through `googleSignInServiceProvider` — login, the verify-email
+  banner, the delete screen — because the plugin cannot run under test: the
+  widget tests drive the Google flow with `test/support/fake_google_sign_in.dart`.
+  The web button (`kIsWeb`) shares `_completeGoogleSignIn` with that path but
+  cannot be driven there.
+- **A failed sign-in is classified once, in `obtainIdToken`**, so every screen
+  words it the same way:
+
+  | Plugin code | Means | Becomes |
+  |---|---|---|
+  | `canceled` | the person closed the picker | null — no message |
+  | `providerConfigurationError` | the device cannot run Google sign-in. Android: Credential Manager found no usable Google Play services (missing, turned off, or older than 23.08, the floor of androidx.credentials 1.6.0). iOS: a keychain or device-management (EMM) error | `GoogleSignInUnavailableException` |
+  | `interrupted` | Android: Play services reported a network error (status 7) or a dropped connection to itself (20) | `GoogleSignInInterruptedException` |
+  | anything else | nothing the person can act on (our configuration, no usable account) | rethrown as it came |
+
+  Every failure but a cancel is first written to the device log by
+  `logGoogleSignInFailure` — `Google sign-in failed: <code>: <description>`, never
+  `details` — and so is the web button's `onError`. On 2026-10-15 a wrong client
+  ID failed as a bare "try again" and left no trace anywhere. Test:
+  `test/core/auth/google_signin_service_test.dart` (a fake `GoogleSignInPlatform`).
+- **What each screen says** — the other way in that works there, never "try
+  again" when trying again cannot help:
+
+  | Screen | Unavailable | Interrupted | 409 `google_email_unverified` |
+  |---|---|---|---|
+  | Login (the banner beside the Google button) | `googleSignInUnavailableLogin` — email and password | `googleSignInInterrupted` | `apiErrorGoogleEmailUnverified` — the password, or verify with Google |
+  | Verify-email banner (a snackbar) | `googleSignInUnavailableVerify` — the verification email | `googleSignInInterrupted` | `verifyEmailGoogleUnverified` — verify with Google, or the verification email: this person is already signed in |
+  | Delete account, with a password | `googleSignInUnavailableUsePassword` | `googleSignInInterrupted` | — (re-authentication, not sign-in) |
+  | Delete account, no password | `googleSignInUnavailableDeleteInBrowser` — names the web deletion page (`kDeleteAccountPageUrl`, as host and path) | `googleSignInInterrupted` | — |
+
+  Any other failure keeps the screen's generic message. Tests:
+  `test/widgets/google_sign_in_failures_test.dart`,
+  `test/widgets/delete_account_screen_test.dart`.
+- A logcat warning `Google Play services out of date … Requires 252400000`
+  during a sign-in that works is androidx.credentials 1.6.0 probing for its
+  newer path and falling back, not a failure.
 - `core/auth/google_web_button.dart` with `_stub` / `_web` conditional imports —
   the web flow needs Google's own rendered button.
 - `core/auth/google_people_client.dart` — the client-side prefill read.
@@ -177,8 +216,17 @@ sign-in: `DELETE /users/me` (account deletion) answers 401
   `google_account_mismatch` is localized (`apiErrorGoogleAccountMismatch`) and
   shown by name on the delete screen — see
   [reference/error-codes.md](../reference/error-codes.md#unmapped-codes).
-- Branch 2's "email already registered, use your password" answers 409 with the
-  generic `code="auth_error"`.
+- **The web button's failures are logged but still generic** (`_onWebGoogleError`
+  → `errorGenericRetry`): the web plugin reports through its own button, with no
+  Play-services case to name.
+- **The iOS unavailable case has not been seen on a device.** The plugin maps a
+  keychain or device-management (EMM) error to `providerConfigurationError`; the
+  message reads correctly for it, but no iPhone has shown it.
+- **A Google-only account on a device that cannot run Google sign-in cannot sign
+  in to the app there**: it has no password, and forgot-password sends nothing to
+  an account without one. The login message names email and password; a browser
+  (the web app's Google button needs no Play services) is the way in, as the help
+  centre's troubleshooting article says.
 - `require_verified_email`'s error message says verification happens **only** by
   signing in with Google, which is no longer true — see OPEN QUESTIONS in
   [passwords-and-email.md](passwords-and-email.md).

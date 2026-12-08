@@ -72,12 +72,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
   }
 
-  void _showGenericError() {
+  void _showError(String message) {
     setState(() {
-      _errorMessage = AppLocalizations.of(context)!.errorGenericRetry;
+      _errorMessage = message;
       _errorCode = null;
     });
   }
+
+  void _showGenericError() =>
+      _showError(AppLocalizations.of(context)!.errorGenericRetry);
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
@@ -125,6 +128,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } on DioException catch (e) {
       if (mounted) {
         _showDioError(e);
+      }
+    } on GoogleSignInUnavailableException {
+      // Trying again can't help on this device — name the way in that can.
+      if (mounted) {
+        _showError(AppLocalizations.of(context)!.googleSignInUnavailableLogin);
+      }
+    } on GoogleSignInInterruptedException {
+      if (mounted) {
+        _showError(AppLocalizations.of(context)!.googleSignInInterrupted);
       }
     } catch (_) {
       if (mounted) {

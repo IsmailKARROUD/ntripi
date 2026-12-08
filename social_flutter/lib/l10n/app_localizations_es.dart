@@ -156,6 +156,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get googleSignInUnavailableLogin =>
+      'El inicio de sesión con Google no está disponible en este dispositivo. Inicia sesión con tu correo y tu contraseña.';
+
+  @override
+  String get googleSignInUnavailableVerify =>
+      'El inicio de sesión con Google no está disponible en este dispositivo. Usa el correo de verificación.';
+
+  @override
+  String get googleSignInUnavailableUsePassword =>
+      'El inicio de sesión con Google no está disponible en este dispositivo. Usa tu contraseña.';
+
+  @override
+  String googleSignInUnavailableDeleteInBrowser(String address) {
+    return 'El inicio de sesión con Google no está disponible en este dispositivo. Aun así, puedes eliminar tu cuenta desde un navegador, en $address.';
+  }
+
+  @override
+  String get googleSignInInterrupted =>
+      'El inicio de sesión con Google se interrumpió. Comprueba tu red e inténtalo de nuevo.';
+
+  @override
   String get registerTitle => 'Crear cuenta';
 
   @override
@@ -1262,6 +1283,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get resendVerificationButton => 'Reenviar correo de verificación';
+
+  @override
+  String get verifyEmailGoogleUnverified =>
+      'Google no ha verificado esta dirección de correo. Verifícala en tu cuenta de Google e inténtalo de nuevo, o usa el correo de verificación.';
 
   @override
   String get verificationEmailSent =>
@@ -2685,6 +2710,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get apiErrorGoogleAccountMismatch =>
       'Esa cuenta de Google no coincide con esta. Elige la cuenta con la que te registraste.';
+
+  @override
+  String get apiErrorGoogleEmailUnverified =>
+      'Ya hay una cuenta de Ntripi con esta dirección de correo, y Google no ha verificado que sea tuya. Inicia sesión con tu contraseña, o verifica la dirección en tu cuenta de Google e inténtalo de nuevo.';
 
   @override
   String get apiErrorInvalidGrant =>

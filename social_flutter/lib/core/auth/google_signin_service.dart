@@ -5,7 +5,7 @@
 // a singleton (GoogleSignIn.instance), a one-time initialize(), synchronous
 // supportsAuthenticate()/authentication, and authenticate() replacing signIn().
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -18,11 +18,46 @@ import 'package:ntripi/core/api/api_endpoints.dart';
 const String kGoogleBirthdayScope =
     'https://www.googleapis.com/auth/user.birthday.read';
 
-/// The login screen's way to the service. A provider because the Google plugin
-/// cannot run under test: this is how a widget test drives the Google flow.
+/// The app's way to the service — the login screen, the verify-email banner
+/// and the delete-account screen. A provider because the Google plugin cannot
+/// run under test: this is how a widget test drives the Google flow.
 final googleSignInServiceProvider = Provider<GoogleSignInService>(
   (ref) => GoogleSignInService.instance,
 );
+
+/// Google sign-in cannot run on this device — the plugin's
+/// `providerConfigurationError`, "the underlying auth SDK is unavailable or
+/// misconfigured". On Android, Credential Manager found no provider: Google
+/// Play services is missing, turned off or older than 23.08 (the floor of
+/// androidx.credentials 1.6.0), or the device does not support Credential
+/// Manager. On iOS, a keychain or device-management (EMM) error. Trying again
+/// cannot help, so a screen names another way in instead of "try again".
+class GoogleSignInUnavailableException implements Exception {
+  const GoogleSignInUnavailableException();
+}
+
+/// Google sign-in stopped part-way — the plugin's `interrupted`. On Android,
+/// Play services reports a network error (status 7) or a dropped connection to
+/// itself (status 20) this way. Trying again usually works.
+class GoogleSignInInterruptedException implements Exception {
+  const GoogleSignInInterruptedException();
+}
+
+/// Writes a failed Google sign-in to the device log: the plugin's code and
+/// Google's own words. Most failures reach the screen as a generic "try again",
+/// so without this a misconfiguration (a wrong client ID, an unregistered
+/// signing key) left no trace anywhere. A cancel is the person's choice, not a
+/// failure, and is not logged. `details` is left out — only the code and the
+/// description, neither of which names the account.
+void logGoogleSignInFailure(Object error) {
+  if (error is GoogleSignInException) {
+    if (error.code == GoogleSignInExceptionCode.canceled) return;
+    debugPrint('Google sign-in failed: ${error.code.name}: '
+        '${error.description ?? 'no description'}');
+    return;
+  }
+  debugPrint('Google sign-in failed: $error');
+}
 
 class GoogleSignInService {
   GoogleSignInService._();
@@ -57,15 +92,31 @@ class GoogleSignInService {
 
   /// Run the interactive Google sign-in (mobile/desktop) and return the ID
   /// token to POST to the backend. Returns null when the user cancels.
+  ///
+  /// Throws [GoogleSignInUnavailableException] when this device cannot run
+  /// Google sign-in and [GoogleSignInInterruptedException] when it stopped
+  /// part-way; anything else is rethrown as it came. Every failure but a
+  /// cancel is logged first ([logGoogleSignInFailure]).
   Future<String?> obtainIdToken() async {
-    await ensureInitialized();
     try {
+      await ensureInitialized();
       final account = await GoogleSignIn.instance.authenticate();
       _lastAccount = account;
       return account.authentication.idToken;
     } on GoogleSignInException catch (e) {
       // Cancellation isn't an error worth surfacing to the user.
       if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      logGoogleSignInFailure(e);
+      switch (e.code) {
+        case GoogleSignInExceptionCode.providerConfigurationError:
+          throw const GoogleSignInUnavailableException();
+        case GoogleSignInExceptionCode.interrupted:
+          throw const GoogleSignInInterruptedException();
+        default:
+          rethrow;
+      }
+    } catch (e) {
+      logGoogleSignInFailure(e);
       rethrow;
     }
   }

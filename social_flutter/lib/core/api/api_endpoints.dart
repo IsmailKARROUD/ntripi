@@ -40,6 +40,12 @@ const kResendVerificationEndpoint = '/auth/resend-verification';
 /// Change the signed-in user's password (returns a fresh token pair).
 const kChangePasswordEndpoint = '/auth/change-password';
 
+/// The web page that deletes an account through an emailed link, with no sign-in
+/// (Google Play's account-deletion URL). Served by the API host, like the
+/// appeal page (`openAppealPage`); the delete screen names it when Google
+/// sign-in cannot run on the device.
+const kDeleteAccountPageUrl = '$kApiBaseUrl/delete-account';
+
 /// Google **web/server** OAuth client id, passed to the Google SDK as
 /// `serverClientId` so the issued ID token's `aud` equals the backend audience.
 /// Supply at build time: --dart-define=GOOGLE_SERVER_CLIENT_ID=<web-client-id>

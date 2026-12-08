@@ -31,6 +31,14 @@ class VerifyEmailBanner extends ConsumerStatefulWidget {
 class _VerifyEmailBannerState extends ConsumerState<VerifyEmailBanner> {
   bool _busy = false;
 
+  /// One snackbar line, if the banner is still on screen after the await.
+  void _say(String Function(AppLocalizations l10n) message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message(AppLocalizations.of(context)!))),
+    );
+  }
+
   /// Exchange the Google ID token for a fresh token pair on the same account,
   /// then refresh the profile so the gate reflects email_verified=true.
   Future<void> _complete(String idToken) async {
@@ -38,17 +46,13 @@ class _VerifyEmailBannerState extends ConsumerState<VerifyEmailBanner> {
     try {
       await ref.read(authRepositoryProvider).loginWithGoogle(idToken: idToken);
       ref.invalidate(myProfileProvider);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.emailVerifiedSuccess)),
-        );
-      }
+      _say((l10n) => l10n.emailVerifiedSuccess);
     } on DioException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(extractErrorMessage(e, AppLocalizations.of(context)!))),
-        );
-      }
+      // This person is already signed in, so the general wording ("sign in with
+      // your password") does not fit; the verification email is their way in.
+      _say((l10n) => apiErrorCode(e) == 'google_email_unverified'
+          ? l10n.verifyEmailGoogleUnverified
+          : extractErrorMessage(e, l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -58,21 +62,21 @@ class _VerifyEmailBannerState extends ConsumerState<VerifyEmailBanner> {
   Future<void> _verifyMobile() async {
     setState(() => _busy = true);
     try {
-      final idToken = await GoogleSignInService.instance.obtainIdToken();
+      final idToken = await ref.read(googleSignInServiceProvider).obtainIdToken();
       if (idToken == null) {
         if (mounted) setState(() => _busy = false);
         return; // canceled
       }
       await _complete(idToken);
+    } on GoogleSignInUnavailableException {
+      _say((l10n) => l10n.googleSignInUnavailableVerify);
+    } on GoogleSignInInterruptedException {
+      _say((l10n) => l10n.googleSignInInterrupted);
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.errorGenericRetry)),
-        );
-      }
+      _say((l10n) => l10n.errorGenericRetry);
     } finally {
       if (mounted) setState(() => _busy = false);
-    } 
+    }
   }
 
   /// Alternative to Google: ask the backend to email a verification link.

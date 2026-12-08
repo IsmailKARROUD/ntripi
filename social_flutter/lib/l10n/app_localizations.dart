@@ -376,6 +376,36 @@ abstract class AppLocalizations {
   /// **'Continue with {provider}'**
   String loginContinueWithProvider(String provider);
 
+  /// Login screen, beside the Google button: this device cannot run Google sign-in (Android: Google Play services missing, turned off or too old; iOS: a keychain or device-management error).
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available on this device. Sign in with your email and password instead.'**
+  String get googleSignInUnavailableLogin;
+
+  /// Verify-email banner snackbar: this device cannot run Google sign-in. The banner's 'Resend verification email' is the other way to verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available on this device. Use the verification email instead.'**
+  String get googleSignInUnavailableVerify;
+
+  /// Delete-account screen, account with a password: this device cannot run Google sign-in, so the password confirms the deletion instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available on this device. Use your password instead.'**
+  String get googleSignInUnavailableUsePassword;
+
+  /// Delete-account screen, account without a password: this device cannot run Google sign-in. The web deletion page (it emails a link) still works. {address} is that page's host and path, written as text.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available on this device. You can still delete your account in a browser, at {address}.'**
+  String googleSignInUnavailableDeleteInBrowser(String address);
+
+  /// Login, verify-email banner and delete-account screen: Google sign-in was cut off by a network error (Android Play services status 7 or 20).
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in was interrupted. Check your connection and try again.'**
+  String get googleSignInInterrupted;
+
   /// No description provided for @registerTitle.
   ///
   /// In en, this message translates to:
@@ -2307,6 +2337,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resend verification email'**
   String get resendVerificationButton;
+
+  /// Verify-email banner snackbar, server 409 google_email_unverified: Google says the address is unverified, so Google cannot verify this account; the verification email still can.
+  ///
+  /// In en, this message translates to:
+  /// **'Google hasn\'t verified this email address. Verify it in your Google account and try again, or use the verification email instead.'**
+  String get verifyEmailGoogleUnverified;
 
   /// No description provided for @verificationEmailSent.
   ///
@@ -4647,6 +4683,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That Google account doesn\'t match this one. Choose the account you signed up with.'**
   String get apiErrorGoogleAccountMismatch;
+
+  /// Server 409 google_email_unverified on Google sign-in: an Ntripi account already uses the address and Google has not verified it, so the Google account is not let in.
+  ///
+  /// In en, this message translates to:
+  /// **'An Ntripi account already uses this email address, and Google hasn\'t verified that it\'s yours. Sign in with your password, or verify the address in your Google account and try again.'**
+  String get apiErrorGoogleEmailUnverified;
 
   /// No description provided for @apiErrorInvalidGrant.
   ///

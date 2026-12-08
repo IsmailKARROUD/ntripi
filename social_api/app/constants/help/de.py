@@ -126,6 +126,7 @@ RELEASES: tuple[Release, ...] = (
             "**Ein kürzeres Signal beim Öffnen und Schließen einer Reise.** Der Ton ist kürzer, und die Vibration ist ein einzelner Impuls statt einer ganzen Folge.",
             "**Tippen Sie auf die Karte einer Reise, um sie in Google Maps zu öffnen.** In der **Karten**-Ansicht einer Reise tut ein Tippen auf die Karte jetzt dasselbe wie der Pfeil über den Stopps: Es fragt, wo es losgehen soll, und öffnet dann die Route in Google Maps. Eine Karte mit nur einem Ort öffnet diesen Ort.",
             "**Räder, die man spürt.** Auf Android geben die Räder für die Aufenthaltsdauer eines Stopps, die Dauer eines Transports und die empfohlene Aufenthaltsdauer einer Reise jetzt bei jedem Schritt einen leichten Impuls, wie auf dem iPhone – außer die **Vibration** ist ausgeschaltet.",
+            "**Probleme bei der Anmeldung mit Google sagen, was zu tun ist.** Kann ein Telefon die Anmeldung mit Google nicht ausführen, nennt die Meldung einen anderen Weg hinein – Ihr Passwort, die Bestätigungs-E-Mail oder einen Browser – statt „versuchen Sie es erneut“; eine von der Verbindung abgebrochene Anmeldung sagt das, und eine E-Mail-Adresse, die Google nicht bestätigt hat, wird in Ihrer Sprache erklärt.",
         ),
     ),
     Release(
@@ -1989,6 +1990,24 @@ Möglicherweise sehen Sie beim Tippen auch einen dezenten Hinweis unter einem Fe
 Die Anmeldung mit Google unter derselben Adresse bestätigt sie ebenfalls.""",
             ),
             Block(
+                anchor="google-unavailable",
+                heading="„Die Anmeldung mit Google ist auf diesem Gerät nicht verfügbar“",
+                kind=KIND_FAQ,
+                body="""Ihr Telefon kann die Anmeldung mit Google gerade nicht ausführen. Auf Android heißt das fast immer, dass die **Google Play-Dienste** fehlen, deaktiviert oder veraltet sind: Aktualisieren Sie sie im Play Store oder schalten Sie sie in den Einstellungen des Telefons wieder ein, und versuchen Sie es dann erneut. Auf einem iPhone oder iPad ist das seltener und kommt vom Schlüsselbund des Geräts oder von einem Profil, das ein Arbeitgeber oder eine Schule installiert hat.
+
+Melden Sie sich bis dahin mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Ein mit Google erstelltes Konto hat kein Passwort: Melden Sie sich stattdessen in einem Browser an, unter [ntripi.app/app](/app/), wo die Anmeldung mit Google ohne die Google Play-Dienste funktioniert. Löschen lässt sich ein solches Konto auch ohne Google: [ntripi.app/delete-account](/delete-account) schickt Ihnen einen Link per E-Mail.""",
+            ),
+            Block(
+                anchor="google-email-in-use",
+                heading="„Ein Ntripi-Konto nutzt diese E-Mail-Adresse bereits, und Google hat nicht bestätigt, dass sie dir gehört“",
+                kind=KIND_FAQ,
+                body="""Es gibt bereits ein Ntripi-Konto mit dieser Adresse, und Ihr Google-Konto bestätigt nicht, dass die Adresse Ihnen gehört. Das passiert, wenn ein Google-Konto mit der Adresse eines anderen Anbieters eröffnet wurde, die nie bestätigt wurde. Es trotzdem hereinzulassen, würde das Ntripi-Konto jedem überlassen, der ein Google-Konto mit der Adresse eines anderen eröffnet.
+
+Melden Sie sich stattdessen mit dem Passwort dieses Kontos an: **Passwort vergessen?** auf dem Anmeldebildschirm schickt Ihnen einen Link, um ein neues festzulegen. Oder bestätigen Sie die Adresse in Ihrem Google-Konto, und wählen Sie dann erneut **Weiter mit Google**.
+
+Im Bestätigungshinweis in Ihrem Profil lautet dasselbe „Google hat diese E-Mail-Adresse nicht bestätigt“: Nutzen Sie dort **Bestätigungs-E-Mail erneut senden**.""",
+            ),
+            Block(
                 anchor="offline",
                 heading="Ein Balken sagt, ich sei offline",
                 kind=KIND_FAQ,
@@ -2024,9 +2043,18 @@ Der Balken verschwindet von selbst, sobald die Verbindung zurück ist — es gib
             "ausgegraut",
             "zu lang",
             "zeichenlimit",
+            "google",
+            "mit google anmelden",
+            "weiter mit google",
+            "google play-dienste",
+            "play-dienste",
+            "nicht verfügbar",
+            "unterbrochen",
+            "e-mail bereits verwendet",
+            "nicht bestätigt",
         ),
         related=("contact", "getting-started"),
-        updated="2026-11-09",
+        updated="2026-12-08",
     ),
     Article(
         slug="report-a-bug",

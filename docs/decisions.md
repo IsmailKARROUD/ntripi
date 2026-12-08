@@ -4241,3 +4241,72 @@ kept its rule of ticking on iOS alone, so nothing was felt on Android.
   is strong enough.
 - **The iPhone picker's tick sound** (`SystemSoundType.tick`, which
   CupertinoPicker plays on iOS): not asked for.
+
+### 2026-12-08 — A failed Google sign-in says what happened and what to do
+
+**Context.** A question about an emulator's logcat (`Google Play services out of
+date … Requires 252400000`: androidx.credentials 1.6.0 probing for a newer path
+and falling back, which fails nothing) showed that every Google sign-in failure
+other than a cancel read "An error occurred. Please try again." — "Something
+went wrong" on the delete screen — whether or not trying again could help, and
+was logged nowhere: on 2026-10-15 a wrong client ID failed exactly that way and
+left no trace. Separately, the server's refusal to let an unverified Google
+address into the account that already uses it (branch 2) answered 409 with the
+default `auth_error`, so every language showed its English `detail`, which
+named only the password.
+
+**Decision.**
+- `GoogleSignInService.obtainIdToken` classifies a failure once:
+  `providerConfigurationError` → `GoogleSignInUnavailableException` (Android: no
+  usable Google Play services; iOS: a keychain or device-management error),
+  `interrupted` → `GoogleSignInInterruptedException` (Android: a network error
+  or a dropped connection to Play services), `canceled` → null, anything else
+  rethrown. Every failure but a cancel is logged with Google's code and
+  description (`logGoogleSignInFailure`, never `details`), the web button's too.
+- Each screen names the way in that still works there: email and password on
+  login; the verification email on the verify-email banner; on the delete
+  screen the password, or for an account without one the web page that deletes
+  by emailed link (`kDeleteAccountPageUrl`). An interrupted sign-in says to
+  check the connection and try again. Any other failure keeps the screen's
+  generic message.
+- The refusal keeps its 409 and its `detail` and gains
+  `code="google_email_unverified"`, worded in all six languages: verify the
+  address in your Google account and try again, or sign in with your password.
+  The verify-email banner, whose reader is already signed in, has its own
+  wording that points to the verification email.
+- `googleSignInServiceProvider` is the one way to the service, so the banner and
+  the delete screen are driven in tests like login.
+
+**Consequences.**
+- Installed builds keep their old messages; the code is additive, so the
+  backend ships first.
+- The device log carries one line per failed sign-in.
+- A Google-only account on a device that cannot run Google sign-in still cannot
+  sign in to the app there: it has no password, and forgot-password sends
+  nothing to an account without one. The help centre's troubleshooting article
+  sends it to a browser.
+- Tests: `test/core/auth/google_signin_service_test.dart` (a fake
+  `GoogleSignInPlatform`; `google_sign_in_platform_interface` became a dev
+  dependency), `test/widgets/google_sign_in_failures_test.dart`,
+  `test/widgets/delete_account_screen_test.dart`,
+  `test/core/api/api_error_codes_test.dart`,
+  `social_api/test/test_google_auth.py`.
+- Help centre: `troubleshooting` answers both messages, and 0.4.0's release
+  notes say so, in all six languages.
+
+**Alternatives rejected.**
+- **Letting an unverified Google identity into the existing account**, the way
+  an unverified Ntripi account is let in: anyone could create a Google account
+  on someone else's address and take over that person's Ntripi account. When no
+  account uses the address, branch 3 already creates one with
+  `email_verified = False`.
+- **A second account on the same address**: emails are unique.
+- **Checking Play services before showing the Google button**: a check of our
+  own (the plugin offers none), run on every login for a rare case, when the
+  plugin's own failure already says it at the moment it matters.
+- **Naming Google Play services in the in-app message**: on iOS the same code
+  means a keychain or device-management error, and the fix differs by device.
+  The message says what to do instead; the help centre explains the Android
+  cause.
+- **Showing Google's own description**: English only, and written for
+  developers. It goes to the device log instead.

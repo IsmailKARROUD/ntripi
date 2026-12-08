@@ -157,6 +157,27 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get googleSignInUnavailableLogin =>
+      'Die Anmeldung mit Google ist auf diesem Gerät nicht verfügbar. Melde dich stattdessen mit deiner E-Mail-Adresse und deinem Passwort an.';
+
+  @override
+  String get googleSignInUnavailableVerify =>
+      'Die Anmeldung mit Google ist auf diesem Gerät nicht verfügbar. Nutze stattdessen die Bestätigungs-E-Mail.';
+
+  @override
+  String get googleSignInUnavailableUsePassword =>
+      'Die Anmeldung mit Google ist auf diesem Gerät nicht verfügbar. Nutze stattdessen dein Passwort.';
+
+  @override
+  String googleSignInUnavailableDeleteInBrowser(String address) {
+    return 'Die Anmeldung mit Google ist auf diesem Gerät nicht verfügbar. Du kannst dein Konto trotzdem in einem Browser löschen, unter $address.';
+  }
+
+  @override
+  String get googleSignInInterrupted =>
+      'Die Anmeldung mit Google wurde unterbrochen. Bitte prüfe dein Netzwerk und versuche es erneut.';
+
+  @override
   String get registerTitle => 'Konto erstellen';
 
   @override
@@ -1268,6 +1289,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get resendVerificationButton => 'Bestätigungs-E-Mail erneut senden';
+
+  @override
+  String get verifyEmailGoogleUnverified =>
+      'Google hat diese E-Mail-Adresse nicht bestätigt. Bestätige sie in deinem Google-Konto und versuche es erneut, oder nutze stattdessen die Bestätigungs-E-Mail.';
 
   @override
   String get verificationEmailSent =>
@@ -2697,6 +2722,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get apiErrorGoogleAccountMismatch =>
       'Dieses Google-Konto passt nicht zu diesem Konto. Wähle das Konto, mit dem du dich registriert hast.';
+
+  @override
+  String get apiErrorGoogleEmailUnverified =>
+      'Ein Ntripi-Konto nutzt diese E-Mail-Adresse bereits, und Google hat nicht bestätigt, dass sie dir gehört. Melde dich mit deinem Passwort an oder bestätige die Adresse in deinem Google-Konto und versuche es erneut.';
 
   @override
   String get apiErrorInvalidGrant =>

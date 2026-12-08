@@ -154,6 +154,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get googleSignInUnavailableLogin =>
+      'Google sign-in isn\'t available on this device. Sign in with your email and password instead.';
+
+  @override
+  String get googleSignInUnavailableVerify =>
+      'Google sign-in isn\'t available on this device. Use the verification email instead.';
+
+  @override
+  String get googleSignInUnavailableUsePassword =>
+      'Google sign-in isn\'t available on this device. Use your password instead.';
+
+  @override
+  String googleSignInUnavailableDeleteInBrowser(String address) {
+    return 'Google sign-in isn\'t available on this device. You can still delete your account in a browser, at $address.';
+  }
+
+  @override
+  String get googleSignInInterrupted =>
+      'Google sign-in was interrupted. Check your connection and try again.';
+
+  @override
   String get registerTitle => 'Create account';
 
   @override
@@ -1249,6 +1270,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resendVerificationButton => 'Resend verification email';
+
+  @override
+  String get verifyEmailGoogleUnverified =>
+      'Google hasn\'t verified this email address. Verify it in your Google account and try again, or use the verification email instead.';
 
   @override
   String get verificationEmailSent =>
@@ -2658,6 +2683,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorGoogleAccountMismatch =>
       'That Google account doesn\'t match this one. Choose the account you signed up with.';
+
+  @override
+  String get apiErrorGoogleEmailUnverified =>
+      'An Ntripi account already uses this email address, and Google hasn\'t verified that it\'s yours. Sign in with your password, or verify the address in your Google account and try again.';
 
   @override
   String get apiErrorInvalidGrant =>

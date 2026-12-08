@@ -78,6 +78,13 @@ refreshes or logs out on *codeless* 401s.
 | `google_token_invalid` | 401 | `auth.py:201` (×2) | localized |
 | `google_account_mismatch` | 401 | `users.py:259` | localized |
 | `google_reauth_required` | 401 | `users.py:274` | — |
+| `google_email_unverified` | 409 | `auth_service.py:261` | localized; the verify-email banner shows its own `verifyEmailGoogleUnverified` |
+
+`google_email_unverified` is branch 2 of the Google sign-in refusing to let an
+unverified Google address into the account that already uses it. Until
+2026-12-08 it answered with the default `auth_error`, so every language showed
+the server's English `detail`; the `detail` is unchanged, for installed builds.
+See [google-sign-in.md](../features/google-sign-in.md#the-three-branches).
 
 ### Registration, ToS and age gate
 

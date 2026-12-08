@@ -25,6 +25,32 @@ void main() {
         en.apiErrorGoogleAccountMismatch);
   });
 
+  group('google_email_unverified, an account already uses the Google address',
+      () {
+    for (final lang in ['en', 'fr', 'es', 'de', 'ar', 'zh']) {
+      test(
+          'Given a reader in "$lang", '
+          'When the code is localized, '
+          'Then they get their own string, which names the way through', () {
+        final l10n = lookupAppLocalizations(Locale(lang));
+
+        final message = localizedApiError('google_email_unverified', l10n);
+
+        expect(message, l10n.apiErrorGoogleEmailUnverified);
+        // The server's English detail is what an unmapped code would show.
+        expect(
+          message,
+          isNot('This email is already registered. Sign in with your password.'),
+        );
+        if (lang != 'en') {
+          expect(message, isNot(en.apiErrorGoogleEmailUnverified));
+        }
+        // It names the way through: verifying the address with Google.
+        expect(message, contains('Google'));
+      });
+    }
+  });
+
   test('another locale gets its own string, not the English one', () {
     final fr = AppLocalizationsFr();
     expect(localizedApiError('underage', fr), fr.errorUnderage);

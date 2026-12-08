@@ -35,7 +35,10 @@ class _GoogleWebButtonState extends State<GoogleWebButton> {
             if (idToken != null) widget.onIdToken(idToken);
           }
         },
-        onError: (Object e) => widget.onError?.call(e),
+        onError: (Object e) {
+          logGoogleSignInFailure(e);
+          widget.onError?.call(e);
+        },
       );
     });
   }

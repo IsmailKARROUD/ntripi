@@ -2,7 +2,7 @@ name: ntripi
 description: Ntripi — share, discover and plan travel itineraries.
 publish_to: 'none'
 
-version: 0.3.13+24
+version: 0.3.14+25
 
 environment:
   # google_sign_in 7.x requires Dart >= 3.7 (the v7 rewrite). Local toolchain is 3.12.
@@ -159,6 +159,10 @@ dev_dependencies:
   # no WebView platform registers under test, and webview_flutter does not
   # re-export the classes a fake platform has to extend.
   webview_flutter_platform_interface: ^2.15.1
+  # Lets google_signin_service_test swap GoogleSignInPlatform.instance for a
+  # fake that fails the way a device does (no Play services, a dropped
+  # connection); google_sign_in re-exports only the exception and its codes.
+  google_sign_in_platform_interface: ^3.1.0
 
 flutter:
   generate: true

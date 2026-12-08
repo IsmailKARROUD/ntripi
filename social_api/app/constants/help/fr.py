@@ -126,6 +126,7 @@ RELEASES: tuple[Release, ...] = (
             "**Un signal plus court à l’ouverture et à la fermeture d’un voyage.** Le son est plus court, et la vibration n’est plus qu’une seule impulsion au lieu d’une série.",
             "**Appuyez sur la carte d’un voyage pour l’ouvrir dans Google Maps.** Dans la vue **Carte** d’un voyage, appuyer sur la carte fait désormais comme la flèche au-dessus des étapes : elle demande d’où partir, puis ouvre le trajet dans Google Maps. Une carte d’un seul lieu ouvre ce lieu.",
             "**Des roues que l’on sent tourner.** Sur Android, les roues du temps à passer d’une étape, de la durée d’un transport et du temps recommandé d’un voyage donnent désormais une légère impulsion à chaque cran, comme sur iPhone — sauf si les **retours haptiques** sont désactivés.",
+            "**Les problèmes de connexion avec Google disent quoi faire.** Quand un téléphone ne peut pas utiliser la connexion avec Google, le message propose une autre façon d’entrer — votre mot de passe, l’e-mail de vérification ou un navigateur — au lieu de « réessayez » ; une connexion coupée par le réseau le dit, et une adresse e-mail que Google n’a pas vérifiée est expliquée dans votre langue.",
         ),
     ),
     Release(
@@ -1999,6 +2000,24 @@ Vous pouvez aussi voir un discret message d’avertissement sous un champ pendan
 Se connecter avec Google sur la même adresse la vérifie aussi.""",
             ),
             Block(
+                anchor="google-unavailable",
+                heading="« La connexion avec Google n’est pas disponible sur cet appareil »",
+                kind=KIND_FAQ,
+                body="""Votre téléphone ne peut pas utiliser la connexion avec Google pour le moment. Sur Android, cela veut presque toujours dire que les **services Google Play** sont absents, désactivés ou pas à jour : mettez-les à jour depuis le Play Store, ou réactivez-les dans les réglages du téléphone, puis réessayez. Sur iPhone ou iPad, c’est plus rare, et cela vient du trousseau de l’appareil ou d’un profil installé par un employeur ou un établissement scolaire.
+
+En attendant, connectez-vous avec votre e-mail et votre mot de passe. Un compte créé avec Google n’a pas de mot de passe : connectez-vous plutôt depuis un navigateur, sur [ntripi.app/app](/app/), où la connexion avec Google fonctionne sans les services Google Play. Un tel compte se supprime aussi sans Google : [ntripi.app/delete-account](/delete-account) vous envoie un lien par e-mail.""",
+            ),
+            Block(
+                anchor="google-email-in-use",
+                heading="« Un compte Ntripi utilise déjà cette adresse e-mail, et Google n’a pas vérifié qu’elle vous appartient »",
+                kind=KIND_FAQ,
+                body="""Un compte Ntripi existe déjà avec cette adresse, et votre compte Google ne confirme pas qu’elle est à vous — ce qui arrive quand un compte Google a été ouvert avec l’adresse d’un autre fournisseur, sans que celle-ci ait jamais été confirmée. Le laisser entrer quand même livrerait le compte Ntripi à quiconque ouvre un compte Google avec l’adresse de quelqu’un d’autre.
+
+Connectez-vous plutôt avec le mot de passe de ce compte : **Mot de passe oublié ?** sur l’écran de connexion vous envoie un lien pour en choisir un nouveau. Ou confirmez l’adresse dans votre compte Google, puis choisissez à nouveau **Continuer avec Google**.
+
+Sur la bannière de vérification de votre profil, le même problème s’affiche ainsi : « Google n’a pas vérifié cette adresse e-mail ». Utilisez plutôt **Renvoyer l’e-mail de vérification**.""",
+            ),
+            Block(
                 anchor="offline",
                 heading="Une barre m’indique que je suis hors ligne",
                 kind=KIND_FAQ,
@@ -2034,9 +2053,18 @@ La barre disparaît d’elle-même au retour de la connexion — il n’y a rien
             "grisé",
             "trop long",
             "limite de caractères",
+            "google",
+            "se connecter avec google",
+            "continuer avec google",
+            "services google play",
+            "indisponible",
+            "pas disponible",
+            "interrompue",
+            "adresse déjà utilisée",
+            "non vérifiée",
         ),
         related=("contact", "getting-started"),
-        updated="2026-11-09",
+        updated="2026-12-08",
     ),
     Article(
         slug="report-a-bug",

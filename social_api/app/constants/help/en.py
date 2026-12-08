@@ -268,6 +268,11 @@ RELEASES: tuple[Release, ...] = (
             "time to spend, a transport's duration and a trip's recommended "
             "time now give a light tick at each step, as on an iPhone — unless "
             "**Haptics** is off.",
+            "**Google sign-in problems say what to do.** When a phone can't run "
+            "Google sign-in, the message names another way in — your password, "
+            "the verification email or a browser — instead of \"try again\"; a "
+            "sign-in cut off by the connection says so, and an email address "
+            "Google hasn't verified is explained in your language.",
         ),
     ),
     Release(
@@ -2767,13 +2772,16 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="troubleshooting",
         schema=SCHEMA_FAQ,
-        updated="2026-11-09",
+        updated="2026-12-08",
         keywords=(
             "error", "problem", "problems", "broken", "not working", "failed",
             "failing", "stuck", "cannot save", "can not save", "reload",
             "offline", "crash", "bug", "fix", "help",
             "link", "links", "website", "greyed out",
             "too long", "character limit", "counter",
+            "google", "sign in with google", "continue with google",
+            "play services", "google play services", "not available",
+            "interrupted", "email already used", "unverified",
         ),
         related=("contact", "getting-started"),
         intro=(
@@ -2892,6 +2900,48 @@ ARTICLES: tuple[Article, ...] = (
                     "another.\n\n"
                     "Signing in with Google on the same email address also verifies "
                     "it."
+                ),
+            ),
+            Block(
+                anchor="google-unavailable",
+                heading="\"Google sign-in isn't available on this device\"",
+                kind=KIND_FAQ,
+                body=(
+                    "Your phone can't run Google sign-in at the moment. On Android "
+                    "this almost always means **Google Play services** is missing, "
+                    "turned off or out of date: update it from the Play Store, or "
+                    "turn it back on in your phone's settings, then try again. On an "
+                    "iPhone or iPad it is rarer, and comes from the device's keychain "
+                    "or from a profile installed by an employer or school.\n\n"
+                    "Meanwhile, sign in with your email and password. An account "
+                    "created with Google has no password: sign in from a browser "
+                    "instead, at [ntripi.app/app](/app/), where Google sign-in works "
+                    "without Play services. Deleting such an account works without "
+                    "Google too: [ntripi.app/delete-account](/delete-account) emails "
+                    "you a link."
+                ),
+            ),
+            Block(
+                anchor="google-email-in-use",
+                heading=(
+                    "\"An Ntripi account already uses this email address, and Google "
+                    "hasn't verified that it's yours\""
+                ),
+                kind=KIND_FAQ,
+                body=(
+                    "An Ntripi account already has that address, and your Google "
+                    "account doesn't confirm that the address is yours — which "
+                    "happens when a Google account was opened with an address from "
+                    "another provider that was never confirmed. Letting it in anyway "
+                    "would hand the Ntripi account to anyone who opened a Google "
+                    "account on someone else's address.\n\n"
+                    "Sign in with that account's password instead: **Forgot "
+                    "password?** on the sign-in screen emails you a link to set a new "
+                    "one. Or confirm the address in your Google account, then choose "
+                    "**Continue with Google** again.\n\n"
+                    "On your profile's verification banner, the same thing reads "
+                    "\"Google hasn't verified this email address\": use **Resend "
+                    "verification email** instead."
                 ),
             ),
             Block(

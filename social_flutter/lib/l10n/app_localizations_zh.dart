@@ -146,6 +146,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get googleSignInUnavailableLogin => '此设备无法使用 Google 登录。请改用邮箱和密码登录。';
+
+  @override
+  String get googleSignInUnavailableVerify => '此设备无法使用 Google 登录。请改用验证邮件。';
+
+  @override
+  String get googleSignInUnavailableUsePassword => '此设备无法使用 Google 登录。请改用你的密码。';
+
+  @override
+  String googleSignInUnavailableDeleteInBrowser(String address) {
+    return '此设备无法使用 Google 登录。你仍可以在浏览器中访问 $address 删除账号。';
+  }
+
+  @override
+  String get googleSignInInterrupted => 'Google 登录已中断。请检查你的网络后重试。';
+
+  @override
   String get registerTitle => '创建账号';
 
   @override
@@ -1198,6 +1215,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resendVerificationButton => '重新发送验证邮件';
+
+  @override
+  String get verifyEmailGoogleUnverified =>
+      'Google 尚未验证此邮箱地址。请在你的 Google 账号中验证后重试，或改用验证邮件。';
 
   @override
   String get verificationEmailSent => '验证邮件已发送——请查看你的收件箱。';
@@ -2521,6 +2542,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get apiErrorGoogleAccountMismatch =>
       '该 Google 账号与此账号不匹配。请选择你注册时使用的 Google 账号。';
+
+  @override
+  String get apiErrorGoogleEmailUnverified =>
+      '已有 Ntripi 账号使用此邮箱地址，而 Google 尚未验证该地址属于你。请使用密码登录，或在你的 Google 账号中验证该地址后重试。';
 
   @override
   String get apiErrorInvalidGrant => '你的会话已过期。请重新登录。';

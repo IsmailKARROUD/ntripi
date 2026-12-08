@@ -153,6 +153,27 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get googleSignInUnavailableLogin =>
+      'تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. سجّل الدخول ببريدك الإلكتروني وكلمة المرور بدلًا من ذلك.';
+
+  @override
+  String get googleSignInUnavailableVerify =>
+      'تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. استخدم رسالة التأكيد بدلًا من ذلك.';
+
+  @override
+  String get googleSignInUnavailableUsePassword =>
+      'تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. استخدم كلمة المرور بدلًا من ذلك.';
+
+  @override
+  String googleSignInUnavailableDeleteInBrowser(String address) {
+    return 'تسجيل الدخول باستخدام Google غير متاح على هذا الجهاز. لا يزال بإمكانك حذف حسابك من متصفح، على العنوان $address.';
+  }
+
+  @override
+  String get googleSignInInterrupted =>
+      'انقطع تسجيل الدخول باستخدام Google. يرجى التحقق من الشبكة والمحاولة مجددًا.';
+
+  @override
   String get registerTitle => 'إنشاء حساب';
 
   @override
@@ -1276,6 +1297,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resendVerificationButton => 'إعادة إرسال رسالة التأكيد';
+
+  @override
+  String get verifyEmailGoogleUnverified =>
+      'لم تؤكّد Google عنوان البريد الإلكتروني هذا. يرجى تأكيده في حساب Google الخاص بك والمحاولة مجددًا، أو استخدام رسالة التأكيد بدلًا من ذلك.';
 
   @override
   String get verificationEmailSent =>
@@ -2718,6 +2743,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get apiErrorGoogleAccountMismatch =>
       'حساب Google هذا لا يطابق هذا الحساب. اختر الحساب الذي سجّلت به.';
+
+  @override
+  String get apiErrorGoogleEmailUnverified =>
+      'هناك حساب على Ntripi يستخدم عنوان البريد الإلكتروني هذا بالفعل، ولم تؤكّد Google أنه يخصّك. يرجى تسجيل الدخول بكلمة المرور، أو تأكيد العنوان في حساب Google الخاص بك والمحاولة مجددًا.';
 
   @override
   String get apiErrorInvalidGrant => 'انتهت جلستك. يرجى تسجيل الدخول مجددًا.';

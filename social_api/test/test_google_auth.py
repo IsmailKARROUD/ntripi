@@ -167,6 +167,12 @@ def test_unverified_google_email_does_not_claim_existing_account(client, monkeyp
                   email_verified=False)
     r = _google(client)
     assert r.status_code == 409
+    # The app words this refusal from the code; the detail stays what installed
+    # builds already show.
+    assert r.json() == {
+        "detail": "This email is already registered. Sign in with your password.",
+        "code": "google_email_unverified",
+    }
 
     user = _get_user("owned@example.com")
     assert user.google_sub is None  # not linked

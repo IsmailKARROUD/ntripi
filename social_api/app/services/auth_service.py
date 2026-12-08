@@ -256,9 +256,12 @@ def login_or_register_google(
         if not email_verified:
             # Only link/verify on a Google-verified email — an unverified Google
             # email could be attacker-controlled and must not claim an account.
+            # Own code so the app can say what unblocks it (verify the address
+            # with Google, or the password); detail kept for installed builds.
             raise AuthError(
                 "This email is already registered. Sign in with your password.",
                 http_status=409,
+                code="google_email_unverified",
             )
         if not existing.email_verified:
             # Nobody ever proved they own this address — registration needs no

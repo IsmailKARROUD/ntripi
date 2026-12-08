@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ntripi/core/api/api_client.dart';
+import 'package:ntripi/core/api/api_endpoints.dart';
 import 'package:ntripi/core/auth/google_signin_service.dart';
 import 'package:ntripi/core/auth/google_web_button.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
@@ -100,7 +101,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   /// Mobile/desktop: confirm, then run the native Google picker for a fresh
   /// ID token and delete. (Web uses the rendered button + [_deleteWithGoogleToken].)
-  Future<void> _confirmAndReauthGoogleMobile() async {
+  Future<void> _confirmAndReauthGoogleMobile(User user) async {
     if (!await _confirmTyped() || !mounted) return;
     setState(() {
       _isLoading = true;
@@ -108,11 +109,21 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     });
     String? idToken;
     try {
-      idToken = await GoogleSignInService.instance.obtainIdToken();
-    } catch (_) {
+      idToken = await ref.read(googleSignInServiceProvider).obtainIdToken();
+    } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context)!;
         setState(() {
-          _errorMessage = AppLocalizations.of(context)!.deleteAccountGenericError;
+          _errorMessage = switch (e) {
+            // Trying again can't help on this device: the password if the
+            // account has one, else the web page that deletes by email link.
+            GoogleSignInUnavailableException() => user.hasPassword
+                ? l10n.googleSignInUnavailableUsePassword
+                : l10n.googleSignInUnavailableDeleteInBrowser(
+                    _deletionPageAddress()),
+            GoogleSignInInterruptedException() => l10n.googleSignInInterrupted,
+            _ => l10n.deleteAccountGenericError,
+          };
           _isLoading = false;
         });
       }
@@ -123,6 +134,13 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       return;
     }
     await _deleteWithGoogleToken(idToken);
+  }
+
+  /// The deletion page as a reader types it: host and path, no scheme
+  /// (`ntripi.app/delete-account`).
+  static String _deletionPageAddress() {
+    final uri = Uri.parse(kDeleteAccountPageUrl);
+    return '${uri.authority}${uri.path}';
   }
 
   /// Web: reveal the rendered Google button only after the type-to-confirm step.
@@ -236,7 +254,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           if (user.hasPassword)
             _passwordDeleteButton(l10n)
           else
-            _googleActionArea(l10n),
+            _googleActionArea(l10n, user),
 
           // Dual-method: offer Google as an alternative to the password.
           if (dualMethod) ...[
@@ -249,7 +267,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
               style: TextStyle(fontSize: 13, color: nt.text2),
             ),
             const SizedBox(height: 12),
-            _googleActionArea(l10n),
+            _googleActionArea(l10n, user),
           ],
 
           const SizedBox(height: 12),
@@ -427,7 +445,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     );
   }
 
-  Widget _googleActionArea(AppLocalizations l10n) {
+  Widget _googleActionArea(AppLocalizations l10n, User user) {
     final nt = context.nt;
     if (kIsWeb) {
     final nt = context.nt;
@@ -469,8 +487,9 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     // Mobile/desktop: one red button drives confirm → native picker → delete.
     return OfflineGate(
       builder: (online) => ElevatedButton(
-        onPressed:
-            (_isLoading || !online) ? null : _confirmAndReauthGoogleMobile,
+        onPressed: (_isLoading || !online)
+            ? null
+            : () => _confirmAndReauthGoogleMobile(user),
         style: ElevatedButton.styleFrom(
           backgroundColor: nt.danger,
           foregroundColor: nt.surface,

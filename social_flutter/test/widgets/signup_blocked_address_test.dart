@@ -11,8 +11,9 @@
 //     that was always going to be no — only `tos_required` opens the sheet.
 //
 // The Google plugin cannot run under test, so `googleSignInServiceProvider` hands
-// the login screen a fake. Web's rendered button (kIsWeb) shares
-// `_completeGoogleSignIn` with the path driven here.
+// the login screen a fake (`test/support/fake_google_sign_in.dart`). Web's
+// rendered button (kIsWeb) shares `_completeGoogleSignIn` with the path driven
+// here.
 
 import 'dart:async';
 
@@ -31,6 +32,8 @@ import 'package:ntripi/features/auth/presentation/register_screen.dart';
 import 'package:ntripi/features/auth/providers/auth_provider.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/widgets/date_of_birth_field.dart';
+
+import '../support/fake_google_sign_in.dart';
 
 const _blocked = 'blocked@example.com';
 
@@ -106,36 +109,11 @@ class _FakeAuthRepository extends AuthRepository {
   }
 }
 
-class _FakeGoogle implements GoogleSignInService {
-  _FakeGoogle({this.idToken = 'id-token', this.pluginFails = false});
-
-  final String? idToken;
-  final bool pluginFails;
-  int birthdayPrompts = 0;
-
-  @override
-  Future<String?> obtainIdToken() async {
-    if (pluginFails) throw StateError('the plugin failed');
-    return idToken;
-  }
-
-  /// Null is the ordinary outcome of a declined scope, and it keeps the test off
-  /// the People API; the prompt having been shown is what gets counted.
-  @override
-  Future<String?> obtainBirthdayAccessToken() async {
-    birthdayPrompts++;
-    return null;
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
 Future<AppLocalizations> _pump(
   WidgetTester tester,
   Widget screen,
   _FakeAuthRepository repo, {
-  _FakeGoogle? google,
+  FakeGoogleSignIn? google,
   String lang = 'en',
   Size size = const Size(1080, 2400),
 }) async {
@@ -150,7 +128,7 @@ Future<AppLocalizations> _pump(
       overrides: [
         authRepositoryProvider.overrideWithValue(repo),
         isOnlineProvider.overrideWith((ref) => Stream.value(true)),
-        googleSignInServiceProvider.overrideWithValue(google ?? _FakeGoogle()),
+        googleSignInServiceProvider.overrideWithValue(google ?? FakeGoogleSignIn()),
       ],
       child: MaterialApp(
         theme: buildNtripiTheme(),
@@ -299,7 +277,7 @@ void main() {
         'Then it says so with no consent sheet, birthday prompt or second post',
         (tester) async {
       final repo = _FakeAuthRepository(googleCodes: ['email_unavailable']);
-      final google = _FakeGoogle();
+      final google = FakeGoogleSignIn();
       final l10n = await _pump(
         tester, const LoginScreen(), repo, google: google, lang: 'fr',
       );
@@ -325,7 +303,7 @@ void main() {
       final repo = _FakeAuthRepository(
         googleCodes: ['tos_required', 'email_unavailable'],
       );
-      final google = _FakeGoogle();
+      final google = FakeGoogleSignIn();
       final l10n = await _pump(
         tester, const LoginScreen(), repo, google: google, lang: 'fr',
       );
@@ -387,7 +365,7 @@ void main() {
         'Then nothing is posted and no error is shown', (tester) async {
       final repo = _FakeAuthRepository();
       final l10n = await _pump(
-        tester, const LoginScreen(), repo, google: _FakeGoogle(idToken: null),
+        tester, const LoginScreen(), repo, google: FakeGoogleSignIn(idToken: null),
       );
 
       await _continueWithGoogle(tester, l10n);
@@ -403,7 +381,10 @@ void main() {
         (tester) async {
       final repo = _FakeAuthRepository();
       final l10n = await _pump(
-        tester, const LoginScreen(), repo, google: _FakeGoogle(pluginFails: true),
+        tester,
+        const LoginScreen(),
+        repo,
+        google: FakeGoogleSignIn(error: StateError('the plugin failed')),
       );
 
       await _continueWithGoogle(tester, l10n);

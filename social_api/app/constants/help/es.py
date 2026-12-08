@@ -126,6 +126,7 @@ RELEASES: tuple[Release, ...] = (
             "**Una señal más corta al abrir y cerrar un viaje.** El sonido es más corto, y la vibración es un solo toque en lugar de una serie.",
             "**Toca el mapa de un viaje para abrirlo en Google Maps.** En la vista **Mapa** de un viaje, tocar el mapa hace ahora lo mismo que la flecha sobre las paradas: te pregunta desde dónde empezar y abre la ruta en Google Maps. Un mapa de un solo lugar abre ese lugar.",
             "**Ruedas que se notan al girar.** En Android, las ruedas del tiempo de estancia de una parada, la duración de un transporte y el tiempo recomendado de un viaje dan ahora un toque suave en cada paso, como en un iPhone, salvo que la **vibración** esté desactivada.",
+            "**Los problemas al iniciar sesión con Google dicen qué hacer.** Cuando un teléfono no puede usar el inicio de sesión con Google, el mensaje propone otra forma de entrar —tu contraseña, el correo de verificación o un navegador— en lugar de «inténtalo de nuevo»; un inicio de sesión cortado por la conexión lo dice, y una dirección de correo que Google no ha verificado se explica en tu idioma.",
         ),
     ),
     Release(
@@ -1994,6 +1995,24 @@ También puedes ver un aviso discreto bajo un campo mientras escribes. Ese es so
 Iniciar sesión con Google en la misma dirección también la verifica.""",
             ),
             Block(
+                anchor="google-unavailable",
+                heading="«El inicio de sesión con Google no está disponible en este dispositivo»",
+                kind=KIND_FAQ,
+                body="""Tu teléfono no puede usar el inicio de sesión con Google en este momento. En Android casi siempre significa que los **servicios de Google Play** faltan, están desactivados o no están actualizados: actualízalos desde Play Store o vuelve a activarlos en los ajustes del teléfono, y vuelve a intentarlo. En un iPhone o iPad es menos frecuente, y se debe al llavero del dispositivo o a un perfil instalado por una empresa o un centro educativo.
+
+Mientras tanto, inicia sesión con tu correo y tu contraseña. Una cuenta creada con Google no tiene contraseña: inicia sesión desde un navegador, en [ntripi.app/app](/app/), donde el inicio de sesión con Google funciona sin los servicios de Google Play. Esa cuenta también se puede eliminar sin Google: [ntripi.app/delete-account](/delete-account) te envía un enlace por correo.""",
+            ),
+            Block(
+                anchor="google-email-in-use",
+                heading="«Ya hay una cuenta de Ntripi con esta dirección de correo, y Google no ha verificado que sea tuya»",
+                kind=KIND_FAQ,
+                body="""Ya existe una cuenta de Ntripi con esa dirección, y tu cuenta de Google no confirma que sea tuya; pasa cuando una cuenta de Google se abrió con la dirección de otro proveedor que nunca se confirmó. Dejarla entrar de todos modos entregaría la cuenta de Ntripi a cualquiera que abriera una cuenta de Google con la dirección de otra persona.
+
+Inicia sesión con la contraseña de esa cuenta: **¿Olvidaste tu contraseña?** en la pantalla de inicio de sesión te envía un enlace para elegir una nueva. O confirma la dirección en tu cuenta de Google y vuelve a elegir **Continuar con Google**.
+
+En el aviso de verificación de tu perfil, lo mismo aparece como «Google no ha verificado esta dirección de correo»: usa **Reenviar correo de verificación**.""",
+            ),
+            Block(
                 anchor="offline",
                 heading="Hay una barra que dice que estoy sin conexión",
                 kind=KIND_FAQ,
@@ -2030,9 +2049,17 @@ La barra desaparece sola cuando vuelve la conexión: no hay nada que tocar.""",
             "en gris",
             "demasiado largo",
             "límite de caracteres",
+            "google",
+            "iniciar sesión con google",
+            "continuar con google",
+            "servicios de google play",
+            "no disponible",
+            "interrumpido",
+            "correo ya usado",
+            "no verificado",
         ),
         related=("contact", "getting-started"),
-        updated="2026-11-09",
+        updated="2026-12-08",
     ),
     Article(
         slug="report-a-bug",
