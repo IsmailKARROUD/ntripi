@@ -104,10 +104,6 @@ class Settings(BaseSettings):
     # In production: SHARE_BASE_URL=https://ntripi.app
     share_base_url: str = "http://localhost:8000"
 
-    # Optional URL for Android APK download. None hides the button on the homepage.
-    # Set to /downloads/ntripi-latest.apk once Ticket 9 ships the binary.
-    ANDROID_DOWNLOAD_URL: str | None = None
-
     # ── App links: shared /share/* links open the installed app ─────────────
     # "Unset = invisible": with these empty the /.well-known association files
     # 404, so no device ever hands a link to the app — exactly as before.
@@ -122,8 +118,10 @@ class Settings(BaseSettings):
     # Numeric App Store id: turns on Safari's Smart App Banner. Safari only
     # draws it once the app is live in the store.
     IOS_APP_STORE_ID: str = ""
-    # Where the share pages' download buttons go. Empty = the homepage
-    # waitlist, so launch day is a variable change, not a deploy.
+    # Where every download button on the web goes — the share pages, the
+    # homepage, the help centre's, and the web app's banner (written into its
+    # index.html at serve time). Empty = the homepage waitlist, so launch day
+    # is a variable change, not a deploy.
     APP_STORE_URL: str = ""
     PLAY_STORE_URL: str = ""
     # A second host for the share pages' iPhone "Open in Ntripi" button: iOS

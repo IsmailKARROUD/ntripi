@@ -179,8 +179,12 @@ strips the Arabic definite article from tokens ≥5 chars.
   *also* includes one renders it twice; `test_furniture_is_not_duplicated` pins
   it.
 - **The CTA's download button points at `/#get-the-app`, never a store URL.** The
-  app is pre-launch, so the homepage's own download buttons open the waitlist; a
-  hardcoded store link would ship dead.
+  homepage decides there, from `PLAY_STORE_URL` / `APP_STORE_URL` and the
+  visitor's platform: a phone's own store once it is live, the two store buttons
+  on a computer, the waitlist for a store not yet live (since 2026-12-09; see
+  [web-and-platform.md](web-and-platform.md#waitlist-and-the-store-buttons)). The
+  help pages need neither the settings nor the platform, and a hardcoded store
+  link would send an iPhone to Google Play.
 - **The contact strip prints each address as text beside its `mailto:`.** A
   `mailto:` with no registered handler does nothing at all — the common case on
   desktop — which silently turned all four support routes into dead ends. The copy

@@ -13,6 +13,8 @@ Coverage:
   TestOneStorePerPhone — every page with store buttons decides the platform
                          once, in <head>, so a phone is shown its own store
                          only; both stay in the HTML for laptops and no-JS
+  TestHomepageStores   — the homepage's store buttons, badge and #get-the-app
+                         follow the same store links as the share pages
   TestSignedInReader   — a reader signed in on the web goes straight into the
                          web app, decided in <head> from the web app's hint
   TestAndroidAppCheck  — the manifest Chrome reads to say the app is installed,
@@ -25,6 +27,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
+from markupsafe import escape
 from pydantic import ValidationError
 
 from app.config import Settings, get_settings
@@ -337,6 +340,89 @@ class TestOneStorePerPhone:
             html = client.get(url).text
             assert 'data-store="ios"' in html, name
             assert 'data-store="android"' in html, name
+
+
+# ---------------------------------------------------------------------------
+# TestHomepageStores
+# ---------------------------------------------------------------------------
+
+PLAY_URL = f"https://play.google.com/store/apps/details?id={PACKAGE}"
+APP_STORE_URL = "https://apps.apple.com/app/id1234567890"
+
+
+def _homepage(client, monkeypatch, *, play="", app_store="") -> str:
+    s = get_settings()
+    monkeypatch.setattr(s, "PLAY_STORE_URL", play)
+    monkeypatch.setattr(s, "APP_STORE_URL", app_store)
+    return client.get("/").text
+
+
+def _store_button(html: str, store: str) -> str:
+    """The opening tag of the hero's button for `store` (android / ios)."""
+    hero = html.split('id="get-the-app"', 1)[1]
+    return hero.split(f'data-store="{store}"', 1)[1].split(">", 1)[0]
+
+
+def _badge(key: str) -> str:
+    from app.i18n import TRANSLATIONS
+    return str(escape(TRANSLATIONS[key]["en"]))
+
+
+class TestHomepageStores:
+    """The homepage follows the same store links as the share pages, so the
+    two never disagree about whether the app can be installed."""
+
+    def test_unset_both_buttons_open_the_waitlist(self, client, monkeypatch):
+        html = _homepage(client, monkeypatch)
+        for store in ("android", "ios"):
+            button = _store_button(html, store)
+            assert 'href="/#get-the-app"' in button, store
+            assert "openWaitlist(this)" in button, store
+        assert _badge("home_coming_soon") in html
+        assert "play.google.com" not in html
+        assert "android: null," in _head(html)
+        assert "ios: null\n" in _head(html)
+
+    def test_play_live_links_google_play_and_keeps_the_ios_waitlist(self, client, monkeypatch):
+        html = _homepage(client, monkeypatch, play=PLAY_URL)
+        play = _store_button(html, "android")
+        assert f'href="{PLAY_URL}"' in play
+        assert "openWaitlist" not in play
+        ios = _store_button(html, "ios")
+        assert 'href="/#get-the-app"' in ios
+        assert "openWaitlist(this)" in ios
+        assert _badge("home_now_on_android") in html
+        assert _badge("home_coming_soon") not in html
+        # An Android phone sent to #get-the-app goes on to Play from <head>.
+        head = _head(html)
+        assert f'android: "{PLAY_URL}",' in head
+        assert "ios: null\n" in head
+
+    def test_app_store_live_links_the_app_store_and_keeps_the_android_waitlist(
+        self, client, monkeypatch,
+    ):
+        html = _homepage(client, monkeypatch, app_store=APP_STORE_URL)
+        assert f'href="{APP_STORE_URL}"' in _store_button(html, "ios")
+        assert "openWaitlist(this)" in _store_button(html, "android")
+        assert _badge("home_now_on_ios") in html
+        assert f'ios: "{APP_STORE_URL}"' in _head(html)
+
+    def test_both_live_link_both_stores(self, client, monkeypatch):
+        html = _homepage(client, monkeypatch, play=PLAY_URL, app_store=APP_STORE_URL)
+        assert f'href="{PLAY_URL}"' in _store_button(html, "android")
+        assert f'href="{APP_STORE_URL}"' in _store_button(html, "ios")
+        assert "openWaitlist" not in _store_button(html, "android")
+        assert "openWaitlist" not in _store_button(html, "ios")
+        assert _badge("home_now_on_both") in html
+
+    def test_get_the_app_is_decided_on_the_page(self, client, monkeypatch):
+        # The help CTA and the web app's banner link here without knowing the
+        # settings; the page leaves for a live store with replace, so Back
+        # never lands on a page that sends it forward again.
+        html = _homepage(client, monkeypatch, play=PLAY_URL)
+        assert "location.replace(window.ntripiOwnStore)" in _head(html)
+        assert 'onclick="getTheApp(); return false;"' in html
+        assert "function getTheApp()" in html
 
 
 # ---------------------------------------------------------------------------

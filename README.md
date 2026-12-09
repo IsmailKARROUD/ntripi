@@ -158,9 +158,6 @@ ALLOWED_ORIGINS=https://ntripi.app
 # Base URL used in share link generation
 SHARE_BASE_URL=http://localhost:8000
 
-# Android download URL (leave empty until APK is hosted)
-ANDROID_DOWNLOAD_URL=
-
 # Storage backend (filesystem or s3-compatible)
 STORAGE_BACKEND=filesystem
 STORAGE_FILESYSTEM_PATH=/app/uploads

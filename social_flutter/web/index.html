@@ -27,6 +27,15 @@
        value below only serves local `flutter run -d chrome` development. -->
   <meta name="google-signin-client_id" content="29126714665-9pgodn1nt1ikf6goo71a6b7634sknna4.apps.googleusercontent.com">
 
+  <!-- Store listings: the banner's Download reads them (lib/core/api/
+       store_links.dart). The backend writes its PLAY_STORE_URL / APP_STORE_URL
+       here at serve time (_SPAStaticFiles, app_links.web_app_store_meta), so
+       the web app follows the same settings as every download button on the
+       site. Empty means that store is not live yet: Download then opens the
+       homepage's download section. Keep them empty here. -->
+  <meta name="ntripi-play-store-url" content="">
+  <meta name="ntripi-app-store-url" content="">
+
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">

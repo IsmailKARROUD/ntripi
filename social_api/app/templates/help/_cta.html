@@ -2,9 +2,10 @@
    article so it translates with the article and needs no separate i18n key;
    every other page (hub, search, 404) falls through to the generic line.
 
-   "Download" points at the homepage waitlist, not a store: the app is
-   pre-launch, so that is the same thing the homepage's own download buttons do.
-   Hardcoding a store URL here would ship a dead link. #}
+   "Download" points at the homepage's #get-the-app, never a store: the
+   homepage decides from the store settings and the visitor's platform — a
+   phone's own store once it is live, the store buttons on a computer, the
+   waitlist for a store not yet live — so the help pages need neither. #}
 <aside class="hc-cta">
   <p>{{ cta_line or _('help_cta_default') }}</p>
   <div class="hc-cta-actions">

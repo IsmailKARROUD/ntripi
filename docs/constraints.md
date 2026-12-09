@@ -57,7 +57,7 @@ returning 401/403 — the feature is invisible, not merely locked:
 | any of the four `JIRA_*` | the "Create Jira issue" button is not rendered |
 | `FCM_PROJECT_ID` / `FCM_SERVICE_ACCOUNT_JSON` | push is off; nothing sent, nothing raised |
 | `TRANSLATION_PROVIDERS` | `POST /translations` 404s; `GET /translations/config` answers `enabled: false`, so no client offers the button |
-| `IOS_APP_IDS` / `ANDROID_APP_PACKAGE` + `ANDROID_CERT_SHA256` | `/.well-known/apple-app-site-association` / `assetlinks.json` 404, so no phone hands a shared link to the app. Unset `APP_STORE_URL` / `PLAY_STORE_URL` point the share pages' download buttons at the waitlist |
+| `IOS_APP_IDS` / `ANDROID_APP_PACKAGE` + `ANDROID_CERT_SHA256` | `/.well-known/apple-app-site-association` / `assetlinks.json` 404, so no phone hands a shared link to the app. Unset `APP_STORE_URL` / `PLAY_STORE_URL` point every download button on the web at the waitlist — the share pages, the homepage, the help centre's and the web app's banner |
 
 ### `OPERATOR_EMAIL` is the one to actually set
 

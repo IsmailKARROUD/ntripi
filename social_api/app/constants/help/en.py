@@ -273,6 +273,12 @@ RELEASES: tuple[Release, ...] = (
             "the verification email or a browser — instead of \"try again\"; a "
             "sign-in cut off by the connection says so, and an email address "
             "Google hasn't verified is explained in your language.",
+            "**Get Ntripi on Google Play.** On an Android phone, every download "
+            "button on ntripi.app — in the web app too — now opens Ntripi on "
+            "Google Play. On a computer it leads to the home page's Google Play "
+            "and App Store buttons. On an iPhone it still asks for your email or "
+            "WhatsApp number, so we can tell you the moment Ntripi reaches the "
+            "App Store.",
         ),
     ),
     Release(
@@ -3140,15 +3146,15 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="about",
         schema=SCHEMA_RELEASES,
-        updated="2026-10-07",
+        updated="2026-12-09",
         keywords=(
             "changelog", "release notes", "updates", "new", "version", "changes",
             "what changed", "history",
         ),
         related=("getting-started", "contact"),
         intro=(
-            "Ntripi is in active development ahead of its public launch. Each "
-            "release below names what changed and why it might matter to you."
+            "Ntripi is in active development. Each release below names what "
+            "changed and why it might matter to you."
         ),
         releases=RELEASES,
     ),

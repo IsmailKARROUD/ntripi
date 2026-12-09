@@ -18,6 +18,7 @@ import asyncio
 import logging
 import re
 from contextlib import asynccontextmanager
+from html import escape as escape_attribute
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -52,6 +53,7 @@ from app.routers import (
 # next person who reaches for it in a debugger.
 from app.routers import help as help_pages
 from app.services import moderation_service, push_service
+from app.services.app_links import web_app_store_meta
 from app.storage.factory import storage
 
 logger = logging.getLogger(__name__)
@@ -64,7 +66,15 @@ settings = get_settings()
 # ---------------------------------------------------------------------------
 # The google_sign_in_web plugin reads its OAuth client id from this meta tag —
 # the backend injects the deployed value at serve time (see _SPAStaticFiles).
-_GSI_META_RE = re.compile(r'(<meta name="google-signin-client_id" content=")[^"]*(")')
+_GSI_META_NAME = "google-signin-client_id"
+
+
+def _set_meta(html: str, name: str, value: str) -> str:
+    """index.html with the content of its <meta name="`name`"> set to `value`."""
+    pattern = re.compile(r'(<meta name="' + re.escape(name) + r'" content=")[^"]*(")')
+    escaped = escape_attribute(value, quote=True)
+    # lambda, not a template string — keeps any regex metachars in the value inert
+    return pattern.sub(lambda m: m.group(1) + escaped + m.group(2), html)
 
 
 class _SPAStaticFiles(StaticFiles):
@@ -74,9 +84,11 @@ class _SPAStaticFiles(StaticFiles):
     Flutter's client-side router requires the server to return index.html for
     every path under /app/ so deep links and page refreshes work correctly.
 
-    index.html is served from an in-memory copy with GOOGLE_WEB_CLIENT_ID
-    injected into the google-signin-client_id meta tag — the same env var the
-    backend uses as the Google ID-token audience, keeping one source of truth.
+    index.html is served from an in-memory copy with deployed values written
+    into its meta tags, keeping one source of truth for each: GOOGLE_WEB_CLIENT_ID
+    (the backend's Google ID-token audience) into google-signin-client_id, and
+    the two store URLs (app_links.web_app_store_meta) into the tags the web
+    app's Download reads.
     """
 
     _index_html: bytes | None = None
@@ -84,12 +96,13 @@ class _SPAStaticFiles(StaticFiles):
     def _index_response(self) -> Response:
         if self._index_html is None:
             html = (Path(self.directory) / "index.html").read_text(encoding="utf-8")
-            client_id = get_settings().GOOGLE_WEB_CLIENT_ID
-            if client_id:
-                # lambda, not a template string — keeps any regex metachars in the id inert
-                html = _GSI_META_RE.sub(
-                    lambda m: m.group(1) + client_id + m.group(2), html
-                )
+            settings = get_settings()
+            # Only when set: the committed id serves `flutter run -d chrome`.
+            if settings.GOOGLE_WEB_CLIENT_ID:
+                html = _set_meta(html, _GSI_META_NAME, settings.GOOGLE_WEB_CLIENT_ID)
+            # Always: an unset store must read as not live, whatever was committed.
+            for name, url in web_app_store_meta(settings).items():
+                html = _set_meta(html, name, url)
             # cached in memory — the image can be read-only for appuser, so never write back
             self._index_html = html.encode("utf-8")
         return Response(

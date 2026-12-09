@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ntripi/core/api/api_client.dart';
-import 'package:ntripi/core/api/api_endpoints.dart';
 import 'package:ntripi/core/cache/image_cache.dart';
 import 'package:ntripi/core/connectivity/connectivity_service.dart';
 import 'package:ntripi/core/router/app_links.dart';
@@ -11,7 +10,6 @@ import 'package:ntripi/core/router/navigation_ext.dart';
 import 'package:ntripi/core/router/side_tab_bar.dart';
 import 'package:ntripi/core/storage/secure_storage.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:ntripi/features/auth/presentation/forgot_password_screen.dart';
 import 'package:ntripi/features/auth/presentation/login_screen.dart';
 import 'package:ntripi/features/auth/presentation/register_screen.dart';
@@ -49,6 +47,7 @@ import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/features/search/presentation/search_screen.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/widgets/content_column.dart';
+import 'package:ntripi/shared/widgets/download_app_banner.dart';
 import 'package:ntripi/shared/widgets/profile_tab_icon.dart';
 
 /// Routes that require no authentication check — the only screens a signed-out
@@ -519,7 +518,7 @@ class _AppShellState extends ConsumerState<_AppShell> {
       body: Column(
         children: [
           if (_showDownloadBanner)
-            _DownloadBanner(
+            DownloadAppBanner(
               onDismiss: () => setState(() => _showDownloadBanner = false),
             ),
           if (isOffline) const _OfflineBanner(),
@@ -663,68 +662,6 @@ class _OfflineBanner extends StatelessWidget {
                   style: TextStyle(color: onError, fontSize: 13, height: 1.3),
                   textAlign: TextAlign.center,
                 ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DownloadBanner extends StatelessWidget {
-  final VoidCallback onDismiss;
-  const _DownloadBanner({required this.onDismiss});
-
-  @override
-  Widget build(BuildContext context) {
-    final nt = context.nt;
-    // onPrimary, not white — dark mode lightens the green fill
-    final onPrimary = Theme.of(context).colorScheme.onPrimary;
-    return ColoredBox(
-      color: nt.forest,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: [
-              Icon(Icons.smartphone, color: onPrimary, size: 18),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context)!.downloadBanner,
-                  style: TextStyle(color: onPrimary, fontSize: 13, height: 1.4),
-                ),
-              ),
-              if (kAndroidDownloadUrl.isNotEmpty)
-                TextButton(
-                  onPressed:
-                      () => launchUrl(
-                        Uri.parse(kAndroidDownloadUrl),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: onPrimary,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    textStyle: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  child: Text(
-                    AppLocalizations.of(context)!.downloadBannerButton,
-                  ),
-                ),
-              IconButton(
-                icon: Icon(Icons.close, color: onPrimary, size: 18),
-                onPressed: onDismiss,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                tooltip: AppLocalizations.of(context)!.dismiss,
               ),
             ],
           ),

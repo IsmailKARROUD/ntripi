@@ -101,7 +101,8 @@ def homepage(
     return templates.TemplateResponse(request, "home.html", {
         "page_title": t("home_title"),
         "page_description": t("home_description"),
-        "android_download_url": settings.ANDROID_DOWNLOAD_URL,
+        # The same store links the share pages use, so the two never disagree.
+        "stores": app_links.store_links(settings),
     })
 
 

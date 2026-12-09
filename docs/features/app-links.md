@@ -212,9 +212,13 @@ each page calls `teaser_gate`:
   desktop cannot install from a store page at all. Until 2026-10-19 this was the
   secondary **Continue on web** under a full, readable trip.
 - **Store buttons** — `APP_STORE_URL` / `PLAY_STORE_URL`, else the homepage
-  waitlist (`/#get-the-app`), the same honest pre-launch destination the help CTA
-  uses. The nav's **Get the app** points there too, swapped for the visitor's own
-  store on a phone. **A phone sees only its own store**: Google Play on Android,
+  waitlist (`/#get-the-app`). The same two settings drive every download button
+  on the web (since 2026-12-09): the homepage's, the help centre's (through the
+  homepage's `#get-the-app`) and the web app's banner (see
+  [web-and-platform.md](web-and-platform.md#waitlist-and-the-store-buttons)), so
+  the share pages and the homepage never disagree about whether the app can be
+  installed. The nav's **Get the app** points at `/#get-the-app`, swapped for
+  the visitor's own store on a phone. **A phone sees only its own store**: Google Play on Android,
   the App Store on an iPhone — and on an iPad, whose Safari has reported a Mac
   since iPadOS 13 and is told apart by its touch points. `platform_head`
   (`_app_links.html`) decides once, in `<head>` before a badge is parsed, onto
@@ -269,7 +273,7 @@ JSON 422.
 | `ANDROID_APP_PACKAGE` | empty | applicationId. Set together with the next, or startup refuses |
 | `ANDROID_CERT_SHA256` | empty | SHA-256 of every signing certificate, comma-separated |
 | `IOS_APP_STORE_ID` | empty | numeric App Store id; turns the Smart App Banner on |
-| `APP_STORE_URL` / `PLAY_STORE_URL` | empty | download buttons; empty = the waitlist. Paste them without a country or language (no `/us/`, no `&hl=`), or the store opens in that one for everyone |
+| `APP_STORE_URL` / `PLAY_STORE_URL` | empty | every download button on the web — the share pages, the homepage (and through it the help centre's) and the web app's banner, which reads them from its `index.html`; empty = the waitlist. Paste them without a country or language (no `/us/`, no `&hl=`), or the store opens in that one for everyone |
 | `APP_OPEN_HOST` | empty | the second host the iPhone **Open in Ntripi** links (`open.ntripi.app`, as the entitlements claim). Needs `IOS_APP_IDS`; must differ from the share host. Set it only once the host answers — a Railway custom domain and a proxied Cloudflare CNAME — and Apple's CDN serves its AASA |
 
 ## Flutter surface
@@ -290,6 +294,13 @@ JSON 422.
   redirect's two steps after `appLinkLaunchRedirect`: `editingRouteLaunchRedirect`
   (`editingRouteLanding`) and `signInRedirect` (`parkableLocation`); see
   [web-and-platform.md](web-and-platform.md#flutter-surface).
+- `lib/core/api/store_links.dart` — where the web app's Download goes:
+  `storeLinksProvider` reads the two `<meta>` tags the server fills
+  (`kPlayStoreMetaName` / `kAppStoreMetaName`; `_web.dart` reads them,
+  `_io.dart` nothing), and `downloadUrlFor(platform, links)` picks the
+  visitor's own live store, else `kGetTheAppUrl` (the server's `WAITLIST_PATH`).
+  `shared/widgets/download_app_banner.dart` — `DownloadAppBanner`, the web
+  shell's banner that uses it.
 - Native: `android/app/src/main/res/values/strings.xml` (`asset_statements`) and
   its `<meta-data>` in the manifest; the second `applinks:` entry.
 - Root-level routes `/u/:username` (`ProfileByUsernameScreen`) and
@@ -302,7 +313,8 @@ JSON 422.
   splash, warm delivery through `handlePushRoute`, parking, repeat taps, and every
   landing a root-level route), `test/app_links_native_config_test.dart`,
   `test/widgets/profile_by_username_screen_test.dart`, and the trip cases of
-  `notification_destinations_exit_test.dart`.
+  `notification_destinations_exit_test.dart`; `test/core/api/store_links_test.dart` and
+  `test/widgets/download_app_banner_test.dart`.
 
 ## Known gaps / TODOs
 
@@ -333,7 +345,7 @@ JSON 422.
 
 - [sharing.md](sharing.md) — the pages these links open without the app
 - [notifications.md](notifications.md) — the other way in from outside the app; `pushOverHome` / `openFromOutside`
-- [web-and-platform.md](web-and-platform.md) — the route table, the middleware the association files pass through
+- [web-and-platform.md](web-and-platform.md) — the route table, the middleware the association files pass through; the homepage's store buttons and the web app's Download banner, which follow the same store URLs
 - [visibility-and-access.md](visibility-and-access.md) — the single 403 behind "no access"
 - [blocking.md](blocking.md) — why neither answer may say why
 - [accounts-and-profiles.md](accounts-and-profiles.md) — immutable handles, the profile-by-handle lookup

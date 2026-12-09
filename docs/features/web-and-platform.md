@@ -2,12 +2,12 @@
 
 **Status:** shipped
 **Tables:** `waitlist`
-**Config:** `ALLOWED_HOSTS`, `ALLOWED_ORIGINS`, `DEBUG`, `ANDROID_DOWNLOAD_URL`, `STORAGE_*`; the app-link ids and store URLs (see [app-links.md](app-links.md#config))
+**Config:** `ALLOWED_HOSTS`, `ALLOWED_ORIGINS`, `DEBUG`, `STORAGE_*`; the app-link ids and the store URLs, which every download button on the web follows (see [app-links.md](app-links.md#config))
 
 ## Purpose
 
 Everything the FastAPI app serves that is not the JSON API or the help centre: the
-marketing homepage, the pre-launch waitlist, the server-rendered auth pages, the
+marketing homepage and its store buttons, the waitlist, the server-rendered auth pages, the
 Flutter web app mount, `robots.txt`, the language cookie, and the middleware stack
 the whole application sits inside.
 
@@ -201,10 +201,14 @@ The Flutter half is `kPublicRoutes`, pinned by
 | `{STORAGE_PUBLIC_URL_PREFIX}` (`/uploads`) | **only when `STORAGE_BACKEND == "filesystem"`** |
 | `/app` | only if `/app/web_build` exists |
 
-**`_SPAStaticFiles` regex-injects `GOOGLE_WEB_CLIENT_ID` into the SPA's
-`<meta name="google-signin-client_id">` at serve time** (`main.py:62`) and caches
-the result in memory — the web Google plugin reads its client id from that tag,
-and the value cannot be baked in at build time.
+**`_SPAStaticFiles` writes deployed values into the SPA's `<meta>` tags at serve
+time** (`_set_meta` in `main.py`, the value attribute-escaped) and caches the
+result in memory: `GOOGLE_WEB_CLIENT_ID` into `google-signin-client_id`, only
+when set — the web Google plugin reads its client id from that tag, and the
+value cannot be baked in at build time — and `PLAY_STORE_URL` / `APP_STORE_URL`
+into `ntripi-play-store-url` / `ntripi-app-store-url`
+(`app_links.web_app_store_meta`), always, so an unset store reads as not live.
+The web app's Download banner reads those two.
 
 **A page load under `/app/` that names no file is sent to its hash form**:
 `/app/share/u/name` → 302 `/app/#/share/u/name`, query kept. The web app reads
@@ -246,7 +250,7 @@ fallback.
   `constants/legal/<lang>` (plain text), `constants/help/<lang>` (articles), plus
   `constants/push_i18n` (tray text).
 
-### Waitlist
+### Waitlist and the store buttons
 
 - **`POST /waitlist/join`** — 422 `waitlist_contact_required` if both contact
   fields are empty; a duplicate email raises `IntegrityError` which is **caught,
@@ -255,13 +259,28 @@ fallback.
   Flutter app (which only maps the error code).
 - `WaitlistJoinBody` is defined **inline in the router** — the only schema in the
   project not in `schemas/`.
-- The app is **pre-launch**, so the homepage's download buttons open the waitlist.
-  A phone sees only its own store's button — `platform_head`, the share pages'
-  rule ([app-links.md](app-links.md#the-share-pages-a-teaser-and-one-way-in)) —
-  and the button's `data-store` is the `platform` the waitlist records; the
-  generic buttons send `both`.
-  `ANDROID_DOWNLOAD_URL` unset hides the APK button. `home.html` has a
-  `location.hash` handler so a cross-page link to `/#get-the-app` works.
+- **The homepage's store buttons follow `PLAY_STORE_URL` / `APP_STORE_URL`**
+  (since 2026-12-09), through `app_links.store_links(settings)`, the share
+  pages' source ([app-links.md](app-links.md#the-share-pages-a-teaser-and-one-way-in)).
+  A store whose URL is set is a link to its listing. A store not yet live opens
+  the waitlist, and the button's `data-store` is the `platform` the waitlist
+  records. A phone sees only its own store's button (`platform_head`, the
+  share pages' rule).
+- **The hero badge says which stores are live**: "Coming soon on iOS & Android"
+  (`home_coming_soon`) with neither set, "Now on Android · coming soon on iOS"
+  (`home_now_on_android`), its iOS mirror (`home_now_on_ios`), or "Now on iOS &
+  Android" (`home_now_on_both`).
+- **`#get-the-app` decides on the homepage** — the help centre's Download, the
+  share pages' **Get the app** on a computer, the web app's banner and
+  **Download the App** all go through it. A phone whose own store is live leaves
+  for it from `<head>` (`location.replace`, the body hidden meanwhile); a
+  computer with a store live is shown the two store buttons
+  (`id="get-the-app"`); anyone else gets the waitlist, recorded with their
+  platform or `both`. The platform is `platform_head`'s answer, never the
+  User-Agent again.
+- **The web app's banner follows the same settings** (`DownloadAppBanner`,
+  [Flutter surface](#flutter-surface)): its Download is the visitor's own live
+  store, else `/#get-the-app`.
 
 ## Data model
 
@@ -340,7 +359,7 @@ ProviderScope
 
 - `initFirebase()` runs **before** `runApp` so the background message handler is
   registered first; it swallows a missing config so the app still launches.
-- **The router** (`core/router/app_router.dart`, 735 lines) has a
+- **The router** (`core/router/app_router.dart`, 672 lines) has a
   `StatefulShellRoute.indexedStack` with **five branches** — `/feed`,
   `/search`, `/itineraries`, `/saved`, `/profile/me`, in the tabs' bar's order
   (a branch's index is its tab's position) — which keeps each tab's widget
@@ -351,6 +370,17 @@ ProviderScope
   safe navigation: `popOr` to leave a screen that may be the only route, and
   `pushOverHome` / `openFromOutside` to enter one from outside the app — see
   [notifications.md](notifications.md#flutter-surface).
+- **The web build shows a Download banner above the tabs**
+  (`shared/widgets/download_app_banner.dart`, `DownloadAppBanner`; the shell
+  shows it on the web only, dismissed for the session). Its Download always
+  shows (since 2026-12-09): `downloadUrlFor` (`core/api/store_links.dart`) sends
+  Android to Google Play and an iPhone or iPad to the App Store once the server
+  says that store is live — the two `<meta>` tags `_SPAStaticFiles` fills, read
+  once through `storeLinksProvider` — and anyone else to the homepage's
+  `/#get-the-app`, which decides there. The platform is the browser's: Flutter
+  web counts an iPad's Safari, which reports a Mac, as iOS by its touch points.
+  Until then the button appeared only for a build given `ANDROID_DOWNLOAD_URL`,
+  which the Dockerfile never passed.
 - **Width decides the layout, never the platform** (`core/ui/app_layout.dart`,
   since 2026-11-07). Every screen keeps its content in one centred column of at
   most `kContentMaxWidth` (600 px): a phone fills it; a tablet, a browser window

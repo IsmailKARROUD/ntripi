@@ -228,8 +228,8 @@ class TestPageFurniture:
 
     def test_cta_offers_the_app_as_well_as_the_web(self, client: TestClient):
         text = client.get("/help").text
-        # The waitlist, not a store URL: the app is pre-launch, so a hardcoded
-        # store link would ship dead. Same destination the homepage uses.
+        # The homepage's #get-the-app, not a store URL: the homepage decides from
+        # the store settings and the visitor's platform, so help pages need neither.
         assert 'href="/#get-the-app"' in text
         assert 'href="/app/"' in text
 

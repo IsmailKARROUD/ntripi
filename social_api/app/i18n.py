@@ -822,6 +822,31 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "es": "Próximamente en iOS y Android",
         "zh": "即将登陆 iOS 与 Android",
     },
+    # The homepage badge once a store is live (its URL set) — home.html picks one.
+    "home_now_on_android": {
+        "en": "Now on Android · coming soon on iOS",
+        "fr": "Disponible sur Android · bientôt sur iOS",
+        "ar": "متوفر الآن على Android · قريبًا على iOS",
+        "de": "Jetzt für Android · demnächst für iOS",
+        "es": "Disponible en Android · próximamente en iOS",
+        "zh": "已登陆 Android · 即将登陆 iOS",
+    },
+    "home_now_on_ios": {
+        "en": "Now on iOS · coming soon on Android",
+        "fr": "Disponible sur iOS · bientôt sur Android",
+        "ar": "متوفر الآن على iOS · قريبًا على Android",
+        "de": "Jetzt für iOS · demnächst für Android",
+        "es": "Disponible en iOS · próximamente en Android",
+        "zh": "已登陆 iOS · 即将登陆 Android",
+    },
+    "home_now_on_both": {
+        "en": "Now on iOS & Android",
+        "fr": "Disponible sur iOS et Android",
+        "ar": "متوفر الآن على iOS وAndroid",
+        "de": "Jetzt für iOS & Android",
+        "es": "Disponible en iOS y Android",
+        "zh": "已登陆 iOS 与 Android",
+    },
     "home_hero_title_1": {
         "en": "Plan. Share.",
         "fr": "Planifiez. Partagez.",

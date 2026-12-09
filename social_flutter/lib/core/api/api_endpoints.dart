@@ -262,10 +262,6 @@ const kShareBaseUrl = String.fromEnvironment(
   defaultValue: 'http://localhost:8000',
 );
 
-/// Android APK / Play Store download URL. Empty string means no link.
-const kAndroidDownloadUrl = String.fromEnvironment('ANDROID_DOWNLOAD_URL', defaultValue: '');
-
-
 /// Public-facing Terms of Service page URL.
 const kTermsUrl = '$kShareBaseUrl/terms';
 

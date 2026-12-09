@@ -801,11 +801,11 @@ a screen reader hears "button" and not whose request it declines. Needs a
 - **Posts** — no schema, no endpoint, no screen. Entirely unstarted.
 - **Real-time feed** — the current feed is a paginated poll. Would need a push
   channel; FCM exists but is scoped to notifications.
-- **Store distribution** — the app is pre-launch; every download button opens the
-  waitlist, and the help CTA points at `/#get-the-app` precisely because a
-  hardcoded store URL would ship dead. The share pages' buttons already follow
-  `APP_STORE_URL` / `PLAY_STORE_URL` (2026-10-18); the homepage's do not yet —
-  see below.
+- **Store distribution** — Android is on Google Play. Every download button on
+  the web follows `APP_STORE_URL` / `PLAY_STORE_URL` (the share pages since
+  2026-10-18, the homepage, the help CTA and the web app's banner since
+  2026-12-09), so the App Store's launch day is setting `APP_STORE_URL`; until
+  then an iPhone gets the waitlist.
 
 ### idea — Order by distance through Google Routes (measures Google picks)
 
@@ -823,7 +823,7 @@ users, then $10 per 1,000, with at most 25 stops between start and end
 owner, who wanted it free and on the phone. →
 [features/order-by-distance.md](features/order-by-distance.md)
 
-### planned — the homepage's store buttons follow the store URLs at launch
+### ~~planned — the homepage's store buttons follow the store URLs at launch~~ — done 2026-12-09
 
 The share pages send their download buttons to `APP_STORE_URL` / `PLAY_STORE_URL`
 once set, but `home.html`'s three download buttons still open the waitlist, and
@@ -831,6 +831,10 @@ its `#get-the-app` hash handler — what the help CTA and the share pages' nav
 button land on — opens the waitlist too. On launch day those should read the same
 settings, or the share pages and the homepage disagree about whether the app can
 be installed. → [features/app-links.md](features/app-links.md)
+
+Done 2026-12-09: the homepage's store buttons, badge and `#get-the-app` read the
+same settings, and the web app's banner too (`decisions.md`, "Every download on
+the web follows the store URLs").
 
 ### idea — open the shared trip after installing (deferred deep linking)
 

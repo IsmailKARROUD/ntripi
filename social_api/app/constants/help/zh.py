@@ -127,6 +127,7 @@ RELEASES: tuple[Release, ...] = (
             "**点按行程的地图即可在 Google 地图中打开。** 在行程的 **地图** 视图中，点按地图现在和停靠点上方的箭头一样：先询问从哪里出发，再在 Google 地图中打开路线。只显示一个地点的地图会打开那个地点。",
             "**转动时能感觉到的滚轮。** 在 Android 上，停靠点的停留时间、交通的时长和行程的建议停留时间这几个滚轮，现在每转一格都会轻触一下，和 iPhone 上一样——除非关闭了**震动**。",
             "**Google 登录出问题时会告诉你该怎么做。** 手机无法运行 Google 登录时，提示会给出另一种登录方式——你的密码、验证邮件或浏览器——而不是「请重试」；因网络中断的登录会明确说明；Google 尚未验证的邮箱地址也会用你的语言解释。",
+            "**在 Google Play 下载 Ntripi。** 在 Android 手机上，ntripi.app 上的每个下载按钮（网页版中的也一样）现在都会在 Google Play 中打开 Ntripi。在电脑上，它会带你到首页的 Google Play 和 App Store 按钮。在 iPhone 上，它仍会请你留下邮箱或 WhatsApp 号码，Ntripi 一登陆 App Store 我们就通知你。",
         ),
     ),
     Release(
@@ -2174,7 +2175,7 @@ ARTICLES: tuple[Article, ...] = (
         summary="近期版本：新增了什么、改动了什么，以及修复了什么。",
         category="about",
         schema=SCHEMA_RELEASES,
-        intro="‏Ntripi 正在公开发布前的活跃开发阶段。下面每个版本都写明了改动了什么，以及为什么可能与你有关。",
+        intro="‏Ntripi 正处于活跃开发阶段。下面每个版本都写明了改动了什么，以及为什么可能与你有关。",
         releases=RELEASES,
         keywords=(
             "更新日志",
@@ -2187,6 +2188,6 @@ ARTICLES: tuple[Article, ...] = (
             "历史",
         ),
         related=("getting-started", "contact"),
-        updated="2026-10-07",
+        updated="2026-12-09",
     ),
 )

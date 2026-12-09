@@ -4411,3 +4411,60 @@ on the delete screen. One helper, `addressAsTyped` in
   account has no password.
 - **Naming the help article instead of the address**: someone at the sign-in
   screen needs where to go, not where to read about it.
+
+### 2026-12-09 — Every download on the web follows the store URLs
+
+**Context.** Ntripi is on Google Play, but no download button on the web led
+there. The web app's banner ("For a better experience, download the Ntripi
+app.") showed its **Download** only for a build given `ANDROID_DOWNLOAD_URL`,
+which the Dockerfile never passed, so production had no button. The homepage's
+**Google Play**, **App Store** and **Download the App** opened the waitlist under
+"Coming soon on iOS & Android", and the help centre's Download landed there too.
+Only the share pages followed `PLAY_STORE_URL` / `APP_STORE_URL` (2026-10-18),
+and the backlog already planned the homepage's turn.
+
+**Decision.** The two settings are the one source for every download button on
+the web; launch day for a store stays a variable change.
+- **The homepage** reads `app_links.store_links(settings)`, as the share pages
+  do. Each store button is its listing once set, else the waitlist. The badge
+  has four states: coming soon on both, now on Android, now on iOS, or now on
+  both (`home_coming_soon`, `home_now_on_android`, `home_now_on_ios`,
+  `home_now_on_both`).
+- **`/#get-the-app` decides on the homepage**, from `<html data-platform>`. A phone
+  whose store is live leaves for it from `<head>` with `location.replace`. A
+  computer, with a store live, is shown the two store buttons. Anyone else gets
+  the waitlist. The help centre's Download, the share pages' **Get the app** on a
+  computer and **Download the App** all go through it, so none of them needs the
+  settings or the platform.
+- **The web app reads the two URLs from its own `index.html`.** `_SPAStaticFiles`
+  writes them into two `<meta>` tags at serve time, as it already wrote
+  `GOOGLE_WEB_CLIENT_ID`. `downloadUrlFor` (`lib/core/api/store_links.dart`)
+  sends Android to Google Play and iOS to the App Store, each only once live
+  and only an https URL. A computer, or a store not yet live, goes to the
+  homepage's `#get-the-app`. The banner, now `DownloadAppBanner`
+  (`shared/widgets/download_app_banner.dart`), always shows Download.
+- `ANDROID_DOWNLOAD_URL` is retired on both sides. The backend's setting had been
+  read by nothing since the homepage lost its APK button.
+
+**Consequences.**
+- With `PLAY_STORE_URL` set, Google Play is offered on Android everywhere. An
+  iPhone keeps the waitlist until `APP_STORE_URL` is set, and that change needs
+  no deploy either.
+- With neither set, every button is the waitlist, as before. The web app's
+  banner now has a Download that opens it.
+- The web app's tags and the server's names are a contract held by
+  `test_web.py` and `store_links_test.dart`.
+- Tests: `test_app_links.py` `TestHomepageStores`, `test_web.py`
+  `TestStoreLinksInjection`, `store_links_test.dart`,
+  `download_app_banner_test.dart`.
+
+**Alternatives rejected.**
+- **A `--dart-define` in the Dockerfile**: a second copy of the URL, and the web
+  app and the site would disagree from a variable change until the next deploy.
+- **The web app's Download always to `/#get-the-app`**: an extra page between an
+  Android phone and the Play Store app. Chrome hands a tapped Play link to the
+  store app; a script's redirect may stop at the Play web page.
+- **Google Play for every visitor**: an iPhone cannot install from it. A phone
+  is shown its own store only, as on the share pages.
+- **A JSON config endpoint**: a request at every launch and a new public route
+  to classify, for two strings `index.html` can carry.

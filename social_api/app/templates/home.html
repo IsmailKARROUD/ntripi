@@ -5,6 +5,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 {{ platform_head() }}
+  {#- Where "get the app" takes this visitor: a phone's own store once that
+      store is live (its URL set), else null — platform_head's answer, never
+      the User-Agent again. The help centre's Download lands on #get-the-app;
+      a phone whose store is live goes straight on, before the page is drawn,
+      and replace keeps Back from landing here again. #}
+  <style>html[data-redirecting] body { visibility: hidden; }</style>
+  <script>
+    (function () {
+      var live = {
+        android: {{ (stores.play_store_url if stores.play_store_live else none)|tojson }},
+        ios: {{ (stores.app_store_url if stores.app_store_live else none)|tojson }}
+      };
+      var platform = document.documentElement.getAttribute('data-platform');
+      window.ntripiOwnStore = (platform && live[platform]) || null;
+      if (location.hash === '#get-the-app' && window.ntripiOwnStore) {
+        document.documentElement.setAttribute('data-redirecting', '');
+        location.replace(window.ntripiOwnStore);
+      }
+    })();
+  </script>
   <title>{{ page_title or "NTripi — Plan. Share. Discover." }}</title>
   <meta name="description" content="{{ page_description or 'Build travel itineraries with real stops, costs, and routes. Share what works. Discover trips that locals love.' }}">
 
@@ -303,26 +323,39 @@
   <div class="hero-content">
     <div class="hero-badge">
       <div class="hero-badge-dot"></div>
+      {#- Says which store can install the app today: a store is live once its
+          URL is set (app_links.store_links). #}
+      {%- if stores.play_store_live and stores.app_store_live %}
+      {{ _('home_now_on_both') }}
+      {%- elif stores.play_store_live %}
+      {{ _('home_now_on_android') }}
+      {%- elif stores.app_store_live %}
+      {{ _('home_now_on_ios') }}
+      {%- else %}
       {{ _('home_coming_soon') }}
+      {%- endif %}
     </div>
     <h1>{{ _('home_hero_title_1') }}<br><em>{{ _('home_hero_title_2') }}</em></h1>
     <p class="hero-sub">{{ _('home_hero_sub') }}</p>
     <div class="hero-ctas">
-      <div class="hero-downloads">
-        <button class="btn-store" data-store="android" onclick="openWaitlist(this)">
+      {#- Each store's listing once its URL is set; until then the href is the
+          waitlist (app_links.WAITLIST_PATH) and a tap opens it here. The id is
+          where #get-the-app brings a computer with a store to offer. #}
+      <div class="hero-downloads" id="get-the-app">
+        <a class="btn-store" data-store="android" href="{{ stores.play_store_url }}"{% if not stores.play_store_live %} onclick="openWaitlist(this); return false;"{% endif %}>
           <svg width="22" height="22" viewBox="0 0 22 22" fill="white"><path d="M3 1.5l15 9.5-15 9.5V1.5z"/></svg>
           <div>
             <div class="btn-store-sub">{{ _('home_get_it_on') }}</div>
             <div class="btn-store-title">Google Play</div>
           </div>
-        </button>
-        <button class="btn-store" data-store="ios" onclick="openWaitlist(this)">
+        </a>
+        <a class="btn-store" data-store="ios" href="{{ stores.app_store_url }}"{% if not stores.app_store_live %} onclick="openWaitlist(this); return false;"{% endif %}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
           <div>
             <div class="btn-store-sub">{{ _('home_download_on') }}</div>
             <div class="btn-store-title">App Store</div>
           </div>
-        </button>
+        </a>
       </div>
       <a class="btn-web" href="/app/">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.5"/><path d="M8 1.5c2 2.5 2 8.5 0 11M1.5 8h13M2 5h12M2 11h12" stroke-width="1.2"/></svg>
@@ -573,7 +606,7 @@
     <p>{{ _('home_cta_sub') }}</p>
   </div>
   <div class="cta-band-actions">
-    <button class="btn-cta-white" onclick="openWaitlist(this)">{{ _('home_cta_download') }}</button>
+    <a class="btn-cta-white" href="#get-the-app" onclick="getTheApp(); return false;">{{ _('home_cta_download') }}</a>
     <a class="btn-cta-outline" href="/app/">{{ _('home_cta_continue_web') }}</a>
   </div>
 </div>
@@ -666,11 +699,27 @@
     setTimeout(function() { document.getElementById('wl-email').focus(); }, 50);
   }
 
-  // The help centre's CTA links here with #get-the-app. Before launch the
-  // waitlist IS the download, so that link has to be able to open it — there is
-  // no store URL to point at, and a dead link is worse than a form.
-  if (location.hash === '#get-the-app') {
-    openWaitlist({ dataset: {} });
+  // "Download the App", and every link to #get-the-app (the help centre's
+  // Download, the share pages' Get the app on a computer, the web app's banner):
+  // a phone whose store is live goes to it; a computer, when a store is live,
+  // is shown the two store buttons, each its listing or its waitlist; anyone
+  // else gets the waitlist, which is then the only honest download.
+  function getTheApp() {
+    if (window.ntripiOwnStore) {
+      location.href = window.ntripiOwnStore;
+      return;
+    }
+    var platform = document.documentElement.getAttribute('data-platform');
+    if (!platform && {{ (stores.play_store_live or stores.app_store_live)|tojson }}) {
+      document.getElementById('get-the-app').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    openWaitlist({ dataset: { store: platform || 'both' } });
+  }
+
+  // A phone whose store is live already left from <head>.
+  if (location.hash === '#get-the-app' && !window.ntripiOwnStore) {
+    getTheApp();
   }
 
   function closeWaitlist() {
