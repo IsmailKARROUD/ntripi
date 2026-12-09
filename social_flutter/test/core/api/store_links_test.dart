@@ -20,74 +20,120 @@ const _both = StoreLinks(playStore: _play, appStore: _appStore);
 void main() {
   final home = Uri.parse(kGetTheAppUrl);
 
-  test('the homepage section is the server\'s WAITLIST_PATH', () {
-    expect(kGetTheAppUrl, '$kShareBaseUrl/#get-the-app');
-  });
+  test(
+    'Given the share host, Then the homepage\'s download section is its '
+    '#get-the-app, the server\'s WAITLIST_PATH',
+    () => expect(kGetTheAppUrl, '$kShareBaseUrl/#get-the-app'),
+  );
 
-  group('a phone goes to its own store once it is live', () {
-    test('Android: Google Play', () {
-      expect(downloadUrlFor(TargetPlatform.android, _both), Uri.parse(_play));
+  group('downloadUrlFor', () {
+    test(
+      'Given both stores are live, When an Android visitor asks, '
+      'Then Google Play',
+      () => expect(downloadUrlFor(TargetPlatform.android, _both), Uri.parse(_play)),
+    );
+
+    test(
+      'Given both stores are live, When an iPhone or iPad visitor asks, '
+      'Then the App Store',
+      () => expect(downloadUrlFor(TargetPlatform.iOS, _both), Uri.parse(_appStore)),
+    );
+
+    test(
+      'Given only the other platform\'s store is live, When a phone asks, '
+      'Then the homepage, never the other store',
+      () {
+        const playOnly = StoreLinks(playStore: _play);
+        expect(downloadUrlFor(TargetPlatform.iOS, playOnly), home);
+        const appStoreOnly = StoreLinks(appStore: _appStore);
+        expect(downloadUrlFor(TargetPlatform.android, appStoreOnly), home);
+      },
+    );
+
+    test('Given no store is live, When a phone asks, Then the homepage', () {
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        expect(
+          downloadUrlFor(platform, const StoreLinks()),
+          home,
+          reason: '$platform',
+        );
+      }
     });
 
-    test('iPhone and iPad: the App Store', () {
-      expect(downloadUrlFor(TargetPlatform.iOS, _both), Uri.parse(_appStore));
-    });
+    test(
+      'Given both stores are live, When a computer asks, '
+      'Then the homepage, which offers both',
+      () {
+        for (final platform in [
+          TargetPlatform.macOS,
+          TargetPlatform.windows,
+          TargetPlatform.linux,
+          TargetPlatform.fuchsia,
+        ]) {
+          expect(downloadUrlFor(platform, _both), home, reason: '$platform');
+        }
+      },
+    );
 
-    test('never the other platform\'s store', () {
-      const playOnly = StoreLinks(playStore: _play);
-      expect(downloadUrlFor(TargetPlatform.iOS, playOnly), home);
-      const appStoreOnly = StoreLinks(appStore: _appStore);
-      expect(downloadUrlFor(TargetPlatform.android, appStoreOnly), home);
-    });
+    test(
+      'Given a listing that is not an https URL with a host, '
+      'When an Android visitor asks, Then the homepage, '
+      'as the server\'s startup check requires',
+      () {
+        for (final url in [
+          'http://play.google.com/store/apps/details?id=x',
+          'javascript:alert(1)',
+          'https://',
+          '/store',
+          'not a url',
+          '   ',
+        ]) {
+          expect(
+            downloadUrlFor(TargetPlatform.android, StoreLinks(playStore: url)),
+            home,
+            reason: url,
+          );
+        }
+      },
+    );
+
+    test(
+      'Given a listing with spaces around it, When an Android visitor asks, '
+      'Then the listing itself',
+      () => expect(
+        downloadUrlFor(
+          TargetPlatform.android,
+          const StoreLinks(playStore: '  $_play\n'),
+        ),
+        Uri.parse(_play),
+      ),
+    );
   });
 
-  test('a store not yet live sends a phone to the homepage', () {
-    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-      expect(downloadUrlFor(platform, const StoreLinks()), home, reason: '$platform');
-    }
-  });
+  test(
+    'Given web/index.html, Then it declares both tags the browser reader '
+    'looks for',
+    () {
+      // The backend writes the URLs into them (_SPAStaticFiles); a missing tag
+      // would leave Download on the homepage for good, with nothing failing.
+      final index = File('web/index.html').readAsStringSync();
+      for (final name in [kPlayStoreMetaName, kAppStoreMetaName]) {
+        expect(index, contains('<meta name="$name" content="">'), reason: name);
+      }
+    },
+  );
 
-  test('a computer always goes to the homepage, which offers both stores', () {
-    for (final platform in [
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-      TargetPlatform.fuchsia,
-    ]) {
-      expect(downloadUrlFor(platform, _both), home, reason: '$platform');
-    }
-  });
+  test(
+    'Given a device, When the links are read, Then both are empty: '
+    'there is no index.html',
+    () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-  test('only an https listing counts, as the server\'s startup check requires', () {
-    for (final url in [
-      'http://play.google.com/store/apps/details?id=x',
-      'javascript:alert(1)',
-      '/store',
-      'not a url',
-      '   ',
-    ]) {
-      expect(
-        downloadUrlFor(TargetPlatform.android, StoreLinks(playStore: url)),
-        home,
-        reason: url,
-      );
-    }
-  });
+      final links = container.read(storeLinksProvider);
 
-  test('web/index.html declares both tags the browser reader looks for', () {
-    // The backend writes the URLs into them (_SPAStaticFiles); a missing tag
-    // would leave Download on the homepage for good, with nothing failing.
-    final index = File('web/index.html').readAsStringSync();
-    for (final name in [kPlayStoreMetaName, kAppStoreMetaName]) {
-      expect(index, contains('<meta name="$name" content="">'), reason: name);
-    }
-  });
-
-  test('on a device nothing is read: there is no index.html', () {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    final links = container.read(storeLinksProvider);
-    expect(links.playStore, isEmpty);
-    expect(links.appStore, isEmpty);
-  });
+      expect(links.playStore, isEmpty);
+      expect(links.appStore, isEmpty);
+    },
+  );
 }

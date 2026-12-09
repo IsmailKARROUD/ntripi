@@ -5,11 +5,11 @@
 // index.html, overridden here), otherwise the homepage's download section.
 // Until 2026-12-09 the button appeared only for a build given
 // ANDROID_DOWNLOAD_URL, which production never was, so it never showed.
-// url_launcher is heard on its method channel, which is what it uses under
-// `flutter test`.
+//
+// The shell shows the banner only in the web build (kIsWeb, a compile-time
+// constant), which `flutter test` never is, so the banner is tested on its own.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ntripi/core/api/store_links.dart';
@@ -17,33 +17,27 @@ import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/widgets/download_app_banner.dart';
 
+import '../support/url_launches.dart';
+
 const _play =
     'https://play.google.com/store/apps/details?id=com.ismailkarroud.ntripi';
-const _launcher = MethodChannel('plugins.flutter.io/url_launcher');
+const _appStore = 'https://apps.apple.com/app/id1234567890';
+const _bothLive = StoreLinks(playStore: _play, appStore: _appStore);
+const _download = Key('downloadBanner.download');
+const _dismiss = Key('downloadBanner.dismiss');
 
-/// The banner with [links] as the page was served, and every URL handed to
-/// url_launcher.
-Future<List<String>> _pump(
+/// The banner in a 360 px browser — the narrowest phone it meets, so a row
+/// that no longer fits fails the test — with [links] as the server wrote them
+/// into the page.
+Future<void> _pump(
   WidgetTester tester, {
   StoreLinks links = const StoreLinks(playStore: _play),
   VoidCallback? onDismiss,
 }) async {
-  final launched = <String>[];
-  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_launcher, (
-    call,
-  ) async {
-    if (call.method == 'launch') {
-      launched.add((call.arguments as Map)['url'] as String);
-      return true;
-    }
-    return null;
-  });
-  addTearDown(
-    () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      _launcher,
-      null,
-    ),
-  );
+  tester.view.physicalSize = const Size(360, 640);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [storeLinksProvider.overrideWithValue(links)],
@@ -57,60 +51,112 @@ Future<List<String>> _pump(
       ),
     ),
   );
-  return launched;
 }
 
 Future<void> _tapDownload(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(TextButton, 'Download'));
+  await tester.tap(find.byKey(_download));
   await tester.pump();
 }
 
 void main() {
   testWidgets(
-    'on Android, Download opens Google Play',
+    'Given Google Play is live, When an Android visitor taps Download, '
+    'Then the Play listing opens outside the app',
     (tester) async {
-      final launched = await _pump(tester);
+      final launches = recordUrlLaunches();
+      await _pump(tester);
+
       await _tapDownload(tester);
-      expect(launched, [_play]);
+
+      expect(launches, hasLength(1));
+      expect(launches.single.url, Uri.parse(_play));
+      // externalApplication: Android's browser hands play.google.com to the
+      // Play Store app, where an in-app view would keep it in the page.
+      expect(launches.single.inApp, isFalse);
+      expect(launches.single.appOnly, isFalse);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
   testWidgets(
-    'on an iPhone, Download opens the homepage until the App Store is live',
+    'Given only Google Play is live, When an iPhone visitor taps Download, '
+    'Then the homepage\'s download section opens, never Google Play',
     (tester) async {
-      final launched = await _pump(tester);
+      final launches = recordUrlLaunches();
+      await _pump(tester);
+
       await _tapDownload(tester);
-      expect(launched, [kGetTheAppUrl]);
+
+      expect(launches.map((l) => l.url), [Uri.parse(kGetTheAppUrl)]);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets(
-    'on a computer, Download opens the homepage, which offers both stores',
+    'Given the App Store is live, When an iPhone visitor taps Download, '
+    'Then the App Store listing opens',
     (tester) async {
-      final launched = await _pump(tester);
+      final launches = recordUrlLaunches();
+      await _pump(tester, links: _bothLive);
+
       await _tapDownload(tester);
-      expect(launched, [kGetTheAppUrl]);
+
+      expect(launches.map((l) => l.url), [Uri.parse(_appStore)]);
     },
-    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets(
-    'with no store live, Download still shows and opens the homepage',
+    'Given both stores are live, When a computer visitor taps Download, '
+    'Then the homepage\'s download section opens, which offers both',
     (tester) async {
-      final launched = await _pump(tester, links: const StoreLinks());
-      expect(find.widgetWithText(TextButton, 'Download'), findsOneWidget);
+      final launches = recordUrlLaunches();
+      await _pump(tester, links: _bothLive);
+
       await _tapDownload(tester);
-      expect(launched, [kGetTheAppUrl]);
+
+      expect(launches.map((l) => l.url), [Uri.parse(kGetTheAppUrl)]);
+    },
+    variant: TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    }),
+  );
+
+  testWidgets(
+    'Given no store is live yet, When an Android visitor taps Download, '
+    'Then the button is there and opens the homepage\'s download section',
+    (tester) async {
+      final launches = recordUrlLaunches();
+      await _pump(tester, links: const StoreLinks());
+
+      expect(
+        find.descendant(
+          of: find.byKey(_download),
+          matching: find.text('Download'),
+        ),
+        findsOneWidget,
+      );
+      await _tapDownload(tester);
+
+      expect(launches.map((l) => l.url), [Uri.parse(kGetTheAppUrl)]);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
-  testWidgets('✕ dismisses the banner', (tester) async {
-    var dismissed = 0;
-    await _pump(tester, onDismiss: () => dismissed++);
-    await tester.tap(find.byIcon(Icons.close));
-    expect(dismissed, 1);
-  });
+  testWidgets(
+    'Given the banner, When ✕ is tapped, Then it is dismissed and nothing opens',
+    (tester) async {
+      final launches = recordUrlLaunches();
+      var dismissed = 0;
+      await _pump(tester, onDismiss: () => dismissed++);
+
+      await tester.tap(find.byKey(_dismiss));
+      await tester.pump();
+
+      expect(dismissed, 1);
+      expect(launches, isEmpty);
+    },
+  );
 }

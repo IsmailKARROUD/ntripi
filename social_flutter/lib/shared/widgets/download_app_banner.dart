@@ -46,6 +46,7 @@ class DownloadAppBanner extends ConsumerWidget {
                 ),
               ),
               TextButton(
+                key: const Key('downloadBanner.download'),
                 onPressed:
                     () => launchUrl(
                       download,
@@ -65,6 +66,7 @@ class DownloadAppBanner extends ConsumerWidget {
                 child: Text(l10n.downloadBannerButton),
               ),
               IconButton(
+                key: const Key('downloadBanner.dismiss'),
                 icon: Icon(Icons.close, color: onPrimary, size: 18),
                 onPressed: onDismiss,
                 padding: EdgeInsets.zero,
