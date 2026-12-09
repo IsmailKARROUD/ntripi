@@ -563,9 +563,12 @@ on a thread, so it needs care). → [constraints.md](constraints.md#shared-helpe
 A web deletion held by a legal escalation waits until the escalation closes,
 and the requester is told only that it will happen. GDPR Art. 12(3)–(4) set a
 month (extendable) for an answer and expect reasons for not acting; what a
-legal hold allows us to say is for counsel. Railway's backup retention, which
-keeps an erased account for as long as a backup lasts, is not recorded
-anywhere either. → [features/account-deletion.md](features/account-deletion.md#open-questions)
+legal hold allows us to say is for counsel. Railway's backups (Pro since
+2026-12-09: daily, weekly and monthly, the oldest kept 89 days) keep an erased
+account until they expire, and a restore brings it back; the Privacy Policy, which
+says deletion "permanently removes" the data, does not mention backups — a
+sentence in six languages and a `PRIVACY_VERSION` bump, for counsel. →
+[features/account-deletion.md](features/account-deletion.md#open-questions)
 
 ### planned — legal translations need counsel review
 
@@ -886,13 +889,17 @@ app's light tokens only, so a visitor in dark mode goes from a white page to a
 dark app on sign-in. A dark set belongs in every template at once, not the share
 pages alone. → [features/web-and-platform.md](features/web-and-platform.md)
 
-### planned — turn on the iPhone "Open in Ntripi" (operator rollout)
+### in-progress — turn on the iPhone "Open in Ntripi" (operator rollout)
 
-Built on 2026-10-26 and off until configured: add `open.ntripi.app` as a Railway
-custom domain with a proxied Cloudflare CNAME (the Bot Fight skip rule must cover
-its `/.well-known`), check Apple's CDN serves its AASA
-(`app-site-association.cdn-apple.com/a/v1/open.ntripi.app`), ship a build with the
-second `applinks:` entry, then set `APP_OPEN_HOST=open.ntripi.app`. →
+Built on 2026-10-26. Done on 2026-12-09: `open.ntripi.app` is a Railway custom
+domain behind a proxied Cloudflare CNAME, Apple's CDN serves its AASA
+(`app-site-association.cdn-apple.com/a/v1/open.ntripi.app`), and
+`APP_OPEN_HOST=open.ntripi.app` is set (its `/share/…` answers 302 with
+`?app=missing`). Left: a build carrying the second `applinks:` entry (every build
+since 2026-10-26; 0.3.14+25 checked) installed through TestFlight, and the iPhone
+check — **Open in Ntripi** on a share page opens the app. Until that build is
+installed, an iPhone with an older one taps the button and comes back with the
+"didn't open" note. →
 [features/app-links.md](features/app-links.md#opening-the-app-from-the-page)
 
 ### idea — claim `www.ntripi.app` too

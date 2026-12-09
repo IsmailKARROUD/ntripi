@@ -9,9 +9,10 @@ URL-safe random string; only its SHA-256 hash is stored. Tokens are single-use
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models.email_token import EmailToken
@@ -26,6 +27,38 @@ PURPOSE_ACCOUNT_DELETE = "account_delete"
 
 class InvalidTokenError(Exception):
     """Raised when an email token is unknown, expired, used, or wrong-purpose."""
+
+
+def within_limits(
+    db: Session,
+    user_id: uuid.UUID,
+    purpose: str,
+    limits: Sequence[tuple[int, timedelta]],
+) -> bool:
+    """True when one more `purpose` link for this user stays within every
+    (count, window) limit — counted from the links already issued.
+
+    The one email-link limit. Every link sent is a row here and no row is ever
+    deleted (a retired link is only stamped used), so the rows are the record:
+    the windows roll, and a deploy resets nothing — unlike slowapi's in-memory
+    count. The caller reads the user row FOR UPDATE first, which makes two
+    requests for one account take turns, so the second's count sees the first's
+    link. Over a limit the caller sends nothing and says nothing different.
+    """
+    now = datetime.now(timezone.utc)
+    for count, window in limits:
+        issued = db.execute(
+            select(func.count())
+            .select_from(EmailToken)
+            .where(
+                EmailToken.user_id == user_id,
+                EmailToken.purpose == purpose,
+                EmailToken.created_at > now - window,
+            )
+        ).scalar_one()
+        if issued >= count:
+            return False
+    return True
 
 
 def issue(

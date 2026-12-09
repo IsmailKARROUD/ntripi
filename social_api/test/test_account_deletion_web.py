@@ -179,6 +179,34 @@ class TestRequest:
         assert limited.headers["retry-after"]
         assert _shown("delete_rate_limited_body", "fr") in limited.text
 
+    def test_an_account_gets_at_most_two_links_a_day_and_the_page_never_says(
+        self, client, outbox,
+    ):
+        register_user(client, "eager", "eager@x.com")
+        outbox.clear()
+
+        answers = [client.post(REQUEST, data={"email": "eager@x.com"}) for _ in range(3)]
+
+        assert len(outbox) == 2
+        assert len({r.text for r in answers}) == 1  # the third looks like the first
+        db = TestingSessionLocal()
+        try:
+            user = db.execute(select(User).where(User.email == "eager@x.com")).scalar_one()
+            links = db.execute(select(EmailToken).where(
+                EmailToken.user_id == user.id,
+                EmailToken.purpose == email_token_service.PURPOSE_ACCOUNT_DELETE,
+            )).scalars().all()
+            assert len(links) == 2  # none minted for the third
+            # A day on, the window has rolled past both.
+            for row in links:
+                row.created_at = row.created_at - timedelta(hours=25)
+            db.commit()
+        finally:
+            db.close()
+
+        _request_link(client, outbox, "eager@x.com")
+        assert len(outbox) == 3
+
 
 # ---------------------------------------------------------------------------
 # The link

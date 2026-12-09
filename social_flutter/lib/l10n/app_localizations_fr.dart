@@ -1320,7 +1320,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get forgotPasswordSentBody =>
-      'Si un compte existe pour cet e-mail, nous avons envoyé un lien de réinitialisation. Vérifiez votre boîte de réception et vos spams.';
+      'Si un compte existe pour cet e-mail, nous avons envoyé un lien de réinitialisation. Vérifiez votre boîte de réception et vos spams. Nous envoyons au plus deux liens par heure et cinq par jour.';
 
   @override
   String get changePasswordTitle => 'Changer le mot de passe';

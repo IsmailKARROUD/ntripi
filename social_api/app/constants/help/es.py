@@ -1644,7 +1644,7 @@ Cuando alguien pide leer tu viaje en su idioma, su texto va del mismo modo a un 
                 kind=KIND_FAQ,
                 body="""**En la aplicación:** en la pantalla de edición de tu perfil, en Seguridad ▸ **Eliminar cuenta**. Lo confirmas con tu contraseña, o con Google si así inicias sesión.
 
-**Sin la aplicación:** entra en [ntripi.app/delete-account](/delete-account) y escribe la dirección de correo de tu cuenta. Te llega un enlace a esa dirección; ábrelo antes de una hora y confirma. Si ya no puedes recibir correo allí, escribe a **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
+**Sin la aplicación:** entra en [ntripi.app/delete-account](/delete-account) y escribe la dirección de correo de tu cuenta. Te llega un enlace a esa dirección; ábrelo antes de una hora y confirma. Puedes pedir como máximo dos enlaces al día. Si ya no puedes recibir correo allí, escribe a **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
 
 La eliminación es permanente y se lleva tus viajes, tu foto de perfil, tu portada y las fotos de portada de tus viajes. Los viajes que otras personas guardaron dejan de funcionar, ya que un marcador es un puntero y no una copia.""",
             ),
@@ -1691,7 +1691,7 @@ La misma dirección cubre las solicitudes de rectificación, limitación y oposi
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-11-03",
+        updated="2026-12-09",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1709,7 +1709,7 @@ La misma dirección cubre las solicitudes de rectificación, limitación y oposi
 
 Si no llega nada, mira en la carpeta de spam y confirma que usas la dirección con la que te registraste. Si te registraste con Google, puede que no tengas contraseña: inicia sesión con Google.
 
-Cada solicitud envía un enlace nuevo. En cuanto eliges una contraseña nueva, todos los enlaces anteriores dejan de funcionar.""",
+Cada solicitud envía un enlace nuevo, hasta dos por hora y cinco al día. En cuanto eliges una contraseña nueva, todos los enlaces anteriores dejan de funcionar.""",
             ),
             Block(
                 anchor="verify-email",
@@ -1777,7 +1777,7 @@ Es permanente, y se lleva tus viajes con ella. Si solo quieres desaparecer de la
             "eliminar cuenta sin la app",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-11-03",
+        updated="2026-12-09",
     ),
     Article(
         slug="report-and-block",

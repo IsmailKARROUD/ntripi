@@ -1242,7 +1242,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get forgotPasswordSentBody =>
-      '如果该邮箱存在对应账号，我们已发送密码重置链接。请查看你的收件箱和垃圾邮件文件夹。';
+      '如果该邮箱存在对应账号，我们已发送密码重置链接。请查看你的收件箱和垃圾邮件文件夹。每小时最多发送两个链接，每天最多五个。';
 
   @override
   String get changePasswordTitle => '更改密码';

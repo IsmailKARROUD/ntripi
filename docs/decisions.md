@@ -4468,3 +4468,90 @@ the web; launch day for a store stays a variable change.
   is shown its own store only, as on the share pages.
 - **A JSON config endpoint**: a request at every launch and a new public route
   to classify, for two strings `index.html` can carry.
+
+### 2026-12-09 — Emailed links are limited per account, counted from `email_tokens`
+
+**Context.** The password-reset and deletion-link requests were limited per IP
+only (slowapi: forgot-password 3/hour, the deletion request 5/hour), in the
+process's memory. Every deploy reset the count, and nothing stopped someone
+asking from many connections for one address — an inbox flood under our name.
+`POST /auth/forgot-password` also looked the address up and sent the email
+inside the request, so a known password account answered as slowly as the mail
+provider and an unknown address at once.
+
+**Decision.** The owner's limits, per account: **at most 2 password-reset links
+an hour and 5 in 24 hours, and at most 2 deletion links in 24 hours**. The
+deletion link keeps its 1-hour life.
+- **`email_token_service.within_limits(db, user_id, purpose, limits)`** is the
+  one email-link limit. It counts the account's rows of that purpose in
+  `email_tokens` younger than each window. Every emailed link is a row there and
+  none is ever deleted (a retired link is only stamped used), so the rows are
+  the record: no table, no migration, rolling windows, and a deploy resets
+  nothing.
+- **Over a limit, nothing is minted or sent, and the answer does not change.**
+  The page and the API's 200 stay the same as for a sent link or an unknown
+  address, so the limit never confirms that an account exists. The deletion
+  page, the app's "check your email" text and both help blocks state the limit,
+  so a third request that brings nothing is explained without saying why.
+- **The sender reads the user row `FOR UPDATE` before counting**, so two
+  requests for one account take turns; under READ COMMITTED the second count
+  sees the first's committed link.
+- **`forgot-password` sends from a background job**, like the deletion request:
+  the route takes no database session, and `auth_service.send_password_reset`
+  opens its own (`_session_factory`), never raises and never logs the address.
+- The per-IP limits stay, unchanged, as the outer guard.
+
+**Consequences.**
+- No timing or content difference between an unknown address, a sent link and a
+  limited request, on either route.
+- A person who asks too often waits: up to an hour for a third reset link, a day
+  for a sixth, a day for a third deletion link. The texts say so.
+- Tests: `test_password_reset.py` (the third within the hour, the sixth within
+  the day across connections, other purposes not counted, no session on the
+  route, a failing provider), `test_account_deletion_web.py` (two a day, the
+  window rolling).
+
+**Alternatives rejected.**
+- **Only changing slowapi's numbers**: per IP, so a typo'd first request would
+  use up the day, people on one mobile network or office would share a count,
+  and a deploy would reset it.
+- **`reserve_within_limit` with a usage table**: built for counter columns and
+  clock windows ("since midnight", not "the last 24 hours"), and two windows
+  would mean two reservations that can half-succeed. The rows here already are
+  the record.
+- **A 429 for a limited account**: it would tell anyone that the address has an
+  account.
+
+### 2026-12-09 — Railway Pro, for scheduled database backups
+
+**Context.** The owner asked whether Railway's Hobby plan was enough to publish.
+It runs the app: one instance by design, images on R2 (not a Railway volume),
+EU West, and usage above the included $5 is billed rather than cut off. But
+Railway's staff say scheduled volume backups and restores are Pro-only, and the
+project had no backup of its own — no `pg_dump` anywhere. Losing the Postgres
+volume would lose every account and trip and the `rejected_csam` evidence rows
+the law requires us to keep.
+
+**Decision.** The workspace moves to **Pro** ($20 a month, $20 of usage
+included). The Postgres service keeps **daily, weekly and monthly** backups
+(kept 6, 27 and 89 days), switched on by hand — a database created on Hobby
+starts with no schedule. A restore is proved once before launch with a logical
+copy restored locally, never by a Railway restore on production, which mounts
+the backup in place of the live volume.
+
+**Consequences.**
+- Logs are kept 30 days instead of 7, a deploy can be rolled back for 120 hours
+  instead of 72, and the volume can grow past 5 GB.
+- Railway's backups live with the volume: wiping it deletes them, and they go
+  with the project or the account. An occasional encrypted `pg_dump` kept
+  outside Railway is the owner's own insurance.
+- A deleted account stays in backups until they expire (up to 89 days), and a
+  restore brings back accounts deleted since the backup. The Privacy Policy does
+  not mention backups yet (backlog).
+- The API stays at **one replica** whatever the plan allows: the slowapi limits,
+  the alert throttle and the sweep timer live in the process's memory.
+
+**Alternatives rejected.**
+- **Staying on Hobby**: no scheduled backups.
+- **Hobby plus a nightly `pg_dump` to R2**: cheaper, but code and operations to
+  keep working, and a restore path nobody exercises.

@@ -417,7 +417,7 @@
   "forgotPasswordEmailLabel": "E-mail",
   "forgotPasswordSubmit": "Envoyer le lien",
   "forgotPasswordSentTitle": "Vérifiez votre e-mail",
-  "forgotPasswordSentBody": "Si un compte existe pour cet e-mail, nous avons envoyé un lien de réinitialisation. Vérifiez votre boîte de réception et vos spams.",
+  "forgotPasswordSentBody": "Si un compte existe pour cet e-mail, nous avons envoyé un lien de réinitialisation. Vérifiez votre boîte de réception et vos spams. Nous envoyons au plus deux liens par heure et cinq par jour.",
   "changePasswordTitle": "Changer le mot de passe",
   "changePasswordSubtitle": "Saisissez votre mot de passe actuel, puis choisissez-en un nouveau. Le changement déconnecte tous les autres appareils.",
   "changePasswordCurrentLabel": "Mot de passe actuel",

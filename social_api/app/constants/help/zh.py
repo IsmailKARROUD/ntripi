@@ -1633,7 +1633,7 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body="""**在应用里：**在个人资料的编辑页面，安全 ▸ **删除账号**。用密码确认，如果你是用 Google 登录的，就用 Google 确认。
 
-**没有应用时：**打开 [ntripi.app/delete-account](/delete-account)，输入账号所用的电子邮箱。我们会向该邮箱发送一个链接，在一小时内打开并确认即可。如果那个邮箱已经收不到邮件，请写信到 **[privacy@ntripi.app](mailto:privacy@ntripi.app)**。
+**没有应用时：**打开 [ntripi.app/delete-account](/delete-account)，输入账号所用的电子邮箱。我们会向该邮箱发送一个链接，在一小时内打开并确认即可。每天最多可申请两次链接。如果那个邮箱已经收不到邮件，请写信到 **[privacy@ntripi.app](mailto:privacy@ntripi.app)**。
 
 删除是永久性的，你的行程、头像、封面以及行程的封面照片都会一并删除。别人保存过的那些行程会随之失效，因为书签是一个指向，而不是一份副本。""",
             ),
@@ -1680,7 +1680,7 @@ ARTICLES: tuple[Article, ...] = (
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-11-03",
+        updated="2026-12-09",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1698,7 +1698,7 @@ ARTICLES: tuple[Article, ...] = (
 
 如果一直没收到，请检查垃圾邮件文件夹，并确认你用的是注册时的那个地址。如果你是用 Google 注册的，可能压根就没有密码——请改用 Google 登录。
 
-每次申请都会发送一个新链接。一旦你设置了新密码，之前所有的链接都会失效。""",
+每次申请都会发送一个新链接，每小时最多两个，每天最多五个。一旦你设置了新密码，之前所有的链接都会失效。""",
             ),
             Block(
                 anchor="verify-email",
@@ -1764,7 +1764,7 @@ ARTICLES: tuple[Article, ...] = (
             "没有应用删除账号",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-11-03",
+        updated="2026-12-09",
     ),
     Article(
         slug="report-and-block",

@@ -32,15 +32,29 @@ single-use opaque tokens; none of them ever stores a raw token.
 
 - **`POST /auth/forgot-password` always answers 200** with
   `"If an account exists…"` — enumeration-safe. It is a silent no-op for a
-  Google-only account (no password to reset) and for an inactive one
-  (`auth_service.py:403`).
+  Google-only account (no password to reset) and for an inactive one.
+- **The route takes no database session** (since 2026-12-09): it schedules
+  `auth_service.send_password_reset` as a `BackgroundTasks` job, which opens its
+  own session (`_session_factory`) and never raises or logs the address — the
+  deletion request's pattern. Until then the route looked the address up and sent
+  the email inside the request, so a known password account answered as slowly as
+  the mail provider and an unknown address at once: the time told which addresses
+  had accounts. `test_the_forgot_password_route_takes_no_database_session` pins it.
+- **At most 2 reset links an hour and 5 in 24 hours per account**
+  (`auth_service.PASSWORD_RESET_EMAIL_LIMITS`, since 2026-12-09), counted by
+  `email_token_service.within_limits` from the account's `password_reset` rows in
+  `email_tokens` — rolling windows that a deploy never resets. Over the limit
+  nothing is minted or sent and the answer is unchanged. The job reads the user
+  `FOR UPDATE`, so two requests for one account take turns at the count. The app's
+  "check your email" text says so (`forgotPasswordSentBody`), and so does the help
+  block `sign-in-and-account-security#forgot-password`.
 - Completing a reset **revokes every refresh token** for that user
-  (`auth_service.py:440`) and records the new hash in `password_history`.
+  (`auth_service.reset_password`) and records the new hash in `password_history`.
 - **A reset or an in-app change retires every other outstanding reset link**
   (`email_token_service.retire_unused`). Each forgot-password request mints its
   own; until 2026-09-28 one left in an old email could reset the password again
   for the rest of its 30 minutes.
-- Rate-limited **3/hour**.
+- Rate-limited **3/hour** per IP as well (slowapi, in memory — reset by a deploy).
 
 ### In-app change
 
@@ -67,7 +81,7 @@ changing your password does not sign you out of the device you did it on.
 ### Email verification
 
 - `POST /auth/resend-verification` is a no-op if already verified
-  (`auth_service.py:576`); rate-limited 3/hour.
+  (`auth_service.send_email_verification`); rate-limited 3/hour.
 - `GET /verify-email?token=` consumes the token, sets `email_verified = True`
   (`auth_service.py:610`), and renders `email_verified.html` or
   `token_invalid.html` — **always HTTP 200**, so a bad link is a page, not an
@@ -114,7 +128,7 @@ Full columns:
 
 | Method | Path | Auth | Rate | Request | Response |
 |---|---|---|---|---|---|
-| POST | `/auth/forgot-password` | none | 3/h | `ForgotPasswordRequest` | **200 always** |
+| POST | `/auth/forgot-password` | none | 3/h per IP; 2/h and 5/24 h per account (silent) | `ForgotPasswordRequest` | **200 always** |
 | POST | `/auth/change-password` | Bearer | 5/h | `ChangePasswordRequest{current_password, new_password}` | `TokenPair` |
 | POST | `/auth/resend-verification` | Bearer | 3/h | — | 200 |
 | GET | `/reset-password?token=` | none | — | — | HTML form |

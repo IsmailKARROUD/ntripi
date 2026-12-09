@@ -1317,7 +1317,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get forgotPasswordSentBody =>
-      'Falls ein Konto mit dieser E-Mail existiert, haben wir einen Link zum Zurücksetzen des Passworts gesendet. Prüfe deinen Posteingang und den Spam-Ordner.';
+      'Falls ein Konto mit dieser E-Mail existiert, haben wir einen Link zum Zurücksetzen des Passworts gesendet. Prüfe deinen Posteingang und den Spam-Ordner. Wir senden höchstens zwei Links pro Stunde und fünf pro Tag.';
 
   @override
   String get changePasswordTitle => 'Passwort ändern';

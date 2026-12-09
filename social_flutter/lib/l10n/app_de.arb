@@ -386,7 +386,7 @@
   "forgotPasswordEmailLabel": "E-Mail",
   "forgotPasswordSubmit": "Link zum Zurücksetzen senden",
   "forgotPasswordSentTitle": "Sieh in deiner E-Mail nach",
-  "forgotPasswordSentBody": "Falls ein Konto mit dieser E-Mail existiert, haben wir einen Link zum Zurücksetzen des Passworts gesendet. Prüfe deinen Posteingang und den Spam-Ordner.",
+  "forgotPasswordSentBody": "Falls ein Konto mit dieser E-Mail existiert, haben wir einen Link zum Zurücksetzen des Passworts gesendet. Prüfe deinen Posteingang und den Spam-Ordner. Wir senden höchstens zwei Links pro Stunde und fünf pro Tag.",
   "changePasswordTitle": "Passwort ändern",
   "changePasswordSubtitle": "Gib dein aktuelles Passwort ein und wähle dann ein neues. Beim Ändern wirst du auf allen anderen Geräten abgemeldet.",
   "changePasswordCurrentLabel": "Aktuelles Passwort",

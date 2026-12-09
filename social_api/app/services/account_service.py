@@ -52,6 +52,8 @@ logger = logging.getLogger(__name__)
 # Between the password reset's 30 minutes and verification's 24 hours: long
 # enough to find the email, short enough that a forgotten link stops working.
 ACCOUNT_DELETE_LINK_TTL = timedelta(hours=1)
+# At most 2 deletion links a day per account (email_token_service.within_limits).
+DELETION_EMAIL_LIMITS = ((2, timedelta(hours=24)),)
 
 # Deferred erasures the sweep finishes per run. Each one commits on its own.
 DEFERRED_ERASURE_BATCH = 50
@@ -345,17 +347,24 @@ def send_deletion_link(email: str, lang: str) -> None:
 
     A background task, run after the request's response is complete — so that
     response cannot vary with whether the address has an account, in content or
-    in time. Suspended accounts get a link too. Opens its own session, as the
+    in time. Suspended accounts get a link too; an account past
+    DELETION_EMAIL_LIMITS gets nothing, silently. Opens its own session, as the
     request's is gone by then. Never raises, and never logs the address.
     """
     lang = lang if lang in SUPPORTED else "en"
     address = (email or "").strip().lower()
     db = _session_factory()
     try:
+        # FOR UPDATE: two requests for one account take turns at the limit.
         user = db.execute(
-            select(User).where(User.email == address)
+            select(User).where(User.email == address).with_for_update()
         ).scalar_one_or_none()
         if user is None:
+            return
+        if not email_token_service.within_limits(
+            db, user.id, email_token_service.PURPOSE_ACCOUNT_DELETE,
+            DELETION_EMAIL_LIMITS,
+        ):
             return
         raw = email_token_service.issue(
             db, user.id, email_token_service.PURPOSE_ACCOUNT_DELETE,

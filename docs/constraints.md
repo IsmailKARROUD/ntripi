@@ -20,6 +20,8 @@ code, with links to the feature that exercises each rule.
 | **Backend and frontend share no code** — HTTP/JSON only | they deploy and version independently | — |
 | Never reference `DATABASE_PUBLIC_URL` from the backend | use `${{Postgres.DATABASE_URL}}` — the public URL bills egress | Railway config |
 | **Postgres runs in the same Railway region as the API service** (EU West) | a region is set per service, so moving the API never moves the database. A request waits on its database round trips one at a time, 8–20 per save; with Postgres in a US region each cost ~120 ms, and saves took 4–6 s until 2026-10-20 | Railway service settings → [decisions.md](decisions.md) |
+| **The Postgres service keeps scheduled Railway backups** — daily, weekly and monthly (kept 6, 27 and 89 days) — which needs the **Pro** plan | losing the volume would lose every account and trip, and the `rejected_csam` rows we must keep; a database created on Hobby starts with no schedule. A restore mounts the backup *in place of* the live volume, so a restore is never tried on production | Railway → Postgres → Backups → [decisions.md](decisions.md) |
+| **The API runs as one replica** | the slowapi limits, the operator-alert throttle and the in-process sweep timer live in the process's memory; a second copy would double every per-IP limit. Scaling out needs a Redis-backed limiter first | Railway service settings · `app/limiter.py` |
 
 ---
 
@@ -114,6 +116,7 @@ discoverable way to learn the constraints. Logged in
 | **A missing `Authorization` header is 403, not 401** | the Flutter `AuthInterceptor` only logs out on a *codeless* 401 |
 | **Never store tokens in Riverpod state** — `flutter_secure_storage` only | and `ref.invalidate()` every user-specific provider on logout |
 | **Sign-out must `DELETE /devices/{token}` before discarding the access token** | otherwise the next user on that phone inherits these notifications |
+| **An emailed link is limited per account, silently** — `email_token_service.within_limits` counts the account's `email_tokens` rows (reset 2/hour and 5/24 h, deletion 2/24 h); over a limit nothing is sent and the answer does not change. Both request routes take no database session and send from a background job | a per-IP limit is reset by a deploy and dodged by switching connections; a different answer or a slower one would reveal that the address has an account |
 
 → [authentication.md](features/authentication.md) ·
 [google-sign-in.md](features/google-sign-in.md) ·
@@ -511,6 +514,7 @@ block appears a second time anywhere, extract it instead of copying.**
 | `app/dependencies.py` | `return_requested(*representations)` — **the one** `?return=` opt-in factory; `wants_counts` |
 | `routers/follows.py` | `counts_answer` — the `?return=counts` answer, which the block route (`users.py`) shares |
 | `services/token_util.py` | `hash_token` / `as_aware_utc` / `new_raw_token` — every opaque-token service; `keyed_hash` — **the one** HMAC for an identifier that must be recognised but never read back (the report IP hash, the sign-up block) |
+| `services/email_token_service.py` | `within_limits` — **the one** email-link limit (counts `email_tokens` rows per account and purpose in rolling windows; the caller reads the user `FOR UPDATE` first); `peek` / `consume` / `retire_unused` |
 | `services/account_service.py` | `erase_account` — **the only** erasure of an account (both deletion routes and the sweep); `erasure_blocked` / `defer_erasure` / `erase_deferred`; `is_signup_blocked` / `lift_signup_block` |
 | `services/email_service.py` | `branded_email_html` — **the one** email body builder (`lang=` for the translated ones; it escapes the link, since a raw `&lang=` is an entity to some mail clients); never import a private copy |
 | `storage/factory.py` | `delete_from_sync` — **the one** best-effort storage delete from sync code on a worker thread (`asyncio.run`, which works on `asyncio.to_thread`'s threads where `anyio.from_thread.run` raises) |

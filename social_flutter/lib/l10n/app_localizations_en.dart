@@ -1298,7 +1298,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotPasswordSentBody =>
-      'If an account exists for that email, we\'ve sent a password reset link. Check your inbox and spam folder.';
+      'If an account exists for that email, we\'ve sent a password reset link. Check your inbox and spam folder. We send at most two links an hour and five a day.';
 
   @override
   String get changePasswordTitle => 'Change password';

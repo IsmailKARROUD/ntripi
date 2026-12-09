@@ -272,12 +272,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "zh": "请查收邮件",
     },
     "delete_sent_body": {
-        "en": "If that address belongs to a Ntripi account, we've sent it a link to delete the account. The link works for one hour. Nothing arrived? Check your spam folder, or ask again in a few minutes.",
-        "fr": "Si cette adresse correspond à un compte Ntripi, nous lui avons envoyé un lien pour supprimer le compte. Le lien est valable une heure. Rien reçu ? Vérifiez vos courriers indésirables, ou refaites la demande dans quelques minutes.",
-        "ar": "إن كان هذا العنوان يخصّ حسابًا على Ntripi، فقد أرسلنا إليه رابطًا لحذف الحساب. ويبقى الرابط صالحًا ساعة واحدة. لم يصلك شيء؟ تفقّد مجلد الرسائل غير المرغوب فيها، أو أعد الطلب بعد بضع دقائق.",
-        "de": "Gehört diese Adresse zu einem Ntripi-Konto, haben wir ihr einen Link zum Löschen des Kontos geschickt. Der Link gilt eine Stunde. Nichts angekommen? Sehen Sie im Spam-Ordner nach, oder fragen Sie in ein paar Minuten erneut an.",
-        "es": "Si esa dirección pertenece a una cuenta de Ntripi, le hemos enviado un enlace para eliminar la cuenta. El enlace es válido durante una hora. ¿No te ha llegado nada? Revisa la carpeta de spam o vuelve a pedirlo dentro de unos minutos.",
-        "zh": "如果该邮箱属于某个 Ntripi 账号，我们已向它发送了删除账号的链接。链接在一小时内有效。没收到？请查看垃圾邮件文件夹，或几分钟后再申请一次。",
+        "en": "If that address belongs to a Ntripi account, we've sent it a link to delete the account. The link works for one hour. Nothing arrived? Check your spam folder, or ask again in a few minutes. We send at most two links a day.",
+        "fr": "Si cette adresse correspond à un compte Ntripi, nous lui avons envoyé un lien pour supprimer le compte. Le lien est valable une heure. Rien reçu ? Vérifiez vos courriers indésirables, ou refaites la demande dans quelques minutes. Nous envoyons au plus deux liens par jour.",
+        "ar": "إن كان هذا العنوان يخصّ حسابًا على Ntripi، فقد أرسلنا إليه رابطًا لحذف الحساب. ويبقى الرابط صالحًا ساعة واحدة. لم يصلك شيء؟ تفقّد مجلد الرسائل غير المرغوب فيها، أو أعد الطلب بعد بضع دقائق. نرسل رابطين على الأكثر في اليوم.",
+        "de": "Gehört diese Adresse zu einem Ntripi-Konto, haben wir ihr einen Link zum Löschen des Kontos geschickt. Der Link gilt eine Stunde. Nichts angekommen? Sehen Sie im Spam-Ordner nach, oder fragen Sie in ein paar Minuten erneut an. Wir senden höchstens zwei Links pro Tag.",
+        "es": "Si esa dirección pertenece a una cuenta de Ntripi, le hemos enviado un enlace para eliminar la cuenta. El enlace es válido durante una hora. ¿No te ha llegado nada? Revisa la carpeta de spam o vuelve a pedirlo dentro de unos minutos. Enviamos como máximo dos enlaces al día.",
+        "zh": "如果该邮箱属于某个 Ntripi 账号，我们已向它发送了删除账号的链接。链接在一小时内有效。没收到？请查看垃圾邮件文件夹，或几分钟后再申请一次。每天最多发送两个链接。",
     },
     "delete_confirm_heading": {
         "en": "Delete this account?",

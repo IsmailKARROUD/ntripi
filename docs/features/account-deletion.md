@@ -81,9 +81,9 @@ POST /web/delete-account              consume → defer, or erase
 - **The request route takes no database session at all** (`web.py:562`). It
   schedules `account_service.send_deletion_link` as a `BackgroundTasks` job and
   renders one "check your email" page, so neither the content nor the time of
-  the answer can depend on whether the address has an account — the property
-  `/auth/forgot-password` does not have (it looks up and sends inside the
-  request). `test_the_request_route_takes_no_database_session` pins it
+  the answer can depend on whether the address has an account —
+  `/auth/forgot-password` works the same way since 2026-12-09.
+  `test_the_request_route_takes_no_database_session` pins it
   structurally. The job opens its own session (`_session_factory`, the
   `translation_service.pretranslate_title` precedent; conftest points it at the
   test database for every test).
@@ -111,7 +111,16 @@ POST /web/delete-account              consume → defer, or erase
 - **The link is escaped in the email** (`branded_email_html`): it carries
   `&lang=`, and to some mail clients a raw `&lang` is the entity `&lang;`, which
   turns the URL into `…〈=en` and breaks the link.
-- **Rate-limited per IP**: the request POST by `ACCOUNT_DELETION_RATE_LIMIT`
+- **At most 2 deletion links in 24 hours per account**
+  (`account_service.DELETION_EMAIL_LIMITS`, since 2026-12-09), counted by
+  `email_token_service.within_limits` from the account's `account_delete` rows in
+  `email_tokens` — a rolling window a deploy never resets, which stops anyone
+  flooding one inbox from many connections. Over it the job mints and sends
+  nothing, and the page is the same as ever; its text says "We send at most two
+  links a day" (`delete_sent_body`), as does the help block
+  `your-data-and-privacy#deleting`. The job reads the user `FOR UPDATE`, so two
+  requests for one account take turns at the count.
+- **Rate-limited per IP** as well: the request POST by `ACCOUNT_DELETION_RATE_LIMIT`
   (`5/hour`, the appeal-request limit — each request can email a stranger's
   address), the erase POST at `10/hour`. A person can reach these, retrying while
   the email is slow or from a shared address, so a limited request gets a page
@@ -192,7 +201,7 @@ Migration `e24b3c5c59ba` (two nullable columns and an empty table — no
 |---|---|---|---|---|
 | DELETE | `/users/me` | Bearer | — | 204; `DeleteAccountRequest{password?, google_id_token?}`; 401 ×4 — see [accounts-and-profiles.md](accounts-and-profiles.md#api-surface) |
 | GET | `/delete-account` | none | — | HTML form + the help block |
-| POST | `/web/delete-account-request` | none | `ACCOUNT_DELETION_RATE_LIMIT` | HTML, the same for every address; 429 is an HTML page |
+| POST | `/web/delete-account-request` | none | `ACCOUNT_DELETION_RATE_LIMIT` per IP; 2/24 h per account (silent) | HTML, the same for every address; 429 is an HTML page |
 | GET | `/delete-account/confirm?token=` | the token | — | HTML confirm page, or `token_invalid.html` |
 | POST | `/web/delete-account` | the token | 10/h | HTML done / deferred page, or `token_invalid.html` |
 | POST | `/admin/signup-blocks/lift` | admin | — | 303 to `/admin/suspended` |

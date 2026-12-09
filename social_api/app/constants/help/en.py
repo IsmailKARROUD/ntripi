@@ -2327,7 +2327,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-11-03",
+        updated="2026-12-09",
         keywords=(
             "privacy", "data", "gdpr", "delete account",
             "delete account without app", "request deletion", "erase my data",
@@ -2405,7 +2405,8 @@ ARTICLES: tuple[Article, ...] = (
                     "**Without the app:** go to "
                     "[ntripi.app/delete-account](/delete-account) and enter the "
                     "email address of your account. A link arrives at that "
-                    "address; open it within an hour and confirm. If you can no "
+                    "address; open it within an hour and confirm. You can ask for a "
+                    "link at most twice a day. If you can no "
                     "longer receive email there, write to "
                     "**[privacy@ntripi.app](mailto:privacy@ntripi.app)**.\n\n"
                     "Deletion is permanent and takes your trips with it, along "
@@ -2469,7 +2470,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-11-03",
+        updated="2026-12-09",
         keywords=(
             "login", "log in", "sign in", "password", "forgot password", "reset",
             "google", "apple", "verify", "verification", "email", "locked out",
@@ -2493,7 +2494,8 @@ ARTICLES: tuple[Article, ...] = (
                     "using the address you signed up with. If you signed up with "
                     "Google, you may have no password at all — sign in with Google "
                     "instead.\n\n"
-                    "Each request sends a fresh link. Once you have set a new "
+                    "Each request sends a fresh link, up to two an hour and five a "
+                    "day. Once you have set a new "
                     "password, every older link stops working."
                 ),
             ),

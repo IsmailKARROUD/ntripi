@@ -597,7 +597,7 @@
   "forgotPasswordEmailLabel": "Email",
   "forgotPasswordSubmit": "Send reset link",
   "forgotPasswordSentTitle": "Check your email",
-  "forgotPasswordSentBody": "If an account exists for that email, we've sent a password reset link. Check your inbox and spam folder.",
+  "forgotPasswordSentBody": "If an account exists for that email, we've sent a password reset link. Check your inbox and spam folder. We send at most two links an hour and five a day.",
   "changePasswordTitle": "Change password",
   "changePasswordSubtitle": "Enter your current password, then choose a new one. Changing it signs out every other device.",
   "changePasswordCurrentLabel": "Current password",

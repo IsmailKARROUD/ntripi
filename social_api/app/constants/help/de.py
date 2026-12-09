@@ -1641,7 +1641,7 @@ Wenn jemand Ihre Reise in seiner Sprache lesen möchte, geht ihr Text auf diesel
                 kind=KIND_FAQ,
                 body="""**In der App:** im Bearbeitungsbildschirm Ihres Profils unter Sicherheit ▸ **Konto löschen**. Sie bestätigen mit Ihrem Passwort oder mit Google, falls Sie sich so anmelden.
 
-**Ohne die App:** Rufen Sie [ntripi.app/delete-account](/delete-account) auf und geben Sie die E-Mail-Adresse Ihres Kontos ein. An diese Adresse kommt ein Link; öffnen Sie ihn innerhalb einer Stunde und bestätigen Sie. Erhalten Sie dort keine E-Mails mehr, schreiben Sie an **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
+**Ohne die App:** Rufen Sie [ntripi.app/delete-account](/delete-account) auf und geben Sie die E-Mail-Adresse Ihres Kontos ein. An diese Adresse kommt ein Link; öffnen Sie ihn innerhalb einer Stunde und bestätigen Sie. Sie können höchstens zwei Links pro Tag anfordern. Erhalten Sie dort keine E-Mails mehr, schreiben Sie an **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
 
 Die Löschung ist endgültig und nimmt Ihre Reisen, Ihr Profilbild, Ihr Titelbild und die Titelbilder Ihrer Reisen mit. Von anderen gespeicherte Reisen funktionieren dann nicht mehr, denn ein Lesezeichen ist ein Verweis und keine Kopie.""",
             ),
@@ -1688,7 +1688,7 @@ Dieselbe Adresse deckt Anträge auf Berichtigung, Einschränkung und Widerspruch
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-11-03",
+        updated="2026-12-09",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1706,7 +1706,7 @@ Dieselbe Adresse deckt Anträge auf Berichtigung, Einschränkung und Widerspruch
 
 Kommt nichts an, prüfen Sie den Spam-Ordner und ob Sie die Adresse verwenden, mit der Sie sich registriert haben. Haben Sie sich mit Google registriert, haben Sie womöglich gar kein Passwort — melden Sie sich dann mit Google an.
 
-Jede Anfrage schickt einen neuen Link. Sobald Sie ein neues Passwort gesetzt haben, funktionieren alle älteren Links nicht mehr.""",
+Jede Anfrage schickt einen neuen Link, höchstens zwei pro Stunde und fünf pro Tag. Sobald Sie ein neues Passwort gesetzt haben, funktionieren alle älteren Links nicht mehr.""",
             ),
             Block(
                 anchor="verify-email",
@@ -1773,7 +1773,7 @@ Es ist endgültig und nimmt Ihre Reisen mit. Wollen Sie nur aus der Sichtbarkeit
             "konto löschen ohne app",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-11-03",
+        updated="2026-12-09",
     ),
     Article(
         slug="report-and-block",

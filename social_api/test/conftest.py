@@ -129,8 +129,10 @@ def account_deletion_uses_the_test_db(monkeypatch):
     it runs). Unpatched, that would be SessionLocal — the developer's real
     database — from any test that posts the /delete-account form.
     """
-    from app.services import account_service
+    from app.services import account_service, auth_service
     monkeypatch.setattr(account_service, "_session_factory", TestingSessionLocal)
+    # Same for the forgot-password job, which also runs after its response.
+    monkeypatch.setattr(auth_service, "_session_factory", TestingSessionLocal)
     yield
 
 

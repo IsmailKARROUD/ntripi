@@ -2383,7 +2383,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgotPasswordSentBody.
   ///
   /// In en, this message translates to:
-  /// **'If an account exists for that email, we\'ve sent a password reset link. Check your inbox and spam folder.'**
+  /// **'If an account exists for that email, we\'ve sent a password reset link. Check your inbox and spam folder. We send at most two links an hour and five a day.'**
   String get forgotPasswordSentBody;
 
   /// No description provided for @changePasswordTitle.

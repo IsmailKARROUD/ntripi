@@ -8,6 +8,7 @@ in one place — no duplication across routes.
 
 from __future__ import annotations
 
+import logging
 from datetime import date, datetime, timezone, timedelta
 
 from sqlalchemy import select, or_
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.constants.tos import TOS_VERSION
+from app.database import SessionLocal
 from app.models.user import User
 from app.models.password_history import PasswordHistory
 from app.models.security_audit_log import SecurityAuditLog
@@ -37,6 +39,11 @@ from app.validators.username import (
     validate_display_name,
     generate_username_from,
 )
+
+logger = logging.getLogger(__name__)
+
+# The background reset job opens its own session; tests point it at theirs.
+_session_factory = SessionLocal
 
 # Precomputed bcrypt hash used when the login identifier doesn't exist.
 # Always calling verify_password (even against this dummy hash) ensures
@@ -430,38 +437,62 @@ def _scan_google_profile(
 _PASSWORD_RESET_TTL = timedelta(minutes=30)
 _EMAIL_VERIFY_TTL = timedelta(hours=24)
 
+# At most 2 reset links an hour and 5 a day per account (email_token_service.within_limits).
+PASSWORD_RESET_EMAIL_LIMITS = ((2, timedelta(hours=1)), (5, timedelta(hours=24)))
+
 # How many past passwords (including the current one) a user may not reuse.
 _PASSWORD_HISTORY_KEEP = 5
 
 
-def send_password_reset(db: Session, email: str) -> None:
+def send_password_reset(email: str) -> None:
     """
     Email a password-reset link if a password account exists for `email`.
-    No-op (silently) otherwise — callers must NOT reveal whether the address
-    exists (enumeration-safe).
+
+    A background task, run after POST /auth/forgot-password has answered — so
+    that answer cannot vary with whether the address has an account, in content
+    or in time (sending inline made a known account wait on the mail provider).
+    No-op (silently) for an unknown address, a Google-only or suspended account,
+    and an account past PASSWORD_RESET_EMAIL_LIMITS. Opens its own session, as
+    the request's is gone by then. Never raises, and never logs the address.
     """
     email = (email or "").strip().lower()
-    user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
-    # Only password accounts can reset a password; Google-only accounts have none.
-    if user is None or not user.password_hash or not user.is_active:
-        return
+    db = _session_factory()
+    try:
+        # FOR UPDATE: two requests for one account take turns at the limit.
+        user = db.execute(
+            select(User).where(User.email == email).with_for_update()
+        ).scalar_one_or_none()
+        # Only password accounts can reset a password; Google-only accounts have none.
+        if user is None or not user.password_hash or not user.is_active:
+            return
+        if not email_token_service.within_limits(
+            db, user.id, email_token_service.PURPOSE_PASSWORD_RESET,
+            PASSWORD_RESET_EMAIL_LIMITS,
+        ):
+            return
 
-    raw = email_token_service.issue(
-        db, user.id, email_token_service.PURPOSE_PASSWORD_RESET, _PASSWORD_RESET_TTL
-    )
-    db.commit()
+        raw = email_token_service.issue(
+            db, user.id, email_token_service.PURPOSE_PASSWORD_RESET, _PASSWORD_RESET_TTL
+        )
+        to = user.email
+        db.commit()
 
-    link = f"{get_settings().share_base_url}/reset-password?token={raw}"
-    email_service.send_email(
-        to=user.email,
-        subject="Reset your Ntripi password",
-        html=email_service.branded_email_html(
-            "Reset your password",
-            "We received a request to reset your password. This link expires in 30 minutes.",
-            "Reset password",
-            link,
-        ),
-    )
+        link = f"{get_settings().share_base_url}/reset-password?token={raw}"
+        email_service.send_email(
+            to=to,
+            subject="Reset your Ntripi password",
+            html=email_service.branded_email_html(
+                "Reset your password",
+                "We received a request to reset your password. This link expires in 30 minutes.",
+                "Reset password",
+                link,
+            ),
+        )
+    except Exception:
+        db.rollback()
+        logger.exception("password reset link could not be issued")
+    finally:
+        db.close()
 
 
 def reset_password(db: Session, token: str, new_password: str) -> None:

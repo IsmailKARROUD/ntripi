@@ -1649,7 +1649,7 @@ Quand quelqu’un demande à lire votre voyage dans sa langue, son texte part de
                 kind=KIND_FAQ,
                 body="""**Dans l’application :** sur l’écran de modification de votre profil, sous Sécurité ▸ **Supprimer le compte**. Vous confirmez avec votre mot de passe, ou avec Google si c’est ainsi que vous vous connectez.
 
-**Sans l’application :** rendez-vous sur [ntripi.app/delete-account](/delete-account) et saisissez l’adresse e-mail de votre compte. Un lien arrive à cette adresse ; ouvrez-le dans l’heure et confirmez. Si vous ne recevez plus d’e-mails à cette adresse, écrivez à **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
+**Sans l’application :** rendez-vous sur [ntripi.app/delete-account](/delete-account) et saisissez l’adresse e-mail de votre compte. Un lien arrive à cette adresse ; ouvrez-le dans l’heure et confirmez. Vous pouvez demander au plus deux liens par jour. Si vous ne recevez plus d’e-mails à cette adresse, écrivez à **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
 
 La suppression est définitive et emporte vos voyages, votre photo de profil, votre couverture et les photos de couverture de vos voyages. Les voyages que d’autres avaient enregistrés cessent de fonctionner, puisqu’un favori est un renvoi et non une copie.""",
             ),
@@ -1696,7 +1696,7 @@ La même adresse couvre les demandes de rectification, de limitation et d’oppo
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-11-03",
+        updated="2026-12-09",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1714,7 +1714,7 @@ La même adresse couvre les demandes de rectification, de limitation et d’oppo
 
 Si aucun message n’arrive, regardez dans les indésirables et vérifiez que vous utilisez bien l’adresse avec laquelle vous vous êtes inscrit. Si vous vous êtes inscrit avec Google, vous n’avez peut-être aucun mot de passe — connectez-vous avec Google.
 
-Chaque demande envoie un nouveau lien. Dès que vous avez choisi un nouveau mot de passe, tous les liens plus anciens cessent de fonctionner.""",
+Chaque demande envoie un nouveau lien, dans la limite de deux par heure et cinq par jour. Dès que vous avez choisi un nouveau mot de passe, tous les liens plus anciens cessent de fonctionner.""",
             ),
             Block(
                 anchor="verify-email",
@@ -1782,7 +1782,7 @@ C’est définitif, et cela emporte vos voyages. Si vous voulez seulement dispar
             "supprimer mon compte sans l’application",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-11-03",
+        updated="2026-12-09",
     ),
     Article(
         slug="report-and-block",

@@ -20,7 +20,7 @@ chain and theft detection live in services/refresh_token_service.py.
 
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 from starlette.requests import Request
 
@@ -308,14 +308,18 @@ def logout(
 def forgot_password(
     request: Request,
     payload: ForgotPasswordRequest,
-    db: Session = Depends(get_db),
+    background_tasks: BackgroundTasks,
 ) -> dict:
     """
     Email a reset link if a password account exists for this address.
     Always returns the same 200 response regardless — never reveals whether
     the email is registered (enumeration-safe).
+
+    No database session, on purpose: the lookup, the per-account limit, the
+    token and the email all happen in auth_service.send_password_reset after
+    this response is sent, so the answer takes the same time for every address.
     """
-    auth_service.send_password_reset(db, payload.email)
+    background_tasks.add_task(auth_service.send_password_reset, payload.email)
     return {"detail": "If an account exists for that email, a reset link has been sent."}
 
 
