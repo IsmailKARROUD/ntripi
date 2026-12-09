@@ -373,7 +373,6 @@
   "usernameInvalidFormat": "仅限字母、数字、句点和下划线。必须以字母开头，以字母或数字结尾。",
   "usernameConsecutiveSpecial": "不能有连续的句点或下划线",
   "displayNameTooLong": "显示名称不能超过 50 个字符",
-  "comingSoon": "敬请期待",
   "verifyEmailTitle": "验证你的邮箱",
   "verifyEmailMessage": "验证你的邮箱即可解锁创建行程、评分和关注他人的功能。",
   "verifyEmailButton": "使用 Google 验证",

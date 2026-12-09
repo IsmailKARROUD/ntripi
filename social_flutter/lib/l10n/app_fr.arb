@@ -404,7 +404,6 @@
   "usernameInvalidFormat": "Lettres, chiffres, points et tirets bas uniquement. Doit commencer par une lettre et se terminer par une lettre ou un chiffre.",
   "usernameConsecutiveSpecial": "Ne peut pas avoir des points ou tirets bas consécutifs",
   "displayNameTooLong": "Le nom affiché ne peut pas dépasser 50 caractères",
-  "comingSoon": "Bientôt disponible",
   "verifyEmailTitle": "Vérifiez votre e-mail",
   "verifyEmailMessage": "Vérifiez votre e-mail pour créer des voyages, évaluer des itinéraires et suivre des personnes.",
   "verifyEmailButton": "Vérifier avec Google",

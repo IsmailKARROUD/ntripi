@@ -155,7 +155,7 @@ ARTICLES: tuple[Article, ...] = (
                 anchor="create-an-account",
                 heading="Ein Konto anlegen",
                 kind=KIND_STEP,
-                body="""Es gibt drei Wege: mit E-Mail-Adresse und Passwort, mit **Mit Google anmelden** oder mit **Mit Apple anmelden**. Alle drei führen an dieselbe Stelle.
+                body="""Es gibt zwei Wege: mit E-Mail-Adresse und Passwort oder mit **Mit Google anmelden**. Beide führen an dieselbe Stelle.
 
 Sie werden nach einem Anzeigenamen, einem Benutzernamen und Ihrem Geburtsdatum gefragt. Ntripi hat ein Mindestalter von 16 Jahren. Ihr Geburtsdatum erscheint nie in Ihrem Profil, und kein anderer Nutzer kann es sehen.
 
@@ -216,7 +216,7 @@ Neue Reisen sind **nur für Sie** sichtbar, bis Sie das ändern — Ausprobieren
             "starten",
         ),
         related=("plan-a-trip-itinerary", "share-an-itinerary-privately"),
-        updated="2026-11-09",
+        updated="2026-12-09",
         cta="Lust, etwas zu planen? Legen Sie Ihre erste Reise an.",
     ),
     Article(
@@ -1495,7 +1495,7 @@ Es ist bewusst schwer versehentlich auszulösen: Es verlangt zwei deutliche Sch�
 - **Follow-Anfragen** — nur sichtbar, wenn Ihr Konto privat ist
 - **Hilfebereich** und **Über** — einschließlich dieser Website
 
-Passwort ändern oder Konto löschen finden Sie im Bearbeitungsbildschirm Ihres Profils unter Sicherheit.""",
+Passwort ändern und Konto löschen finden Sie im Bearbeitungsbildschirm Ihres Profils: das Passwort unter Sicherheit, das Konto unter Gefahrenzone.""",
             ),
         ),
         keywords=(
@@ -1514,7 +1514,7 @@ Passwort ändern oder Konto löschen finden Sie im Bearbeitungsbildschirm Ihres 
         related=(
             "app-map", "notifications", "permissions", "read-trips-in-another-language",
         ),
-        updated="2026-12-07",
+        updated="2026-12-09",
         cta="Machen Sie die App zu Ihrer.",
     ),
     Article(
@@ -1639,7 +1639,7 @@ Wenn jemand Ihre Reise in seiner Sprache lesen möchte, geht ihr Text auf diesel
                 anchor="deleting",
                 heading="Wie lösche ich mein Konto?",
                 kind=KIND_FAQ,
-                body="""**In der App:** im Bearbeitungsbildschirm Ihres Profils unter Sicherheit ▸ **Konto löschen**. Sie bestätigen mit Ihrem Passwort oder mit Google, falls Sie sich so anmelden.
+                body="""**In der App:** im Bearbeitungsbildschirm Ihres Profils unter Gefahrenzone ▸ **Konto löschen**. Sie bestätigen mit Ihrem Passwort oder mit Google, falls Sie sich so anmelden.
 
 **Ohne die App:** Rufen Sie [ntripi.app/delete-account](/delete-account) auf und geben Sie die E-Mail-Adresse Ihres Kontos ein. An diese Adresse kommt ein Link; öffnen Sie ihn innerhalb einer Stunde und bestätigen Sie. Sie können höchstens zwei Links pro Tag anfordern. Erhalten Sie dort keine E-Mails mehr, schreiben Sie an **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
 
@@ -1693,10 +1693,10 @@ Dieselbe Adresse deckt Anträge auf Berichtigung, Einschränkung und Widerspruch
     Article(
         slug="sign-in-and-account-security",
         title="Anmelden, Passwörter und Konto löschen",
-        summary="Anmeldung per E-Mail, Google oder Apple, Passwort zurücksetzen, wozu eine bestätigte Adresse nötig ist und wie Sie gehen.",
+        summary="Anmeldung per E-Mail oder Google, Passwort zurücksetzen, wozu eine bestätigte Adresse nötig ist und wie Sie gehen.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Sie können sich mit E-Mail-Adresse und Passwort, mit Google oder mit Apple anmelden. Alle drei führen zum selben Konto, und einem mit Google erstellten Konto können Sie später ein Passwort hinzufügen.",
+        intro="Sie können sich mit E-Mail-Adresse und Passwort oder mit Google anmelden. Beide führen zum selben Konto. Haben Sie Ihr Konto mit Google erstellt, hat es kein Passwort: Sie melden sich immer mit Google an.",
         blocks=(
             Block(
                 anchor="forgot-password",
@@ -1716,7 +1716,7 @@ Jede Anfrage schickt einen neuen Link, höchstens zwei pro Stunde und fünf pro 
 
 Die Anmeldung mit Google unter derselben Adresse bestätigt sie ebenfalls. Diese Anforderung hält Wegwerfkonten aus den Bewertungen und aus den Followerlisten heraus.
 
-Haben Sie auf einem nie bestätigten Konto ein Passwort gesetzt und melden sich dann mit Google an, wird dieses Passwort entfernt und alle anderen Sitzungen werden abgemeldet — das schützt Sie, falls jemand Ihre Adresse vor Ihnen registriert hat. Mit **Passwort vergessen** setzen Sie ein neues.""",
+Haben Sie auf einem nie bestätigten Konto ein Passwort gesetzt und melden sich dann mit Google an, wird dieses Passwort entfernt und alle anderen Sitzungen werden abgemeldet — das schützt Sie, falls jemand Ihre Adresse vor Ihnen registriert hat. Von da an melden Sie sich mit Google an.""",
             ),
             Block(
                 anchor="changing-password",
@@ -1748,7 +1748,7 @@ Ein gesperrtes Konto können Sie trotzdem löschen, unter [ntripi.app/delete-acc
                 anchor="deleting",
                 heading="Wie lösche ich mein Konto?",
                 kind=KIND_FAQ,
-                body="""Profil ▸ bearbeiten ▸ **Sicherheit ▸ Konto löschen**, bestätigt mit Ihrem Passwort oder mit Google.
+                body="""Profil ▸ bearbeiten ▸ **Gefahrenzone ▸ Konto löschen**, bestätigt mit Ihrem Passwort oder mit Google.
 
 Sie haben die App nicht mehr? [ntripi.app/delete-account](/delete-account) schickt stattdessen einen Link an die Adresse Ihres Kontos — siehe [was die Löschung aufbewahrt](/help/your-data-and-privacy#what-deletion-keeps).
 

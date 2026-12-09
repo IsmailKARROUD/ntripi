@@ -373,7 +373,6 @@
   "usernameInvalidFormat": "Solo letras, números, puntos y guiones bajos. Debe empezar por una letra y terminar en letra o número.",
   "usernameConsecutiveSpecial": "No puede tener puntos o guiones bajos consecutivos",
   "displayNameTooLong": "El nombre visible no puede superar los 50 caracteres",
-  "comingSoon": "Próximamente",
   "verifyEmailTitle": "Verifica tu correo",
   "verifyEmailMessage": "Verifica tu correo para desbloquear la creación de viajes, las valoraciones y seguir a otras personas.",
   "verifyEmailButton": "Verificar con Google",

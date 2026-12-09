@@ -195,3 +195,12 @@ Change-password errors all arrive as 403/400 with the generic
 - **Is the web reset path's weaker validation deliberate?** It predates
   `validate_password_strength` being centralised, and nothing says whether the
   divergence was noticed.
+- **Should an account with no password be able to set one?** Nothing lets it
+  today. Forgot password sends nothing to an account without a password (since
+  2026-06-21), and Change password needs the current one. That covers an
+  account created with Google, and one whose unverified password a Google
+  sign-in dropped. Until 2026-12-09 the help centre said otherwise:
+  `sign-in-and-account-security` promised "you can add a password later to an
+  account created with Google", and sent someone whose password was dropped to
+  Forgot password. It now says what the code does, in six languages. Whether
+  that is the intent is not recorded.

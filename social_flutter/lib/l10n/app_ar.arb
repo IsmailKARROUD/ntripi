@@ -537,7 +537,6 @@
   "usernameInvalidFormat": "أحرف وأرقام ونقاط وشرطات سفلية فقط. يجب أن يبدأ بحرف وينتهي بحرف أو رقم.",
   "usernameConsecutiveSpecial": "لا يمكن تكرار النقاط أو الشرطات السفلية على التوالي",
   "displayNameTooLong": "لا يمكن أن يتجاوز الاسم المعروض 50 حرفًا",
-  "comingSoon": "قريبًا",
   "verifyEmailTitle": "أكّد بريدك الإلكتروني",
   "verifyEmailMessage": "أكّد بريدك الإلكتروني لتتمكن من إنشاء الرحلات والتقييم ومتابعة الأشخاص.",
   "verifyEmailButton": "التأكيد عبر Google",

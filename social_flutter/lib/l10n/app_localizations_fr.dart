@@ -1276,9 +1276,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le nom affiché ne peut pas dépasser 50 caractères';
 
   @override
-  String get comingSoon => 'Bientôt disponible';
-
-  @override
   String get verifyEmailTitle => 'Vérifiez votre e-mail';
 
   @override

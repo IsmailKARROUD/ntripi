@@ -155,7 +155,7 @@ ARTICLES: tuple[Article, ...] = (
                 anchor="create-an-account",
                 heading="Créer un compte",
                 kind=KIND_STEP,
-                body="""Trois façons de s’inscrire : avec une adresse e-mail et un mot de passe, avec **Se connecter avec Google**, ou avec **Se connecter avec Apple**. Les trois mènent au même endroit.
+                body="""Deux façons de s’inscrire : avec une adresse e-mail et un mot de passe, ou avec **Se connecter avec Google**. Les deux mènent au même endroit.
 
 On vous demandera un nom affiché, un nom d’utilisateur et votre date de naissance. Ntripi impose un âge minimum de 16 ans. Votre date de naissance n’apparaît jamais sur votre profil et aucun autre utilisateur ne peut la voir.
 
@@ -217,7 +217,7 @@ Les nouveaux voyages ne sont visibles que par **vous seul** tant que vous ne cha
             "prise en main",
         ),
         related=("plan-a-trip-itinerary", "share-an-itinerary-privately"),
-        updated="2026-11-09",
+        updated="2026-12-09",
         cta="Envie de planifier quelque chose ? Lancez votre premier voyage.",
     ),
     Article(
@@ -1500,7 +1500,7 @@ C’est délibérément difficile à déclencher par accident : il faut deux sec
 - **Demandes d’abonnement** — affiché seulement si votre compte est privé
 - **Centre d’aide** et **À propos** — dont ce site
 
-Changer votre mot de passe ou supprimer votre compte se trouve sur l’écran de modification de votre profil, sous Sécurité.""",
+Changer votre mot de passe et supprimer votre compte se font sur l’écran de modification de votre profil : le mot de passe sous Sécurité, le compte sous Zone de danger.""",
             ),
         ),
         keywords=(
@@ -1520,7 +1520,7 @@ Changer votre mot de passe ou supprimer votre compte se trouve sur l’écran de
         related=(
             "app-map", "notifications", "permissions", "read-trips-in-another-language",
         ),
-        updated="2026-12-07",
+        updated="2026-12-09",
         cta="Faites de l’application la vôtre.",
     ),
     Article(
@@ -1647,7 +1647,7 @@ Quand quelqu’un demande à lire votre voyage dans sa langue, son texte part de
                 anchor="deleting",
                 heading="Comment supprimer mon compte ?",
                 kind=KIND_FAQ,
-                body="""**Dans l’application :** sur l’écran de modification de votre profil, sous Sécurité ▸ **Supprimer le compte**. Vous confirmez avec votre mot de passe, ou avec Google si c’est ainsi que vous vous connectez.
+                body="""**Dans l’application :** sur l’écran de modification de votre profil, sous Zone de danger ▸ **Supprimer le compte**. Vous confirmez avec votre mot de passe, ou avec Google si c’est ainsi que vous vous connectez.
 
 **Sans l’application :** rendez-vous sur [ntripi.app/delete-account](/delete-account) et saisissez l’adresse e-mail de votre compte. Un lien arrive à cette adresse ; ouvrez-le dans l’heure et confirmez. Vous pouvez demander au plus deux liens par jour. Si vous ne recevez plus d’e-mails à cette adresse, écrivez à **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
 
@@ -1701,10 +1701,10 @@ La même adresse couvre les demandes de rectification, de limitation et d’oppo
     Article(
         slug="sign-in-and-account-security",
         title="Connexion, mots de passe et suppression du compte",
-        summary="Connexion par e-mail, Google ou Apple, réinitialisation d’un mot de passe, pourquoi certaines actions exigent un e-mail vérifié, et comment partir.",
+        summary="Connexion par e-mail ou Google, réinitialisation d’un mot de passe, pourquoi certaines actions exigent un e-mail vérifié, et comment partir.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Vous pouvez vous connecter avec une adresse e-mail et un mot de passe, avec Google, ou avec Apple. Les trois mènent au même compte, et vous pouvez ajouter un mot de passe plus tard à un compte créé avec Google.",
+        intro="Vous pouvez vous connecter avec une adresse e-mail et un mot de passe, ou avec Google. Les deux mènent au même compte. Si vous avez créé votre compte avec Google, il n’a pas de mot de passe : vous vous connectez toujours avec Google.",
         blocks=(
             Block(
                 anchor="forgot-password",
@@ -1724,7 +1724,7 @@ Chaque demande envoie un nouveau lien, dans la limite de deux par heure et cinq 
 
 Se connecter avec Google sur la même adresse la vérifie aussi. Cette exigence est ce qui tient les comptes jetables à l’écart des évaluations et des listes d’abonnés.
 
-Si vous aviez créé un mot de passe sur un compte jamais vérifié, vous connecter ensuite avec Google supprime ce mot de passe et déconnecte les autres sessions — cela vous protège si quelqu’un d’autre avait inscrit votre adresse avant vous. Utilisez **Mot de passe oublié** pour en choisir un nouveau.""",
+Si vous aviez créé un mot de passe sur un compte jamais vérifié, vous connecter ensuite avec Google supprime ce mot de passe et déconnecte les autres sessions — cela vous protège si quelqu’un d’autre avait inscrit votre adresse avant vous. Dès lors, vous vous connectez avec Google.""",
             ),
             Block(
                 anchor="changing-password",
@@ -1756,7 +1756,7 @@ Vous pouvez quand même supprimer un compte suspendu, sur [ntripi.app/delete-acc
                 anchor="deleting",
                 heading="Comment supprimer mon compte ?",
                 kind=KIND_FAQ,
-                body="""Profil ▸ modifier ▸ **Sécurité ▸ Supprimer le compte**, confirmé par votre mot de passe ou par Google.
+                body="""Profil ▸ modifier ▸ **Zone de danger ▸ Supprimer le compte**, confirmé par votre mot de passe ou par Google.
 
 Vous n’avez plus l’application ? [ntripi.app/delete-account](/delete-account) envoie un lien à l’adresse de votre compte à la place — voir [ce que la suppression conserve](/help/your-data-and-privacy#what-deletion-keeps).
 

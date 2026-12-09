@@ -155,7 +155,7 @@ ARTICLES: tuple[Article, ...] = (
                 anchor="create-an-account",
                 heading="Crear una cuenta",
                 kind=KIND_STEP,
-                body="""Puedes registrarte de tres formas: con un correo electrónico y una contraseña, con **Iniciar sesión con Google** o con **Iniciar sesión con Apple**. Las tres llegan al mismo sitio.
+                body="""Puedes registrarte de dos formas: con un correo electrónico y una contraseña, o con **Iniciar sesión con Google**. Las dos llegan al mismo sitio.
 
 Se te pedirá un nombre visible, un nombre de usuario y tu fecha de nacimiento. Ntripi tiene una edad mínima de 16 años. Tu fecha de nacimiento nunca aparece en tu perfil y ningún otro usuario puede verla.
 
@@ -216,7 +216,7 @@ Los viajes nuevos son visibles **solo para ti** hasta que lo cambies, así que e
             "comenzar",
         ),
         related=("plan-a-trip-itinerary", "share-an-itinerary-privately"),
-        updated="2026-11-09",
+        updated="2026-12-09",
         cta="¿Listo para planificar algo? Empieza tu primer viaje.",
     ),
     Article(
@@ -1497,7 +1497,7 @@ Es deliberadamente difícil de activar por accidente: exige dos sacudidas distin
 - **Solicitudes de seguimiento** — solo aparece si tu cuenta es privada
 - **Centro de ayuda** y **Acerca de** — incluido este sitio
 
-Cambiar tu contraseña o eliminar tu cuenta está en la pantalla de edición de tu perfil, en Seguridad.""",
+Cambiar tu contraseña y eliminar tu cuenta están en la pantalla de edición de tu perfil: la contraseña en Seguridad, la cuenta en Zona de peligro.""",
             ),
         ),
         keywords=(
@@ -1517,7 +1517,7 @@ Cambiar tu contraseña o eliminar tu cuenta está en la pantalla de edición de 
         related=(
             "app-map", "notifications", "permissions", "read-trips-in-another-language",
         ),
-        updated="2026-12-07",
+        updated="2026-12-09",
         cta="Haz que la aplicación sea tuya.",
     ),
     Article(
@@ -1642,7 +1642,7 @@ Cuando alguien pide leer tu viaje en su idioma, su texto va del mismo modo a un 
                 anchor="deleting",
                 heading="¿Cómo elimino mi cuenta?",
                 kind=KIND_FAQ,
-                body="""**En la aplicación:** en la pantalla de edición de tu perfil, en Seguridad ▸ **Eliminar cuenta**. Lo confirmas con tu contraseña, o con Google si así inicias sesión.
+                body="""**En la aplicación:** en la pantalla de edición de tu perfil, en Zona de peligro ▸ **Eliminar cuenta**. Lo confirmas con tu contraseña, o con Google si así inicias sesión.
 
 **Sin la aplicación:** entra en [ntripi.app/delete-account](/delete-account) y escribe la dirección de correo de tu cuenta. Te llega un enlace a esa dirección; ábrelo antes de una hora y confirma. Puedes pedir como máximo dos enlaces al día. Si ya no puedes recibir correo allí, escribe a **[privacy@ntripi.app](mailto:privacy@ntripi.app)**.
 
@@ -1696,10 +1696,10 @@ La misma dirección cubre las solicitudes de rectificación, limitación y oposi
     Article(
         slug="sign-in-and-account-security",
         title="Iniciar sesión, contraseñas y eliminar tu cuenta",
-        summary="Acceso con correo, Google o Apple, restablecer una contraseña, por qué algunas acciones exigen correo verificado y cómo marcharse.",
+        summary="Acceso con correo o Google, restablecer una contraseña, por qué algunas acciones exigen correo verificado y cómo marcharse.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Puedes iniciar sesión con un correo electrónico y una contraseña, con Google o con Apple. Las tres llegan a la misma cuenta, y puedes añadir una contraseña más tarde a una cuenta creada con Google.",
+        intro="Puedes iniciar sesión con un correo electrónico y una contraseña, o con Google. Las dos llegan a la misma cuenta. Si creaste la cuenta con Google, no tiene contraseña: siempre inicias sesión con Google.",
         blocks=(
             Block(
                 anchor="forgot-password",
@@ -1719,7 +1719,7 @@ Cada solicitud envía un enlace nuevo, hasta dos por hora y cinco al día. En cu
 
 Iniciar sesión con Google en la misma dirección también la verifica. El requisito es lo que mantiene las cuentas desechables fuera de las valoraciones y de las listas de seguidores.
 
-Si habías puesto una contraseña en una cuenta que nunca verificaste y después inicias sesión con Google, esa contraseña se elimina y se cierran las demás sesiones: te protege si otra persona registró tu dirección antes que tú. Usa **He olvidado mi contraseña** para elegir una nueva.""",
+Si habías puesto una contraseña en una cuenta que nunca verificaste y después inicias sesión con Google, esa contraseña se elimina y se cierran las demás sesiones: te protege si otra persona registró tu dirección antes que tú. A partir de entonces, inicias sesión con Google.""",
             ),
             Block(
                 anchor="changing-password",
@@ -1751,7 +1751,7 @@ Aun así puedes eliminar una cuenta suspendida, en [ntripi.app/delete-account](/
                 anchor="deleting",
                 heading="¿Cómo elimino mi cuenta?",
                 kind=KIND_FAQ,
-                body="""Perfil ▸ editar ▸ **Seguridad ▸ Eliminar cuenta**, confirmado con tu contraseña o con Google.
+                body="""Perfil ▸ editar ▸ **Zona de peligro ▸ Eliminar cuenta**, confirmado con tu contraseña o con Google.
 
 ¿Ya no tienes la aplicación? [ntripi.app/delete-account](/delete-account) envía en su lugar un enlace a la dirección de tu cuenta; consulta [qué conserva la eliminación](/help/your-data-and-privacy#what-deletion-keeps).
 

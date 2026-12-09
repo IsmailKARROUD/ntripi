@@ -581,7 +581,6 @@
   "usernameInvalidFormat": "Letters, numbers, periods and underscores only. Must start with a letter, end with a letter or number.",
   "usernameConsecutiveSpecial": "Cannot have consecutive periods or underscores",
   "displayNameTooLong": "Display name cannot exceed 50 characters",
-  "comingSoon": "Coming soon",
   "verifyEmailTitle": "Verify your email",
   "verifyEmailMessage": "Verify your email to unlock creating trips, rating, and following people.",
   "verifyEmailButton": "Verify with Google",

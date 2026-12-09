@@ -3,6 +3,12 @@
 **Status:** in progress — shipped dark. The backend translates on request
 (`POST /translations`) and the app offers "See translation" wherever there is
 text to swap, but both stay invisible until `TRANSLATION_PROVIDERS` is set.
+**Production has it on:** the API container's environment holds
+`TRANSLATION_PROVIDERS=openai,azure`. On 2026-12-09 its `content_translations`
+held 77 OpenAI translations (the latest 2026-12-08) and 7 from Azure (the latest
+2026-10-15). The App Review reply lists both engines. The Railway variables list
+the owner checked did not show the variable, so the reliable check is the API
+service's shell: `printenv | grep -i '^translation_providers='`.
 **Tables:** `content_translations`, `translation_user_usage`,
 `translation_provider_usage` · `source_lang` on six content tables
 **Config:** `TRANSLATION_DETECT_LANGS`, `TRANSLATION_PROVIDERS` and the other

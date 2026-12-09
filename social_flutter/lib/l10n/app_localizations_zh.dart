@@ -1201,9 +1201,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get displayNameTooLong => '显示名称不能超过 50 个字符';
 
   @override
-  String get comingSoon => '敬请期待';
-
-  @override
   String get verifyEmailTitle => '验证你的邮箱';
 
   @override

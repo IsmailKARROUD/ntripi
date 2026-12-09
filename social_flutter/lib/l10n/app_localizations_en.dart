@@ -1254,9 +1254,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get displayNameTooLong => 'Display name cannot exceed 50 characters';
 
   @override
-  String get comingSoon => 'Coming soon';
-
-  @override
   String get verifyEmailTitle => 'Verify your email';
 
   @override

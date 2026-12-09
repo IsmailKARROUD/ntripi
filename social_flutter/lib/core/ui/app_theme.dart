@@ -73,13 +73,11 @@ abstract final class NtripiBrand {
   static const markerPens = <Color>[_danger, _amber, _forestDark];
 
   // Third-party sign-in buttons. These are the PROVIDER's brand, not ours, and
-  // their guidelines fix the colors — a Google button is white and an Apple
-  // button is black in either theme, so none of these may flip with brightness.
+  // its guidelines fix the colors — a Google button is white in either theme,
+  // so none of these may flip with brightness.
   static const googleFill = Colors.white;
   static const googleInk = Color(0xFF1F1F1F);    // Google's button text ink
   static const googleStroke = Color(0xFF747775); // Google's light-button stroke
-  static const appleFill = Colors.black;
-  static const appleInk = Colors.white;
 
   // The Google mark's own four colors, drawn only by [GoogleGLogo]. The logo
   // may not be recolored, so these never vary — not even for a dark button.

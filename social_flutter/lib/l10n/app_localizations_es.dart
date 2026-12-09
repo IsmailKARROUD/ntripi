@@ -1267,9 +1267,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'El nombre visible no puede superar los 50 caracteres';
 
   @override
-  String get comingSoon => 'Próximamente';
-
-  @override
   String get verifyEmailTitle => 'Verifica tu correo';
 
   @override

@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:ntripi/core/utils/apple_platform.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -327,29 +326,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                   ),
                 ),
-                if (isApplePlatform()) ...[
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    height: 54,
-                    child: _SocialButton(
-                      label: l10n.loginContinueWithProvider('Apple'),
-                      fill: NtripiBrand.appleFill,
-                      ink: NtripiBrand.appleInk,
-                      // White contour, so the black slab still has an edge
-                      // against a dark surface.
-                      stroke: NtripiBrand.appleInk,
-                      iconBuilder: (color) =>
-                          Icon(Icons.apple, size: 20, color: color),
-                      // Explicit handler rather than the old null-onPressed
-                      // fallback: null now means genuinely disabled, which is
-                      // what the Google button uses it for when offline.
-                      onPressed: () =>
-                          ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.comingSoon)),
-                      ),
-                    ),
-                  ),
-                ],
+                // No Sign in with Apple until it works end to end — a button
+                // that only said "Coming soon" is what App Review rejects.
                 const SizedBox(height: 24),
 
                 // Divider
@@ -560,8 +538,8 @@ class _OrDivider extends StatelessWidget {
 /// A provider sign-in button in the provider's own colors.
 ///
 /// [fill] / [ink] / [stroke] come from [NtripiBrand] and are deliberately
-/// brightness-independent: Google's guidelines fix a white button and Apple's a
-/// black one, so neither may follow the app's light/dark theme.
+/// brightness-independent: Google's guidelines fix a white button, so it may
+/// not follow the app's light/dark theme.
 class _SocialButton extends StatelessWidget {
   final String label;
 

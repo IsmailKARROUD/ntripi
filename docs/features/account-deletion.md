@@ -216,7 +216,8 @@ New error code: **`email_unavailable`** (400) — see
 ## Flutter surface
 
 - The in-app path is unchanged: `DeleteAccountScreen` (`/settings/delete-account`),
-  opened from the profile edit form's Security section; Tier-3
+  opened from the profile edit form's Danger zone section (the Security section
+  above it holds only Change password, and only on an account with one); Tier-3
   `confirmTypedDestructiveAction()`.
 - `email_unavailable` is localized (`apiErrorEmailUnavailable`, six `.arb`
   files, `localizedApiError`), so the sign-up screens show it in the reader's
@@ -229,7 +230,10 @@ New error code: **`email_unavailable`** (400) — see
 `#what-deletion-keeps` (new) lists what stays and is rendered on
 `/delete-account`; `sign-in-and-account-security#deleting` and `#suspended` link
 the web route — all six languages, `updated` 2026-11-03. What's New 0.4.0 has
-the entry. None of the eight in-app FAQ answers covers deletion.
+the entry. None of the eight in-app FAQ answers covers deletion. Since
+2026-12-09 these two articles and `app-settings` put the in-app button under
+**Danger zone**, where the edit screen shows it; until then they said
+"under Security", as the Privacy Policy still does (backlog).
 
 ## Known gaps / TODOs
 

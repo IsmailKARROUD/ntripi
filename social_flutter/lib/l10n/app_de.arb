@@ -373,7 +373,6 @@
   "usernameInvalidFormat": "Nur Buchstaben, Zahlen, Punkte und Unterstriche. Muss mit einem Buchstaben beginnen und mit einem Buchstaben oder einer Zahl enden.",
   "usernameConsecutiveSpecial": "Keine aufeinanderfolgenden Punkte oder Unterstriche erlaubt",
   "displayNameTooLong": "Der Anzeigename darf höchstens 50 Zeichen lang sein",
-  "comingSoon": "Demnächst verfügbar",
   "verifyEmailTitle": "Bestätige deine E-Mail",
   "verifyEmailMessage": "Bestätige deine E-Mail, um das Erstellen von Reisen, Bewerten und Folgen von Personen freizuschalten.",
   "verifyEmailButton": "Mit Google bestätigen",

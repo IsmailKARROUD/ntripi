@@ -155,7 +155,7 @@ ARTICLES: tuple[Article, ...] = (
                 anchor="create-an-account",
                 heading="创建账号",
                 kind=KIND_STEP,
-                body="""注册有三种方式：使用电子邮箱和密码、**使用 Google 登录**，或**使用 Apple 登录**。三种方式最终都到同一个地方。
+                body="""注册有两种方式：使用电子邮箱和密码，或**使用 Google 登录**。两种方式最终都到同一个地方。
 
 系统会要求你填写显示名称、用户名和出生日期。Ntripi 的最低年龄要求是 16 岁。你的出生日期永远不会出现在个人资料中，其他用户也无法看到。
 
@@ -216,7 +216,7 @@ ARTICLES: tuple[Article, ...] = (
             "上手",
         ),
         related=("plan-a-trip-itinerary", "share-an-itinerary-privately"),
-        updated="2026-11-09",
+        updated="2026-12-09",
         cta="想规划点什么？开始你的第一趟行程。",
     ),
     Article(
@@ -1488,7 +1488,7 @@ ARTICLES: tuple[Article, ...] = (
 - **关注请求** — 仅在你的账号为私密时显示
 - **帮助中心**和**关于** — 包括本网站
 
-修改密码或删除账号在你个人资料的编辑页面里，位于「安全」之下。""",
+修改密码和删除账号都在你个人资料的编辑页面里：修改密码位于「安全」之下，删除账号位于「危险区域」之下。""",
             ),
         ),
         keywords=(
@@ -1507,7 +1507,7 @@ ARTICLES: tuple[Article, ...] = (
         related=(
             "app-map", "notifications", "permissions", "read-trips-in-another-language",
         ),
-        updated="2026-12-07",
+        updated="2026-12-09",
         cta="把这个应用调成你自己的样子。",
     ),
     Article(
@@ -1631,7 +1631,7 @@ ARTICLES: tuple[Article, ...] = (
                 anchor="deleting",
                 heading="怎么删除我的账号？",
                 kind=KIND_FAQ,
-                body="""**在应用里：**在个人资料的编辑页面，安全 ▸ **删除账号**。用密码确认，如果你是用 Google 登录的，就用 Google 确认。
+                body="""**在应用里：**在个人资料的编辑页面，危险区域 ▸ **删除账号**。用密码确认，如果你是用 Google 登录的，就用 Google 确认。
 
 **没有应用时：**打开 [ntripi.app/delete-account](/delete-account)，输入账号所用的电子邮箱。我们会向该邮箱发送一个链接，在一小时内打开并确认即可。每天最多可申请两次链接。如果那个邮箱已经收不到邮件，请写信到 **[privacy@ntripi.app](mailto:privacy@ntripi.app)**。
 
@@ -1685,10 +1685,10 @@ ARTICLES: tuple[Article, ...] = (
     Article(
         slug="sign-in-and-account-security",
         title="登录、密码和删除账号",
-        summary="用邮箱、Google 或 Apple 登录，重置密码，为什么有些操作需要已验证的邮箱，以及如何离开。",
+        summary="用邮箱或 Google 登录，重置密码，为什么有些操作需要已验证的邮箱，以及如何离开。",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="你可以用邮箱和密码登录，也可以用 Google 或 Apple 登录。三者到达的是同一个账号，而且用 Google 创建的账号之后也可以再加一个密码。",
+        intro="你可以用邮箱和密码登录，也可以用 Google 登录。两者到达的是同一个账号。用 Google 创建的账号没有密码，只能用 Google 登录。",
         blocks=(
             Block(
                 anchor="forgot-password",
@@ -1708,7 +1708,7 @@ ARTICLES: tuple[Article, ...] = (
 
 用同一个邮箱通过 Google 登录也能完成验证。这项要求正是把一次性账号挡在评分和别人粉丝列表之外的东西。
 
-如果你在一个从未验证过的账号上设置过密码，之后又用 Google 登录，这个密码会被移除，其他会话也会被登出——万一有人抢先用你的邮箱注册过，这样可以保护你。用**忘记密码**重新设置一个即可。""",
+如果你在一个从未验证过的账号上设置过密码，之后又用 Google 登录，这个密码会被移除，其他会话也会被登出——万一有人抢先用你的邮箱注册过，这样可以保护你。此后请用 Google 登录。""",
             ),
             Block(
                 anchor="changing-password",
@@ -1740,7 +1740,7 @@ ARTICLES: tuple[Article, ...] = (
                 anchor="deleting",
                 heading="怎么删除我的账号？",
                 kind=KIND_FAQ,
-                body="""个人资料 ▸ 编辑 ▸ **安全 ▸ 删除账号**，用密码或 Google 确认。
+                body="""个人资料 ▸ 编辑 ▸ **危险区域 ▸ 删除账号**，用密码或 Google 确认。
 
 应用已经不在了？[ntripi.app/delete-account](/delete-account) 会改为向你账号的邮箱发送一个链接——见[删除后会保留什么](/help/your-data-and-privacy#what-deletion-keeps)。
 

@@ -312,7 +312,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="getting-started",
         schema=SCHEMA_HOWTO,
-        updated="2026-11-09",
+        updated="2026-12-09",
         keywords=(
             "sign up", "signup", "register", "registration", "new account",
             "first time", "beginner", "tour", "basics", "onboarding", "start",
@@ -331,9 +331,9 @@ ARTICLES: tuple[Article, ...] = (
                 heading="Create an account",
                 kind=KIND_STEP,
                 body=(
-                    "You can sign up three ways: with an email address and a "
-                    "password, with **Sign in with Google**, or with **Sign in "
-                    "with Apple**. All three land you in the same place.\n\n"
+                    "You can sign up two ways: with an email address and a "
+                    "password, or with **Sign in with Google**. Both land you in "
+                    "the same place.\n\n"
                     "You will be asked for a display name, a username, and your "
                     "date of birth. Ntripi has a minimum age of 16. Your date of "
                     "birth is never shown on your profile and no other user can "
@@ -2128,7 +2128,7 @@ ARTICLES: tuple[Article, ...] = (
             "changes."
         ),
         category="account",
-        updated="2026-12-07",
+        updated="2026-12-09",
         keywords=(
             "settings", "language", "translate", "dark mode", "light mode",
             "theme", "sound", "sounds", "haptics", "vibration", "preferences",
@@ -2202,8 +2202,9 @@ ARTICLES: tuple[Article, ...] = (
                     "one tap to unblock\n"
                     "- **Follow requests** — only shown if your account is private\n"
                     "- **Help Center** and **About** — including this site\n\n"
-                    "Changing your password or deleting your account is on your "
-                    "profile's edit screen, under Security."
+                    "Changing your password and deleting your account are on your "
+                    "profile's edit screen: the password under Security, the "
+                    "account under Danger zone."
                 ),
             ),
         ),
@@ -2399,7 +2400,7 @@ ARTICLES: tuple[Article, ...] = (
                 heading="How do I delete my account?",
                 kind=KIND_FAQ,
                 body=(
-                    "**In the app:** your profile's edit screen, under Security ▸ "
+                    "**In the app:** your profile's edit screen, under Danger zone ▸ "
                     "**Delete account**. You confirm with your password, or with "
                     "Google if that is how you sign in.\n\n"
                     "**Without the app:** go to "
@@ -2465,7 +2466,7 @@ ARTICLES: tuple[Article, ...] = (
         slug="sign-in-and-account-security",
         title="Signing in, passwords and deleting your account",
         summary=(
-            "Email, Google or Apple sign-in, resetting a password, why some actions "
+            "Email or Google sign-in, resetting a password, why some actions "
             "need a verified email, and how to leave."
         ),
         category="account",
@@ -2478,9 +2479,9 @@ ARTICLES: tuple[Article, ...] = (
         ),
         related=("your-data-and-privacy", "troubleshooting"),
         intro=(
-            "You can sign in with an email address and password, with Google, or "
-            "with Apple. All three reach the same account, and you can add a "
-            "password later to an account created with Google."
+            "You can sign in with an email address and password, or with Google. "
+            "Both reach the same account. If you created your account with "
+            "Google, it has no password: you always sign in with Google."
         ),
         blocks=(
             Block(
@@ -2513,8 +2514,8 @@ ARTICLES: tuple[Article, ...] = (
                     "If you set a password on an account you never verified and "
                     "then sign in with Google, that password is removed and your "
                     "other sessions are signed out — it protects you if someone else "
-                    "registered your address first. Use **Forgot password** to set "
-                    "a new one."
+                    "registered your address first. From then on, you sign in with "
+                    "Google."
                 ),
             ),
             Block(
@@ -2560,7 +2561,7 @@ ARTICLES: tuple[Article, ...] = (
                 heading="How do I delete my account?",
                 kind=KIND_FAQ,
                 body=(
-                    "Profile ▸ edit ▸ **Security ▸ Delete account**, confirmed "
+                    "Profile ▸ edit ▸ **Danger zone ▸ Delete account**, confirmed "
                     "with your password or with Google.\n\n"
                     "No longer have the app? "
                     "[ntripi.app/delete-account](/delete-account) emails a link to "

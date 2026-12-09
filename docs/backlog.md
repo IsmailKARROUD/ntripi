@@ -42,22 +42,49 @@ variable with the `NtripiColors.light` field of the same name, as
 
 ## Half-built features
 
-### planned — Apple Sign-In is a live button that says "Coming soon"
+### planned — Sign in with Apple (Guideline 4.8)
 
-`features/auth/presentation/login_screen.dart:318`:
+Until 2026-12-09 an Apple device's login screen showed **Continue with Apple**,
+which only said "Coming soon" — the same placeholder `f44d75d` (2026-05-18) had
+added for Google, which shipped a month later (`eb63f28`); Apple's never did. It
+came out before the first App Review reply, along with the `comingSoon` string,
+`apple_platform.dart` and the help centre's "three ways" to sign up: a button
+that does nothing is a Guideline 2.1 rejection, and the review recording starts
+on that screen. →
+[decisions.md](decisions.md#2026-12-09--no-sign-in-with-apple-button-until-it-works)
 
-```dart
-if (isApplePlatform()) ...[
-  … onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.comingSoon)))
-```
+**Why it is still planned.** Guideline 4.8: an app whose account can be set up
+with Google sign-in must also offer an equivalent login that limits data to a
+name and an email address and lets the person keep the address private. Email
+and password does not, since we see the address, and Apple's own wording cites
+Sign in with Apple. App Review can ask for it on any iOS submission.
 
-`comingSoon` (`app_en.arb:512`) has **no other use site in the app**. The
-historical parallel is exact: `f44d75d` (2026-05-18) added the same placeholder
-for Google, and Google shipped a month later (`eb63f28`). Apple never did.
+**What building it takes:**
 
-App Store review expects Sign in with Apple where a third-party social login is
-offered, so this is on the release path. → [features/authentication.md](features/authentication.md)
+- **Server:** verify Apple's identity token (Apple's keys, `iss`, `aud` = the
+  bundle id), and keep its `sub` in a new unique, indexed `users.apple_sub`. The
+  same branches as `POST /auth/google`: consent on demand (`tos_required`), the
+  date-of-birth sheet (Apple gives no birthday), the sign-up block, and a
+  username and name scanned but never rejected.
+- **The name comes once:** Apple hands it to the app on the first authorization
+  only, never in the token, so the app must send it with that first request.
+- **A hidden address:** emails to `@privaterelay.appleid.com` arrive only from a
+  sending domain and From address registered with Apple's private email relay
+  (Resend's `send.ntripi.app` and `noreply@ntripi.app`). Without that, an Apple
+  account gets no verification, reset or deletion link.
+- **Deletion (Guideline 5.1.1(v)):** revoke the account's Apple tokens when it
+  is erased. That means exchanging the authorization code at sign-in, keeping
+  the refresh token, a client secret signed with a Sign in with Apple key (a
+  `.p8`, kept like the other service keys), and a call from
+  `account_service.erase_account`. Delete account also needs Apple
+  re-authentication beside the password and Google.
+- **The app:** the Sign in with Apple capability on the App ID and in
+  `Runner.entitlements`, and the button in Apple's own style.
+- **Words:** Privacy §5 ("Who else receives your data") names Apple beside
+  Google, in all six languages, and the help centre's sign-up and sign-in
+  articles say three ways again.
+
+→ [features/authentication.md](features/authentication.md)
 
 ### ~~in-progress — the client NSFW pre-check is inert on both platforms~~ — done 2026-11-07
 
@@ -569,6 +596,15 @@ account until they expire, and a restore brings it back; the Privacy Policy, whi
 says deletion "permanently removes" the data, does not mention backups — a
 sentence in six languages and a `PRIVACY_VERSION` bump, for counsel. →
 [features/account-deletion.md](features/account-deletion.md#open-questions)
+
+### planned — the Privacy Policy puts Delete account "under Security"
+
+§10 and §11, in all six languages, send the reader to the profile's edit screen
+"under Security". The screen shows Delete account under **Danger zone**, and
+shows Security only on an account with a password. The help centre was
+corrected on 2026-12-09. The policy waits for its next revision, with the
+backups sentence above, because each change means six languages and a
+`PRIVACY_VERSION` bump. → [features/account-deletion.md](features/account-deletion.md)
 
 ### planned — legal translations need counsel review
 

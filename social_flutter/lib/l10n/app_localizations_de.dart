@@ -1273,9 +1273,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Anzeigename darf höchstens 50 Zeichen lang sein';
 
   @override
-  String get comingSoon => 'Demnächst verfügbar';
-
-  @override
   String get verifyEmailTitle => 'Bestätige deine E-Mail';
 
   @override

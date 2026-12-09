@@ -187,7 +187,12 @@ username, refresh_expires_at}`.
 - **`hasSessionProvider` follows `sessionEnded`**, bumped by `clearAllTokens()`
   whoever calls it — the interceptor's forced paths (a rejected refresh, a
   suspension) have no ref, and the provider used to keep answering "signed in".
-- Login leads with Google/Apple; email sign-up is a secondary button.
+- Login leads with Google, then "or sign in with email" and the form; email
+  sign-up is a secondary button. No other provider is offered, on any platform:
+  an Apple device also showed "Continue with Apple" until 2026-12-09, a
+  placeholder that only said "Coming soon", which App Review rejects
+  (Guideline 2.1). `test/widgets/login_sign_in_options_test.dart` holds the
+  screen to Google and email on the host, iOS and macOS.
 
 ## Known gaps / TODOs
 
@@ -197,8 +202,9 @@ username, refresh_expires_at}`.
   "can't reuse a recent password" and "password appeared in a breach" are
   indistinguishable — and all four surface on the change-password screen, where
   they need different UI.
-- **Apple Sign-In is a live button that shows a "Coming soon" snackbar**
-  (`login_screen.dart:318`) — the only use of the `comingSoon` l10n key.
+- **No Sign in with Apple.** Google sign-in on iOS without an equivalent
+  private-email login can still draw App Review Guideline 4.8; what building it
+  takes is in [backlog.md](../backlog.md#planned--sign-in-with-apple-guideline-48).
 - `refresh_tokens.user_agent` and `rotated_to` are written and never read.
 - `ACCESS_TOKEN_EXPIRE_MINUTES` and `REFRESH_TOKEN_EXPIRE_DAYS` are absent from
   `.env.example`; the root `README.md` still documents a 24-hour JWT and

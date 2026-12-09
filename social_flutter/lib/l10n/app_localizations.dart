@@ -2302,12 +2302,6 @@ abstract class AppLocalizations {
   /// **'Display name cannot exceed 50 characters'**
   String get displayNameTooLong;
 
-  /// No description provided for @comingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get comingSoon;
-
   /// No description provided for @verifyEmailTitle.
   ///
   /// In en, this message translates to:

@@ -1281,9 +1281,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get displayNameTooLong => 'لا يمكن أن يتجاوز الاسم المعروض 50 حرفًا';
 
   @override
-  String get comingSoon => 'قريبًا';
-
-  @override
   String get verifyEmailTitle => 'أكّد بريدك الإلكتروني';
 
   @override

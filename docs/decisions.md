@@ -4555,3 +4555,64 @@ the backup in place of the live volume.
 - **Staying on Hobby**: no scheduled backups.
 - **Hobby plus a nightly `pg_dump` to R2**: cheaper, but code and operations to
   keep working, and a restore path nobody exercises.
+
+### 2026-12-09 — No Sign in with Apple button until it works
+
+**Context.** App Review's first answer on the iOS submission was Guideline 2.1,
+Information Needed. It asked for a screen recording on a physical iPhone,
+starting at launch and covering sign-up, sign-in, account deletion, reporting
+and blocking. It also asked about the app's purpose, demo access, outside
+services, regions, regulation and In-App Purchase. Checking the answers against
+the code found two problems:
+- On an Apple device the login screen offered **Continue with Apple**, which
+  only showed a "Coming soon" snackbar.
+- The help centre said, in six languages, that you could sign up with Apple.
+
+The recording starts on that screen, and a control that does nothing is a
+standard 2.1 rejection.
+
+**Decision.** (The owner's choice.) The button goes, and the recording is made
+on a new build:
+- `login_screen.dart` offers Google and email on every platform. Deleted with
+  the button: `core/utils/apple_platform*.dart`, `NtripiBrand.appleFill` /
+  `appleInk`, and the `comingSoon` string, which nothing else used.
+- `test/widgets/login_sign_in_options_test.dart` holds the screen to Google and
+  email on the host, iOS and macOS. It failed on the old code, since
+  `flutter test` on a Mac drew the button.
+- The help centre says two ways to sign up (`getting-started`,
+  `sign-in-and-account-security`), in all six languages. The same pass moves
+  Delete account from "under Security" to **Danger zone** in `app-settings`,
+  `your-data-and-privacy` and `sign-in-and-account-security`. That is where the
+  edit screen shows it; Security appears only on an account with a password.
+  `sign-in-and-account-security` also stops making two promises the code has
+  never kept: that an account created with Google can add a password later, and
+  that Forgot password gives a new one to someone whose unverified password a
+  Google sign-in dropped. Since 2026-06-21 the reset sender skips any account
+  without a password. Whether that should change is an open question in
+  `features/passwords-and-email.md`.
+- The reply and App Review's Notes field name a demo account
+  (`reviewer@ntripi.app`), and the services list names what production runs,
+  translation included: OpenAI, with Azure as the backup, and "AI is used only
+  for moderation and translation". Production runs with
+  `TRANSLATION_PROVIDERS=openai,azure`. That was read from the API container's
+  environment, because the Railway variables list the owner checked did not show
+  it. Its `content_translations` holds 77 OpenAI translations (the latest
+  2026-12-08) and 7 from Azure (the latest 2026-10-15).
+
+**Consequences.**
+- On iOS, people sign in with Google or email. No screen or help article offers
+  a sign-in that does not exist.
+- Guideline 4.8 is still open. Google sign-in with no private-email equivalent
+  can still be refused, so Sign in with Apple is a planned item, with its cost
+  written down in the backlog.
+- Privacy Policy §10 and §11 still say "under Security" in six languages. The
+  legal text waits for its next revision (backlog).
+- There is no What's New entry: a button that never worked going away is not
+  news. This is the same call as `79a0c39`.
+
+**Alternatives rejected.**
+- **Build Sign in with Apple before replying.** It needs a server flow, a new
+  column, registration with Apple's email relay, token revocation on deletion,
+  and legal and help text in six languages. The reply needed none of that.
+- **Reply with the placeholder in place.** The recording would show a button
+  that does nothing, and the reviewer would tap it.
