@@ -2,7 +2,8 @@
 test/test_security_middleware.py — Tests for the OWASP security hardening.
 
 Covers every change made in the security hardening pass:
-  - SecurityHeadersMiddleware: required headers on all responses, HSTS only on HTTPS
+  - SecurityHeadersMiddleware: required headers on all responses, HSTS only on HTTPS,
+    and X-Robots-Tag on every answer of a site that must not be listed (staging)
   - ContentSizeLimitMiddleware: 413 on oversized Content-Length, pass-through otherwise
   - CORS: explicit method/header lists (not wildcards), unknown origin blocked
   - API docs: /docs and /redoc return 404 in production (DEBUG=False)
@@ -18,6 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.config import get_settings
 from conftest import auth_headers, register_user
 
 
@@ -78,6 +80,22 @@ class TestSecurityHeaders:
         csp = r.headers["content-security-policy"]
         assert "default-src" not in csp
         assert "frame-ancestors 'none'" in csp
+
+    def test_the_real_site_may_be_listed(self, client, monkeypatch):
+        """SEARCH_INDEXING is on by default, so production needs no variable."""
+        settings = get_settings()
+        assert type(settings).model_fields["SEARCH_INDEXING"].default is True
+        monkeypatch.setattr(settings, "SEARCH_INDEXING", True)
+        assert "x-robots-tag" not in client.get("/").headers
+
+    @pytest.mark.parametrize("path", [
+        "/", "/help", "/nonexistent-route-xyz", "/static/ntripi-og-default.png", "/app/",
+    ])
+    def test_a_copy_of_the_site_is_never_listed(self, client, monkeypatch, path):
+        """Staging: every answer says so, the static mounts included — they skip
+        the other headers."""
+        monkeypatch.setattr(get_settings(), "SEARCH_INDEXING", False)
+        assert client.get(path).headers["x-robots-tag"] == "noindex, nofollow"
 
 
 # ---------------------------------------------------------------------------

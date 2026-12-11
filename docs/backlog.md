@@ -17,6 +17,14 @@ assets and unticked operator checklists.
 
 ## Test coverage
 
+### planned — the Flutter tests on GitHub
+
+The GitHub Action runs the backend suite only. `flutter test` has one known
+failure (`profile_wide_layout_test.dart`: 796 px against 776), so adding it as it
+is would hold back every production deploy. Fix that test first, then add
+`flutter analyze` and `flutter test` as a second job, on the Flutter version the
+Mac builds with. → [features/web-and-platform.md](features/web-and-platform.md#how-a-change-reaches-production)
+
 ### idea — migration-only schema objects cannot be tested
 
 The suite builds its schema from ORM metadata on SQLite, so `COLLATE "C"` on both
@@ -511,6 +519,47 @@ stays. → [features/image-pipeline.md](features/image-pipeline.md)
 
 ## Operations and compliance
 
+### in-progress — staging, and releases through a pull request (operator rollout)
+
+The code half is in the repository since 2026-12-11. Left, in this order, all in
+dashboards:
+- Cloudflare R2: the bucket `ntripi-staging`, its domain
+  `staging-images.ntripi.app`, its CORS policy, a token limited to it.
+- Railway `staging`: the variables in
+  [features/web-and-platform.md](features/web-and-platform.md#what-differs-on-staging).
+- `staging.ntripi.app`: the Railway domain, its DNS records, a Cloudflare rule
+  that bypasses the cache, and the address added to the Google Web client and to
+  the Maps Embed key.
+- The first staging deploy, from `Dev`, with the health check on `/health`.
+- The first release through a pull request. Only then do GitHub's **Run
+  workflow** button and Railway's **Wait for CI** switch appear.
+- Railway `production`: **Wait for CI**, `healthcheck.railway.app` added to
+  `ALLOWED_HOSTS`, then the health check on `/health`.
+
+### idea — go back to the previous version after a release with a migration
+
+Railway's Rollback starts the older image, whose `alembic upgrade head` does not
+know the revision the database is at, so the server never starts. Today such a
+release can only be fixed forward. Two ways out: keep every migration compatible
+with the version before it and skip the upgrade when the database is ahead, or
+downgrade by hand first. →
+[features/web-and-platform.md](features/web-and-platform.md#how-a-change-reaches-production)
+
+### idea — the staging app beside the store app on one phone
+
+Both are `com.ismailkarroud.ntripi`, so a phone holds one of them, and on Android
+the Play version must be uninstalled first (another signing key). A second app
+ID would fix it, with its own Firebase apps and Google sign-in clients.
+
+### planned — the web build's Flutter image stopped at 3.44.0
+
+The Dockerfile builds on `ghcr.io/cirruslabs/flutter:stable`, which has not moved
+since 3.44.0 (checked 2026-12-11), while the Mac builds the phone apps with
+3.44.2. It works today. A package that needs a newer Flutter would break the web
+build, and therefore every deploy. Pin a version, from an image that is still
+updated or by installing Flutter in the build stage, together with the next
+Flutter upgrade.
+
 ### planned — before launch: Ntripi in every EU country's store, no Cloudflare country rule
 
 The Geo-blocking Regulation, (EU) 2018/302, counts an app as an online interface
@@ -612,13 +661,12 @@ Three documents × six languages. English is authoritative and every other
 language carries a prevailing-language clause, which bounds the exposure in the
 meantime. → [features/legal-and-age-gate.md](features/legal-and-age-gate.md)
 
-### planned — two build values hardcoded in the Dockerfile
+### ~~planned — two build values hardcoded in the Dockerfile~~ — done 2026-12-11
 
-`Dockerfile:13-14` — `API_BASE_URL` and `SHARE_BASE_URL`, against the project's
-own "never hardcode environment values" rule, which is what stops one image
-serving a staging environment. The Google Maps Embed key that was the third
-moved to the backend (`GOOGLE_MAPS_EMBED_API_KEY`) on 2026-10-31.
-→ [constraints.md](constraints.md#known-deviations)
+`API_BASE_URL` and `SHARE_BASE_URL` were typed in the Dockerfile, so a staging
+image would have held a web app that talks to production. Both now come from the
+build argument `SHARE_BASE_URL`. →
+[features/web-and-platform.md](features/web-and-platform.md#the-image)
 
 ### planned — revoke the old build-time Maps Embed key
 
@@ -654,12 +702,12 @@ for as long as bug reports are kept (`BUG_REPORT_RETENTION_DAYS` after closing).
 User-initiated and short-lived, but it is the one place Google content can be
 stored.
 
-### planned — `.env.example` is 14 settings behind
+### planned — `.env.example` does not list every setting
 
-69 declared, 55 documented. **Three of the missing ones are validator-backed**
-(`EDIT_LOCK_*`), so an operator has no discoverable way to learn constraints that
-will refuse to boot. Full list in
-[constraints.md](constraints.md#envexample-is-14-settings-behind).
+15 are missing (counted 2026-12-11). **Six of them are validator-backed**
+(`NOTIFICATION_*`, `EDIT_LOCK_*`, `APP_OPEN_HOST`), so an operator has no
+discoverable way to learn constraints that will refuse to boot. Full list in
+[constraints.md](constraints.md#envexample-does-not-list-every-setting).
 
 ### idea — `POST /waitlist/join` has no rate limit
 

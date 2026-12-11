@@ -232,6 +232,16 @@ flutter run -d chrome \
 
 Or use `scripts/dev.sh`.
 
+### On a phone (staging)
+
+```bash
+scripts/android.sh        # or scripts/ios.sh
+```
+
+Runs against `https://staging.ntripi.app`. Add `prod` to use production, with
+real users' data. On Android, uninstall the Play Store version first: it is
+signed with another key.
+
 ### Production (live backend)
 
 No local backend needed:

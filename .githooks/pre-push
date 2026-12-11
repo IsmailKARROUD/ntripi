@@ -1,0 +1,16 @@
+#!/bin/sh
+# Refuses a push straight to main. main is production: a change reaches it
+# through a pull request on GitHub, after staging and the tests. GitHub can
+# enforce that itself, but not on a private repository with the free plan.
+#
+# Switch it on in a new clone (one copy serves every worktree):
+#   install -m 755 .githooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+# In an emergency: git push --no-verify
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Push refused: main is production." >&2
+    echo "Push Dev, test it on https://staging.ntripi.app, then open a pull request from Dev to main on GitHub." >&2
+    exit 1
+  fi
+done
+exit 0

@@ -21,6 +21,8 @@ code, with links to the feature that exercises each rule.
 | Never reference `DATABASE_PUBLIC_URL` from the backend | use `${{Postgres.DATABASE_URL}}` — the public URL bills egress | Railway config |
 | **Postgres runs in the same Railway region as the API service** (EU West) | a region is set per service, so moving the API never moves the database. A request waits on its database round trips one at a time, 8–20 per save; with Postgres in a US region each cost ~120 ms, and saves took 4–6 s until 2026-10-20 | Railway service settings → [decisions.md](decisions.md) |
 | **The Postgres service keeps scheduled Railway backups** — daily, weekly and monthly (kept 6, 27 and 89 days) — which needs the **Pro** plan | losing the volume would lose every account and trip, and the `rejected_csam` rows we must keep; a database created on Hobby starts with no schedule. A restore mounts the backup *in place of* the live volume, so a restore is never tried on production; the monthly copy outside Railway, restored and checked locally, is `social_api/scripts/backup_database.sh` | Railway → Postgres → Backups → [decisions.md](decisions.md) |
+| **Nothing is tried on production.** A change runs on staging first (`Dev`), then reaches `main` through a pull request with green tests and a merge commit | a push to `main` deploys to real users | `.github/workflows/tests.yml` · `.githooks/pre-push` → [web-and-platform.md](features/web-and-platform.md#how-a-change-reaches-production) |
+| **Staging has its own Postgres, photo bucket, R2 token and `SECRET_KEY`**, never production's | a test that deletes an account or replaces a photo must not be able to reach a real one, and a key that leaks from staging must sign nothing on production | Railway variables → [web-and-platform.md](features/web-and-platform.md#what-differs-on-staging) |
 | **The API runs as one replica** | the slowapi limits, the operator-alert throttle and the in-process sweep timer live in the process's memory; a second copy would double every per-IP limit. Scaling out needs a Redis-backed limiter first | Railway service settings · `app/limiter.py` |
 
 ---
@@ -84,23 +86,27 @@ subdomain, so sending and receiving never collide.
 
 ### Production settings that must not change
 
-`DEBUG=False` (disables `/docs` and `/redoc`) · `ALLOWED_HOSTS=ntripi.app,*.ntripi.app`
-(apex and wildcard listed **separately** — Starlette's wildcard does not match the
-apex) · `ALLOWED_ORIGINS=https://ntripi.app` · `STORAGE_BACKEND=r2` with
-`R2_PUBLIC_URL` on a **proxied custom domain**, never `pub-*.r2.dev`.
+`DEBUG=False` (disables `/docs` and `/redoc`) ·
+`ALLOWED_HOSTS=ntripi.app,*.ntripi.app,healthcheck.railway.app` (apex and wildcard
+listed **separately** — Starlette's wildcard does not match the apex; the third is
+the host Railway's health check sends, and without it every check answers 400 and
+no deploy goes live) · `ALLOWED_ORIGINS=https://ntripi.app` · `STORAGE_BACKEND=r2`
+with `R2_PUBLIC_URL` on a **proxied custom domain**, never `pub-*.r2.dev` ·
+`SEARCH_INDEXING` left at its default, `True` — `False` is staging's, and would
+take the site out of search results.
 
-### `.env.example` is 14 settings behind
+### `.env.example` does not list every setting
 
-`Settings` declares **69** fields; `.env.example` documents **55**. Missing:
-`ALLOWED_HOSTS`, `REFRESH_TOKEN_EXPIRE_DAYS`, `FEED_TOP_MIN_RATINGS`,
-`PWNED_CHECK_ENABLED`, `SUPPORT_CONTACT_EMAIL`, `PRIVACY_CONTACT_EMAIL`,
-`GENERAL_CONTACT_EMAIL`, `BUG_REPORT_RATE_LIMIT`, `BUG_REPORT_RETENTION_DAYS`,
-`NOTIFICATION_RETENTION_DAYS`, `NOTIFICATION_MAX_AGE_DAYS`,
-`EDIT_LOCK_HEARTBEAT_SECONDS`, `EDIT_LOCK_IDLE_SECONDS`, `EDIT_LOCK_TTL_SECONDS`.
+Missing (counted 2026-12-11): `ALLOWED_HOSTS`, `REFRESH_TOKEN_EXPIRE_DAYS`,
+`FEED_TOP_MIN_RATINGS`, `PWNED_CHECK_ENABLED`, `SUPPORT_CONTACT_EMAIL`,
+`PRIVACY_CONTACT_EMAIL`, `GENERAL_CONTACT_EMAIL`, `BUG_REPORT_RATE_LIMIT`,
+`BUG_REPORT_RETENTION_DAYS`, `NOTIFICATION_RETENTION_DAYS`,
+`NOTIFICATION_MAX_AGE_DAYS`, `EDIT_LOCK_HEARTBEAT_SECONDS`,
+`EDIT_LOCK_IDLE_SECONDS`, `EDIT_LOCK_TTL_SECONDS`, `APP_OPEN_HOST`.
 
-**Three of those have startup validators that raise**, so an operator has no
-discoverable way to learn the constraints. Logged in
-[backlog.md](backlog.md).
+**Six of those have startup validators that raise** (`NOTIFICATION_*`,
+`EDIT_LOCK_*`, `APP_OPEN_HOST`), so an operator has no discoverable way to learn
+the constraints. Logged in [backlog.md](backlog.md).
 
 ---
 
@@ -675,11 +681,10 @@ excused.
 
 | Deviation | Detail |
 |---|---|
-| **Two build values are hardcoded in the Dockerfile** | `API_BASE_URL` and `SHARE_BASE_URL` (`Dockerfile:13-14`), against "never hardcode environment values" — what stops one image serving a staging environment. The Maps Embed key that sat beside them moved to the backend's `GOOGLE_MAPS_EMBED_API_KEY` on 2026-10-31 |
 | **`_VISIBILITY` is a `Literal`, not a `pattern=`** | `schemas/itinerary.py:31`, against the constrained-string rule. It is also the reason `itineraries.visibility` has no DB CHECK |
 | **Eleven `AuthError` sites share `code="auth_error"`** | including four that surface on one screen needing different UI |
 | **`CLAUDE.md`'s middleware table omits `LanguageCookieMiddleware`** | the real runtime stack has seven layers, not six |
-| **`.env.example` is 14 settings behind**, three of them validator-backed | see above |
+| **`.env.example` does not list every setting**, and six of the missing ones are validator-backed | see above |
 | **A model docstring asserts an invariant nothing enforces** | segment stop-adjacency — see [transit-segments.md](features/transit-segments.md). ("Deleting the last leg deletes the segment" is enforced since 2026-09-26) |
 | **`POST`/`DELETE /itineraries/{id}/image` write the itinerary outside the guard** | no edit lock, no `If-Match`, and they move `updated_at` when the cover changes the row — against "every itinerary-content mutation requires `If-Match`". Kept unchanged for installed builds; the app uses the form routes instead, and the pair is to be retired ([backlog.md](backlog.md)) |
 
