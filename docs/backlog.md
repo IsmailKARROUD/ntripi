@@ -519,22 +519,30 @@ stays. → [features/image-pipeline.md](features/image-pipeline.md)
 
 ## Operations and compliance
 
-### in-progress — staging, and releases through a pull request (operator rollout)
+### ~~in-progress — staging, and releases through a pull request (operator rollout)~~ — done 2026-12-11
 
-The code half is in the repository since 2026-12-11. Left, in this order, all in
-dashboards:
-- Cloudflare R2: the bucket `ntripi-staging`, its domain
-  `staging-images.ntripi.app`, its CORS policy, a token limited to it.
-- Railway `staging`: the variables in
-  [features/web-and-platform.md](features/web-and-platform.md#what-differs-on-staging).
-- `staging.ntripi.app`: the Railway domain, its DNS records, a Cloudflare rule
-  that bypasses the cache, and the address added to the Google Web client and to
-  the Maps Embed key.
-- The first staging deploy, from `Dev`, with the health check on `/health`.
-- The first release through a pull request. Only then do GitHub's **Run
-  workflow** button and Railway's **Wait for CI** switch appear.
-- Railway `production`: **Wait for CI**, `healthcheck.railway.app` added to
-  `ALLOWED_HOSTS`, then the health check on `/health`.
+The dashboard half followed the code the same day: staging's photo bucket,
+variables, first deploy and address, the first release through a pull request
+(`0e535f0`), then production's *Wait for CI* and its health check. Both servers
+were checked from outside. The one thing not seen yet is a production deploy
+waiting for the tests: the next release shows it. →
+[features/web-and-platform.md](features/web-and-platform.md#how-a-change-reaches-production)
+
+### idea — production still accepts a web app run from `localhost:5555`
+
+Its `ALLOWED_ORIGINS` holds `http://localhost:5555` beside `https://ntripi.app`,
+the one value [constraints.md](constraints.md) gives. `scripts/prod.sh` and the
+VS Code entry "Ntripi — Production" need it in Chrome: they run local code
+against real users' data, which staging now replaces. Remove it from the
+variable, and the script with it. Phones are not affected.
+
+### idea — staging's pages show production's preview picture
+
+`home.html` and `_base.html` type `https://ntripi.app/static/ntripi-og-default.png`
+into their preview tags. It is the same file today, so nobody sees a difference.
+`share_service.default_preview_image_url()`, which the share pages use, builds
+the address from `SHARE_BASE_URL`. →
+[features/web-and-platform.md](features/web-and-platform.md#known-gaps--todos)
 
 ### idea — go back to the previous version after a release with a migration
 

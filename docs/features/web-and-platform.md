@@ -325,8 +325,7 @@ level — `.app` is on the HSTS preload list.
 
 Nothing is tried on production. Two Railway environments run the same
 Dockerfile, each with its own API, Postgres and variables (since 2026-12-11,
-[decisions.md](../decisions.md); what is still to switch on is in
-[backlog.md](../backlog.md)):
+[decisions.md](../decisions.md)):
 
 | Environment | Branch | Address | Data |
 |---|---|---|---|
@@ -339,10 +338,11 @@ Dockerfile, each with its own API, Postgres and variables (since 2026-12-11,
    tests" runs on the two branches merged and shows on the pull request page.
 3. **Once it is green, choose "Create a merge commit".** Never squash or rebase:
    the two branches would stop sharing history, and the next pull requests would
-   conflict.
-4. **The merge deploys production.** Railway's *Wait for CI* holds the deploy
-   until the same tests pass on `main`. If they fail, the deploy is skipped and
-   the live version stays up.
+   conflict. Keep `Dev` if GitHub offers to delete it: staging deploys from it.
+4. **The merge deploys production.** Railway's *Wait for CI* (on the API service,
+   in `production`) holds the deploy, shown as *Waiting*, until the same tests
+   pass on `main`. If they fail, the deploy is skipped and the live version stays
+   up.
 5. **The health check** (`/health`) then holds the new version back until it
    answers, so one that cannot start never replaces the live one.
 6. Store builds come last, from the release scripts, which only ever build
@@ -377,19 +377,32 @@ anything. The variables that differ; every other one is the same on both:
 
 | Variable | On staging | Why |
 |---|---|---|
-| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}`, staging's own Postgres | Railway copies a service into a new environment without its data |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}`, staging's own Postgres, with its own password | Railway copies a service into a new environment without its data |
 | `R2_BUCKET`, `R2_PUBLIC_URL` and the R2 token | `ntripi-staging`, `https://staging-images.ntripi.app`, a token limited to that bucket | replacing or deleting a photo on staging can never reach a real one |
-| `SECRET_KEY` | its own | a key that leaks from staging signs nothing on production |
+| `SECRET_KEY`, `ADMIN_BASIC_PASSWORD` | their own | what leaks from staging signs nothing, and opens no `/admin`, on production |
 | `SHARE_BASE_URL` | `https://staging.ntripi.app` | links, emails, and the address built into the web app |
 | `ALLOWED_ORIGINS` | staging and `http://localhost:5555` | a web build on a developer's machine can use staging |
 | `SEARCH_INDEXING` | `False` | search engines must not list the copy |
 | `EMAIL_FROM`, `OPERATOR_EMAIL` | named "Ntripi Staging"; the owner's own mailbox | staging sends real email, and its alerts must not reach `ops@` |
 | the app-link ids, `APP_OPEN_HOST`, `JIRA_*`, `SWEEP_TOKEN` | unset | the store apps claim production's links only, and a test files no real ticket |
 
-The photo bucket needs its own CORS policy naming staging's address, or the web
-app shows no photo. Cloudflare bypasses its cache for `staging.ntripi.app`, or a
-tester can be handed the previous web build for up to four hours. `FCM_*` stays,
-so a phone build can test push.
+Staging's address is also set in three places outside Railway:
+- the photo bucket's CORS policy, or the web app shows no photo;
+- a Cloudflare rule that bypasses the cache for `staging.ntripi.app`, or a tester
+  can be handed the previous web build for up to four hours;
+- Google Cloud: the Web client's JavaScript origins, or Google sign-in is refused
+  on the web, and the Maps Embed key's websites, or no Google map is drawn.
+
+`FCM_*` stays, so a phone build can test push.
+
+**To create staging again**, duplicate `production` in Railway, and do not deploy
+the copy yet: it still holds production's photo token and builds `main`. Point it
+at `Dev` and set the variables above first. Railway copies every variable but the
+sealed ones, which have to be typed again; check them on the Variables page,
+because a list copied out of Railway has left some out. Once it runs, give its
+database a password of its own with **Regenerate** (Postgres → Config →
+Connection). That changes it in the database and in every variable that refers to
+it; editing the variable alone locks the API out.
 
 ### The image
 
