@@ -134,8 +134,9 @@ class TestParseStorageKey:
         parsed = admin_service.parse_storage_key(template.format(id=entity))
         assert parsed == ("avatar", entity, f"avatars/{entity}.jpg")
 
+    # A fixed id: it is part of the test's name, which parallel workers must agree on.
     @pytest.mark.parametrize("path", [
-        "", "   ", "avatars/not-a-uuid.jpg", "unknown/{}.jpg".format(uuid.uuid4()),
+        "", "   ", "avatars/not-a-uuid.jpg", "unknown/5d0f6f0e-3b1a-4c55-9d0c-2f6a1b7e8c90.jpg",
         "avatars/", "https://images.ntripi.app/", "../../etc/passwd",
     ])
     def test_refuses_anything_it_did_not_write(self, path):

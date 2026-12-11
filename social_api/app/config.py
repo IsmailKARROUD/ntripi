@@ -104,6 +104,10 @@ class Settings(BaseSettings):
     # In production: SHARE_BASE_URL=https://ntripi.app
     share_base_url: str = "http://localhost:8000"
 
+    # False on a public copy that is not the real site (staging): every answer
+    # then tells search engines not to list it. It hides nothing from people.
+    SEARCH_INDEXING: bool = True
+
     # ── App links: shared /share/* links open the installed app ─────────────
     # "Unset = invisible": with these empty the /.well-known association files
     # 404, so no device ever hands a link to the app — exactly as before.

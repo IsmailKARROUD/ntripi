@@ -482,8 +482,9 @@ Docs: http://localhost:8000/docs
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `1440` (24 h) |
 | `DEBUG` | `False` — enables `/docs`+`/redoc` when `True`; **never `True` on Railway** |
 | `ALLOWED_ORIGINS` | `https://ntripi.app` — comma-separated list of allowed browser origins |
-| `ALLOWED_HOSTS` | `ntripi.app,*.ntripi.app` — comma-separated; apex + wildcard must both be listed |
-| `SHARE_BASE_URL` | `https://ntripi.app` |
+| `ALLOWED_HOSTS` | `ntripi.app,*.ntripi.app,healthcheck.railway.app` — comma-separated; apex + wildcard must both be listed, and the third is the host Railway's health check sends |
+| `SHARE_BASE_URL` | `https://ntripi.app` — also the address built into the web app: Railway passes it to the Docker build, which stops without it |
+| `SEARCH_INDEXING` | leave unset (`True`). `False` on staging: every answer then tells search engines not to list it |
 | `STORAGE_BACKEND` | `r2` in production; `filesystem` (default) for local dev |
 | `STORAGE_FILESYSTEM_PATH` | `/app/uploads` (filesystem backend only) |
 | `STORAGE_PUBLIC_URL_PREFIX` | `/uploads` — keep set under R2 too: legacy relative URLs still validate against it |
@@ -504,7 +505,7 @@ Mount a Railway persistent volume at `/app/uploads` when using the filesystem st
 
 ### Build & deploy
 
-Build is triggered automatically on push to `main` via the repo-root Dockerfile. The container runs as `appuser` (non-root) and exposes `$PORT` (default 8000). The HEALTHCHECK polls `/health` every 30 s using Python's stdlib urllib.
+Both Railway environments build the repo-root Dockerfile: staging on push to `Dev`, production when a pull request is merged into `main`. The steps, and the variables that differ on staging, are in `docs/features/web-and-platform.md` (Hosting). The container runs as `appuser` (non-root) and exposes `$PORT` (default 8000). The HEALTHCHECK polls `/health` every 30 s using Python's stdlib urllib.
 
 ---
 

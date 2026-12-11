@@ -2,7 +2,7 @@
 
 **Status:** shipped
 **Tables:** `waitlist`
-**Config:** `ALLOWED_HOSTS`, `ALLOWED_ORIGINS`, `DEBUG`, `STORAGE_*`; the app-link ids and the store URLs, which every download button on the web follows (see [app-links.md](app-links.md#config))
+**Config:** `ALLOWED_HOSTS`, `ALLOWED_ORIGINS`, `SHARE_BASE_URL`, `SEARCH_INDEXING`, `DEBUG`, `STORAGE_*`; the app-link ids and the store URLs, which every download button on the web follows (see [app-links.md](app-links.md#config))
 
 ## Purpose
 
@@ -77,6 +77,12 @@ the three affects the security ordering.
     frame-ancestors <EMBED_FRAME_ANCESTORS>` (default `'self'`) plus
     `X-Robots-Tag: noindex`, so the web app and a listed local web build may
     frame them. See [places-and-maps.md](places-and-maps.md).
+  - **`SEARCH_INDEXING=False` adds `X-Robots-Tag: noindex, nofollow` to every
+    answer**, the static mounts included. Only staging sets it, so search
+    engines never list the copy beside the real site. It hides nothing from
+    anyone who has the address. `robots.txt` stays the same on both: a crawler
+    that may not open a page never reads its noindex, and can still list its
+    address.
 - **`CORSMiddleware` uses explicit method and header lists, never `["*"]`.**
   Methods `GET POST PATCH DELETE OPTIONS`; headers `Content-Type`,
   `Authorization`, `If-Match`, `If-None-Match`, **`X-Edit-Lock`** — dropping the
@@ -312,12 +318,89 @@ path, because it owns `/`.
 ## Hosting
 
 **Railway** (single Dockerfile at the repo root, Root Directory empty) +
-**Cloudflare** DNS/proxy + **Let's Encrypt** SSL. Deploys on push to `main`.
-HTTPS is enforced at the TLD level — `.app` is on the HSTS preload list.
+**Cloudflare** DNS/proxy + **Let's Encrypt** SSL. HTTPS is enforced at the TLD
+level — `.app` is on the HSTS preload list.
+
+### How a change reaches production
+
+Nothing is tried on production. Two Railway environments run the same
+Dockerfile, each with its own API, Postgres and variables (since 2026-12-11,
+[decisions.md](../decisions.md); what is still to switch on is in
+[backlog.md](../backlog.md)):
+
+| Environment | Branch | Address | Data |
+|---|---|---|---|
+| `staging` | `Dev` | `https://staging.ntripi.app` | its own Postgres and photo bucket, test accounts only |
+| `production` | `main` | `https://ntripi.app` | real users |
+
+1. **Push `Dev`**: staging deploys. Try the change there, on the web and on a
+   phone (`scripts/android.sh`, `scripts/ios.sh`: staging unless given `prod`).
+2. **Open a pull request from `Dev` to `main`.** The GitHub Action "Backend
+   tests" runs on the two branches merged and shows on the pull request page.
+3. **Once it is green, choose "Create a merge commit".** Never squash or rebase:
+   the two branches would stop sharing history, and the next pull requests would
+   conflict.
+4. **The merge deploys production.** Railway's *Wait for CI* holds the deploy
+   until the same tests pass on `main`. If they fail, the deploy is skipped and
+   the live version stays up.
+5. **The health check** (`/health`) then holds the new version back until it
+   answers, so one that cannot start never replaces the live one.
+6. Store builds come last, from the release scripts, which only ever build
+   against production.
+
+**The Action** is `.github/workflows/tests.yml`: a pull request to `main`, a push
+to `main`, and a **Run workflow** button for any branch. It needs no secret: the
+tests run on SQLite in memory, with no `.env`. It checks out the whole
+repository, because some tests compare the server's rules with the app's copies
+in `social_flutter/`. The suite is split between as many workers as the machine
+has processors (`pytest -n auto`), and every worker must list the same tests: a
+random value in a test's name stops the run before the first test. The Flutter
+tests do not run there yet ([backlog.md](../backlog.md)).
+
+**A direct push to `main` is refused on the developer's machine**, by
+`.githooks/pre-push`. GitHub can refuse it too, but not on a private repository
+with the free plan, which also leaves the merge button open while the tests run:
+waiting for the green tick is a habit there, not a lock. The script's header says
+how to switch it on in a new clone; `git push --no-verify` passes it in an
+emergency.
+
+**Going back** — Railway → the API service → Deployments → the previous one →
+Rollback — works only when the release had **no database migration**. The older
+image starts with `alembic upgrade head` too, does not know the newer revision
+the database is at, and exits before the server starts. With a migration, fix it
+on `Dev` and release again.
+
+### What differs on staging
+
+Staging shares nothing with production that holds people's data or signs
+anything. The variables that differ; every other one is the same on both:
+
+| Variable | On staging | Why |
+|---|---|---|
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}`, staging's own Postgres | Railway copies a service into a new environment without its data |
+| `R2_BUCKET`, `R2_PUBLIC_URL` and the R2 token | `ntripi-staging`, `https://staging-images.ntripi.app`, a token limited to that bucket | replacing or deleting a photo on staging can never reach a real one |
+| `SECRET_KEY` | its own | a key that leaks from staging signs nothing on production |
+| `SHARE_BASE_URL` | `https://staging.ntripi.app` | links, emails, and the address built into the web app |
+| `ALLOWED_ORIGINS` | staging and `http://localhost:5555` | a web build on a developer's machine can use staging |
+| `SEARCH_INDEXING` | `False` | search engines must not list the copy |
+| `EMAIL_FROM`, `OPERATOR_EMAIL` | named "Ntripi Staging"; the owner's own mailbox | staging sends real email, and its alerts must not reach `ops@` |
+| the app-link ids, `APP_OPEN_HOST`, `JIRA_*`, `SWEEP_TOKEN` | unset | the store apps claim production's links only, and a test files no real ticket |
+
+The photo bucket needs its own CORS policy naming staging's address, or the web
+app shows no photo. Cloudflare bypasses its cache for `staging.ntripi.app`, or a
+tester can be handed the previous web build for up to four hours. `FCM_*` stays,
+so a phone build can test push.
+
+### The image
 
 - The Dockerfile is multi-stage: a Flutter web build, then a Python runtime that
   copies `build/web` to `/app/web_build`. One image serves the API **and** the
   Flutter web app at `/app/`.
+- **The web app's server address is the build argument `SHARE_BASE_URL`**, which
+  Railway fills from the environment's own variable. It has no default: without
+  it the build stops, so a staging image can never hold a web app that talks to
+  production. Held by `test_docker_build_address.py`. Building by hand needs
+  `--build-arg SHARE_BASE_URL=…`.
 - **The container must not run as root** — the Dockerfile creates `appuser` and
   must keep `USER appuser`.
 - `CMD` runs `alembic upgrade head` before uvicorn, so **migrations run at
@@ -534,17 +617,18 @@ ProviderScope
   splash draws its own on every screen size and language, so it would jump at
   the first frame. Held by `test/brand_green_copies_test.dart`; the brand
   green's rule is in [constraints.md](../constraints.md).
-- **Build-time config is `--dart-define`**: `API_BASE_URL`, `SHARE_BASE_URL`.
+- **Build-time config is `--dart-define`**: `API_BASE_URL`, `SHARE_BASE_URL`. In
+  the Docker image both are the build argument `SHARE_BASE_URL`
+  ([The image](#the-image)). `scripts/android.sh` and `scripts/ios.sh` run a
+  phone against staging unless given `prod`.
   The Maps Embed key left the build on 2026-10-31: it is the backend's
   `GOOGLE_MAPS_EMBED_API_KEY`, used inside `/embed/*`.
 
 ## Known gaps / TODOs
 
-- **The Dockerfile hardcodes two build values** (`Dockerfile:13-14`):
-  `API_BASE_URL` and `SHARE_BASE_URL`, which is what stops one image serving a
-  staging environment. The third, the Maps Embed key, moved to the backend on
-  2026-10-31. See [constraints.md](../constraints.md#known-deviations) and
-  [backlog.md](../backlog.md).
+- **The homepage and `_base.html` type `https://ntripi.app` into their preview
+  image's address**, so a link to staging shows production's picture. The share
+  pages build theirs from `SHARE_BASE_URL`.
 - **A pooled connection the network drops silently while the app is open**,
   with no network change reported, still fails the request sent down it:
   dart:io never retries, and the pool is retired only when the app is hidden or
@@ -556,11 +640,12 @@ ProviderScope
 - **`POST /waitlist/join` has no rate limit** while every other public POST does.
 - **`waitlist.platform` is written and read nowhere** — no admin lane, no export.
 - `WaitlistJoinBody` is the only inline router schema.
-- **`ALLOWED_HOSTS` is absent from `.env.example`** along with 13 other settings.
+- **`ALLOWED_HOSTS` is absent from `.env.example`**, with the other settings
+  listed in [constraints.md](../constraints.md#envexample-does-not-list-every-setting).
 - An abandoned `.CLAUDE.md.swp` (16 KB, untracked) sits in the repo root.
 - Tests: `test_web.py`, `test_web_i18n.py`, `test_security_middleware.py`,
-  `test_storage_factory.py`, `test_error_codes.py`, `test_request_timing.py` all
-  run.
+  `test_storage_factory.py`, `test_error_codes.py`, `test_request_timing.py`,
+  `test_docker_build_address.py` all run.
 
 ## Related
 

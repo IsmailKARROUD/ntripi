@@ -7,11 +7,16 @@ COPY social_flutter/ ./
 
 RUN flutter pub get
 
+# The address this image is served at: the web app calls the server it came from.
+# Railway passes each environment's own SHARE_BASE_URL to the build. No default,
+# or a staging build without it would quietly talk to production.
+ARG SHARE_BASE_URL
+
 RUN flutter build web \
     --release \
     --base-href=/app/ \
-    --dart-define=API_BASE_URL=https://ntripi.app \
-    --dart-define=SHARE_BASE_URL=https://ntripi.app
+    --dart-define=API_BASE_URL="${SHARE_BASE_URL:?set it to the address this image is served at}" \
+    --dart-define=SHARE_BASE_URL="${SHARE_BASE_URL}"
 
 # ─────────── Stage 2: Python runtime ───────────
 # 3.14 matches the dev venv; lingua-language-detector (source-language

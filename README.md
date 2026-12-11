@@ -32,10 +32,12 @@ with friends, and discover routes that locals love.
 
 ```
 Ntripi/
-├── Dockerfile              Multi-stage build for production
+├── Dockerfile              Multi-stage build for staging and production
 ├── .dockerignore
 ├── CLAUDE.md               Conventions for AI assistants
 ├── README.md               This file
+├── .github/workflows/      The backend tests, run before a deploy
+├── .githooks/              The check that refuses a push to main
 │
 ├── social_api/             FastAPI backend
 │   ├── app/
@@ -123,6 +125,15 @@ The pinned port 5555 keeps CORS working consistently.
 > the host. Use `http://10.0.2.2:8000` as the API base URL instead
 > (the emulator's alias for host localhost).
 
+### On a phone (against staging)
+
+```bash
+cd social_flutter
+scripts/android.sh        # or scripts/ios.sh
+```
+
+Add `prod` to use production instead, with real users' data.
+
 ### Frontend (against production backend)
 
 ```bash
@@ -166,8 +177,11 @@ STORAGE_PUBLIC_URL_PREFIX=/uploads
 
 ## Production Build
 
+The web app inside the image calls the address it is built with, so the build
+stops without one:
+
 ```bash
-docker build -t ntripi .
+docker build --build-arg SHARE_BASE_URL=http://localhost:8000 -t ntripi .
 docker run --rm -p 8000:8000 \
   -e DATABASE_URL=... \
   -e SECRET_KEY=... \
@@ -253,10 +267,25 @@ replaced by an in-memory stub via `FlutterSecureStorage.setMockInitialValues({})
 
 ## Deployment
 
-Deploys to Railway on push to `main`. Railway detects the Dockerfile
-at the repo root and runs the multi-stage build. Cloudflare provides
-DNS, proxy, and DDoS protection. SSL via Let's Encrypt (auto-managed
-by Railway). HTTPS is enforced at the TLD level (`.app` is on the
+Two Railway environments run the repo-root Dockerfile:
+
+- **Staging**, `https://staging.ntripi.app`, deploys on push to `Dev`. It has its
+  own database and photos. Try every change here first.
+- **Production**, `https://ntripi.app`, deploys when `main` moves. `main` only
+  receives a pull request from `Dev`, merged with a merge commit once "Backend
+  tests" is green.
+
+In a new clone, switch on the check that refuses a push to `main`:
+
+```bash
+install -m 755 .githooks/pre-push "$(git rev-parse --git-common-dir)/hooks/pre-push"
+```
+
+The whole procedure, with what differs on staging and how to go back, is in
+[docs/features/web-and-platform.md](docs/features/web-and-platform.md#how-a-change-reaches-production).
+
+Cloudflare provides DNS, proxy, and DDoS protection. SSL via Let's Encrypt
+(auto-managed by Railway). HTTPS is enforced at the TLD level (`.app` is on the
 HSTS preload list).
 
 A persistent volume must be mounted at `/app/uploads` on Railway

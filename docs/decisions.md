@@ -4616,3 +4616,56 @@ on a new build:
   and legal and help text in six languages. The reply needed none of that.
 - **Reply with the placeholder in place.** The recording would show a button
   that does nothing, and the reviewer would tap it.
+
+### 2026-12-11 — Staging first, then production through a pull request
+
+**Context.** Every push to `main` deployed to real users, so trying a change on a
+server meant trying it on them, and no test ran before a deploy. A second Railway
+environment alone would not have helped: the Dockerfile typed
+`https://ntripi.app` into the web build, so a staging web app would have read and
+written production. The repository is private on GitHub's free plan, which has no
+branch rules for private repositories.
+
+**Decision.** (The owner's choice.) One long-lived staging environment in the
+same Railway project, deployed from `Dev`. `main` receives a change only through
+a pull request from `Dev`, merged with a merge commit after the backend tests
+pass.
+- The web build takes its address from the build argument `SHARE_BASE_URL`, with
+  no default, so an image without it fails to build instead of calling
+  production.
+- A GitHub Action runs the backend suite on the pull request and again on
+  `main`. Railway's Wait for CI holds the production deploy on that second run,
+  and a health check on `/health` holds back a version that cannot start.
+- `SEARCH_INDEXING`, on by default, is off on staging: every answer then carries
+  `X-Robots-Tag: noindex, nofollow`.
+- A pre-push hook on the developer's machine refuses a push to `main`.
+- `scripts/android.sh` and `ios.sh` run a phone against staging unless given
+  `prod`.
+- Staging has its own Postgres, photo bucket, R2 token and `SECRET_KEY`.
+
+**Consequences.**
+- A release takes two steps more, and the tests run twice for it.
+- Nothing on GitHub stops a merge while the tests still run. Wait for CI is what
+  keeps a failing version away from users.
+- Staging is billed by use, and starts with no data: every migration runs there
+  first, on a database of its own.
+- A release that carries a migration cannot be rolled back with Railway's
+  Rollback (backlog).
+- The suite runs in parallel on GitHub, so a test's name may hold no random
+  value. One did (`test_csam_takedown.py`), and it stopped the run before the
+  first test.
+
+**Alternatives rejected.**
+- **An environment per pull request**: each one has another address, and Google
+  sign-in, the photo bucket's CORS policy and the maps key all need a fixed one.
+- **A second Railway project**: the same isolation, with the settings to keep in
+  step by hand and no way to compare them side by side.
+- **Paying for GitHub Pro to lock `main`**: worth it for a second developer. For
+  one, the hook and Wait for CI cover the same mistakes.
+- **A Railway variable `API_BASE_URL`**: always equal to `SHARE_BASE_URL`, and
+  one more value to get wrong.
+- **Production's address as the Dockerfile's default**: a staging build with the
+  variable missing would look healthy and write to production.
+- **Blocking crawlers in `robots.txt`, or a Cloudflare header rule**: a blocked
+  crawler never reads the noindex, and a rule in a dashboard is not in the
+  repository and has no test.

@@ -16,6 +16,11 @@ Why does /embed differ?
   SAMEORIGIN is for browsers too old to read frame-ancestors; every current one
   obeys the CSP instead.
 
+Why X-Robots-Tag on everything when SEARCH_INDEXING is off?
+  Staging is a public copy of the site, and a search engine would list it beside
+  the real one. robots.txt cannot do this: a page a crawler may not open is a
+  page whose noindex it never reads, and its address can still be listed.
+
 Why HSTS only over HTTPS?
   Emitting HSTS over HTTP poisons local dev, staging environments, and Railway's
   internal HTTP routing layer. includeSubDomains is omitted because Cloudflare
@@ -33,6 +38,10 @@ from app.middleware import is_embed_path, is_static_path
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
         response = await call_next(request)
+
+        # Before the static return, so the web app and the images count too.
+        if not get_settings().SEARCH_INDEXING:
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
 
         if is_static_path(request.url.path):
             return response

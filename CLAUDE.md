@@ -7,7 +7,7 @@ Read this fully before writing any code. These rules override default behavior.
 ## Project Overview
 
 Ntripi is a full-stack social media app for sharing travel itineraries.
-Live at **https://ntripi.app**.
+Live at **https://ntripi.app** (branch `main`); tried first on **https://staging.ntripi.app** (branch `Dev`).
 
 Monorepo at `/Users/ismac/project/Ntripi/`:
 - `social_api/` — FastAPI + PostgreSQL backend
@@ -173,14 +173,15 @@ Key rules:
 - **`RequestTimingMiddleware`** is added first, so it is innermost; it rewrites nothing. **`OpenHostMiddleware`** (`app/middleware/open_host.py`) comes next: on `APP_OPEN_HOST` it serves `/.well-known/*` as the main host does and redirects everything else to `SHARE_BASE_URL` (a share path with `?app=missing`); inside `SecurityHeadersMiddleware`, so its redirects carry HSTS; unset, it does nothing. **`LanguageCookieMiddleware`** touches only `text/html` responses. None of the three affects the security ordering.
 - **Request timing is a log line, never a response header** (`app/middleware/request_timing.py`). A request slower than `SLOW_REQUEST_LOG_MS` (default 1000, `0` = every request) logs one WARNING line — the only level Railway shows: `slow request: POST /itineraries/{itinerary_id}/stops status=201 total=812ms db=45ms/14q ext=api.openai.com:610ms/1 other=157ms`. It logs the **route template, never the path** (no id or username), and a `Server-Timing` header is forbidden: a query count or a duration tells any caller whether an account or a trip exists, undoing the timing-safe login and the identical 404s. Database time comes from class-level `Engine` cursor listeners; outbound time from wrapping the two seams every integration passes through, `requests.Session.send` and botocore's `URLLib3Session.send` (`install_outbound_hooks`) — a new HTTP client library needs a hook there. The record rides a `ContextVar` that anyio copies into the endpoint's worker thread; the clock stops at the last body chunk, so background tasks are not counted.
 - **`TrustedHostMiddleware`** reads `ALLOWED_HOSTS` from settings (comma-separated). The apex domain and wildcard must both be listed separately (`ntripi.app,*.ntripi.app`) — Starlette's wildcard does not match the bare apex.
-- **`SecurityHeadersMiddleware`** (`app/middleware/security_headers.py`) applies `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'none'`, and (HTTPS only) `Strict-Transport-Security: max-age=31536000`. CSP uses only `frame-ancestors` — `default-src 'self'` is meaningless for a JSON API.
+- **`SecurityHeadersMiddleware`** (`app/middleware/security_headers.py`) applies `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy: frame-ancestors 'none'`, and (HTTPS only) `Strict-Transport-Security: max-age=31536000`. CSP uses only `frame-ancestors` — `default-src 'self'` is meaningless for a JSON API. `SEARCH_INDEXING=False` (staging only, default `True`) adds `X-Robots-Tag: noindex, nofollow` to every answer, static mounts included.
 - **`CORSMiddleware`** must use explicit method and header lists — never `["*"]`. Current whitelist: methods `GET POST PATCH DELETE OPTIONS`; headers `Content-Type Authorization If-Match If-None-Match`.
 - **Rate limiting** (`slowapi`) — the limiter singleton lives in `app/limiter.py` to avoid circular imports (main.py imports routers; routers cannot import from main.py). Import `limiter` in router files; call `app.state.limiter = limiter` in `main.py`. Current limits: register 5/hour, login 10/minute, search 30/minute, `POST /translations` 60/minute. In-memory store — sufficient for single-instance Railway; needs Redis if horizontally scaled. **Emailed links are limited per account, not here**: `email_token_service.within_limits` counts the account's `email_tokens` rows (password reset 2/hour and 5/24 h, the deletion link 2/24 h) — a deploy never resets it, and over a limit nothing is sent and the answer does not change.
 - **Generic exception handler** must re-raise `asyncio.CancelledError`, `KeyboardInterrupt`, and `SystemExit` — intercepting these breaks Starlette's lifespan and async request lifecycle.
 
 ### Config Invariants
 - `SECRET_KEY` is validated at startup with `Field(min_length=32)` — anything shorter raises a `ValidationError` before the server accepts traffic. Generate with `openssl rand -hex 32`.
-- `ALLOWED_HOSTS` (comma-separated) drives `TrustedHostMiddleware`. Default: `ntripi.app,*.ntripi.app`.
+- `ALLOWED_HOSTS` (comma-separated) drives `TrustedHostMiddleware`. Default: `ntripi.app,*.ntripi.app`. On Railway add `healthcheck.railway.app`, the host its health check sends: without it every check answers 400 and no deploy goes live.
+- `SHARE_BASE_URL` is also a Docker **build argument with no default**: the web app in the image calls the address it was built with (both `--dart-define`s come from it), Railway fills it from each environment's own variable, and without it the build stops (`test_docker_build_address.py`). There is no `API_BASE_URL` variable on Railway.
 - `DEBUG=False` disables `/docs`, `/redoc` and `/openapi.json` (`docs_url` / `redoc_url` / `openapi_url=None`). Never set `True` on Railway.
 
 ### Database Invariants
@@ -325,7 +326,7 @@ When inserting a new track between two adjacent tracks that have a segment conne
 
 ## Testing
 
-**Backend:** `client` fixture in `test/conftest.py` (fresh SQLite per test). conftest forces `EMAIL_BACKEND=console` before the app loads — a developer `.env` with `resend` otherwise mails every test address (some are real `@gmail.com` domains, and `OPERATOR_EMAIL` is the live ops inbox). Every itinerary write needs `If-Match` + `X-Edit-Lock` — use conftest's `edit_now` / `locked_headers`, never bare `auth_headers`. **SQLite stamps `updated_at` in whole seconds** (`func.now()` → `CURRENT_TIMESTAMP`), so two writes in one second leave the ETag where it was and a stale `If-Match` passes; a test about the ETag moving backdates the row first (`_backdate` in `test_itinerary_form.py`). The six files once parked under `pytest.mark.skip("rewriting after fractional-indexing refactor")` run again (2026-09-26); new itinerary/ordering tests go in `test/test_fractional_indexing_smoke.py`.
+**Backend:** `client` fixture in `test/conftest.py` (fresh SQLite per test). conftest forces `EMAIL_BACKEND=console` before the app loads — a developer `.env` with `resend` otherwise mails every test address (some are real `@gmail.com` domains, and `OPERATOR_EMAIL` is the live ops inbox). Every itinerary write needs `If-Match` + `X-Edit-Lock` — use conftest's `edit_now` / `locked_headers`, never bare `auth_headers`. **SQLite stamps `updated_at` in whole seconds** (`func.now()` → `CURRENT_TIMESTAMP`), so two writes in one second leave the ETag where it was and a stale `If-Match` passes; a test about the ETag moving backdates the row first (`_backdate` in `test_itinerary_form.py`). The six files once parked under `pytest.mark.skip("rewriting after fractional-indexing refactor")` run again (2026-09-26); new itinerary/ordering tests go in `test/test_fractional_indexing_smoke.py`. **GitHub runs the suite in parallel and with no `.env`** (`.github/workflows/tests.yml`, `pytest -n auto`) before a production deploy: a test must not lean on a developer's `.env`, and a value that changes on every run (`uuid4()`, a date) must not sit in a `parametrize` list — it becomes part of the test's name, the workers list different tests, and the run stops before the first one.
 
 **Flutter:** `http_mock_adapter` for Dio mocking. `FlutterSecureStorage.setMockInitialValues({})` for auth state. Shared support lives in `test/support/` — `RecordingDio` (a mocked Dio that logs every request, so "no GET after the write" is an exact assertion, and whose `hold(path)` keeps a request off the wire until the test lets it through — how a test looks at the screen while a reply has not landed), `HeldClaim` (an edit claim this device holds), the trip JSON builders (`tripJson`, `stopJson`, `tripAnswer`…) and `kZeroCounts`; reuse them, never copy them into a test.
 
@@ -334,6 +335,8 @@ When inserting a new track between two adjacent tracks that have a segment conne
 ## Hosting / Deployment
 
 Railway (single Dockerfile) + Cloudflare DNS + Let's Encrypt SSL.
+
+**Two Railway environments run that Dockerfile (since 2026-12-11)**: `staging` deploys `Dev`, `production` deploys `main`. A change is tried on staging, then reaches `main` only through a pull request from `Dev`, once the GitHub Action "Backend tests" is green, merged with a **merge commit** — never a squash or a rebase, or the two branches stop sharing history and the next pull requests conflict. Railway's Wait for CI holds the production deploy on the same tests, and its health check (`/health`) holds back a version that cannot start. `.githooks/pre-push` refuses a push to `main` on the developer's machine, because GitHub's free plan has no branch rule for a private repository. Staging has its own Postgres, photo bucket, R2 token and `SECRET_KEY`, and `SEARCH_INDEXING=False`. Railway's Rollback works only for a release with no migration: the older image's `alembic upgrade head` does not know the database's newer revision and exits. The variables that differ, and every step: `docs/features/web-and-platform.md` (Hosting); what is still to switch on: `docs/backlog.md`.
 
 **Postgres must run in the same Railway region as the API (EU West, Amsterdam).** A region is set per service, so moving the API never moves the database. Until 2026-10-20 Postgres sat in a US region: a save makes 8–20 database round trips one after another, each crossed the Atlantic (~120 ms), and saves took 4–6 s. Check without signing in: `https://ntripi.app/share/i/not-a-uuid` (refused before any query) and `https://ntripi.app/share/i/<random uuid>` (one query) must answer in the same time.
 
@@ -1352,6 +1355,9 @@ For each article the change touches:
 - Do NOT add a field to `_ItinerarySummaryFields` — it lands in the middle of the feed's and the detail's JSON; declare it last in `ItinerarySummary`, `ItineraryFeedItem` and `ItineraryDetail`
 - Do NOT show a trip's length from `totalDurationMin` — `TripLength.of`, which prefers the author's minimum; a second path would show two lengths for one trip
 - Do NOT use `--web-renderer` flag in Flutter (removed in 3.29)
+- Do NOT push to `main`, or try a change on production — push `Dev`, test it on `https://staging.ntripi.app`, then open a pull request and merge it with a merge commit; every push to `main` deploys to real users
+- Do NOT type an address into the `Dockerfile`, or give `ARG SHARE_BASE_URL` a default — a staging image would hold a web app that reads and writes production, and look healthy
+- Do NOT give staging production's database, photo bucket, R2 token or `SECRET_KEY`, or copy real users' data into it — a test there must not be able to reach a real account or photo
 - Do NOT reference `DATABASE_PUBLIC_URL` from the backend — use `${{Postgres.DATABASE_URL}}`
 - Do NOT bypass the storage abstraction
 - Do NOT skip EXIF stripping on uploaded images
@@ -1388,7 +1394,7 @@ For each article the change touches:
 - Do NOT pad a sheet by the keyboard inside its scroll view, or cap a field sheet with `showModalBottomSheet(constraints:)` — the cap cancels the padding and the field stays under the keyboard, counted as visible; use `KeyboardSafeSheetBody`
 - Do NOT give a field a `scrollPadding` number to show what sits under it — wrap the field and that text in `RevealTogether`
 - Do NOT omit `ProxyHeadersMiddleware` when deploying behind Railway/Cloudflare — rate limiting will throttle all users from the same proxy IP without it
-- Do NOT remove `ALLOWED_HOSTS` or set it to `*` in production — always whitelist `ntripi.app,*.ntripi.app`
+- Do NOT remove `ALLOWED_HOSTS` or set it to `*` in production — always whitelist `ntripi.app,*.ntripi.app` (and `healthcheck.railway.app`, or Railway's health check is refused)
 - Do NOT set `SECRET_KEY` shorter than 32 characters — startup will refuse to start
 - Do NOT expose `/docs`, `/redoc` or `/openapi.json` in production — `DEBUG=False` disables all three; do not override `docs_url`/`redoc_url`/`openapi_url` unconditionally
 - Do NOT catch `asyncio.CancelledError` in exception handlers — re-raise it; intercepting it breaks Starlette's lifespan

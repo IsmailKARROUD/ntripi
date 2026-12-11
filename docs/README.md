@@ -143,7 +143,7 @@ last month's behaviour is worse than none, because the reader follows it.**
 
 | Document | What it covers |
 |---|---|
-| [web-and-platform.md](features/web-and-platform.md) | The middleware stack, rate limits, config invariants, static mounts, web i18n, the marketing homepage, the waitlist, hosting, and the Flutter app's widget wiring and route table |
+| [web-and-platform.md](features/web-and-platform.md) | The middleware stack, rate limits, config invariants, static mounts, web i18n, the marketing homepage, the waitlist, hosting, **how a change reaches production** (staging, the pull request, the tests), and the Flutter app's widget wiring and route table |
 
 ---
 
