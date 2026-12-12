@@ -524,8 +524,9 @@ stays. → [features/image-pipeline.md](features/image-pipeline.md)
 The dashboard half followed the code the same day: staging's photo bucket,
 variables, first deploy and address, the first release through a pull request
 (`0e535f0`), then production's *Wait for CI* and its health check. Both servers
-were checked from outside. The one thing not seen yet is a production deploy
-waiting for the tests: the next release shows it. →
+were checked from outside. The one thing not seen then, a production deploy
+waiting for the tests, showed at the next release that evening: *Waiting*, then
+live. →
 [features/web-and-platform.md](features/web-and-platform.md#how-a-change-reaches-production)
 
 ### idea — production still accepts a web app run from `localhost:5555`
@@ -591,15 +592,17 @@ only; its comment assumes content-hashed assets, which Flutter's web build does
 not produce. `Cache-Control: no-cache` on the app's static files (ETag
 revalidation answers 304 when nothing changed) would close it.
 
-### planned — `media_pipeline_spec.md` §5: eight unticked operator steps
+### ~~planned — `media_pipeline_spec.md` §5: eight unticked operator steps~~ — done 2026-12-12
 
 R2 bucket + token · proxied custom domain · enable CSAM Scanning · Railway vars ·
 run `scripts/migrate_to_r2.py` · verify and detach the Railway volume · fill in
 the runbook counsel block · **optional: register with NCMEC as an ESP**.
 
-The spec's header still reads *"implemented in code; awaiting the operator steps
-in §5."* It also carries a one-way-door warning: rollback only restores files
-never deleted from the volume.
+Done 2026-12-12, but for the last two: the owner confirmed the first four on
+2026-12-09, the backfill was not needed (no stored address pointed to
+`/uploads`), and the volume is detached from the API in both environments, so
+the move to R2 is now one-way. The counsel block is the next item, the NCMEC
+registration an idea below it. → [decisions.md](decisions.md)
 
 ### planned — `csam_response_runbook.md` needs counsel sign-off
 
@@ -609,6 +612,31 @@ before going live — the stances there are engineering defaults, not legal
 advice."* §5's counsel contact block is an empty fill-in form, and **§7's six
 readiness boxes are all unticked**, including *"Calendar reminder for a quarterly
 dry run"*. → [features/content-reports.md](features/content-reports.md)
+
+### idea — register with NCMEC as an ESP
+
+The pipeline spec's last step, and optional: Cloudflare's CSAM tool works
+without it, but our own filings, still ours on every match, would go through a
+better portal (`media_pipeline_spec.md` §5, step 8).
+
+### idea — delete the old photo volume, `ntripi-volume`
+
+Detached from the API in both environments on 2026-12-12 and kept, so nothing
+was lost. Nothing reads it: no stored address points to `/uploads`. It may still
+hold photos of accounts deleted since the move to R2, which account deletion
+promises to erase. The owner's call, after a few weeks: a deleted volume can be
+restored for 48 hours only, and a delete may reach both environments at once —
+never with `railway volume delete`, whose request names no environment. →
+[decisions.md](decisions.md)
+
+### planned — four Google profile photos on production are still Google's addresses
+
+On 2026-12-12 four profile photos on production pointed to
+`lh3.googleusercontent.com`: accounts made with Google before 2026-11-09, when
+sign-up started copying the photo. Until `scripts/copy_google_avatars.py` runs
+(dry run first, inside the production API), they skip our image scan and
+Cloudflare's CSAM scan, and Google can change them at any time. →
+[features/google-sign-in.md](features/google-sign-in.md)
 
 ### idea — the in-app deletion does not wait for a legal escalation
 

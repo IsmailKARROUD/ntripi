@@ -87,8 +87,9 @@ image would keep being served from `CachedNetworkImage`, the browser and the CDN
   site (emails, Jira tickets, OG crawlers). R2 URLs are already absolute and
   pass through.
 - The `/uploads` mount only exists when `STORAGE_BACKEND == "filesystem"`
-  (`main.py:303`). The filesystem backend needs a persistent volume at
-  `/app/uploads` or images vanish on redeploy.
+  (`main.py:372`). The filesystem backend is for local development only: on
+  Railway it would need a volume at `/app/uploads`, and the API service must
+  have none ([web-and-platform.md](web-and-platform.md#how-a-change-reaches-production)).
 
 ### Deterministic keys
 
@@ -244,11 +245,13 @@ builds already installed, and go once no build in testing calls them
   with no row pointing at it — and `delete_itinerary` deletes the object only
   while a cover URL is set.
 - `storage/filesystem.py:7` still calls itself "Phase 1 implementation" although
-  R2 superseded it on 2026-05-02; `media_pipeline_spec.md:149` keeps filesystem
-  only as the rollback path.
+  R2 superseded it on 2026-05-02. Filesystem storage is no rollback path either:
+  the move to R2 is one-way since its last operator step passed on 2026-12-12
+  (`media_pipeline_spec.md` §5).
 - `scripts/migrate_to_r2.py` is the one-time backfill (`--dry-run`,
   `--old-base`); it rewrites `itineraries.cover_image_url`, `users.avatar_url`
-  and `users.cover_image_url`.
+  and `users.cover_image_url`. Production never needed it: on 2026-12-12 no
+  stored address pointed to `/uploads`.
 
 ## Related
 

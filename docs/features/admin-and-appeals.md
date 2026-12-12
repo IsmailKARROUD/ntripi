@@ -312,8 +312,9 @@ There is no admin client — `/admin` is server-rendered. The user-facing half:
 ## Known gaps / TODOs
 
 - **`csam_response_runbook.md` §6 is a decision table with an unticked "Signed
-  off" column** (six stances awaiting counsel), §5 of the pipeline spec has eight
-  unticked operator steps, and §7's readiness checklist is unticked — including
+  off" column** (six stances awaiting counsel), §5 of the pipeline spec has two
+  open operator steps (the runbook's counsel contact block, and the optional
+  NCMEC registration), and §7's readiness checklist is unticked — including
   *"Calendar reminder for a quarterly dry run"*. See [backlog.md](../backlog.md).
 - **`MODERATION_LOG_SYSTEM_ACTIONS` declares `"recheck"` but nothing writes it** —
   `_hide_after_recheck` writes `auto_reject`.
