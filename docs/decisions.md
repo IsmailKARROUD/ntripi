@@ -4669,3 +4669,48 @@ pass.
 - **Blocking crawlers in `robots.txt`, or a Cloudflare header rule**: a blocked
   crawler never reads the noindex, and a rule in a dashboard is not in the
   repository and has no test.
+
+### 2026-12-12 — The API runs on Railway without a volume
+
+**Context.** At a release on 2026-12-11, production gave no answer for about
+25 s while the new version replaced the old one (17:40:05–17:40:30 GMT, watched
+from outside). The API service still had a volume, `ntripi-volume`, mounted at
+`/app/uploads` from when photos were stored on the server; with
+`STORAGE_BACKEND=r2` the app never touches that folder. Railway's health-check
+page explains the gap: "To prevent data corruption, we prevent multiple
+deployments from being active and mounted to the same service. This means that
+there will be a small amount of downtime when re-deploying a service that has a
+volume attached, even if there is a healthcheck endpoint configured." So the
+live version was stopped before the new one started, and the health check of the
+[2026-12-11 entry](#2026-12-11--staging-first-then-production-through-a-pull-request)
+could not hold back a version that cannot start: nothing was left running to
+fall back to. Staging's API had a volume too.
+
+**Decision.** Detach the volume from the API in both environments (2026-12-12),
+and never attach one again. Nothing on it was in use: no stored photo address
+pointed to `/uploads`. Detaching keeps the data; the volume itself stays until
+the owner deletes it (backlog).
+
+**Consequences.**
+- Railway starts the new version beside the old one and switches only once
+  `/health` answers. Staging proved both halves: a deploy with
+  `SWEEP_INTERVAL_MINUTES=broken` failed at startup and Railway marked it
+  failed, while the old version answered every check; the next deploy took over
+  with no check unanswered.
+- The deploy that the detach starts still has the gap, once: production's had
+  about 25 s at 12:03 GMT. The four Redeploys after it, watched from outside
+  (the last three with a check every second, 547 checks in all), left no check
+  unanswered.
+- The filesystem storage backend is for local development only, and the move to
+  R2 is one-way (`media_pipeline_spec.md` §5).
+- Nothing in the repository describes Railway's volumes, so no test can hold
+  this: the rule is written in `CLAUDE.md` and [constraints.md](constraints.md).
+
+**Alternatives rejected.**
+- **Keeping the volume**: about 25 s without an answer on every deploy, variable
+  change and restart, and no protection from a version that cannot start.
+- **Railway's overlap and draining settings**: they act once the new version is
+  active, and with a volume the old one is stopped before that.
+- **Deleting the volume at once**: a deleted volume can be restored for 48 hours
+  only, and a delete may reach both environments at once; detaching ended the
+  gap without losing anything.

@@ -24,6 +24,7 @@ code, with links to the feature that exercises each rule.
 | **Nothing is tried on production.** A change runs on staging first (`Dev`), then reaches `main` through a pull request with green tests and a merge commit | a push to `main` deploys to real users | `.github/workflows/tests.yml` · `.githooks/pre-push` → [web-and-platform.md](features/web-and-platform.md#how-a-change-reaches-production) |
 | **Staging has its own Postgres, photo bucket, R2 token and `SECRET_KEY`**, never production's | a test that deletes an account or replaces a photo must not be able to reach a real one, and a key that leaks from staging must sign nothing on production | Railway variables → [web-and-platform.md](features/web-and-platform.md#what-differs-on-staging) |
 | **The API runs as one replica** | the slowapi limits, the operator-alert throttle and the in-process sweep timer live in the process's memory; a second copy would double every per-IP limit. Scaling out needs a Redis-backed limiter first | Railway service settings · `app/limiter.py` |
+| **The API service has no volume on Railway** | with one attached, Railway stops the live version before it starts the new one: every deploy went dark for about 25 s, and a version that cannot start left the site down instead of being held back by the health check. Photos are on R2, so the API keeps nothing on disk; both environments' volumes were detached on 2026-12-12 | Railway service settings → [decisions.md](decisions.md) |
 
 ---
 

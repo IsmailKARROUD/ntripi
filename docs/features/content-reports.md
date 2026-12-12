@@ -190,8 +190,9 @@ Admin-side lanes are documented in
   target** (`reports.py:82`), including a `rating` or `user` target.
 - `csam_response_runbook.md` **§6 is a decision table with an unticked
   "Signed off" column** — counsel review is outstanding, and §7's six readiness
-  boxes are unticked. `media_pipeline_spec.md` §5 has eight unticked operator
-  steps. See [backlog.md](../backlog.md).
+  boxes are unticked. `media_pipeline_spec.md` §5 has two open operator steps:
+  the runbook's counsel contact block and the optional NCMEC registration. See
+  [backlog.md](../backlog.md).
 - `test_reports.py`, `test_report_thresholds.py` and `test_csam_takedown.py` all
   run.
 

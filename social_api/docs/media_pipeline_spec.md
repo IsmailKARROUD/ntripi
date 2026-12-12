@@ -1,6 +1,6 @@
 # Media Upload Pipeline — Technical Specification
 
-**Status:** implemented in code; awaiting the operator steps in §5.
+**Status:** live in production. §5's operator steps 1–6 are done (the last on 2026-12-12); 7 and 8 remain.
 **Storage:** Cloudflare R2 behind a proxied custom domain.
 **Child-safety layer:** Cloudflare CSAM Scanning Tool (serve-time) + an upload-time image classifier (AWS Rekognition or Google Cloud Vision, chosen by `MODERATION_PROVIDER`) + user reports.
 
@@ -137,13 +137,13 @@ No application config exists for CSAM scanning; it is entirely a dashboard toggl
 
 **Yours, in order:**
 
-1. **R2 bucket + token** — Cloudflare Dashboard → R2 → create bucket (e.g. `ntripi-media`) and an API token with Object Read & Write. Note the Account ID, Access Key ID, Secret.
-2. **Custom domain** — bucket → Settings → Custom Domains → add `images.ntripi.app`. **Verify the DNS record is proxied (orange cloud).** Grey cloud = no CSAM scanning.
-3. **Enable CSAM Scanning** — Dashboard → Caching → CSAM Scanning Tool → enable, notification email = your `OPERATOR_EMAIL`, accept the terms.
-4. **Railway vars** — `STORAGE_BACKEND=r2` + the five `R2_*` values. Keep `STORAGE_PUBLIC_URL_PREFIX`. Deploy; a typo now fails the boot loudly.
-5. **Backfill** — with production `DATABASE_URL` and the R2 vars in the environment: `python scripts/migrate_to_r2.py --dry-run`, review, then run it live.
-6. **Verify, then clean up** — avatars, profile covers, itinerary covers, and a public share page must all render from `images.ntripi.app`. Only then detach the Railway volume.
+1. **R2 bucket + token** — Cloudflare Dashboard → R2 → create bucket (e.g. `ntripi-media`) and an API token with Object Read & Write. Note the Account ID, Access Key ID, Secret. **Done** — confirmed by the owner on 2026-12-09.
+2. **Custom domain** — bucket → Settings → Custom Domains → add `images.ntripi.app`. **Verify the DNS record is proxied (orange cloud).** Grey cloud = no CSAM scanning. **Done** — `images.ntripi.app` answers through Cloudflare (`server: cloudflare`, checked 2026-12-12).
+3. **Enable CSAM Scanning** — Dashboard → Caching → CSAM Scanning Tool → enable, notification email = your `OPERATOR_EMAIL`, accept the terms. **Done** — confirmed by the owner on 2026-12-09.
+4. **Railway vars** — `STORAGE_BACKEND=r2` + the five `R2_*` values. Keep `STORAGE_PUBLIC_URL_PREFIX`. Deploy; a typo now fails the boot loudly. **Done** — every photo uploaded to production is stored under `https://images.ntripi.app` (checked 2026-12-12).
+5. **Backfill** — with production `DATABASE_URL` and the R2 vars in the environment: `python scripts/migrate_to_r2.py --dry-run`, review, then run it live. **Not needed** — on 2026-12-12 no stored address pointed to `/uploads`.
+6. **Verify, then clean up** — avatars, profile covers, itinerary covers, and a public share page must all render from `images.ntripi.app`. Only then detach the Railway volume. **Done 2026-12-12** — detached from the API in both Railway environments; the API must keep none (`docs/features/web-and-platform.md`, release step 5).
 7. **Runbook** — read `csam_response_runbook.md`, fill in the counsel contact block.
 8. **Optional** — register with NCMEC as an ESP. Not required to enable the Cloudflare tool, but your own filings (still your obligation on every match) go through a better portal with it.
 
-**Rollback:** set `STORAGE_BACKEND=filesystem` and re-attach the volume. Note this only restores files that were never deleted from it, and stored URLs would need re-pointing back — take the R2 path as one-way once step 6 passes.
+**Rollback:** none since step 6 passed on 2026-12-12 — the R2 path is one-way. The detached volume can hold only files from before the move, every photo since lives on R2 alone, and a volume on the API brings back a gap of about 25 s on every deploy (`docs/decisions.md`, 2026-12-12).

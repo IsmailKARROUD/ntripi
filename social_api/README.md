@@ -499,9 +499,9 @@ Docs: http://localhost:8000/docs
 | `R2_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
 | `R2_PUBLIC_URL` | **Proxied custom domain** (`https://images.ntripi.app`). A `pub-*.r2.dev` URL bypasses the Cloudflare zone and disables CSAM scanning — see `docs/media_pipeline_spec.md` |
 
-### Persistent volume
+### No volume on Railway
 
-Mount a Railway persistent volume at `/app/uploads` when using the filesystem storage backend — cover images will be lost on redeploy without it. Not needed under R2.
+The API service has no volume, and must not get one: with a volume attached, Railway stops the live version before it starts the new one, so every deploy goes dark for about 25 s, and a version that cannot start is no longer held back by the health check. Photos are on R2, so the API keeps nothing on disk. The filesystem storage backend is for local development only, with `STORAGE_FILESYSTEM_PATH` pointing at a folder on your machine.
 
 ### Build & deploy
 

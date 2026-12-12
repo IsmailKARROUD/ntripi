@@ -344,7 +344,12 @@ Dockerfile, each with its own API, Postgres and variables (since 2026-12-11,
    pass on `main`. If they fail, the deploy is skipped and the live version stays
    up.
 5. **The health check** (`/health`) then holds the new version back until it
-   answers, so one that cannot start never replaces the live one.
+   answers, so one that cannot start never replaces the live one. This holds
+   only because **the API service has no volume**: with one attached, Railway
+   stops the live version before it starts the new one, so every deploy went
+   dark for about 25 s, and a version that could not start left the site down.
+   Both environments' volumes were detached on 2026-12-12; never attach one
+   (see [decisions.md](../decisions.md)).
 6. Store builds come last, from the release scripts, which only ever build
    against production.
 
@@ -421,8 +426,9 @@ it; editing the variable alone locks the API out.
 - The runtime stage is `python:3.14-slim`, the same interpreter as the
   development venv (see [decisions.md](../decisions.md)). `HEALTHCHECK` uses
   Python's stdlib, because `curl` is not guaranteed in a slim image.
-- **The filesystem backend needs a persistent volume at `/app/uploads`** or
-  images vanish on redeploy.
+- **The filesystem backend is for local development only.** On Railway it would
+  need a volume at `/app/uploads`, and the API service must have none (release
+  step 5 in [How a change reaches production](#how-a-change-reaches-production)).
 - **`docs/` is in `.dockerignore`**, so this folder never enters the image.
 - **Postgres runs in the same Railway region as the API (EU West, Amsterdam).**
   A region is set per service, so moving the API never moves the database. Until
