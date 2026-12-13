@@ -4871,3 +4871,52 @@ table keeps its rows, so a new table could repeat it unnoticed.
   last week"; a month costs little.
 - **Listing retention in the docs only**: a list nothing checks drifts the first
   time someone adds a table.
+
+### 2026-12-13 — The privacy policy names who runs Ntripi, and its rights say how they really work (2.7)
+
+**Context.** Checked against Moroccan Law 09-08 (Art. 5) and the GDPR's
+information duties (Arts. 12–13), Privacy 2.6:
+- named no operator ("Ntripi is the operator");
+- promised an in-app export that never existed;
+- gave no reply time and named no authority to complain to;
+- said unread notifications are kept, although the sweep deletes them after a
+  year.
+It also left out the security log and the session records, and the periods
+the sweep has kept them for since
+[the retention entry](#2026-12-13--every-table-has-a-stated-retention-period-old-security-log-rows-and-spent-tokens-go).
+
+**Decision.** The owner's answers:
+- §1 names **Ismail KARROUD** as the person who runs Ntripi and is the
+  controller. The contact stays **privacy@ntripi.app alone**: no postal address
+  on the site, and no personal mailbox.
+- §11 says what the app does: see, correct and delete; delete the account in
+  the app or at ntripi.app/delete-account. Everything else goes to privacy@:
+  - a copy of the data;
+  - corrections to the email address, username or date of birth;
+  - restriction and objection.
+  Requests are **free and answered within one month**, two more for a complex
+  one, with notice inside the first.
+- A complaint goes to the **Belgian Data Protection Authority**, named because
+  Ntripi is run from Belgium, or to the authority where the user lives or
+  works. Naming it does not conflict with a CNDP filing, which describes the
+  processing to be run from Morocco. At the move, the CNDP takes Belgium's
+  place ([backlog.md](backlog.md)).
+- §2 and §10 add the security log and the session records, with their periods,
+  and correct what they said about unread notifications.
+- Version 2.7. The Terms do not change, so nobody is asked to accept again. The
+  help article and What's New say the same in six languages.
+
+**Consequences.**
+- Two tests hold every language: no in-app export; and the operator,
+  privacy@ntripi.app and the Belgian authority named.
+- The operator's name is public on the site in six languages, which the GDPR
+  requires (the controller's identity).
+- The CNDP filing will still need a street address; the policy does not.
+
+**Alternatives rejected.**
+- **The owner's personal email address as the contact**: privacy@ already
+  reaches them, and an address on a public page draws spam.
+- **A postal address on the site**: the GDPR asks for the controller's contact
+  details, which the email address gives; the owner chose not to publish one.
+- **Naming no authority, only "your country's"**: true, but less useful. The
+  Belgian authority is the competent one while Ntripi is run from Belgium.

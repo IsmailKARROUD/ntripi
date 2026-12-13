@@ -264,7 +264,11 @@ external scheduler) **or SLA auto-hide and post-outage re-checks never run.**
 - **Automated `moderation_log` rows carry `content_snapshot=None`** and no raw
   text, email or display name. Operator rows keep their snapshot.
 - **`privacy@ntripi.app` is the GDPR controller contact**, hardcoded in all six
-  legal modules.
+  legal modules, and the only one: Privacy §1 names Ismail KARROUD as the person
+  who runs Ntripi, with no postal address and no personal mailbox (the owner's
+  choice, 2026-12-13). §11 names the Belgian Data Protection Authority while
+  Ntripi is run from Belgium; both change when it is run from Morocco
+  ([backlog.md](backlog.md)).
 - **Every third party that receives user data is named in Privacy §5, in all six
   languages, before it receives any.** An undisclosed processor is a GDPR breach
   and a store-label mismatch, so a new one ships behind its config flag until

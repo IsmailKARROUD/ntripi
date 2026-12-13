@@ -128,6 +128,12 @@ RELEASES: tuple[Release, ...] = (
             "**Des roues que l’on sent tourner.** Sur Android, les roues du temps à passer d’une étape, de la durée d’un transport et du temps recommandé d’un voyage donnent désormais une légère impulsion à chaque cran, comme sur iPhone — sauf si les **retours haptiques** sont désactivés.",
             "**Les problèmes de connexion avec Google disent quoi faire.** Quand un téléphone ne peut pas utiliser la connexion avec Google, le message propose une autre façon d’entrer — votre mot de passe, l’e-mail de vérification ou un navigateur — au lieu de « réessayez » ; une connexion coupée par le réseau le dit, et une adresse e-mail que Google n’a pas vérifiée est expliquée dans votre langue.",
             "**Téléchargez Ntripi sur Google Play.** Sur un téléphone Android, chaque bouton de téléchargement de ntripi.app — y compris dans l’application web — ouvre désormais Ntripi sur Google Play. Sur un ordinateur, il mène aux boutons Google Play et App Store de la page d’accueil. Sur un iPhone, il indique que Ntripi arrive bientôt sur l’App Store, et ne demande plus votre e-mail ni votre numéro WhatsApp.",
+            "**Politique de confidentialité mise à jour.** Elle indique "
+            "désormais qui exploite Ntripi, combien de temps le journal "
+            "de sécurité et les enregistrements de connexion sont "
+            "conservés, et comment demander une copie de vos données ou "
+            "une rectification : c’est gratuit, avec une réponse sous un "
+            "mois.",
         ),
     ),
     Release(
@@ -1617,13 +1623,28 @@ Cela compte surtout pour les notifications, qu’iOS ne redemandera pas : une fo
                 anchor="what-is-stored",
                 heading="Quelles données Ntripi conserve-t-il sur moi ?",
                 kind=KIND_FAQ,
-                body="""- **Votre compte** — nom affiché, nom d’utilisateur, adresse e-mail et date de naissance (jamais montrée à personne).
-- **Ce que vous créez** — voyages, étapes, notes, évaluations et toutes les images que vous envoyez.
-- **Un lieu trouvé dans Google Maps** — seulement l’identifiant que Google lui attribue et les mots que vous avez cherchés, jamais le nom ni l’adresse de Google.
-- **Vos liens** — qui vous suivez, qui vous suit, qui vous avez bloqué.
-- **Données de session** — de quoi vous garder connecté, et un jeton d’appareil si vous avez activé les notifications push.
-
-Les images envoyées voient leurs métadonnées EXIF supprimées, y compris les coordonnées GPS du lieu de la prise de vue.""",
+                body="- **Votre compte** — nom affiché, nom d’utilisateur, "
+                "adresse e-mail et date de naissance (jamais montrée à "
+                "personne).\n"
+                "- **Ce que vous créez** — voyages, étapes, notes, "
+                "évaluations et toutes les images que vous envoyez.\n"
+                "- **Un lieu trouvé dans Google Maps** — seulement "
+                "l’identifiant que Google lui attribue et les mots que vous "
+                "avez cherchés, jamais le nom ni l’adresse de Google.\n"
+                "- **Vos liens** — qui vous suivez, qui vous suit, qui vous "
+                "avez bloqué.\n"
+                "- **Données de session** — de quoi vous garder connecté, le "
+                "navigateur ou l’application depuis lequel chaque session a "
+                "été ouverte, et un jeton d’appareil si vous avez activé les "
+                "notifications push. L’enregistrement d’une session est "
+                "supprimé 30 jours après son expiration.\n"
+                "- **Un journal de sécurité** — chaque changement de votre "
+                "mot de passe, et chaque tentative échouée, avec l’adresse "
+                "IP et le navigateur d’origine. Chaque entrée est supprimée "
+                "au bout d’un an.\n\n"
+                "Les images envoyées voient leurs métadonnées EXIF "
+                "supprimées, y compris les coordonnées GPS du lieu de la "
+                "prise de vue.",
             ),
             Block(
                 anchor="who-sees-it",
@@ -1672,9 +1693,20 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
                 anchor="requests",
                 heading="Comment demander une copie de mes données ?",
                 kind=KIND_FAQ,
-                body="""Écrivez à **[privacy@ntripi.app](mailto:privacy@ntripi.app)**. Cette adresse est le contact de protection des données nommé dans la [politique de confidentialité](/privacy), et elle atteint les personnes capables de traiter réellement une demande.
-
-La même adresse couvre les demandes de rectification, de limitation et d’opposition.""",
+                body="Écrivez à **[privacy@ntripi.app](mailto:privacy@ntripi.app)*"
+                "*, le contact de protection des données nommé dans la "
+                "[politique de confidentialité](/privacy), qui indique aussi "
+                "qui exploite Ntripi.\n\n"
+                "La même adresse traite les rectifications — votre adresse "
+                "e-mail, votre nom d’utilisateur ou votre date de naissance "
+                "— et les demandes de limitation ou d’opposition. Chaque "
+                "demande est gratuite et reçoit une réponse dans un délai "
+                "d’un mois ; une demande complexe peut prendre jusqu’à deux "
+                "mois de plus, et vous en êtes informé dans le premier.\n\n"
+                "Vous pouvez aussi saisir une autorité de protection des "
+                "données : celle de Belgique, puisque Ntripi est exploité "
+                "depuis la Belgique, ou celle du pays où vous vivez ou "
+                "travaillez.",
             ),
         ),
         keywords=(
@@ -1691,12 +1723,13 @@ La même adresse couvre les demandes de rectification, de limitation et d’oppo
             "pistage",
             "publicité",
             "qui peut voir",
+            "réclamation", "autorité de protection des données", "rectifier mes données",
         ),
         related=(
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-09",
+        updated="2026-12-13",
     ),
     Article(
         slug="sign-in-and-account-security",

@@ -812,6 +812,28 @@ wiring the four `@ntripi.app` mailboxes into the app) also flagged **incomplete
 SPF / DKIM / DMARC** on the sending domain. Whether that half shipped is not
 visible from the repository — it is DNS state. → [constraints.md](constraints.md#mailboxes)
 
+### planned — before Ntripi is run from Morocco: Law 09-08
+
+The owner will soon run Ntripi from Morocco, and Moroccan Law 09-08 then
+applies in full (Art. 2.2.a); the GDPR keeps applying to EU users (Art. 3(2)).
+Before processing starts there:
+- a register of processing activities (GDPR Art. 30), which is also what the
+  CNDP declaration asks for (Art. 15);
+- the CNDP declaration, filed so its receipt exists on the first day, and the
+  transfers: EU destinations notified, the US processors authorised or covered
+  by explicit consent at sign-up (Arts. 43–44);
+- a Moroccan lawyer on offence data (Art. 49: legal escalations, illegal-image
+  match records, the sign-up block list), on the GDPR representative in the EU
+  (Art. 27) and on the governing-law clause (Terms §16);
+- each processor's data-processing agreement (Art. 23);
+- then the policy: §1 the Moroccan details and the receipt numbers (also under
+  the sign-up form), §11 the 10-day correction deadline and the CNDP in place of
+  the Belgian authority, §13 the transfer basis, §14 the warning that data sent
+  over open networks can travel without security guarantees.
+
+→ [features/legal-and-age-gate.md](features/legal-and-age-gate.md),
+[decisions.md](decisions.md)
+
 ### planned — how long moderation records and reports are kept
 
 Three tables keep personal data with no end date: `moderation_log` (an

@@ -1253,6 +1253,7 @@ For each article the change touches:
 - Do NOT swallow a failed `/auth/tos` fetch — silence is how the sheet broke; surface it with a retry
 - Do NOT gate on `authNotifierProvider` for "is somebody signed in?" — splash restores sessions without setting it; use `hasSessionProvider`
 - Do NOT ship a legal document in HTML — plain text is what lets one string serve the web page and the in-app sheet without a renderer package
+- Do NOT put a personal mailbox or a postal address in the legal documents or the help centre — `privacy@ntripi.app` is the only contact and Privacy §1 names the person who runs Ntripi (the owner's choice, 2026-12-13); the CNDP filing needs an address, the policy does not
 - Do NOT add a language to the app's locales without adding it to `i18n.py` `SUPPORTED` — the app's `?lang=` would silently fall back to English
 - Do NOT pin a legal page's body to `dir="ltr"` — the bodies are translated now, and Arabic needs RTL
 - Do NOT move help content into `.md` files on disk — `.dockerignore` strips `**/*.md`, so the image would ship an empty help centre and nothing would fail until production served a blank page

@@ -128,6 +128,11 @@ RELEASES: tuple[Release, ...] = (
             "**Räder, die man spürt.** Auf Android geben die Räder für die Aufenthaltsdauer eines Stopps, die Dauer eines Transports und die empfohlene Aufenthaltsdauer einer Reise jetzt bei jedem Schritt einen leichten Impuls, wie auf dem iPhone – außer die **Vibration** ist ausgeschaltet.",
             "**Probleme bei der Anmeldung mit Google sagen, was zu tun ist.** Kann ein Telefon die Anmeldung mit Google nicht ausführen, nennt die Meldung einen anderen Weg hinein – Ihr Passwort, die Bestätigungs-E-Mail oder einen Browser – statt „versuchen Sie es erneut“; eine von der Verbindung abgebrochene Anmeldung sagt das, und eine E-Mail-Adresse, die Google nicht bestätigt hat, wird in Ihrer Sprache erklärt.",
             "**Ntripi jetzt bei Google Play.** Auf einem Android-Telefon öffnet jede Schaltfläche zum Herunterladen auf ntripi.app – auch in der Web-App – jetzt Ntripi bei Google Play. Auf einem Computer führt sie zu den Schaltflächen für Google Play und den App Store auf der Startseite. Auf einem iPhone sagt sie, dass Ntripi bald in den App Store kommt, und fragt nicht mehr nach Ihrer E-Mail-Adresse oder WhatsApp-Nummer.",
+            "**Aktualisierte Datenschutzerklärung.** Sie nennt jetzt, "
+            "wer Ntripi betreibt, wie lange das Sicherheitsprotokoll und "
+            "die Anmeldedaten aufbewahrt werden und wie Sie eine Kopie "
+            "Ihrer Daten oder eine Berichtigung anfordern: kostenlos, "
+            "mit Antwort innerhalb eines Monats.",
         ),
     ),
     Release(
@@ -1609,13 +1614,26 @@ Am wichtigsten ist das bei Benachrichtigungen, für die iOS nicht erneut fragt: 
                 anchor="what-is-stored",
                 heading="Was speichert Ntripi über mich?",
                 kind=KIND_FAQ,
-                body="""- **Ihr Konto** — Anzeigename, Benutzername, E-Mail-Adresse und Geburtsdatum (wird niemandem gezeigt).
-- **Was Sie erstellen** — Reisen, Stopps, Notizen, Bewertungen und alle hochgeladenen Bilder.
-- **Ein in Google Maps gefundener Ort** — nur die Kennung, die Google ihm gibt, und die Wörter, nach denen Sie gesucht haben, nie der Name oder die Adresse von Google.
-- **Ihre Verbindungen** — wem Sie folgen, wer Ihnen folgt, wen Sie blockiert haben.
-- **Sitzungsdaten** — genug, um Sie angemeldet zu halten, und ein Gerätetoken, falls Sie Push aktiviert haben.
-
-Bei hochgeladenen Bildern werden die EXIF-Metadaten entfernt, einschließlich der GPS-Koordinaten des Aufnahmeortes.""",
+                body="- **Ihr Konto** — Anzeigename, Benutzername, E-Mail-Adresse "
+                "und Geburtsdatum (wird niemandem gezeigt).\n"
+                "- **Was Sie erstellen** — Reisen, Stopps, Notizen, "
+                "Bewertungen und alle hochgeladenen Bilder.\n"
+                "- **Ein in Google Maps gefundener Ort** — nur die Kennung, "
+                "die Google ihm gibt, und die Wörter, nach denen Sie gesucht "
+                "haben, nie der Name oder die Adresse von Google.\n"
+                "- **Ihre Verbindungen** — wem Sie folgen, wer Ihnen folgt, "
+                "wen Sie blockiert haben.\n"
+                "- **Sitzungsdaten** — genug, um Sie angemeldet zu halten, "
+                "der Browser oder die App, mit dem oder der jede Sitzung "
+                "begonnen wurde, und ein Gerätetoken, falls Sie Push "
+                "aktiviert haben. Die Aufzeichnung einer Sitzung wird 30 "
+                "Tage nach ihrem Ablauf gelöscht.\n"
+                "- **Ein Sicherheitsprotokoll** — jede Änderung Ihres "
+                "Passworts und jeder fehlgeschlagene Versuch, mit IP-Adresse "
+                "und Browser. Jeder Eintrag wird nach einem Jahr gelöscht.\n\n"
+                "Bei hochgeladenen Bildern werden die EXIF-Metadaten "
+                "entfernt, einschließlich der GPS-Koordinaten des "
+                "Aufnahmeortes.",
             ),
             Block(
                 anchor="who-sees-it",
@@ -1664,9 +1682,21 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
                 anchor="requests",
                 heading="Wie fordere ich eine Kopie meiner Daten an?",
                 kind=KIND_FAQ,
-                body="""Schreiben Sie an **[privacy@ntripi.app](mailto:privacy@ntripi.app)**. Diese Adresse ist der in der [Datenschutzerklärung](/privacy) genannte Datenschutzkontakt und erreicht die Personen, die einen Antrag tatsächlich bearbeiten können.
-
-Dieselbe Adresse deckt Anträge auf Berichtigung, Einschränkung und Widerspruch ab.""",
+                body="Schreiben Sie an **[privacy@ntripi.app](mailto:privacy@ntrip"
+                "i.app)**, den in der [Datenschutzerklärung](/privacy) "
+                "genannten Datenschutzkontakt; dort steht auch, wer Ntripi "
+                "betreibt.\n\n"
+                "Dieselbe Adresse bearbeitet Berichtigungen — Ihrer "
+                "E-Mail-Adresse, Ihres Benutzernamens oder Ihres "
+                "Geburtsdatums — sowie Anträge auf Einschränkung und "
+                "Widerspruch. Jeder Antrag ist kostenlos und wird innerhalb "
+                "eines Monats beantwortet; ein komplexer kann bis zu zwei "
+                "weitere Monate dauern, und Sie erfahren das innerhalb des "
+                "ersten.\n\n"
+                "Sie können sich außerdem bei einer Datenschutzbehörde "
+                "beschweren: bei der belgischen, da Ntripi von Belgien aus "
+                "betrieben wird, oder bei der des Landes, in dem Sie wohnen "
+                "oder arbeiten.",
             ),
         ),
         keywords=(
@@ -1683,12 +1713,13 @@ Dieselbe Adresse deckt Anträge auf Berichtigung, Einschränkung und Widerspruch
             "tracking",
             "werbung",
             "wer kann sehen",
+            "beschwerde", "datenschutzbehörde", "daten berichtigen",
         ),
         related=(
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-09",
+        updated="2026-12-13",
     ),
     Article(
         slug="sign-in-and-account-security",

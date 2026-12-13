@@ -161,7 +161,7 @@ PRIVACY = """Diese Erklärung beschreibt, was Ntripi erhebt, warum, wer es auße
 
 1. WER WIR SIND
 
-Ntripi ist der Betreiber dieses Dienstes und Verantwortlicher für die hier beschriebenen personenbezogenen Daten. Bei Fragen zu Ihren Daten oder zur Ausübung eines der Rechte aus Abschnitt 11 schreiben Sie an privacy@ntripi.app.
+Ntripi wird von Ismail KARROUD betrieben, der Person, die für die hier beschriebenen personenbezogenen Daten verantwortlich ist. Bei Fragen zu Ihren Daten oder zur Ausübung eines der Rechte aus Abschnitt 11 schreiben Sie an privacy@ntripi.app.
 
 
 2. WELCHE DATEN WIR ERHEBEN
@@ -176,7 +176,7 @@ Von Ihnen eingegebene Standorte: die Koordinaten der Stationen, die Sie hinzufü
 
 Google-Orte: Wenn Sie einen über Google Maps gefundenen Ort auswählen, speichern wir nur die Kennung, die Google diesem Ort gibt, und die Suchwörter, die Sie eingegeben haben — niemals den Namen, die Adresse oder andere Angaben, die Google zurückgibt. Die Suchwörter werden mit der Station gespeichert, wo jeder sie sehen kann, der die Station sehen kann, und dienen dazu, den Ort in Google Maps wiederzufinden, falls die Kennung einmal nicht mehr funktioniert.
 
-Technische Daten: Ihre IP-Adresse zum Zeitpunkt einer Anfrage sowie Geräte- und App-Angaben, wenn Sie einen Fehlerbericht senden.
+Technische Daten: Ihre IP-Adresse zum Zeitpunkt einer Anfrage sowie Geräte- und App-Angaben, wenn Sie einen Fehlerbericht senden. Jede Anmeldesitzung speichert den Browser oder die App, mit dem oder der sie begonnen wurde. Ein Sicherheitsprotokoll hält mit IP-Adresse und Browser fest, wann Ihr Passwort geändert wurde, wann eine Änderung fehlschlug und wann ein Passwort entfernt wurde, weil eine Anmeldung mit Google ein Konto übernahm, dessen E-Mail-Adresse nie bestätigt worden war.
 
 Moderations- und Sicherheitsaufzeichnungen: Meldungen, die Sie einreichen oder die zu Ihren Inhalten eingehen, und das Ergebnis jeder Moderationsentscheidung, die Sie betrifft.
 
@@ -304,7 +304,9 @@ Die Aufzeichnungen unserer automatischen Prüfungen von Texten und Bildern werde
 
 Moderationsentscheidungen — was über ein Konto oder einen Inhalt entschieden wurde, und warum — werden ohne zeitliche Begrenzung aufbewahrt, auch nach der Löschung des Kontos, zusammen mit den Meldungen, auf denen sie beruhen, und, wenn ein Moderator entschieden hat, einer Kopie dessen, worauf sich die Entscheidung bezog: des Textes des Inhalts oder der E-Mail-Adresse und des Benutzernamens des Kontos. Sie sind der Beleg für Entscheidungen, gegen die Einspruch erhoben oder die überprüft werden können. Wird ein Konto gelöscht, bleiben außerdem die Fotos von Inhalten, die ein Moderator entfernt hat, und alle seine Fotos, solange das Konto Gegenstand einer rechtlichen Prüfung ist, als Beleg erhalten.
 
-Benachrichtigungen in der App werden 90 Tage nach dem Lesen gelöscht. Ungelesene bleiben erhalten.
+Benachrichtigungen in der App werden 90 Tage nach dem Lesen gelöscht und nach einem Jahr auch ungelesen.
+
+Jeder Eintrag im Sicherheitsprotokoll wird ein Jahr nach seiner Erstellung gelöscht. Die Aufzeichnungen Ihrer Anmeldesitzungen und der Links, die wir Ihnen per E-Mail senden, werden 30 Tage nach ihrem Ablauf gelöscht.
 
 Fehlerberichte und ihre Aufnahmen werden gelöscht, sobald der Bericht geschlossen und ausgelaufen ist.
 
@@ -315,9 +317,11 @@ Die Google-Kennung eines von Ihnen ausgewählten Orts und die damit gespeicherte
 
 11. IHRE RECHTE
 
-Die meisten Ihrer Daten können Sie direkt in der App einsehen, berichtigen, exportieren oder löschen: Ihr Profil ist bearbeitbar, Ihre Inhalte sind bearbeit- und löschbar, und Konto löschen, im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, entfernt das Konto. Ohne die App leistet ntripi.app/delete-account dasselbe.
+Die meisten Ihrer Daten können Sie direkt in der App einsehen, berichtigen und löschen: Ihr Profil ist bearbeitbar, Ihre Inhalte sind bearbeit- und löschbar, und Konto löschen, im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, entfernt das Konto. Ohne die App leistet ntripi.app/delete-account dasselbe.
 
-Je nach Wohnort haben Sie unter Umständen zusätzlich das Recht, eine Kopie Ihrer Daten zu verlangen, sie berichtigen oder löschen zu lassen, ihre Verarbeitung einzuschränken oder ihr zu widersprechen und sich bei Ihrer nationalen Datenschutzbehörde zu beschweren. Schreiben Sie an privacy@ntripi.app, und wir antworten Ihnen.
+Für alles andere schreiben Sie an privacy@ntripi.app: um eine Kopie Ihrer Daten zu erhalten, Ihre E-Mail-Adresse, Ihren Benutzernamen oder Ihr Geburtsdatum berichtigen zu lassen oder die Verarbeitung Ihrer Daten einzuschränken oder ihr zu widersprechen. Das ist kostenlos, und wir antworten innerhalb eines Monats. Ist eine Anfrage komplex, brauchen wir unter Umständen bis zu zwei weitere Monate; dann teilen wir Ihnen das innerhalb des ersten Monats mit und erklären den Grund.
+
+Sie können sich außerdem bei einer Datenschutzbehörde beschweren: bei der belgischen Datenschutzbehörde (www.dataprotectionauthority.be), da Ntripi von Belgien aus betrieben wird, oder bei der Behörde des Landes, in dem Sie wohnen oder arbeiten.
 
 Wir werden Ihr Konto nicht als Vergeltung für die Ausübung eines dieser Rechte sperren oder kündigen.
 

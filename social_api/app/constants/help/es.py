@@ -128,6 +128,11 @@ RELEASES: tuple[Release, ...] = (
             "**Ruedas que se notan al girar.** En Android, las ruedas del tiempo de estancia de una parada, la duración de un transporte y el tiempo recomendado de un viaje dan ahora un toque suave en cada paso, como en un iPhone, salvo que la **vibración** esté desactivada.",
             "**Los problemas al iniciar sesión con Google dicen qué hacer.** Cuando un teléfono no puede usar el inicio de sesión con Google, el mensaje propone otra forma de entrar —tu contraseña, el correo de verificación o un navegador— en lugar de «inténtalo de nuevo»; un inicio de sesión cortado por la conexión lo dice, y una dirección de correo que Google no ha verificado se explica en tu idioma.",
             "**Descarga Ntripi en Google Play.** En un teléfono Android, todos los botones de descarga de ntripi.app —también en la aplicación web— abren ahora Ntripi en Google Play. En un ordenador llevan a los botones de Google Play y App Store de la página de inicio. En un iPhone dicen que Ntripi llegará pronto al App Store, y ya no piden tu correo ni tu número de WhatsApp.",
+            "**Política de privacidad actualizada.** Ahora indica quién "
+            "gestiona Ntripi, cuánto tiempo se conservan el registro de "
+            "seguridad y los registros de inicio de sesión, y cómo pedir "
+            "una copia de tus datos o una rectificación: es gratuito y "
+            "se responde en un mes.",
         ),
     ),
     Release(
@@ -1612,13 +1617,28 @@ Esto importa sobre todo para las notificaciones, que iOS no volverá a pedir: un
                 anchor="what-is-stored",
                 heading="¿Qué guarda Ntripi sobre mí?",
                 kind=KIND_FAQ,
-                body="""- **Tu cuenta** — nombre visible, nombre de usuario, correo electrónico y fecha de nacimiento (que no se le muestra a nadie).
-- **Lo que creas** — viajes, paradas, notas, valoraciones y cualquier imagen que subas.
-- **Un lugar encontrado en Google Maps** — solo el identificador que Google le da y las palabras que buscaste, nunca el nombre ni la dirección de Google.
-- **Tus conexiones** — a quién sigues, quién te sigue, a quién has bloqueado.
-- **Datos de sesión** — lo justo para mantenerte con la sesión iniciada, y un identificador de dispositivo si activaste las notificaciones push.
-
-A las imágenes subidas se les eliminan los metadatos EXIF, incluidas las coordenadas GPS del lugar donde se tomó una foto.""",
+                body="- **Tu cuenta** — nombre visible, nombre de usuario, correo "
+                "electrónico y fecha de nacimiento (que no se le muestra a "
+                "nadie).\n"
+                "- **Lo que creas** — viajes, paradas, notas, valoraciones y "
+                "cualquier imagen que subas.\n"
+                "- **Un lugar encontrado en Google Maps** — solo el "
+                "identificador que Google le da y las palabras que buscaste, "
+                "nunca el nombre ni la dirección de Google.\n"
+                "- **Tus conexiones** — a quién sigues, quién te sigue, a "
+                "quién has bloqueado.\n"
+                "- **Datos de sesión** — lo justo para mantenerte con la "
+                "sesión iniciada, el navegador o la aplicación desde el que "
+                "se abrió cada sesión, y un identificador de dispositivo si "
+                "activaste las notificaciones push. El registro de una "
+                "sesión se elimina 30 días después de caducar.\n"
+                "- **Un registro de seguridad** — cada cambio de tu "
+                "contraseña, y cada intento fallido, con la dirección IP y "
+                "el navegador de origen. Cada entrada se elimina al cabo de "
+                "un año.\n\n"
+                "A las imágenes subidas se les eliminan los metadatos EXIF, "
+                "incluidas las coordenadas GPS del lugar donde se tomó una "
+                "foto.",
             ),
             Block(
                 anchor="who-sees-it",
@@ -1667,9 +1687,19 @@ Si parte de tu cuenta está **bajo revisión legal**, la eliminación espera a q
                 anchor="requests",
                 heading="¿Cómo pido una copia de mis datos?",
                 kind=KIND_FAQ,
-                body="""Escribe a **[privacy@ntripi.app](mailto:privacy@ntripi.app)**. Esa dirección es el contacto de protección de datos que figura en la [política de privacidad](/privacy), y llega a las personas que pueden tramitar realmente una solicitud.
-
-La misma dirección cubre las solicitudes de rectificación, limitación y oposición.""",
+                body="Escribe a **[privacy@ntripi.app](mailto:privacy@ntripi.app)*"
+                "*, el contacto de protección de datos que figura en la "
+                "[política de privacidad](/privacy), que también indica "
+                "quién gestiona Ntripi.\n\n"
+                "La misma dirección atiende las rectificaciones —tu correo "
+                "electrónico, tu nombre de usuario o tu fecha de nacimiento— "
+                "y las solicitudes de limitación u oposición. Cada solicitud "
+                "es gratuita y se responde en el plazo de un mes; una "
+                "compleja puede tardar hasta dos meses más, y se te avisa "
+                "dentro del primero.\n\n"
+                "También puedes reclamar ante una autoridad de protección de "
+                "datos: la de Bélgica, país desde el que se gestiona Ntripi, "
+                "o la del país donde vives o trabajas.",
             ),
         ),
         keywords=(
@@ -1686,12 +1716,13 @@ La misma dirección cubre las solicitudes de rectificación, limitación y oposi
             "anuncios",
             "publicidad",
             "quién puede ver",
+            "reclamación", "autoridad de protección de datos", "corregir mis datos",
         ),
         related=(
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-09",
+        updated="2026-12-13",
     ),
     Article(
         slug="sign-in-and-account-security",

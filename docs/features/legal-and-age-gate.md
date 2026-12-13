@@ -18,7 +18,7 @@ for one.
 | Document | Version | Date |
 |---|---|---|
 | Terms of Service | **3.3** | 2026-11-03 |
-| Privacy Policy | **2.6** | 2026-11-03 |
+| Privacy Policy | **2.7** | 2026-12-13 |
 | Community Guidelines | **1.1** | 2026-08-06 |
 
 - **Bodies live in `app/constants/legal/<lang>.py`, one module per *language*
@@ -66,6 +66,23 @@ for one.
 
 ### Acceptance
 
+- **Who runs Ntripi, and the rights as they really work (Privacy 2.7,
+  2026-12-13).** From the check against Moroccan Law 09-08 and the GDPR's
+  information duties (Art. 13). §1 names Ismail KARROUD as the person who runs
+  Ntripi and is the controller, with privacy@ntripi.app as the only contact: no
+  postal address, the owner's choice. §2 lists the security log (password
+  events, with the IP address and browser) and the browser each sign-in session
+  keeps. §10 states the periods the sweep keeps (the log a year, session and
+  email-link records 30 days after they expire) and stops saying unread
+  notifications are kept: they go after a year. §11 no longer promises an in-app
+  export, which never existed. privacy@ gives a copy of the data and corrects the
+  email address, username or date of birth, free, within one month (two more
+  for a complex request, said within the first). A complaint goes to the Belgian
+  Data Protection Authority, named while Ntripi is run from Belgium, or to the
+  authority where the user lives or works. No ToS bump, so nobody is asked to
+  accept again. `test_privacy_promises_no_in_app_export` and
+  `test_privacy_names_who_runs_ntripi_and_where_to_complain` hold every
+  language to it.
 - **Deletion without the app, and what deletion keeps (Terms 3.3, Privacy
   2.6, 2026-11-03).** The web route at ntripi.app/delete-account is named in
   ToS §7 and Privacy §10–11, and §11's "Settings, Delete account" became the
@@ -247,8 +264,9 @@ New error codes: `tos_required`, `underage`, `dob_required`.
   declared** — outstanding.
 - **The six-language translations still need counsel review**, and English is
   authoritative in the meantime — the 2.3 translation paragraphs, the 2.4
-  image-moderation paragraphs, and what Terms 3.3 and Privacy 2.6 added on
-  deletion and retention included.
+  image-moderation paragraphs, what Terms 3.3 and Privacy 2.6 added on
+  deletion and retention, and Privacy 2.7's operator, periods and rights
+  included.
 - **Play Data safety's account-deletion field** takes
   `https://ntripi.app/delete-account` — see
   [account-deletion.md](account-deletion.md).

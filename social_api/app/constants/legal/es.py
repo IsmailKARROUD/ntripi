@@ -161,7 +161,7 @@ PRIVACY = """Esta política explica qué recopila Ntripi, por qué, quién más 
 
 1. QUIÉNES SOMOS
 
-Ntripi es el operador de este servicio y el responsable del tratamiento de los datos personales aquí descritos. Para cualquier consulta sobre tus datos, o para ejercer alguno de los derechos de la sección 11, escribe a privacy@ntripi.app.
+Ntripi está gestionado por Ismail KARROUD, responsable del tratamiento de los datos personales aquí descritos. Para cualquier consulta sobre tus datos, o para ejercer alguno de los derechos de la sección 11, escribe a privacy@ntripi.app.
 
 
 2. INFORMACIÓN QUE RECOPILAMOS
@@ -176,7 +176,7 @@ Ubicación que tú introduces: las coordenadas de las paradas que añades. Ntrip
 
 Lugares de Google: cuando eliges un lugar encontrado con Google Maps, guardamos solo el identificador que Google da a ese lugar y las palabras de búsqueda que escribiste — nunca el nombre, la dirección ni ningún otro dato que devuelva Google. Las palabras de búsqueda se guardan con la parada, donde puede verlas cualquiera que pueda ver la parada, y sirven para volver a encontrar el lugar en Google Maps si el identificador deja de funcionar.
 
-Datos técnicos: tu dirección IP en el momento de una solicitud, y los datos de tu dispositivo y de la aplicación cuando envías un informe de error.
+Datos técnicos: tu dirección IP en el momento de una solicitud, y los datos de tu dispositivo y de la aplicación cuando envías un informe de error. Cada sesión iniciada guarda el navegador o la aplicación desde el que se abrió. Un registro de seguridad anota, con la dirección IP y el navegador, cada cambio de tu contraseña, cada intento fallido de cambiarla y la eliminación de una contraseña cuando un inicio de sesión con Google se hace cargo de una cuenta cuyo correo electrónico nunca se había confirmado.
 
 Registros de moderación y seguridad: las denuncias que presentas o que se presentan sobre tu contenido, y el resultado de cualquier decisión de moderación que te afecte.
 
@@ -304,7 +304,9 @@ Los registros de nuestras comprobaciones automáticas de textos e imágenes se e
 
 Las decisiones de moderación —qué se decidió sobre una cuenta o un contenido, y por qué— se conservan sin límite de tiempo, también después de eliminar la cuenta, junto con las denuncias que las motivaron y, cuando decidió un moderador, una copia de aquello a lo que se refería la decisión: el texto del contenido, o la dirección de correo y el nombre de usuario de la cuenta. Son la prueba de decisiones que pueden recurrirse o revisarse. Cuando se elimina una cuenta, también se conservan como prueba las fotos de los contenidos que retiró un moderador y todas sus fotos mientras la cuenta esté bajo revisión legal.
 
-Los avisos dentro de la aplicación se eliminan 90 días después de que los hayas leído. Los no leídos se conservan.
+Los avisos dentro de la aplicación se eliminan 90 días después de que los hayas leído, y al cabo de un año aunque no los hayas leído.
+
+Cada entrada del registro de seguridad se elimina un año después de crearse. Los registros de tus sesiones iniciadas, y de los enlaces que te enviamos por correo electrónico, se eliminan 30 días después de caducar.
 
 Los informes de errores y sus capturas se eliminan una vez cerrado el informe y transcurrido su plazo.
 
@@ -315,9 +317,11 @@ El identificador de Google de un lugar que elegiste, y las palabras de búsqueda
 
 11. TUS DERECHOS
 
-Puedes consultar, corregir, exportar o eliminar la mayor parte de tus datos directamente en la aplicación: tu perfil es editable, tu contenido es editable y eliminable, y Eliminar cuenta, en la pantalla de edición de tu perfil, dentro de Seguridad, borra la cuenta. Sin la aplicación, ntripi.app/delete-account hace lo mismo.
+Puedes consultar, corregir y eliminar la mayor parte de tus datos directamente en la aplicación: tu perfil es editable, tu contenido es editable y eliminable, y Eliminar cuenta, en la pantalla de edición de tu perfil, dentro de Seguridad, borra la cuenta. Sin la aplicación, ntripi.app/delete-account hace lo mismo.
 
-Según dónde residas, puedes tener además derecho a solicitarnos una copia de tus datos, a que se rectifiquen o supriman, a limitar u oponerte a su uso y a presentar una reclamación ante tu autoridad nacional de protección de datos. Escribe a privacy@ntripi.app y te responderemos.
+Para todo lo demás, escribe a privacy@ntripi.app: para recibir una copia de tus datos, que se corrijan tu correo electrónico, tu nombre de usuario o tu fecha de nacimiento, o limitar el uso de tus datos u oponerte a él. Es gratuito, y respondemos en el plazo de un mes. Si una solicitud es compleja, podemos necesitar hasta dos meses más; en ese caso te lo comunicamos dentro del primer mes y te explicamos por qué.
+
+También puedes presentar una reclamación ante una autoridad de protección de datos: la Autoridad de Protección de Datos de Bélgica (www.dataprotectionauthority.be), país desde el que se gestiona Ntripi, o la autoridad del país donde vives o trabajas.
 
 No suspenderemos ni cancelaremos tu cuenta como represalia por ejercer cualquiera de estos derechos.
 

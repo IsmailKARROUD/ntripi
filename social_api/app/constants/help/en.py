@@ -278,6 +278,10 @@ RELEASES: tuple[Release, ...] = (
             "Google Play. On a computer it leads to the home page's Google Play "
             "and App Store buttons. On an iPhone it says Ntripi is coming soon to "
             "the App Store, and no longer asks for your email or WhatsApp number.",
+            "**Updated Privacy Policy.** It now says who runs Ntripi, "
+            "how long the security log and sign-in records are kept, and "
+            "how to ask for a copy of your data or a correction: free, "
+            "and answered within a month.",
         ),
     ),
     Release(
@@ -2327,12 +2331,13 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-12-09",
+        updated="2026-12-13",
         keywords=(
             "privacy", "data", "gdpr", "delete account",
             "delete account without app", "request deletion", "erase my data",
             "remove", "export", "personal data", "tracking", "ads", "advertising",
             "who can see",
+            "complaint", "data protection authority", "correct my data",
         ),
         related=(
             "permissions", "sign-in-and-account-security",
@@ -2359,8 +2364,13 @@ ARTICLES: tuple[Article, ...] = (
                     "address.\n"
                     "- **Your connections** — who you follow, who follows you, who "
                     "you have blocked.\n"
-                    "- **Session data** — enough to keep you signed in, and a "
-                    "device token if you turned push notifications on.\n\n"
+                    "- **Session data** — enough to keep you signed in, the "
+                    "browser or app each session was started from, and a device "
+                    "token if you turned push notifications on. A session's "
+                    "record is deleted 30 days after it expires.\n"
+                    "- **A security log** — each change of your password, and "
+                    "each failed attempt, with the IP address and browser it "
+                    "came from. Each entry is deleted after a year.\n\n"
                     "Uploaded images have their EXIF metadata stripped, including "
                     "the GPS coordinates of where a photo was taken."
                 ),
@@ -2451,12 +2461,17 @@ ARTICLES: tuple[Article, ...] = (
                 heading="How do I ask for a copy of my data?",
                 kind=KIND_FAQ,
                 body=(
-                    "Write to **[privacy@ntripi.app](mailto:privacy@ntripi.app)**. "
-                    "That address is the data-protection contact named in the "
-                    "[privacy policy](/privacy), and it reaches the people who can "
-                    "actually action a request.\n\n"
-                    "The same address covers correction, restriction and objection "
-                    "requests."
+                    "Write to **[privacy@ntripi.app](mailto:privacy@ntripi.app)**"
+                    ", the data-protection contact named in the [privacy "
+                    "policy](/privacy), which also says who runs Ntripi.\n\n"
+                    "The same address handles corrections — your email address, "
+                    "username or date of birth — and requests to restrict or "
+                    "object to how your data is used. Every request is free and "
+                    "answered within one month; a complex one can take up to two "
+                    "more months, and you are told so within the first.\n\n"
+                    "You can also complain to a data protection authority: "
+                    "Belgium's, since Ntripi is run from Belgium, or the one in "
+                    "the country where you live or work."
                 ),
             ),
         ),

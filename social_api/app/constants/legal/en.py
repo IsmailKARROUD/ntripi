@@ -161,7 +161,7 @@ PRIVACY = """This policy explains what Ntripi collects, why, who else sees it, a
 
 1. WHO WE ARE
 
-Ntripi is the operator of this service and the controller of the personal data described here. For any question about your data, or to exercise any of the rights in section 11, write to privacy@ntripi.app.
+Ntripi is run by Ismail KARROUD, who is the controller of the personal data described here. For any question about your data, or to exercise any of the rights in section 11, write to privacy@ntripi.app.
 
 
 2. INFORMATION WE COLLECT
@@ -176,7 +176,7 @@ Location you choose to enter: the coordinates of the stops you add. Ntripi does 
 
 Google places: when you pick a place found through Google Maps, we store only the identifier Google gives that place and the search words you typed — never the name, the address or any other information Google returns. The search words are kept with the stop, where anyone who can see the stop can see them, and are used to find the place in Google Maps again if the identifier ever stops working.
 
-Technical data: your IP address at the time of a request, and your device and app details when you send a bug report.
+Technical data: your IP address at the time of a request, and your device and app details when you send a bug report. Each sign-in session records the browser or app it was started from. A security log records, with the IP address and browser, each change of your password, each failed attempt to change it, and the removal of a password when signing in with Google takes over an account whose email address was never confirmed.
 
 Moderation and safety records: reports you file or that are filed about your content, and the outcome of any moderation decision affecting you.
 
@@ -304,7 +304,9 @@ The records of our automated checks on text and images are deleted 90 days after
 
 Moderation decisions — what was decided about an account or a piece of content, and why — are kept without a time limit, also after the account is deleted, together with the reports behind them and, where a moderator decided, a copy of what the decision concerned: the content's text, or the account's email address and username. They are the evidence for decisions that can be appealed or reviewed. When an account is deleted, the photos of content a moderator removed, and all of its photos while the account is under legal review, are kept as evidence too.
 
-In-app notifications are deleted 90 days after you have read them. Unread ones are kept.
+In-app notifications are deleted 90 days after you have read them, and after a year even if you have not.
+
+Each entry in the security log is deleted a year after it was made. The records of your sign-in sessions, and of the links we email you, are deleted 30 days after they expire.
 
 Bug reports and their screenshots are deleted once the report is closed and has aged out.
 
@@ -315,9 +317,11 @@ Google's identifier for a place you picked, and the search words kept with it, a
 
 11. YOUR RIGHTS
 
-You can access, correct, export, or delete most of your data directly in the app: your profile is editable, your content is editable and deletable, and Delete account, on your profile's edit screen under Security, removes the account. Without the app, ntripi.app/delete-account does the same.
+You can access, correct and delete most of your data directly in the app: your profile is editable, your content is editable and deletable, and Delete account, on your profile's edit screen under Security, removes the account. Without the app, ntripi.app/delete-account does the same.
 
-Depending on where you live you may also have the right to ask us for a copy of your data, to have it corrected or erased, to restrict or object to how we use it, and to complain to your national data protection authority. Write to privacy@ntripi.app and we will respond.
+For everything else, write to privacy@ntripi.app: to receive a copy of your data, to have your email address, username or date of birth corrected, or to restrict or object to how we use your data. It costs nothing, and we answer within one month. If a request is complex we may need up to two more months; if so, we tell you within the first month and explain why.
+
+You can also complain to a data protection authority: the Belgian Data Protection Authority (www.dataprotectionauthority.be), since Ntripi is run from Belgium, or the authority of the country where you live or work.
 
 We will not suspend or terminate your account in retaliation for exercising any of these rights.
 
