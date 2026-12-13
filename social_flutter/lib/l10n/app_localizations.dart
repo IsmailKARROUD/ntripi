@@ -4660,12 +4660,6 @@ abstract class AppLocalizations {
   /// **'The itinerary was modified — please reload.'**
   String get apiErrorItineraryStale;
 
-  /// No description provided for @apiErrorWaitlistContactRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Provide at least an email or a WhatsApp number.'**
-  String get apiErrorWaitlistContactRequired;
-
   /// No description provided for @apiErrorGoogleTokenInvalid.
   ///
   /// In en, this message translates to:

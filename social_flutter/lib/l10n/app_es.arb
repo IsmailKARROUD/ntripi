@@ -773,7 +773,6 @@
   "apiErrorItineraryNotOwner": "No tienes permiso para modificar este itinerario.",
   "apiErrorIfMatchRequired": "No se pudo guardar este cambio: recarga e inténtalo de nuevo.",
   "apiErrorItineraryStale": "El itinerario fue modificado: recarga la página.",
-  "apiErrorWaitlistContactRequired": "Proporciona al menos un correo o un número de WhatsApp.",
   "apiErrorGoogleTokenInvalid": "Token de Google no válido.",
   "apiErrorGoogleAccountMismatch": "Esa cuenta de Google no coincide con esta. Elige la cuenta con la que te registraste.",
   "apiErrorGoogleEmailUnverified": "Ya hay una cuenta de Ntripi con esta dirección de correo, y Google no ha verificado que sea tuya. Inicia sesión con tu contraseña, o verifica la dirección en tu cuenta de Google e inténtalo de nuevo.",

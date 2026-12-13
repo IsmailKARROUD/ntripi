@@ -31,7 +31,7 @@ Two service layers raise their own exception types that routers convert to
    `code == 'text_contains_link'` → `textRuleNoLinks(match)`, quoting the link
    the server found (`usernameLooksLikeLink` when `field` is `username`).
 4. `localizedApiError(code, l10n)` (`lib/core/api/api_error_codes.dart`) — a
-   localized string for **57 of the 70 codes** (re-counted 2026-11-09).
+   localized string for **57 of the 70 codes** (re-counted 2026-12-13).
 5. Fall back to the server's `detail` when it is a string — **English,
    untranslated**. When it is FastAPI's validation list (a 422 with no `code`),
    never the list itself, which carries each refused text as `input`:
@@ -283,12 +283,11 @@ non-200, or an answer that is not JSON — after the request was counted. With
 `GOOGLE_PLACES_API_KEY` unset the endpoint 404s with no code. See
 [places-and-maps.md](../features/places-and-maps.md).
 
-### Bug reports and waitlist
+### Bug reports
 
 | Code | Status | Raised at | Client |
 |---|---|---|---|
 | `bug_report_empty` | 422 | `bug_reports.py:87` | — |
-| `waitlist_contact_required` | 422 | `waitlist.py:49` | localized |
 
 ---
 

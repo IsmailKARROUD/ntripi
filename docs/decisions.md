@@ -4714,3 +4714,51 @@ the owner deletes it (backlog).
 - **Deleting the volume at once**: a deleted volume can be restored for 48 hours
   only, and a delete may reach both environments at once; detaching ended the
   gap without losing anything.
+
+### 2026-12-13 — The homepage's waitlist is removed
+
+**Context.** The homepage's waitlist (`POST /waitlist/join`, since 2026-05-16)
+took an email address or a WhatsApp number from anyone who tapped a store button
+before that store was live. A review against Moroccan Law 09-08 and the GDPR —
+the owner will soon run Ntripi from Morocco — found that it collected contact
+details with no notice at collection and no link to the privacy policy, that the
+policy never mentioned it, and that nothing ever deleted a row (09-08 Arts. 5
+and 3.1.e; GDPR Arts. 13 and 5(1)(e)). Android is on Google Play, and the iOS
+app ships once Apple's review is done. The table was empty.
+
+**Decision.** Remove it (the owner's choice): the form, the route, the
+`waitlist` table (`5fb6421fc58a`), the `waitlist_contact_required` code and its
+strings. A store not yet live now has no button anywhere on the web: the
+homepage's hero and the share pages' badges show only live stores, which
+supersedes the "waitlist for a store not yet live" half of the
+[2026-12-09 entry](#2026-12-09--every-download-on-the-web-follows-the-store-urls).
+Every link that names no store — the help centre's Download, the share pages'
+**Get the app**, the web app's banner — still leads to `/#get-the-app`
+(`app_links.GET_THE_APP_PATH`, renamed from `WAITLIST_PATH`), which is now the
+hero: its badge says which store is live and which is coming soon.
+
+**Consequences.**
+- Nobody is told when the iOS app ships: the badge says "coming soon on iOS"
+  until `APP_STORE_URL` is set, and then the App Store button appears with no
+  deploy.
+- The migration refuses while the table holds a row. The form stays live until
+  the release that drops it, so a late sign-up stops that deploy (the running
+  version stays) instead of being dropped unseen; the message gives the count,
+  never an address.
+- The web app's banner is unchanged: on an iPhone before `APP_STORE_URL` is
+  set, its Download lands on the hero saying iOS is coming soon.
+- The moderation exceptions go from seven to five, and the privacy policy needs
+  no waitlist paragraph.
+- `test_app_links.py` holds it: no store button for a store not yet live on the
+  homepage or any share page, every live store in the HTML, no `openWaitlist`,
+  and `POST /waitlist/join` answering 404.
+
+**Alternatives rejected.**
+- **Keeping the waitlist, with a notice and a purge**: a notice at collection,
+  a privacy-policy paragraph in six languages, a retention period and a sweep
+  purge, for a list that was empty and would have been used once.
+- **Removing the form but keeping the table**: personal data with no purpose
+  left. Keeping data no longer needed is the retention breach either way.
+- **Hiding the web app's banner where there is nothing to download**: a second
+  rule for one surface. The banner already leads where every link that names no
+  store leads, and the gap closes when `APP_STORE_URL` is set.

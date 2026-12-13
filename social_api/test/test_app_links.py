@@ -8,11 +8,12 @@ Coverage:
   TestAppLinkSettings  — each refusal of _validate_app_links, and fingerprint
                          normalisation
   TestShareCta         — every share page's way in: the web app link, store
-                         buttons (waitlist until set), the Android intent link,
+                         buttons (only once set), the Android intent link,
                          the Smart App Banner; no ntripi://
   TestOneStorePerPhone — every page with store buttons decides the platform
                          once, in <head>, so a phone is shown its own store
-                         only; both stay in the HTML for laptops and no-JS
+                         only; every live store stays in the HTML for laptops
+                         and no-JS, and a store not yet live has no button
   TestHomepageStores   — the homepage's store buttons, badge and #get-the-app
                          follow the same store links as the share pages
   TestSignedInReader   — a reader signed in on the web goes straight into the
@@ -224,9 +225,11 @@ def _all_share_pages(client):
 
 class TestShareCta:
 
-    def test_unconfigured_pages_offer_the_waitlist_and_the_web(self, client):
+    def test_unconfigured_pages_offer_the_web_and_no_store(self, client):
         for name, (url, path) in _all_share_pages(client).items():
             html = client.get(url).text
+            # No store is live: no badge row; Get the app leads to the homepage.
+            assert 'class="store-row"' not in html, name
             assert 'href="/#get-the-app"' in html, name
             # Nothing to open without a package: the Android button is absent.
             assert "intent://" not in html, name
@@ -255,7 +258,7 @@ class TestShareCta:
         public = _public_itinerary(client)
         html = client.get(f"/share/i/{public['id']}").text
         fallback = html.split("S.browser_fallback_url=", 1)[1].split(";end", 1)[0]
-        # Chrome needs an absolute fallback; before launch it is the waitlist.
+        # Chrome needs an absolute fallback; before launch, the homepage's.
         assert unquote(fallback) == "https://ntripi.app/#get-the-app"
 
     def test_not_found_offers_the_stores_but_no_open_button(self, client, configured):
@@ -334,12 +337,19 @@ class TestOneStorePerPhone:
         head = _head(client.get("/").text)
         assert "/Macintosh/.test(ua) && navigator.maxTouchPoints > 1" in head
 
-    def test_both_stores_stay_in_the_html(self, client):
-        # What a laptop, a browser without JS and a crawler get.
+    def test_every_live_store_stays_in_the_html(self, client, configured):
+        # What a laptop, a browser without JS and a crawler get. The body only:
+        # platform_head's CSS names both stores in <head> on every page.
         for name, url in _store_button_pages(client).items():
-            html = client.get(url).text
-            assert 'data-store="ios"' in html, name
-            assert 'data-store="android"' in html, name
+            body = client.get(url).text.split("</head>", 1)[1]
+            assert 'data-store="ios"' in body, name
+            assert 'data-store="android"' in body, name
+
+    def test_a_store_not_yet_live_has_no_button(self, client):
+        # Since the waitlist went (2026-12-13) it would have nowhere to go.
+        for name, url in _store_button_pages(client).items():
+            body = client.get(url).text.split("</head>", 1)[1]
+            assert "data-store=" not in body, name
 
 
 # ---------------------------------------------------------------------------
@@ -357,10 +367,14 @@ def _homepage(client, monkeypatch, *, play="", app_store="") -> str:
     return client.get("/").text
 
 
+def _hero(html: str) -> str:
+    """The homepage's hero, where #get-the-app lands."""
+    return html.split('id="get-the-app"', 1)[1].split("</section>", 1)[0]
+
+
 def _store_button(html: str, store: str) -> str:
     """The opening tag of the hero's button for `store` (android / ios)."""
-    hero = html.split('id="get-the-app"', 1)[1]
-    return hero.split(f'data-store="{store}"', 1)[1].split(">", 1)[0]
+    return _hero(html).split(f'data-store="{store}"', 1)[1].split(">", 1)[0]
 
 
 def _badge(key: str) -> str:
@@ -372,25 +386,20 @@ class TestHomepageStores:
     """The homepage follows the same store links as the share pages, so the
     two never disagree about whether the app can be installed."""
 
-    def test_unset_both_buttons_open_the_waitlist(self, client, monkeypatch):
+    def test_unset_shows_no_store_button(self, client, monkeypatch):
         html = _homepage(client, monkeypatch)
-        for store in ("android", "ios"):
-            button = _store_button(html, store)
-            assert 'href="/#get-the-app"' in button, store
-            assert "openWaitlist(this)" in button, store
-        assert _badge("home_coming_soon") in html
+        assert "data-store=" not in _hero(html)
+        assert 'class="hero-downloads"' not in html
+        # The badge is what a #get-the-app landing reads.
+        assert _badge("home_coming_soon") in _hero(html)
         assert "play.google.com" not in html
         assert "android: null," in _head(html)
         assert "ios: null\n" in _head(html)
 
-    def test_play_live_links_google_play_and_keeps_the_ios_waitlist(self, client, monkeypatch):
+    def test_play_live_shows_google_play_only(self, client, monkeypatch):
         html = _homepage(client, monkeypatch, play=PLAY_URL)
-        play = _store_button(html, "android")
-        assert f'href="{PLAY_URL}"' in play
-        assert "openWaitlist" not in play
-        ios = _store_button(html, "ios")
-        assert 'href="/#get-the-app"' in ios
-        assert "openWaitlist(this)" in ios
+        assert f'href="{PLAY_URL}"' in _store_button(html, "android")
+        assert 'data-store="ios"' not in _hero(html)
         assert _badge("home_now_on_android") in html
         assert _badge("home_coming_soon") not in html
         # An Android phone sent to #get-the-app goes on to Play from <head>.
@@ -398,12 +407,10 @@ class TestHomepageStores:
         assert f'android: "{PLAY_URL}",' in head
         assert "ios: null\n" in head
 
-    def test_app_store_live_links_the_app_store_and_keeps_the_android_waitlist(
-        self, client, monkeypatch,
-    ):
+    def test_app_store_live_shows_the_app_store_only(self, client, monkeypatch):
         html = _homepage(client, monkeypatch, app_store=APP_STORE_URL)
         assert f'href="{APP_STORE_URL}"' in _store_button(html, "ios")
-        assert "openWaitlist(this)" in _store_button(html, "android")
+        assert 'data-store="android"' not in _hero(html)
         assert _badge("home_now_on_ios") in html
         assert f'ios: "{APP_STORE_URL}"' in _head(html)
 
@@ -411,8 +418,6 @@ class TestHomepageStores:
         html = _homepage(client, monkeypatch, play=PLAY_URL, app_store=APP_STORE_URL)
         assert f'href="{PLAY_URL}"' in _store_button(html, "android")
         assert f'href="{APP_STORE_URL}"' in _store_button(html, "ios")
-        assert "openWaitlist" not in _store_button(html, "android")
-        assert "openWaitlist" not in _store_button(html, "ios")
         assert _badge("home_now_on_both") in html
 
     def test_get_the_app_is_decided_on_the_page(self, client, monkeypatch):
@@ -423,6 +428,14 @@ class TestHomepageStores:
         assert "location.replace(window.ntripiOwnStore)" in _head(html)
         assert 'onclick="getTheApp(); return false;"' in html
         assert "function getTheApp()" in html
+
+    def test_the_waitlist_is_gone(self, client, monkeypatch):
+        # Removed 2026-12-13 (decisions.md): no form, no route, no table.
+        html = _homepage(client, monkeypatch)
+        assert "openWaitlist" not in html
+        assert "/waitlist/join" not in html
+        r = client.post("/waitlist/join", json={"email": "someone@example.com"})
+        assert r.status_code == 404
 
 
 # ---------------------------------------------------------------------------

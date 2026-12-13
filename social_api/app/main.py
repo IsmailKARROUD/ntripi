@@ -47,7 +47,7 @@ from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.middleware import is_embed_path
 from app.routers import (
     admin, appeals, auth, bug_reports, devices, embed, users, follows, internal,
-    itineraries, notifications, places, share, translations, web, waitlist, reports,
+    itineraries, notifications, places, share, translations, web, reports,
 )
 # Aliased: `help` is a builtin, and shadowing it inside main is a trap for the
 # next person who reaches for it in a debugger.
@@ -346,7 +346,6 @@ app.include_router(follows.router) # /users/{id}/follow, /users/me/follow-reques
 app.include_router(itineraries.router, prefix="/itineraries")  # /itineraries/...
 app.include_router(itineraries.user_itineraries_router, prefix="/users", tags=["Itineraries"])  # /users/{id}/itineraries
 app.include_router(share.router)    # /share/i/{id} — public HTML landing pages
-app.include_router(waitlist.router) # /waitlist/join — pre-launch waitlist
 app.include_router(reports.router)  # POST /reports — content reporting
 app.include_router(bug_reports.router)  # POST /bug-reports — in-app bug reports
 app.include_router(notifications.router)  # /notifications — in-app notification feed

@@ -1329,7 +1329,6 @@
   "apiErrorItineraryNotOwner": "You don't have permission to modify this itinerary.",
   "apiErrorIfMatchRequired": "This change could not be saved — please reload and try again.",
   "apiErrorItineraryStale": "The itinerary was modified — please reload.",
-  "apiErrorWaitlistContactRequired": "Provide at least an email or a WhatsApp number.",
   "apiErrorGoogleTokenInvalid": "Invalid Google token.",
   "apiErrorGoogleAccountMismatch": "That Google account doesn't match this one. Choose the account you signed up with.",
   "apiErrorGoogleEmailUnverified": "An Ntripi account already uses this email address, and Google hasn't verified that it's yours. Sign in with your password, or verify the address in your Google account and try again.",

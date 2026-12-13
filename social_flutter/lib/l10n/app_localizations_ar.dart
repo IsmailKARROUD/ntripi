@@ -2732,10 +2732,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get apiErrorItineraryStale => 'تم تعديل المسار — يرجى إعادة التحميل.';
 
   @override
-  String get apiErrorWaitlistContactRequired =>
-      'أدخل بريدًا إلكترونيًا أو رقم واتساب على الأقل.';
-
-  @override
   String get apiErrorGoogleTokenInvalid => 'رمز Google غير صالح.';
 
   @override

@@ -96,7 +96,6 @@ PUBLIC_ROUTES = {
     ("GET", "/health"): HEALTH,
     ("POST", "/reports"): ANONYMOUS_WRITE,
     ("POST", "/bug-reports"): ANONYMOUS_WRITE,
-    ("POST", "/waitlist/join"): ANONYMOUS_WRITE,
     ("POST", "/internal/moderation-sweep"): INTERNAL,
     ("GET", "/embed/place"): MAP_EMBED,
     ("GET", "/embed/point"): MAP_EMBED,

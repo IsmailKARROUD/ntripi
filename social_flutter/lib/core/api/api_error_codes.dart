@@ -14,7 +14,6 @@ String? localizedApiError(String code, AppLocalizations l10n) {
       'itinerary_not_owner' => l10n.apiErrorItineraryNotOwner,
       'if_match_required' => l10n.apiErrorIfMatchRequired,
       'itinerary_stale' => l10n.apiErrorItineraryStale,
-      'waitlist_contact_required' => l10n.apiErrorWaitlistContactRequired,
       'google_token_invalid' => l10n.apiErrorGoogleTokenInvalid,
       'google_account_mismatch' => l10n.apiErrorGoogleAccountMismatch,
       'google_email_unverified' => l10n.apiErrorGoogleEmailUnverified,

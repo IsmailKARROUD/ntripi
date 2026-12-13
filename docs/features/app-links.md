@@ -208,14 +208,15 @@ each page calls `teaser_gate`:
   `/app/#/share/u/<name>`: the Flutter web build runs the same router hooks, so
   a visitor signed in on the web lands on the trip at once, and one who is not is
   sent to sign in (the link parked, `ParkedLinkNotice` saying so) and lands on it
-  after. **First by default**: before launch the stores lead to a waitlist, and a
-  desktop cannot install from a store page at all. Until 2026-10-19 this was the
+  after. **First by default**: before launch there is no store to install from,
+  and a desktop cannot install from a store page at all. Until 2026-10-19 this was the
   secondary **Continue on web** under a full, readable trip.
-- **Store buttons** — `APP_STORE_URL` / `PLAY_STORE_URL`, else the homepage
-  waitlist (`/#get-the-app`). The same two settings drive every download button
+- **Store buttons** — `APP_STORE_URL` / `PLAY_STORE_URL`. A store not yet live
+  has no badge, and with neither live there is no row (since 2026-12-13, when
+  the homepage's waitlist went). The same two settings drive every download button
   on the web (since 2026-12-09): the homepage's, the help centre's (through the
   homepage's `#get-the-app`) and the web app's banner (see
-  [web-and-platform.md](web-and-platform.md#waitlist-and-the-store-buttons)), so
+  [web-and-platform.md](web-and-platform.md#the-store-buttons)), so
   the share pages and the homepage never disagree about whether the app can be
   installed. The nav's **Get the app** points at `/#get-the-app`, swapped for
   the visitor's own store on a phone. **A phone sees only its own store**: Google Play on Android,
@@ -224,8 +225,8 @@ each page calls `teaser_gate`:
   (`_app_links.html`) decides once, in `<head>` before a badge is parsed, onto
   `<html data-platform>`, and one CSS rule hides the other store;
   `app_links_script` reads that answer rather than the User-Agent again. A
-  laptop, an unknown device and a browser without JavaScript get both, and both
-  are always in the HTML. **Once a store is live** (`app_store_live` /
+  laptop, an unknown device and a browser without JavaScript get every live
+  store, and every live store is always in the HTML. **Once a store is live** (`app_store_live` /
   `play_store_live`: its URL is set), `app_links_script` moves the store row
   above the web button on a phone of that platform and reveals "Once it's
   installed, tap the link again to open it in the app" — installing does not
@@ -233,7 +234,7 @@ each page calls `teaser_gate`:
   is still a variable change.
 - **Open in Ntripi** — on Android a Chrome `intent://` URL for the same link
   with `package=` and an absolute `S.browser_fallback_url` (the Play URL, else
-  the waitlist), led or hidden by Chrome's installed-app answer; on an iPhone a
+  the homepage's `/#get-the-app`), led or hidden by Chrome's installed-app answer; on an iPhone a
   link to the same path on `APP_OPEN_HOST` — see
   [Opening the app from the page](#opening-the-app-from-the-page). Both are
   rendered `hidden` and revealed by script on their own platform only. The
@@ -273,7 +274,7 @@ JSON 422.
 | `ANDROID_APP_PACKAGE` | empty | applicationId. Set together with the next, or startup refuses |
 | `ANDROID_CERT_SHA256` | empty | SHA-256 of every signing certificate, comma-separated |
 | `IOS_APP_STORE_ID` | empty | numeric App Store id; turns the Smart App Banner on |
-| `APP_STORE_URL` / `PLAY_STORE_URL` | empty | every download button on the web — the share pages, the homepage (and through it the help centre's) and the web app's banner, which reads them from its `index.html`; empty = the waitlist. Paste them without a country or language (no `/us/`, no `&hl=`), or the store opens in that one for everyone |
+| `APP_STORE_URL` / `PLAY_STORE_URL` | empty | every download button on the web — the share pages, the homepage (and through it the help centre's) and the web app's banner, which reads them from its `index.html`; empty = that store has no button anywhere, and the homepage's badge says it is coming soon. Paste them without a country or language (no `/us/`, no `&hl=`), or the store opens in that one for everyone |
 | `APP_OPEN_HOST` | empty | the second host the iPhone **Open in Ntripi** links (`open.ntripi.app`, as the entitlements claim). Needs `IOS_APP_IDS`; must differ from the share host. Set it only once the host answers — a Railway custom domain and a proxied Cloudflare CNAME — and Apple's CDN serves its AASA |
 
 ## Flutter surface
@@ -298,7 +299,7 @@ JSON 422.
   `storeLinksProvider` reads the two `<meta>` tags the server fills
   (`kPlayStoreMetaName` / `kAppStoreMetaName`; `_web.dart` reads them,
   `_io.dart` nothing), and `downloadUrlFor(platform, links)` picks the
-  visitor's own live store, else `kGetTheAppUrl` (the server's `WAITLIST_PATH`).
+  visitor's own live store, else `kGetTheAppUrl` (the server's `GET_THE_APP_PATH`).
   `shared/widgets/download_app_banner.dart` — `DownloadAppBanner`, the web
   shell's banner that uses it.
 - Native: `android/app/src/main/res/values/strings.xml` (`asset_statements`) and
@@ -338,8 +339,6 @@ JSON 422.
 - **Previews already in a chat stay.** Chat apps cache link previews per URL, so a
   private trip's card fetched before this release keeps its title and cover there.
 - **Only `ntripi.app` is claimed** — not `www.ntripi.app`.
-- The homepage's own download buttons still open the waitlist even once the store
-  URLs are set. See the backlog.
 
 ## Related
 

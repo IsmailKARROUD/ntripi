@@ -773,7 +773,6 @@
   "apiErrorItineraryNotOwner": "你无权修改此行程。",
   "apiErrorIfMatchRequired": "无法保存此更改——请重新加载后重试。",
   "apiErrorItineraryStale": "行程已被修改——请重新加载。",
-  "apiErrorWaitlistContactRequired": "请至少提供一个邮箱或 WhatsApp 号码。",
   "apiErrorGoogleTokenInvalid": "Google 令牌无效。",
   "apiErrorGoogleAccountMismatch": "该 Google 账号与此账号不匹配。请选择你注册时使用的 Google 账号。",
   "apiErrorGoogleEmailUnverified": "已有 Ntripi 账号使用此邮箱地址，而 Google 尚未验证该地址属于你。请使用密码登录，或在你的 Google 账号中验证该地址后重试。",

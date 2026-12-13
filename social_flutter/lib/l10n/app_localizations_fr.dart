@@ -2718,10 +2718,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'itinéraire a été modifié — veuillez recharger.';
 
   @override
-  String get apiErrorWaitlistContactRequired =>
-      'Indiquez au moins un e-mail ou un numéro WhatsApp.';
-
-  @override
   String get apiErrorGoogleTokenInvalid => 'Jeton Google invalide.';
 
   @override

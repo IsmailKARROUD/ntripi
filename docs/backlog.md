@@ -501,7 +501,6 @@ as "for future API consumers" in `api_endpoints.dart:199` and
 | `security_audit_log` | holds three `event_type` values; **no endpoint, admin lane or query in `app/` reads the table** |
 | `refresh_tokens.rotated_to` | written at rotation, documented "informational" |
 | `refresh_tokens.user_agent` | captured for a **"list active sessions" UI** its docstring anticipates, which does not exist |
-| `waitlist.platform` | written, read nowhere — no admin lane, no export |
 | `Storage.exists()` | on the ABC, implemented by both backends, **no caller anywhere** |
 | `ResetPasswordRequest` (`schemas/auth.py:141`) | defined, referenced by no router or test |
 | `MODERATION_LOG_SYSTEM_ACTIONS`'s `"recheck"` | permitted by the CHECK; nothing writes it |
@@ -749,10 +748,13 @@ stored.
 discoverable way to learn constraints that will refuse to boot. Full list in
 [constraints.md](constraints.md#envexample-does-not-list-every-setting).
 
-### idea — `POST /waitlist/join` has no rate limit
+### ~~idea — `POST /waitlist/join` has no rate limit~~ — done 2026-12-13
 
 Every other public POST does. Its body schema is also the only one defined inline
 in a router rather than in `schemas/`.
+
+Done 2026-12-13: the route is gone with the waitlist (`decisions.md`, "The
+homepage's waitlist is removed").
 
 ### idea — transitive dependencies resolve fresh on every build
 
@@ -932,7 +934,7 @@ a screen reader hears "button" and not whose request it declines. Needs a
   the web follows `APP_STORE_URL` / `PLAY_STORE_URL` (the share pages since
   2026-10-18, the homepage, the help CTA and the web app's banner since
   2026-12-09), so the App Store's launch day is setting `APP_STORE_URL`; until
-  then an iPhone gets the waitlist.
+  then an iPhone is shown no store button and told iOS is coming soon.
 
 ### idea — Order by distance through Google Routes (measures Google picks)
 

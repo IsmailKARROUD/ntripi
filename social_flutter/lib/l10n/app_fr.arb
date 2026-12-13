@@ -939,7 +939,6 @@
   "apiErrorItineraryNotOwner": "Vous n'avez pas la permission de modifier cet itinéraire.",
   "apiErrorIfMatchRequired": "Cette modification n'a pas pu être enregistrée — rechargez et réessayez.",
   "apiErrorItineraryStale": "L'itinéraire a été modifié — veuillez recharger.",
-  "apiErrorWaitlistContactRequired": "Indiquez au moins un e-mail ou un numéro WhatsApp.",
   "apiErrorGoogleTokenInvalid": "Jeton Google invalide.",
   "apiErrorGoogleAccountMismatch": "Ce compte Google ne correspond pas à celui-ci. Choisissez le compte avec lequel vous vous êtes inscrit.",
   "apiErrorGoogleEmailUnverified": "Un compte Ntripi utilise déjà cette adresse e-mail, et Google n'a pas vérifié qu'elle vous appartient. Connectez-vous avec votre mot de passe, ou vérifiez l'adresse dans votre compte Google et réessayez.",

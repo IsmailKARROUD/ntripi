@@ -2711,10 +2711,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Reiseroute wurde geändert – bitte neu laden.';
 
   @override
-  String get apiErrorWaitlistContactRequired =>
-      'Gib mindestens eine E-Mail oder eine WhatsApp-Nummer an.';
-
-  @override
   String get apiErrorGoogleTokenInvalid => 'Ungültiges Google-Token.';
 
   @override

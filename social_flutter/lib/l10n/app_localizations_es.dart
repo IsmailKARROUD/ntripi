@@ -2699,10 +2699,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'El itinerario fue modificado: recarga la página.';
 
   @override
-  String get apiErrorWaitlistContactRequired =>
-      'Proporciona al menos un correo o un número de WhatsApp.';
-
-  @override
   String get apiErrorGoogleTokenInvalid => 'Token de Google no válido.';
 
   @override

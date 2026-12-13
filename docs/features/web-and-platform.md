@@ -1,13 +1,13 @@
 # Web surfaces and platform
 
 **Status:** shipped
-**Tables:** `waitlist`
+**Tables:** none (the `waitlist` table was dropped on 2026-12-13)
 **Config:** `ALLOWED_HOSTS`, `ALLOWED_ORIGINS`, `SHARE_BASE_URL`, `SEARCH_INDEXING`, `DEBUG`, `STORAGE_*`; the app-link ids and the store URLs, which every download button on the web follows (see [app-links.md](app-links.md#config))
 
 ## Purpose
 
 Everything the FastAPI app serves that is not the JSON API or the help centre: the
-marketing homepage and its store buttons, the waitlist, the server-rendered auth pages, the
+marketing homepage and its store buttons, the server-rendered auth pages, the
 Flutter web app mount, `robots.txt`, the language cookie, and the middleware stack
 the whole application sits inside.
 
@@ -140,8 +140,8 @@ through `limiter.retry_after`) rather than slowapi's JSON, because those pages
 are read in browsers — `main.py`'s `_rate_limit_response` picks by path; every
 other limited route keeps the JSON body, `/web/appeal-request` included.
 
-**`POST /waitlist/join` and `GET /help/search` are the two unlimited public
-POST/GET surfaces** — the latter deliberately, the former apparently not.
+**`GET /help/search` is the one unlimited public surface**, deliberately.
+`POST /waitlist/join` was the other until the waitlist was removed (2026-12-13).
 
 ### The public surface
 
@@ -256,45 +256,42 @@ fallback.
   `constants/legal/<lang>` (plain text), `constants/help/<lang>` (articles), plus
   `constants/push_i18n` (tray text).
 
-### Waitlist and the store buttons
+### The store buttons
 
-- **`POST /waitlist/join`** — 422 `waitlist_contact_required` if both contact
-  fields are empty; a duplicate email raises `IntegrityError` which is **caught,
-  rolled back and treated as success**.
-- The client is the **website's** `home.html` `fetch('/waitlist/join')`, not the
-  Flutter app (which only maps the error code).
-- `WaitlistJoinBody` is defined **inline in the router** — the only schema in the
-  project not in `schemas/`.
-- **The homepage's store buttons follow `PLAY_STORE_URL` / `APP_STORE_URL`**
-  (since 2026-12-09), through `app_links.store_links(settings)`, the share
-  pages' source ([app-links.md](app-links.md#the-share-pages-a-teaser-and-one-way-in)).
-  A store whose URL is set is a link to its listing. A store not yet live opens
-  the waitlist, and the button's `data-store` is the `platform` the waitlist
-  records. A phone sees only its own store's button (`platform_head`, the
-  share pages' rule).
+- **A store's button shows only once its URL is set.** The homepage's buttons
+  follow `PLAY_STORE_URL` / `APP_STORE_URL` (since 2026-12-09) through
+  `app_links.store_links(settings)`, the share pages' source
+  ([app-links.md](app-links.md#the-share-pages-a-teaser-and-one-way-in)): a
+  store whose URL is set is a link to its listing, a store not yet live has no
+  button (since 2026-12-13), and with neither live there is no button row. A
+  phone sees only its own store's button (`platform_head`, the share pages'
+  rule).
+- **There is no waitlist** (removed 2026-12-13, [decisions.md](../decisions.md)).
+  It took an email address or a WhatsApp number with no notice at collection,
+  and nothing ever deleted a row; the table was empty when it went. The hero
+  badge says a store is coming soon, and nobody's contact is collected.
 - **The hero badge says which stores are live**: "Coming soon on iOS & Android"
   (`home_coming_soon`) with neither set, "Now on Android · coming soon on iOS"
   (`home_now_on_android`), its iOS mirror (`home_now_on_ios`), or "Now on iOS &
   Android" (`home_now_on_both`).
-- **`#get-the-app` decides on the homepage** — the help centre's Download, the
-  share pages' **Get the app** on a computer, the web app's banner and
-  **Download the App** all go through it. A phone whose own store is live leaves
-  for it from `<head>` (`location.replace`, the body hidden meanwhile); a
-  computer with a store live is shown the two store buttons
-  (`id="get-the-app"`); anyone else gets the waitlist, recorded with their
-  platform or `both`. The platform is `platform_head`'s answer, never the
-  User-Agent again.
+- **`#get-the-app` is the hero** — the help centre's Download, the share pages'
+  **Get the app**, the web app's banner and **Download the App** all go through
+  it. A phone whose own store is live leaves for it from `<head>`
+  (`location.replace`, the body hidden meanwhile); anyone else lands on the
+  hero (`<section class="hero" id="get-the-app">`), whose badge says which
+  store is live and which is coming soon, above the live stores' buttons. The
+  platform is `platform_head`'s answer, never the User-Agent again.
 - **The web app's banner follows the same settings** (`DownloadAppBanner`,
   [Flutter surface](#flutter-surface)): its Download is the visitor's own live
-  store, else `/#get-the-app`.
+  store, else `/#get-the-app` — on an iPhone before `APP_STORE_URL` is set, the
+  hero saying iOS is coming soon.
 
 ## Data model
 
-`waitlist` — `email` VARCHAR(255) **UNIQUE and nullable**, `whatsapp`
-VARCHAR(50), `platform` VARCHAR(10), `created_at`. Migration `a95274c6b972`. The
-"at least one contact" rule is app-level only.
-
-Full columns: [reference/data-model.md](../reference/data-model.md#waitlist).
+None. The `waitlist` table (migration `a95274c6b972`) was dropped on 2026-12-13
+by `5fb6421fc58a`, which refuses while the table holds a row — the form stayed
+live until that release, so a late sign-up stops the deploy instead of being
+dropped unseen.
 
 ## API surface
 
@@ -310,7 +307,6 @@ Full columns: [reference/data-model.md](../reference/data-model.md#waitlist).
 | GET | `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt` | none | see [help-centre.md](help-centre.md) |
 | GET | `/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json` | none | the app-link association files; **404 until configured** — see [app-links.md](app-links.md) |
 | GET | `/manifest.webmanifest` | none | names the Android app (`related_applications`) so Chrome can tell a share page it is installed; **404 until `ANDROID_APP_PACKAGE` is set** — see [app-links.md](app-links.md) |
-| POST | `/waitlist/join` | none, **no rate limit** | `{ok: true}` 201 |
 
 The `web` router is registered **last** (`main.py:292`), after every literal
 path, because it owns `/`.
@@ -656,9 +652,6 @@ ProviderScope
   background it derives from the launch theme. Whether that background comes
   out as the brand green has not been checked on a device; if it does not,
   `android:windowSplashScreenBackground` in a `values-v31` launch theme sets it.
-- **`POST /waitlist/join` has no rate limit** while every other public POST does.
-- **`waitlist.platform` is written and read nowhere** — no admin lane, no export.
-- `WaitlistJoinBody` is the only inline router schema.
 - **`ALLOWED_HOSTS` is absent from `.env.example`**, with the other settings
   listed in [constraints.md](../constraints.md#envexample-does-not-list-every-setting).
 - An abandoned `.CLAUDE.md.swp` (16 KB, untracked) sits in the repo root.

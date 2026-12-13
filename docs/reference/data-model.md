@@ -1,7 +1,7 @@
 # Data model — all tables
 
 Every table in the schema, extracted from `social_api/app/models/` via SQLAlchemy
-metadata. **35 tables.** Each row links to the feature doc that owns it.
+metadata. **34 tables.** Each row links to the feature doc that owns it.
 
 Conventions that hold everywhere:
 
@@ -55,7 +55,6 @@ Conventions that hold everywhere:
 | `translation_provider_usage` | [translations.md](../features/translations.md) | characters sent to each engine, per UTC day |
 | `place_search_usage` | [places-and-maps.md](../features/places-and-maps.md) | Google place searches one user sent, per clock hour |
 | `bug_reports` | [bug-reports.md](../features/bug-reports.md) | in-app bug ticket + screenshot key |
-| `waitlist` | [web-and-platform.md](../features/web-and-platform.md) | pre-launch signup |
 
 ---
 
@@ -569,12 +568,6 @@ would leave two people sharing a phone receiving each other's notifications.
 - Index `ix_bug_reports_status_created (status, created_at)`
 - Only **closed** reports are ever purged.
 
-### `waitlist`
-
-`id` PK · `email` VARCHAR(255) UNIQUE nullable · `whatsapp` VARCHAR(50) nullable ·
-`platform` VARCHAR(10) NOT NULL · `created_at`. One contact field is required at
-the schema layer, not by a CHECK — see `waitlist_contact_required`.
-
 ---
 
 ## Migration-only objects
@@ -619,10 +612,6 @@ guarded on the dialect being PostgreSQL. See
   does. It is the leading column of `uq_segment_stops`, so `WHERE from_stop_id = ?`
   can use that index and `to_stop_id` cannot — which explains the asymmetry, but
   no comment states it.
-- **`waitlist.email` is nullable and UNIQUE.** PostgreSQL permits many NULLs under
-  a UNIQUE constraint, so multiple WhatsApp-only signups are possible while
-  email-only signups are deduplicated. Whether that asymmetry is intended is not
-  stated anywhere.
 - **`security_audit_log` is written but never read.** Three `event_type`
   values are ever stored (`"password_change"`, `"password_change_failed"`,
   and — since 2026-09-28 — `"unverified_password_dropped_on_google_link"`, all in
@@ -633,8 +622,6 @@ guarded on the dialect being PostgreSQL. See
   (`refresh_token_service.py:109`); its docstring calls it informational.
   `user_agent` is likewise captured for a "list active sessions" UI that does not
   exist.
-- **`waitlist.platform` is written and read nowhere in `app/`** — no admin lane,
-  no export, no query.
 - **`MODERATION_LOG_SYSTEM_ACTIONS` declares `"recheck"`**
   (`models/moderation_log.py:57`) and the CHECK permits it, but nothing writes
   it — `_hide_after_recheck` writes `auto_reject` (`sweep_service.py:259`).

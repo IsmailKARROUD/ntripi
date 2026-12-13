@@ -2533,9 +2533,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get apiErrorItineraryStale => '行程已被修改——请重新加载。';
 
   @override
-  String get apiErrorWaitlistContactRequired => '请至少提供一个邮箱或 WhatsApp 号码。';
-
-  @override
   String get apiErrorGoogleTokenInvalid => 'Google 令牌无效。';
 
   @override

@@ -121,28 +121,34 @@
   </script>
 {%- endmacro %}
 
-{#- The two download buttons, of which a phone is shown its own only
-    (platform_head). Before launch both lead to the homepage waitlist — see
-    app_links.WAITLIST_PATH. -#}
+{#- The live stores' download buttons, of which a phone is shown its own only
+    (platform_head). A store not yet live has no button (app_links.store_links),
+    and with none live there is no row. -#}
 {% macro store_badges(cta) -%}
+{%- if cta.app_store_live or cta.play_store_live %}
 <div class="store-row">
+  {%- if cta.app_store_live %}
   <a href="{{ cta.app_store_url }}" class="store-badge" data-store="ios">
     <svg width="18" height="18" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M16.2 11.7c0-2.7 2.2-4 2.3-4.1C17 5.8 15 5.5 14.3 5.5c-1.7-.2-3.4 1-4.3 1s-2.3-1-3.7-1c-1.9 0-3.7 1.1-4.7 2.8C-.5 11.5.8 17 3 20.1c1 1.5 2.3 3.1 3.9 3.1 1.5-.1 2.1-1 3.9-1s2.4 1 3.9 1c1.7 0 2.8-1.5 3.8-3 1.2-1.7 1.7-3.4 1.8-3.5-.1-.1-3.1-1.3-3.1-5zm-2.9-9.5c.9-1 1.5-2.5 1.3-3.9-1.3 0-2.8.8-3.7 1.8-.8.9-1.5 2.4-1.3 3.8 1.4.1 2.8-.7 3.7-1.7z"/></svg>
     {#- Two lines, not one string: "Télécharger sur l'" cannot be joined to a
         name by a space. #}
     <span class="store-badge-text"><span class="store-badge-sub">{{ _('share_download_on') }}</span><span class="store-badge-title">App Store</span></span>
   </a>
+  {%- endif %}
+  {%- if cta.play_store_live %}
   <a href="{{ cta.play_store_url }}" class="store-badge" data-store="android">
     <svg width="16" height="16" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M3 1.5l15 9.5-15 9.5V1.5z"/></svg>
     <span class="store-badge-text"><span class="store-badge-sub">{{ _('share_get_it_on') }}</span><span class="store-badge-title">Google Play</span></span>
   </a>
+  {%- endif %}
 </div>
+{%- endif %}
 {%- endmacro %}
 
 {#- The gate under a teaser: one button into the web app, which signs the
     visitor in (or up) and lands on this same trip or profile — so a visitor
     already signed in on the web goes straight there, and nobody is asked to
-    install first while the stores still lead to a waitlist. `lead` is the line
+    install first while their store is not live yet. `lead` is the line
     that says what is behind it. On a phone whose own store is live,
     app_links_script puts the store first and reveals the reinstall hint. -#}
 {% macro teaser_gate(cta, kind, lead=None) -%}
@@ -176,8 +182,8 @@
     on Android (reader_head's CSS keeps it hidden while Chrome says the app is
     missing), the second-host link on an iPhone — or, back from that host with
     ?app=missing, the note that the app did not open. Points [data-get-app] at
-    the visitor's own store. And once that store is live (its URL set, not the
-    waitlist), a phone gets the store first; a laptop never does — it cannot
+    the visitor's own store. And once that store is live (its URL set), a
+    phone gets the store first; a laptop never does — it cannot
     install from a store page. The platform is platform_head's, never re-read
     from the UA. Without JS everything stays at its safe default: web first,
     both stores, no app button. -#}

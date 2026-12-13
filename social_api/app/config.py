@@ -124,8 +124,8 @@ class Settings(BaseSettings):
     IOS_APP_STORE_ID: str = ""
     # Where every download button on the web goes — the share pages, the
     # homepage, the help centre's, and the web app's banner (written into its
-    # index.html at serve time). Empty = the homepage waitlist, so launch day
-    # is a variable change, not a deploy.
+    # index.html at serve time). Empty = that store shows no button, and the
+    # homepage says it is coming soon; launch day is a variable change.
     APP_STORE_URL: str = ""
     PLAY_STORE_URL: str = ""
     # A second host for the share pages' iPhone "Open in Ntripi" button: iOS

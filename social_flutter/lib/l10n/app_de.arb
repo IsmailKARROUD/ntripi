@@ -773,7 +773,6 @@
   "apiErrorItineraryNotOwner": "Du hast keine Berechtigung, diese Reiseroute zu ändern.",
   "apiErrorIfMatchRequired": "Diese Änderung konnte nicht gespeichert werden – bitte neu laden und erneut versuchen.",
   "apiErrorItineraryStale": "Die Reiseroute wurde geändert – bitte neu laden.",
-  "apiErrorWaitlistContactRequired": "Gib mindestens eine E-Mail oder eine WhatsApp-Nummer an.",
   "apiErrorGoogleTokenInvalid": "Ungültiges Google-Token.",
   "apiErrorGoogleAccountMismatch": "Dieses Google-Konto passt nicht zu diesem Konto. Wähle das Konto, mit dem du dich registriert hast.",
   "apiErrorGoogleEmailUnverified": "Ein Ntripi-Konto nutzt diese E-Mail-Adresse bereits, und Google hat nicht bestätigt, dass sie dir gehört. Melde dich mit deinem Passwort an oder bestätige die Adresse in deinem Google-Konto und versuche es erneut.",

@@ -19,7 +19,6 @@ from app.models.itinerary_rating import ItineraryRating
 from app.models.itinerary_annotation import ItineraryAnnotation
 from app.models.transit_segment import TransitSegment
 from app.models.transport_leg import TransportLeg
-from app.models.waitlist import WaitlistEntry
 from app.models.content_report import ContentReport
 from app.models.image_moderation_log import ImageModerationLog
 from app.models.moderation_log import ModerationLog
@@ -42,7 +41,7 @@ __all__ = [
     "Itinerary", "ItineraryAllowedUser", "ItineraryEditor", "ItineraryEditLock",
     "SavedItinerary", "Track",
     "Stop", "Annotation", "ItineraryRating", "ItineraryAnnotation",
-    "TransitSegment", "TransportLeg", "WaitlistEntry", "ContentReport",
+    "TransitSegment", "TransportLeg", "ContentReport",
     "ImageModerationLog", "ModerationLog", "Appeal",
     "TextModerationCache", "TextModerationDecision", "LegalEscalation",
     "UserBlock", "BugReport", "Notification", "DeviceToken",
