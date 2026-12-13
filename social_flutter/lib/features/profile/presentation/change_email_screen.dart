@@ -45,6 +45,10 @@ class ChangeEmailScreen extends ConsumerStatefulWidget {
 
 class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
   final _formKey = GlobalKey<FormState>();
+  // The Google path checks this field alone: on an account with a password
+  // and Google, the password field belongs to the other path, and checking
+  // the whole form stopped the Google button at "password required".
+  final _newAddressKey = GlobalKey<FormFieldState<String>>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _lostOld = false;
@@ -118,7 +122,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
 
   /// Phones: Google's picker for a fresh ID token, then send.
   Future<void> _sendWithGoogle(User user) async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_newAddressKey.currentState?.validate() ?? false)) return;
     final l10n = AppLocalizations.of(context)!;
     String? idToken;
     try {
@@ -287,6 +291,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextFormField(
+              key: _newAddressKey,
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
@@ -406,7 +411,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
             onPressed: (_busy || !online)
                 ? null
                 : () {
-                    if (_formKey.currentState?.validate() ?? false) {
+                    if (_newAddressKey.currentState?.validate() ?? false) {
                       setState(() => _webGoogleShown = true);
                     }
                   },

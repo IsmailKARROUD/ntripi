@@ -255,6 +255,30 @@ void main() {
   });
 
   testWidgets(
+      'Given an account with a password and Google, When Confirm with Google is '
+      'tapped with the password empty, Then Google is asked, not the password',
+      (tester) async {
+    final user = _user(hasPassword: true, hasGoogle: true);
+    final repo = _FakeRepo(user, answer: _both());
+    final google = FakeGoogleSignIn(idToken: 'fresh-token');
+    await tester.pumpWidget(_screen(user, repo, google: google));
+    await tester.pumpAndSettle();
+    final l10n = _l10n(tester);
+    expect(find.widgetWithText(TextFormField, l10n.changeEmailPasswordLabel), findsOneWidget);
+
+    await _type(tester, l10n.changeEmailNewLabel, 'new@example.com');
+    await tester.ensureVisible(find.text(l10n.changeEmailGoogleButton));
+    await tester.tap(find.text(l10n.changeEmailGoogleButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.registerPasswordRequired), findsNothing);
+    expect(google.idTokenRequests, 1);
+    expect(repo.requests.single['google_id_token'], 'fresh-token');
+    expect(repo.requests.single['password'], isNull);
+    expect(find.text(l10n.changeEmailPendingBothTitle), findsOneWidget);
+  });
+
+  testWidgets(
       'Given a Google-only account on a device without Google sign-in, '
       'Then the screen sends them to the web app and asks nothing',
       (tester) async {
