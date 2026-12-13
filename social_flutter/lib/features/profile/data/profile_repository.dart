@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:ntripi/core/api/api_client.dart';
 import 'package:ntripi/core/api/api_endpoints.dart';
 import 'package:ntripi/core/storage/secure_storage.dart';
+import 'package:ntripi/features/profile/domain/email_change.dart';
 import 'package:ntripi/features/profile/domain/violation.dart';
 import 'package:ntripi/features/profile/domain/visited_location.dart';
 import 'package:ntripi/shared/models/user.dart';
@@ -58,6 +59,42 @@ class ProfileRepository {
       rethrow;
     }
     await deleteToken();
+  }
+
+  /// GET /users/me/email-change — the change in progress, or null. Never from
+  /// the HTTP cache: the change can complete in a browser, behind the app's back.
+  Future<EmailChange?> getEmailChange() async {
+    final response = await _dio.get(
+      kEmailChangeEndpoint,
+      options: forceRefreshOptions(),
+    );
+    final data = response.data;
+    return data is Map<String, dynamic> ? EmailChange.fromJson(data) : null;
+  }
+
+  /// POST /users/me/email-change — answers the change as the screen shows it
+  /// next. Re-authenticates like [deleteAccount]: [password], or a fresh
+  /// [googleIdToken]. [lang] is the language of the emails it sends.
+  Future<EmailChange> requestEmailChange({
+    required String newEmail,
+    required bool lostOldAddress,
+    required String lang,
+    String? password,
+    String? googleIdToken,
+  }) async {
+    final response = await _dio.post(kEmailChangeEndpoint, data: {
+      'new_email': newEmail,
+      'lost_old_address': lostOldAddress,
+      'lang': lang,
+      if (password != null) 'password': password,
+      if (googleIdToken != null) 'google_id_token': googleIdToken,
+    });
+    return EmailChange.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// DELETE /users/me/email-change — idempotent: nothing open answers the same.
+  Future<void> cancelEmailChange() async {
+    await _dio.delete(kEmailChangeEndpoint);
   }
 
   /// PATCH /users/me — partial profile update.

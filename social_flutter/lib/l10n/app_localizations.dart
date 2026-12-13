@@ -6321,6 +6321,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **', '**
   String get durationLongSeparator;
+
+  /// Profile editor's Security row and the change-email screen's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get changeEmailTitle;
+
+  /// Security row subtitle while a change is in progress. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing to {email}'**
+  String changeEmailRowPending(String email);
+
+  /// Change-email screen: label above the account's current address.
+  ///
+  /// In en, this message translates to:
+  /// **'Current address'**
+  String get changeEmailCurrentLabel;
+
+  /// Change-email screen: what happens when they ask.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours.'**
+  String get changeEmailIntro;
+
+  /// Change-email screen: the new address field.
+  ///
+  /// In en, this message translates to:
+  /// **'New email address'**
+  String get changeEmailNewLabel;
+
+  /// Change-email screen: switch for someone who lost their old inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I can no longer open my current address'**
+  String get changeEmailLostOld;
+
+  /// Under the switch above: the 7-day wait.
+  ///
+  /// In en, this message translates to:
+  /// **'Then the change happens after 7 days. We tell your current address, and until then the change can be cancelled from there or here.'**
+  String get changeEmailLostOldHelp;
+
+  /// Change-email screen: the password asked again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get changeEmailPasswordLabel;
+
+  /// Change-email screen: the button that asks for the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the links'**
+  String get changeEmailSubmit;
+
+  /// Change-email screen, account without a password: confirm with Google.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with Google, so confirm it\'s you with Google.'**
+  String get changeEmailGoogleExplain;
+
+  /// Change-email screen: the button that confirms with Google, then asks.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with Google and send'**
+  String get changeEmailGoogleButton;
+
+  /// Change-email screen, password + Google account: the alternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Or confirm with Google instead of your password.'**
+  String get changeEmailGoogleAlternative;
+
+  /// Change-email screen: both addresses must still open their link.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for both addresses'**
+  String get changeEmailPendingBothTitle;
+
+  /// Under the title above. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link we sent to {email}, and the one we sent to your current address. Both links work for 24 hours.'**
+  String changeEmailPendingBothBody(String email);
+
+  /// Status line: the current address approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved from your current address'**
+  String get changeEmailOldApproved;
+
+  /// Status line: the current address has not approved yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet approved from your current address'**
+  String get changeEmailOldWaiting;
+
+  /// Status line: the new address confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed from the new address'**
+  String get changeEmailNewConfirmed;
+
+  /// Status line: the new address has not confirmed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet confirmed from the new address'**
+  String get changeEmailNewWaiting;
+
+  /// The 7-day wait. {date} is when the new address gets its link.
+  ///
+  /// In en, this message translates to:
+  /// **'Your address changes on {date}'**
+  String changeEmailPendingWaitTitle(String date);
+
+  /// Under the title above. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'We told your current address. Unless the change is cancelled, we\'ll email a link to {email} then; open it to finish.'**
+  String changeEmailPendingWaitBody(String email);
+
+  /// The wait is over and the new address has its link.
+  ///
+  /// In en, this message translates to:
+  /// **'One last step'**
+  String get changeEmailPendingLinkSentTitle;
+
+  /// Under the title above. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed a link to {email}. Open it within 24 hours to finish the change.'**
+  String changeEmailPendingLinkSentBody(String email);
+
+  /// Button: cancel the change in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this change'**
+  String get changeEmailCancel;
+
+  /// Confirm dialog before cancelling. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the change to {email}? You can ask again, twice a day at most.'**
+  String changeEmailCancelConfirm(String email);
+
+  /// Confirm dialog's other button: keep the change going.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the change'**
+  String get changeEmailKeep;
+
+  /// Snackbar after a cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'The change was cancelled.'**
+  String get changeEmailCancelled;
+
+  /// Change-email screen: the server answered email_unavailable (never says why).
+  ///
+  /// In en, this message translates to:
+  /// **'This email address can\'t be used.'**
+  String get changeEmailUnavailable;
+
+  /// API error email_same_as_current.
+  ///
+  /// In en, this message translates to:
+  /// **'This is already your email address.'**
+  String get apiErrorEmailSameAsCurrent;
+
+  /// API error email_change_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for an email change twice a day and change it once a day. Please try again tomorrow.'**
+  String get apiErrorEmailChangeLimited;
+
+  /// Change-email screen, account without a password: this device cannot run Google sign-in. The web app (Google's web button) still works. {address} is the web app's host and path, written as text.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available on this device. You can still change your email address in the web app, at {address}.'**
+  String googleSignInUnavailableChangeEmailInBrowser(String address);
 }
 
 class _AppLocalizationsDelegate

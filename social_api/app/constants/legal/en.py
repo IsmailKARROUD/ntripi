@@ -176,7 +176,7 @@ Location you choose to enter: the coordinates of the stops you add. Ntripi does 
 
 Google places: when you pick a place found through Google Maps, we store only the identifier Google gives that place and the search words you typed — never the name, the address or any other information Google returns. The search words are kept with the stop, where anyone who can see the stop can see them, and are used to find the place in Google Maps again if the identifier ever stops working.
 
-Technical data: your IP address at the time of a request, and your device and app details when you send a bug report. Each sign-in session records the browser or app it was started from. A security log records, with the IP address and browser, each change of your password, each failed attempt to change it, and the removal of a password when signing in with Google takes over an account whose email address was never confirmed.
+Technical data: your IP address at the time of a request, and your device and app details when you send a bug report. Each sign-in session records the browser or app it was started from. A security log records, with the IP address and browser, each change of your password, each failed attempt to change it, the removal of a password when signing in with Google takes over an account whose email address was never confirmed, and each request to change your email address, its cancellation, and the change itself.
 
 Moderation and safety records: reports you file or that are filed about your content, and the outcome of any moderation decision affecting you.
 
@@ -290,7 +290,7 @@ We do not use analytics cookies, advertising cookies, or any third-party trackin
 
 Your account data and content are kept until you delete them, or until you delete your account.
 
-You may delete your account at any time: in the app, from your profile's edit screen under Security, Delete account; or without the app at ntripi.app/delete-account, which emails a single-use link to the account's address. Deletion permanently removes your profile, itineraries and identifying information, except what this section says is kept.
+You may delete your account at any time: in the app, from your profile's edit screen under Danger zone, Delete account; or without the app at ntripi.app/delete-account, which emails a single-use link to the account's address. Deletion permanently removes your profile, itineraries and identifying information, except what this section says is kept.
 
 Your date of birth is kept for as long as the account exists and is deleted with it. We keep it rather than only the answer it gave us, because the minimum age changes with time and a stored yes or no would silently go stale.
 
@@ -306,7 +306,7 @@ Moderation decisions — what was decided about an account or a piece of content
 
 In-app notifications are deleted 90 days after you have read them, and after a year even if you have not.
 
-Each entry in the security log is deleted a year after it was made. The records of your sign-in sessions, and of the links we email you, are deleted 30 days after they expire.
+Each entry in the security log is deleted a year after it was made. The records of your sign-in sessions, and of the links we email you, are deleted 30 days after they expire. A request to change your email address is deleted 30 days after the change is made, cancelled or expires.
 
 Bug reports and their screenshots are deleted once the report is closed and has aged out.
 
@@ -317,9 +317,11 @@ Google's identifier for a place you picked, and the search words kept with it, a
 
 11. YOUR RIGHTS
 
-You can access, correct and delete most of your data directly in the app: your profile is editable, your content is editable and deletable, and Delete account, on your profile's edit screen under Security, removes the account. Without the app, ntripi.app/delete-account does the same.
+You can access, correct and delete most of your data directly in the app: your profile is editable, your content is editable and deletable, and Delete account, on your profile's edit screen under Danger zone, removes the account. Without the app, ntripi.app/delete-account does the same.
 
-For everything else, write to privacy@ntripi.app: to receive a copy of your data, to have your email address, username or date of birth corrected, or to restrict or object to how we use your data. It costs nothing, and we answer within one month. If a request is complex we may need up to two more months; if so, we tell you within the first month and explain why.
+You can change your email address in the app too, on your profile's edit screen under Security, Email address. We email a link to the new address and another to your current one, and the address changes once both are opened. If you can no longer open your current address, the change happens after 7 days, and until then it can be cancelled from your current address or in the app.
+
+For everything else, write to privacy@ntripi.app: to receive a copy of your data, to have your username or date of birth corrected, or to restrict or object to how we use your data. It costs nothing, and we answer within one month. If a request is complex we may need up to two more months; if so, we tell you within the first month and explain why.
 
 You can also complain to a data protection authority: the Belgian Data Protection Authority (www.dataprotectionauthority.be), since Ntripi is run from Belgium, or the authority of the country where you live or work.
 

@@ -1,6 +1,6 @@
 # Changing the email address
 
-**Status:** backend shipped (2026-12-13); the app's screen is not built yet
+**Status:** shipped (2026-12-13): the backend, the app's screen, Privacy 2.8
 **Tables:** `email_change_requests`, `email_tokens` (purposes `email_change_old`, `email_change_new`; column `email_change_id`)
 **Config:** none — a sweep driver (`SWEEP_IN_PROCESS` or the scheduler) sends the `wait`-mode links and purges old requests
 
@@ -105,18 +105,39 @@ in `main.py`).
 
 ## Flutter surface
 
-Not built yet. The screen (`/settings/change-email`) comes next: the new
-address, "I can no longer open my current address", re-authentication as on the
-delete-account screen, and the pending change with Cancel.
+- **Where:** the profile edit form's **Security** section, which shows on every
+  account since this feature (Change password stays `has_password` only). Its
+  **Email address** row (`EditorialRow`) shows the address, or "Changing to …"
+  while a change is open.
+- **`ChangeEmailScreen`** (`/settings/change-email`, classified as landable):
+  - the current address; the new one (the sign-up email check, ASCII only, and
+    refused when it is the current one); the switch "I can no longer open my
+    current address";
+  - re-authentication as on the delete-account screen: the password, or
+    Google — the picker on a phone, the rendered button on the web, shown once
+    the address is valid; a device without Google sign-in points a Google-only
+    account to the web app;
+  - then the change in progress: both addresses waiting (each with its
+    state), or the day of the 7-day wait, or the last step once the new link
+    is out; Cancel behind a confirm dialog.
+- **State:** `emailChangeProvider` (autoDispose, `ReloadKeepsContent`). A request
+  or a cancel adopts the server's answer; the screen reads the change again on
+  opening and on the app's resume, since it completes in a browser.
+- **Words:** 30 strings in six `.arb` files; `email_same_as_current` and
+  `email_change_limited` are localized; `email_unavailable` gets the screen's
+  own `changeEmailUnavailable`, since the shared string speaks of creating an
+  account.
 
 ## Help centre
 
-Nothing yet. The article `sign-in-and-account-security` gains "Change your email
-address" with the app's screen, and the privacy policy's §11 says it then.
+`sign-in-and-account-security#changing-email` ("How do I change my email
+address?"), and `your-data-and-privacy#requests` sends the address change
+there instead of to privacy@ — six languages, `updated` 2026-12-13. What's New
+0.4.0 has the entry. None of the eight in-app FAQ answers covers it. Privacy
+2.8 §11 says it.
 
 ## Known gaps / TODOs
 
-- No screen in the app yet, so nobody can start a change.
 - The sweep's run interval delays a `wait`-mode link by up to one interval after
   the 7 days.
 

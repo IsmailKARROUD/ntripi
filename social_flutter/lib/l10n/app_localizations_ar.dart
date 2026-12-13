@@ -3740,4 +3740,113 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get durationLongSeparator => ' و';
+
+  @override
+  String get changeEmailTitle => 'البريد الإلكتروني';
+
+  @override
+  String changeEmailRowPending(String email) {
+    return 'جارٍ التغيير إلى $email';
+  }
+
+  @override
+  String get changeEmailCurrentLabel => 'العنوان الحالي';
+
+  @override
+  String get changeEmailIntro =>
+      'سنرسل رابطًا إلى عنوانك الجديد وآخر إلى عنوانك الحالي. يتغيّر عنوانك بعد فتح الرابطين، خلال 24 ساعة.';
+
+  @override
+  String get changeEmailNewLabel => 'البريد الإلكتروني الجديد';
+
+  @override
+  String get changeEmailLostOld => 'لم يعد بإمكاني فتح عنواني الحالي';
+
+  @override
+  String get changeEmailLostOldHelp =>
+      'عندئذٍ يتم التغيير بعد 7 أيام. نُعلم عنوانك الحالي، وحتى ذلك الحين يمكن إلغاء التغيير من هناك أو من هنا.';
+
+  @override
+  String get changeEmailPasswordLabel => 'كلمة المرور';
+
+  @override
+  String get changeEmailSubmit => 'أرسل الروابط';
+
+  @override
+  String get changeEmailGoogleExplain =>
+      'تسجّل الدخول عبر Google، فأكّد هويتك عبر Google.';
+
+  @override
+  String get changeEmailGoogleButton => 'أكّد عبر Google وأرسل';
+
+  @override
+  String get changeEmailGoogleAlternative =>
+      'أو أكّد عبر Google بدلًا من كلمة المرور.';
+
+  @override
+  String get changeEmailPendingBothTitle => 'في انتظار العنوانين';
+
+  @override
+  String changeEmailPendingBothBody(String email) {
+    return 'افتح الرابط الذي أرسلناه إلى $email، والرابط الذي أرسلناه إلى عنوانك الحالي. يعمل الرابطان لمدة 24 ساعة.';
+  }
+
+  @override
+  String get changeEmailOldApproved => 'تمت الموافقة من عنوانك الحالي';
+
+  @override
+  String get changeEmailOldWaiting => 'لم تتم الموافقة بعد من عنوانك الحالي';
+
+  @override
+  String get changeEmailNewConfirmed => 'تم التأكيد من العنوان الجديد';
+
+  @override
+  String get changeEmailNewWaiting => 'لم يتم التأكيد بعد من العنوان الجديد';
+
+  @override
+  String changeEmailPendingWaitTitle(String date) {
+    return 'يتغيّر عنوانك في $date';
+  }
+
+  @override
+  String changeEmailPendingWaitBody(String email) {
+    return 'أعلمنا عنوانك الحالي. ما لم يُلغَ التغيير، سنرسل حينها رابطًا إلى $email؛ افتحه لإتمام التغيير.';
+  }
+
+  @override
+  String get changeEmailPendingLinkSentTitle => 'خطوة أخيرة';
+
+  @override
+  String changeEmailPendingLinkSentBody(String email) {
+    return 'أرسلنا رابطًا إلى $email. افتحه خلال 24 ساعة لإتمام التغيير.';
+  }
+
+  @override
+  String get changeEmailCancel => 'ألغِ هذا التغيير';
+
+  @override
+  String changeEmailCancelConfirm(String email) {
+    return 'إلغاء التغيير إلى $email؟ يمكنك طلبه مجددًا، مرتين في اليوم على الأكثر.';
+  }
+
+  @override
+  String get changeEmailKeep => 'أبقِ التغيير';
+
+  @override
+  String get changeEmailCancelled => 'أُلغي التغيير.';
+
+  @override
+  String get changeEmailUnavailable => 'لا يمكن استخدام هذا البريد الإلكتروني.';
+
+  @override
+  String get apiErrorEmailSameAsCurrent => 'هذا بريدك الإلكتروني بالفعل.';
+
+  @override
+  String get apiErrorEmailChangeLimited =>
+      'يمكنك طلب تغيير البريد الإلكتروني مرتين في اليوم وتغييره مرة واحدة في اليوم. حاول مجددًا غدًا.';
+
+  @override
+  String googleSignInUnavailableChangeEmailInBrowser(String address) {
+    return 'تسجيل الدخول عبر Google غير متاح على هذا الجهاز. ومع ذلك يمكنك تغيير بريدك الإلكتروني من تطبيق الويب، على $address.';
+  }
 }

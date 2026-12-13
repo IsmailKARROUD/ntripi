@@ -130,6 +130,9 @@ RELEASES: tuple[Release, ...] = (
             "**在 Google Play 下载 Ntripi。** 在 Android 手机上，ntripi.app 上的每个下载按钮（网页版中的也一样）现在都会在 Google Play 中打开 Ntripi。在电脑上，它会带你到首页的 Google Play 和 App Store 按钮。在 iPhone 上，它会告诉你 Ntripi 即将登陆 App Store，也不再请你留下邮箱或 WhatsApp 号码。",
             "**隐私政策已更新。** 现在写明了 Ntripi "
             "由谁运营、安全日志和登录记录保留多久，以及如何申请数据副本或更正：免费，并在一个月内答复。",
+            "**在应用中更改邮箱地址。** 个人资料 ▸ 编辑 ▸ 安全 ▸ "
+            "邮箱地址：一个链接发送到新地址，另一个发送到当前地址，两个链接都打开后地址即会更改。无法再打开旧邮箱？更改会等待 7 "
+            "天，在此之前可以取消。",
         ),
     ),
     Release(
@@ -1662,7 +1665,9 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body="请写信到 **[privacy@ntripi.app](mailto:privacy@ntripi.app)**。这个地"
                 "址是[隐私政策](/privacy)中载明的数据保护联系方式，隐私政策也写明了 Ntripi 由谁运营。\n\n"
-                "同一个地址也受理更正（你的邮箱地址、用户名或出生日期）以及限制处理和反对处理的请求。每个请求都免费，并会在一个月内答复；"
+                "邮箱地址可以在应用中自行更改（[方法](/help/sign-in-and-account-security#chang"
+                "ing-email)）。同一个地址也受理用户名或出生日期的更正，以及限制处理和反对处理的请求。每个请求都免费，并会在一个"
+                "月内答复；"
                 "复杂的请求最多可能再需要两个月，我们会在第一个月内告诉你。\n\n"
                 "你也可以向数据保护机构投诉：Ntripi 在比利时运营，因此可以向比利时的数据保护机构投诉，也可以向你居住或工作所在国家"
                 "的机构投诉。",
@@ -1727,6 +1732,17 @@ ARTICLES: tuple[Article, ...] = (
 修改会登出所有**其他**会话，只保留你正在使用的这一个——所以如果你是因为怀疑有人进了你的账号才改密码，仅此一步就把对方踢出去了。""",
             ),
             Block(
+                anchor="changing-email",
+                heading="怎么更改邮箱地址？",
+                kind=KIND_FAQ,
+                body=(
+                    "个人资料 ▸ 编辑 ▸ **安全 ▸ 邮箱地址**。用密码确认；如果你用 Google 登录，就用 Google 确认。\n\n"
+                    "我们会向新地址发送一个链接，并向当前地址发送另一个；两个链接都打开后地址即会更改，须在 24 "
+                    "小时内完成。如果你已无法打开当前地址，请打开**我已无法打开当前地址**：更改将在 7 "
+                    "天后生效，在此之前可以从当前地址或在同一页面取消。\n\n你每天可以申请两次更改，每天可以更改一次地址。"
+                ),
+            ),
+            Block(
                 anchor="age",
                 heading="‏Ntripi 为什么要问我的出生日期？",
                 kind=KIND_FAQ,
@@ -1770,9 +1786,10 @@ ARTICLES: tuple[Article, ...] = (
             "年龄",
             "16岁",
             "没有应用删除账号",
+            "更改邮箱", "新邮箱",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-09",
+        updated="2026-12-13",
     ),
     Article(
         slug="report-and-block",

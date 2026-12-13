@@ -15,6 +15,7 @@ import 'package:ntripi/features/itineraries/presentation/widgets/cover_image_fie
 import 'package:ntripi/features/itineraries/presentation/widgets/markdown_notes_editor.dart';
 import 'package:ntripi/features/profile/presentation/country_picker_screen.dart';
 import 'package:ntripi/features/profile/presentation/language_picker_sheet.dart';
+import 'package:ntripi/features/profile/providers/email_change_provider.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/data/countries.dart';
@@ -237,6 +238,15 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
         SnackBar(content: Text(extractErrorMessage(e, l10n))),
       );
     }
+  }
+
+  /// The Security row's second line: the address, or the change in progress.
+  /// Read when the editor opens — a change completes in a browser, from links.
+  String _emailRowSubtitle(AppLocalizations l10n, User user) {
+    final pending = ref.watch(emailChangeProvider).value;
+    return pending == null
+        ? (user.email ?? '')
+        : l10n.changeEmailRowPending(pending.newEmail);
   }
 
   @override
@@ -621,53 +631,36 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                     },
                   ),
                 ]),
-                // Only password accounts can change a password — Google-only
-                // accounts (has_password == false) have nothing to change.
-                if (user.hasPassword) ...[
-                  SectionLabel(
-                    icon: Icons.lock_outline_rounded,
-                    label: l10n.securitySection,
+                // Every account has an address to change; only password accounts
+                // have a password to change (Google-only: has_password false).
+                SectionLabel(
+                  icon: Icons.lock_outline_rounded,
+                  label: l10n.securitySection,
+                ),
+                SectionCard(children: [
+                  EditorialRow(
+                    icon: Icons.alternate_email_rounded,
+                    iconBg: nt.mist,
+                    iconColor: nt.forest,
+                    label: l10n.changeEmailTitle,
+                    subtitle: _emailRowSubtitle(l10n, user),
+                    isLast: !user.hasPassword,
+                    onTap: _saving
+                        ? null
+                        : () => context.push('/settings/change-email'),
                   ),
-                  SectionCard(children: [
-                    InkWell(
+                  if (user.hasPassword)
+                    EditorialRow(
+                      icon: Icons.password_rounded,
+                      iconBg: nt.mist,
+                      iconColor: nt.forest,
+                      label: l10n.changePasswordTitle,
+                      isLast: true,
                       onTap: _saving
                           ? null
                           : () => context.push('/settings/change-password'),
-                      borderRadius: BorderRadius.circular(NtripiRadius.card),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 13),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 32,
-                              height: 32,
-                              decoration: BoxDecoration(
-                                color: nt.mist,
-                                borderRadius: BorderRadius.circular(NtripiRadius.icon),
-                              ),
-                              child: Icon(Icons.password_rounded,
-                                  size: 16, color: nt.forest),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                l10n.changePasswordTitle,
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: nt.bark,
-                                ),
-                              ),
-                            ),
-                            Icon(Icons.chevron_right,
-                                size: 20, color: nt.text3),
-                          ],
-                        ),
-                      ),
                     ),
-                  ]),
-                ],
+                ]),
                 const SizedBox(height: 20),
                 SectionLabel(
                   icon: Icons.warning_amber_rounded,

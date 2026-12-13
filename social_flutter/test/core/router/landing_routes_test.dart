@@ -29,6 +29,7 @@ const _landable = {
   '/search/profile/:userId/followers',
   '/search/profile/:userId/following',
   '/profile/me',
+  '/settings/change-email',
   '/settings/change-password',
   '/settings/delete-account',
   '/settings/account-status',

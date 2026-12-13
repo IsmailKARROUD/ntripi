@@ -282,6 +282,11 @@ RELEASES: tuple[Release, ...] = (
             "how long the security log and sign-in records are kept, and "
             "how to ask for a copy of your data or a correction: free, "
             "and answered within a month.",
+            "**Change your email address in the app.** Profile ▸ edit ▸ "
+            "Security ▸ Email address: a link goes to the new address "
+            "and another to your current one, and the address changes "
+            "once both are opened. Lost your old inbox? The change then "
+            "waits 7 days, and can be cancelled until then.",
         ),
     ),
     Release(
@@ -2464,9 +2469,11 @@ ARTICLES: tuple[Article, ...] = (
                     "Write to **[privacy@ntripi.app](mailto:privacy@ntripi.app)**"
                     ", the data-protection contact named in the [privacy "
                     "policy](/privacy), which also says who runs Ntripi.\n\n"
-                    "The same address handles corrections — your email address, "
-                    "username or date of birth — and requests to restrict or "
-                    "object to how your data is used. Every request is free and "
+                    "You change your email address yourself, in the app "
+                    "([how](/help/sign-in-and-account-security#changing-email)). "
+                    "The same address handles corrections to your username or "
+                    "date of birth, and requests to restrict or object to how "
+                    "your data is used. Every request is free and "
                     "answered within one month; a complex one can take up to two "
                     "more months, and you are told so within the first.\n\n"
                     "You can also complain to a data protection authority: "
@@ -2485,11 +2492,12 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-12-09",
+        updated="2026-12-13",
         keywords=(
             "login", "log in", "sign in", "password", "forgot password", "reset",
             "google", "apple", "verify", "verification", "email", "locked out",
             "delete account", "age", "16", "delete account without app",
+            "change email", "new email address",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
         intro=(
@@ -2542,6 +2550,25 @@ ARTICLES: tuple[Article, ...] = (
                     "Changing it signs out every **other** session and keeps the one "
                     "you are using — so if you are changing it because you think "
                     "someone else got in, that alone removes them."
+                ),
+            ),
+            Block(
+                anchor="changing-email",
+                heading="How do I change my email address?",
+                kind=KIND_FAQ,
+                body=(
+                    "Profile ▸ edit ▸ **Security ▸ Email address**. You confirm "
+                    "with your password, or with Google if that is how you sign "
+                    "in.\n\n"
+                    "We email a link to the new address and another to your "
+                    "current one; the address changes once both are opened, "
+                    "within 24 hours. If you can no longer open your current "
+                    "address, turn on **I can no longer open my current "
+                    "address**: the change then happens after 7 days, and until "
+                    "then it can be cancelled from your current address or on "
+                    "the same screen.\n\n"
+                    "You can ask for a change twice a day, and change your "
+                    "address once a day."
                 ),
             ),
             Block(

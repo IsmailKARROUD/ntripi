@@ -176,7 +176,7 @@ Ubicación que tú introduces: las coordenadas de las paradas que añades. Ntrip
 
 Lugares de Google: cuando eliges un lugar encontrado con Google Maps, guardamos solo el identificador que Google da a ese lugar y las palabras de búsqueda que escribiste — nunca el nombre, la dirección ni ningún otro dato que devuelva Google. Las palabras de búsqueda se guardan con la parada, donde puede verlas cualquiera que pueda ver la parada, y sirven para volver a encontrar el lugar en Google Maps si el identificador deja de funcionar.
 
-Datos técnicos: tu dirección IP en el momento de una solicitud, y los datos de tu dispositivo y de la aplicación cuando envías un informe de error. Cada sesión iniciada guarda el navegador o la aplicación desde el que se abrió. Un registro de seguridad anota, con la dirección IP y el navegador, cada cambio de tu contraseña, cada intento fallido de cambiarla y la eliminación de una contraseña cuando un inicio de sesión con Google se hace cargo de una cuenta cuyo correo electrónico nunca se había confirmado.
+Datos técnicos: tu dirección IP en el momento de una solicitud, y los datos de tu dispositivo y de la aplicación cuando envías un informe de error. Cada sesión iniciada guarda el navegador o la aplicación desde el que se abrió. Un registro de seguridad anota, con la dirección IP y el navegador, cada cambio de tu contraseña, cada intento fallido de cambiarla, la eliminación de una contraseña cuando un inicio de sesión con Google se hace cargo de una cuenta cuyo correo electrónico nunca se había confirmado, y cada solicitud de cambio de tu correo, su cancelación y el propio cambio.
 
 Registros de moderación y seguridad: las denuncias que presentas o que se presentan sobre tu contenido, y el resultado de cualquier decisión de moderación que te afecte.
 
@@ -290,7 +290,7 @@ No usamos cookies analíticas, cookies publicitarias ni ningún script de rastre
 
 Los datos de tu cuenta y tu contenido se conservan hasta que los elimines o hasta que elimines tu cuenta.
 
-Puedes eliminar tu cuenta en cualquier momento: en la aplicación, desde la pantalla de edición de tu perfil, en Seguridad, Eliminar cuenta; o sin la aplicación en ntripi.app/delete-account, que envía un enlace de un solo uso a la dirección de la cuenta. La eliminación borra de forma permanente tu perfil, tus itinerarios y tu información identificativa, salvo lo que esta sección indica que se conserva.
+Puedes eliminar tu cuenta en cualquier momento: en la aplicación, desde la pantalla de edición de tu perfil, en Zona de peligro, Eliminar cuenta; o sin la aplicación en ntripi.app/delete-account, que envía un enlace de un solo uso a la dirección de la cuenta. La eliminación borra de forma permanente tu perfil, tus itinerarios y tu información identificativa, salvo lo que esta sección indica que se conserva.
 
 Tu fecha de nacimiento se conserva mientras exista la cuenta y se elimina con ella. La conservamos en lugar de solo la respuesta que nos dio, porque la edad mínima cambia con el tiempo y un sí o un no guardados quedarían obsoletos sin que nadie lo notara.
 
@@ -306,7 +306,7 @@ Las decisiones de moderación —qué se decidió sobre una cuenta o un contenid
 
 Los avisos dentro de la aplicación se eliminan 90 días después de que los hayas leído, y al cabo de un año aunque no los hayas leído.
 
-Cada entrada del registro de seguridad se elimina un año después de crearse. Los registros de tus sesiones iniciadas, y de los enlaces que te enviamos por correo electrónico, se eliminan 30 días después de caducar.
+Cada entrada del registro de seguridad se elimina un año después de crearse. Los registros de tus sesiones iniciadas, y de los enlaces que te enviamos por correo electrónico, se eliminan 30 días después de caducar. Una solicitud de cambio de correo se elimina 30 días después de que el cambio se haga, se cancele o caduque.
 
 Los informes de errores y sus capturas se eliminan una vez cerrado el informe y transcurrido su plazo.
 
@@ -317,9 +317,11 @@ El identificador de Google de un lugar que elegiste, y las palabras de búsqueda
 
 11. TUS DERECHOS
 
-Puedes consultar, corregir y eliminar la mayor parte de tus datos directamente en la aplicación: tu perfil es editable, tu contenido es editable y eliminable, y Eliminar cuenta, en la pantalla de edición de tu perfil, dentro de Seguridad, borra la cuenta. Sin la aplicación, ntripi.app/delete-account hace lo mismo.
+Puedes consultar, corregir y eliminar la mayor parte de tus datos directamente en la aplicación: tu perfil es editable, tu contenido es editable y eliminable, y Eliminar cuenta, en la pantalla de edición de tu perfil, dentro de Zona de peligro, borra la cuenta. Sin la aplicación, ntripi.app/delete-account hace lo mismo.
 
-Para todo lo demás, escribe a privacy@ntripi.app: para recibir una copia de tus datos, que se corrijan tu correo electrónico, tu nombre de usuario o tu fecha de nacimiento, o limitar el uso de tus datos u oponerte a él. Es gratuito, y respondemos en el plazo de un mes. Si una solicitud es compleja, podemos necesitar hasta dos meses más; en ese caso te lo comunicamos dentro del primer mes y te explicamos por qué.
+También puedes cambiar tu correo en la aplicación, en la pantalla de edición de tu perfil, dentro de Seguridad, Dirección de correo. Enviamos un enlace a la nueva dirección y otro a la actual, y la dirección cambia cuando se abren los dos. Si ya no puedes abrir tu dirección actual, el cambio se hace después de 7 días y, hasta entonces, se puede cancelar desde tu dirección actual o en la aplicación.
+
+Para todo lo demás, escribe a privacy@ntripi.app: para recibir una copia de tus datos, que se corrijan tu nombre de usuario o tu fecha de nacimiento, o limitar el uso de tus datos u oponerte a él. Es gratuito, y respondemos en el plazo de un mes. Si una solicitud es compleja, podemos necesitar hasta dos meses más; en ese caso te lo comunicamos dentro del primer mes y te explicamos por qué.
 
 También puedes presentar una reclamación ante una autoridad de protección de datos: la Autoridad de Protección de Datos de Bélgica (www.dataprotectionauthority.be), país desde el que se gestiona Ntripi, o la autoridad del país donde vives o trabajas.
 

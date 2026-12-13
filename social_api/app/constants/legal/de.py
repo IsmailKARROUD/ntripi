@@ -176,7 +176,7 @@ Von Ihnen eingegebene Standorte: die Koordinaten der Stationen, die Sie hinzufü
 
 Google-Orte: Wenn Sie einen über Google Maps gefundenen Ort auswählen, speichern wir nur die Kennung, die Google diesem Ort gibt, und die Suchwörter, die Sie eingegeben haben — niemals den Namen, die Adresse oder andere Angaben, die Google zurückgibt. Die Suchwörter werden mit der Station gespeichert, wo jeder sie sehen kann, der die Station sehen kann, und dienen dazu, den Ort in Google Maps wiederzufinden, falls die Kennung einmal nicht mehr funktioniert.
 
-Technische Daten: Ihre IP-Adresse zum Zeitpunkt einer Anfrage sowie Geräte- und App-Angaben, wenn Sie einen Fehlerbericht senden. Jede Anmeldesitzung speichert den Browser oder die App, mit dem oder der sie begonnen wurde. Ein Sicherheitsprotokoll hält mit IP-Adresse und Browser fest, wann Ihr Passwort geändert wurde, wann eine Änderung fehlschlug und wann ein Passwort entfernt wurde, weil eine Anmeldung mit Google ein Konto übernahm, dessen E-Mail-Adresse nie bestätigt worden war.
+Technische Daten: Ihre IP-Adresse zum Zeitpunkt einer Anfrage sowie Geräte- und App-Angaben, wenn Sie einen Fehlerbericht senden. Jede Anmeldesitzung speichert den Browser oder die App, mit dem oder der sie begonnen wurde. Ein Sicherheitsprotokoll hält mit IP-Adresse und Browser fest, wann Ihr Passwort geändert wurde, wann eine Änderung fehlschlug, wann ein Passwort entfernt wurde, weil eine Anmeldung mit Google ein Konto übernahm, dessen E-Mail-Adresse nie bestätigt worden war, sowie jede Anfrage zur Änderung Ihrer E-Mail-Adresse, ihren Abbruch und die Änderung selbst.
 
 Moderations- und Sicherheitsaufzeichnungen: Meldungen, die Sie einreichen oder die zu Ihren Inhalten eingehen, und das Ergebnis jeder Moderationsentscheidung, die Sie betrifft.
 
@@ -290,7 +290,7 @@ Wir verwenden weder Analyse- noch Werbe-Cookies noch Tracking-Skripte Dritter.
 
 Ihre Kontodaten und Inhalte bleiben gespeichert, bis Sie sie oder Ihr Konto löschen.
 
-Sie können Ihr Konto jederzeit löschen: in der App im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, Konto löschen, oder ohne die App unter ntripi.app/delete-account, das einen Link zur einmaligen Verwendung an die Adresse des Kontos sendet. Die Kontolöschung entfernt Ihr Profil, Ihre Reiserouten und Ihre identifizierenden Angaben dauerhaft, außer dem, was dieser Abschnitt als aufbewahrt nennt.
+Sie können Ihr Konto jederzeit löschen: in der App im Bearbeitungsbildschirm Ihres Profils unter Gefahrenzone, Konto löschen, oder ohne die App unter ntripi.app/delete-account, das einen Link zur einmaligen Verwendung an die Adresse des Kontos sendet. Die Kontolöschung entfernt Ihr Profil, Ihre Reiserouten und Ihre identifizierenden Angaben dauerhaft, außer dem, was dieser Abschnitt als aufbewahrt nennt.
 
 Ihr Geburtsdatum wird für die Dauer des Kontos gespeichert und mit ihm gelöscht. Wir speichern es statt nur der Antwort, die es uns gegeben hat, weil sich das Mindestalter im Lauf der Zeit ändert und ein gespeichertes Ja oder Nein unbemerkt veralten würde.
 
@@ -306,7 +306,7 @@ Moderationsentscheidungen — was über ein Konto oder einen Inhalt entschieden 
 
 Benachrichtigungen in der App werden 90 Tage nach dem Lesen gelöscht und nach einem Jahr auch ungelesen.
 
-Jeder Eintrag im Sicherheitsprotokoll wird ein Jahr nach seiner Erstellung gelöscht. Die Aufzeichnungen Ihrer Anmeldesitzungen und der Links, die wir Ihnen per E-Mail senden, werden 30 Tage nach ihrem Ablauf gelöscht.
+Jeder Eintrag im Sicherheitsprotokoll wird ein Jahr nach seiner Erstellung gelöscht. Die Aufzeichnungen Ihrer Anmeldesitzungen und der Links, die wir Ihnen per E-Mail senden, werden 30 Tage nach ihrem Ablauf gelöscht. Eine Anfrage zur Änderung Ihrer E-Mail-Adresse wird 30 Tage nach der Änderung, ihrem Abbruch oder ihrem Ablauf gelöscht.
 
 Fehlerberichte und ihre Aufnahmen werden gelöscht, sobald der Bericht geschlossen und ausgelaufen ist.
 
@@ -317,9 +317,11 @@ Die Google-Kennung eines von Ihnen ausgewählten Orts und die damit gespeicherte
 
 11. IHRE RECHTE
 
-Die meisten Ihrer Daten können Sie direkt in der App einsehen, berichtigen und löschen: Ihr Profil ist bearbeitbar, Ihre Inhalte sind bearbeit- und löschbar, und Konto löschen, im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, entfernt das Konto. Ohne die App leistet ntripi.app/delete-account dasselbe.
+Die meisten Ihrer Daten können Sie direkt in der App einsehen, berichtigen und löschen: Ihr Profil ist bearbeitbar, Ihre Inhalte sind bearbeit- und löschbar, und Konto löschen, im Bearbeitungsbildschirm Ihres Profils unter Gefahrenzone, entfernt das Konto. Ohne die App leistet ntripi.app/delete-account dasselbe.
 
-Für alles andere schreiben Sie an privacy@ntripi.app: um eine Kopie Ihrer Daten zu erhalten, Ihre E-Mail-Adresse, Ihren Benutzernamen oder Ihr Geburtsdatum berichtigen zu lassen oder die Verarbeitung Ihrer Daten einzuschränken oder ihr zu widersprechen. Das ist kostenlos, und wir antworten innerhalb eines Monats. Ist eine Anfrage komplex, brauchen wir unter Umständen bis zu zwei weitere Monate; dann teilen wir Ihnen das innerhalb des ersten Monats mit und erklären den Grund.
+Ihre E-Mail-Adresse können Sie ebenfalls in der App ändern, im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, E-Mail-Adresse. Wir senden einen Link an die neue Adresse und einen an Ihre aktuelle, und die Adresse ändert sich, sobald beide geöffnet wurden. Können Sie Ihre aktuelle Adresse nicht mehr öffnen, erfolgt die Änderung nach 7 Tagen, und bis dahin kann sie über Ihre aktuelle Adresse oder in der App abgebrochen werden.
+
+Für alles andere schreiben Sie an privacy@ntripi.app: um eine Kopie Ihrer Daten zu erhalten, Ihren Benutzernamen oder Ihr Geburtsdatum berichtigen zu lassen oder die Verarbeitung Ihrer Daten einzuschränken oder ihr zu widersprechen. Das ist kostenlos, und wir antworten innerhalb eines Monats. Ist eine Anfrage komplex, brauchen wir unter Umständen bis zu zwei weitere Monate; dann teilen wir Ihnen das innerhalb des ersten Monats mit und erklären den Grund.
 
 Sie können sich außerdem bei einer Datenschutzbehörde beschweren: bei der belgischen Datenschutzbehörde (www.dataprotectionauthority.be), da Ntripi von Belgien aus betrieben wird, oder bei der Behörde des Landes, in dem Sie wohnen oder arbeiten.
 

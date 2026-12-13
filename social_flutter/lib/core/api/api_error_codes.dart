@@ -47,6 +47,8 @@ String? localizedApiError(String code, AppLocalizations l10n) {
       'email_taken' => l10n.apiErrorEmailTaken,
       // An erased suspended account's address; never says why.
       'email_unavailable' => l10n.apiErrorEmailUnavailable,
+      'email_same_as_current' => l10n.apiErrorEmailSameAsCurrent,
+      'email_change_limited' => l10n.apiErrorEmailChangeLimited,
       'report_own_content' => l10n.apiErrorReportOwnContent,
       'report_rate_limited' => l10n.apiErrorReportRateLimited,
       'place_search_rate_limited' => l10n.apiErrorPlaceSearchRateLimited,

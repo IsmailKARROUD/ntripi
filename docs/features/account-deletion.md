@@ -218,7 +218,8 @@ New error code: **`email_unavailable`** (400) — see
 
 - The in-app path is unchanged: `DeleteAccountScreen` (`/settings/delete-account`),
   opened from the profile edit form's Danger zone section (the Security section
-  above it holds only Change password, and only on an account with one); Tier-3
+  above it holds Email address on every account, and Change password on an
+  account with one); Tier-3
   `confirmTypedDestructiveAction()`.
 - `email_unavailable` is localized (`apiErrorEmailUnavailable`, six `.arb`
   files, `localizedApiError`), so the sign-up screens show it in the reader's
@@ -234,7 +235,7 @@ the web route — all six languages, `updated` 2026-11-03. What's New 0.4.0 has
 the entry. None of the eight in-app FAQ answers covers deletion. Since
 2026-12-09 these two articles and `app-settings` put the in-app button under
 **Danger zone**, where the edit screen shows it; until then they said
-"under Security", as the Privacy Policy still does (backlog).
+"under Security", as the Privacy Policy did until 2.8 (2026-12-13).
 
 ## Known gaps / TODOs
 

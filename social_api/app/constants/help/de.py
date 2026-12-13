@@ -133,6 +133,12 @@ RELEASES: tuple[Release, ...] = (
             "die Anmeldedaten aufbewahrt werden und wie Sie eine Kopie "
             "Ihrer Daten oder eine Berichtigung anfordern: kostenlos, "
             "mit Antwort innerhalb eines Monats.",
+            "**Ändern Sie Ihre E-Mail-Adresse in der App.** Profil ▸ "
+            "bearbeiten ▸ Sicherheit ▸ E-Mail-Adresse: Ein Link geht an "
+            "die neue Adresse und einer an die aktuelle, und die Adresse "
+            "ändert sich, sobald beide geöffnet wurden. Kein Zugriff "
+            "mehr auf das alte Postfach? Dann wartet die Änderung 7 Tage "
+            "und kann bis dahin abgebrochen werden.",
         ),
     ),
     Release(
@@ -1686,10 +1692,12 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
                 "i.app)**, den in der [Datenschutzerklärung](/privacy) "
                 "genannten Datenschutzkontakt; dort steht auch, wer Ntripi "
                 "betreibt.\n\n"
-                "Dieselbe Adresse bearbeitet Berichtigungen — Ihrer "
-                "E-Mail-Adresse, Ihres Benutzernamens oder Ihres "
-                "Geburtsdatums — sowie Anträge auf Einschränkung und "
-                "Widerspruch. Jeder Antrag ist kostenlos und wird innerhalb "
+                "Ihre E-Mail-Adresse ändern Sie selbst in der App "
+                "([wie](/help/sign-in-and-account-security#changing-email)). "
+                "Dieselbe Adresse bearbeitet Berichtigungen Ihres "
+                "Benutzernamens oder Ihres Geburtsdatums sowie Anträge auf "
+                "Einschränkung und Widerspruch. Jeder Antrag ist kostenlos "
+                "und wird innerhalb "
                 "eines Monats beantwortet; ein komplexer kann bis zu zwei "
                 "weitere Monate dauern, und Sie erfahren das innerhalb des "
                 "ersten.\n\n"
@@ -1758,6 +1766,26 @@ Haben Sie auf einem nie bestätigten Konto ein Passwort gesetzt und melden sich 
 Die Änderung meldet alle **anderen** Sitzungen ab und behält die, die Sie gerade nutzen — wenn Sie es also ändern, weil Sie einen Fremdzugriff vermuten, entfernt schon das allein den Zugriff.""",
             ),
             Block(
+                anchor="changing-email",
+                heading="Wie ändere ich meine E-Mail-Adresse?",
+                kind=KIND_FAQ,
+                body=(
+                    "Profil ▸ bearbeiten ▸ **Sicherheit ▸ E-Mail-Adresse**. Sie "
+                    "bestätigen mit Ihrem Passwort oder mit Google, wenn Sie "
+                    "sich so anmelden.\n\n"
+                    "Wir senden einen Link an die neue Adresse und einen an Ihre "
+                    "aktuelle; die Adresse ändert sich, sobald beide geöffnet "
+                    "wurden, innerhalb von 24 Stunden. Können Sie Ihre aktuelle "
+                    "Adresse nicht mehr öffnen, aktivieren Sie **Ich kann meine "
+                    "aktuelle Adresse nicht mehr öffnen**: Die Änderung erfolgt "
+                    "dann nach 7 Tagen, und bis dahin kann sie über Ihre "
+                    "aktuelle Adresse oder im selben Bildschirm abgebrochen "
+                    "werden.\n\n"
+                    "Sie können eine Änderung zweimal am Tag anfordern und Ihre "
+                    "Adresse einmal am Tag ändern."
+                ),
+            ),
+            Block(
                 anchor="age",
                 heading="Warum fragt Ntripi nach meinem Geburtsdatum?",
                 kind=KIND_FAQ,
@@ -1802,9 +1830,10 @@ Es ist endgültig und nimmt Ihre Reisen mit. Wollen Sie nur aus der Sichtbarkeit
             "alter",
             "16",
             "konto löschen ohne app",
+            "e-mail-adresse ändern", "neue e-mail-adresse",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-09",
+        updated="2026-12-13",
     ),
     Article(
         slug="report-and-block",

@@ -685,7 +685,7 @@ says deletion "permanently removes" the data, does not mention backups — a
 sentence in six languages and a `PRIVACY_VERSION` bump, for counsel. →
 [features/account-deletion.md](features/account-deletion.md#open-questions)
 
-### planned — the Privacy Policy puts Delete account "under Security"
+### ~~planned — the Privacy Policy puts Delete account "under Security"~~ — done 2026-12-13
 
 §10 and §11, in all six languages, send the reader to the profile's edit screen
 "under Security". The screen shows Delete account under **Danger zone**, and
@@ -693,6 +693,11 @@ shows Security only on an account with a password. The help centre was
 corrected on 2026-12-09. The policy waits for its next revision, with the
 backups sentence above, because each change means six languages and a
 `PRIVACY_VERSION` bump. → [features/account-deletion.md](features/account-deletion.md)
+
+Done 2026-12-13 in Privacy 2.8, with the email change, in six languages; the
+backups sentence stays with counsel (the item above).
+`test_privacy_names_the_apps_own_labels` now reads the app's labels from the
+.arb files, so the policy cannot point at a section the screen does not show.
 
 ### planned — legal translations need counsel review
 

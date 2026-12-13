@@ -176,7 +176,7 @@ Localisation que vous saisissez : les coordonnées des étapes que vous ajoutez.
 
 Lieux Google : lorsque vous choisissez un lieu trouvé via Google Maps, nous ne conservons que l'identifiant que Google attribue à ce lieu et les mots de recherche que vous avez saisis — jamais le nom, l'adresse ni aucune autre information renvoyée par Google. Les mots de recherche sont conservés avec l'étape, où toute personne qui peut voir l'étape peut les voir, et servent à retrouver le lieu dans Google Maps si l'identifiant cesse un jour de fonctionner.
 
-Données techniques : votre adresse IP au moment d'une requête, ainsi que les informations sur votre appareil et l'application lorsque vous envoyez un rapport de bogue. Chaque session de connexion enregistre le navigateur ou l'application depuis lequel elle a été ouverte. Un journal de sécurité enregistre, avec l'adresse IP et le navigateur, chaque changement de votre mot de passe, chaque tentative de changement échouée, et la suppression d'un mot de passe lorsqu'une connexion avec Google reprend un compte dont l'adresse e-mail n'avait jamais été confirmée.
+Données techniques : votre adresse IP au moment d'une requête, ainsi que les informations sur votre appareil et l'application lorsque vous envoyez un rapport de bogue. Chaque session de connexion enregistre le navigateur ou l'application depuis lequel elle a été ouverte. Un journal de sécurité enregistre, avec l'adresse IP et le navigateur, chaque changement de votre mot de passe, chaque tentative de changement échouée, la suppression d'un mot de passe lorsqu'une connexion avec Google reprend un compte dont l'adresse e-mail n'avait jamais été confirmée, ainsi que chaque demande de changement de votre adresse e-mail, son annulation et le changement lui-même.
 
 Enregistrements de modération et de sécurité : les signalements que vous déposez ou qui concernent votre contenu, et l'issue de toute décision de modération vous concernant.
 
@@ -290,7 +290,7 @@ Nous n'utilisons ni cookies de mesure d'audience, ni cookies publicitaires, ni a
 
 Les données de votre compte et votre contenu sont conservés jusqu'à ce que vous les supprimiez, ou jusqu'à ce que vous supprimiez votre compte.
 
-Vous pouvez supprimer votre compte à tout moment : dans l'application, sur l'écran de modification de votre profil, sous Sécurité, Supprimer le compte ; ou sans l'application sur ntripi.app/delete-account, qui envoie un lien à usage unique à l'adresse du compte. La suppression efface définitivement votre profil, vos itinéraires et vos informations identifiantes, hormis ce que cette section indique comme conservé.
+Vous pouvez supprimer votre compte à tout moment : dans l'application, sur l'écran de modification de votre profil, sous Zone de danger, Supprimer le compte ; ou sans l'application sur ntripi.app/delete-account, qui envoie un lien à usage unique à l'adresse du compte. La suppression efface définitivement votre profil, vos itinéraires et vos informations identifiantes, hormis ce que cette section indique comme conservé.
 
 Votre date de naissance est conservée aussi longtemps que le compte existe et est supprimée avec lui. Nous la conservons plutôt que la seule réponse qu'elle nous a donnée, car l'âge minimum évolue avec le temps et un simple oui ou non enregistré deviendrait silencieusement obsolète.
 
@@ -306,7 +306,7 @@ Les décisions de modération — ce qui a été décidé au sujet d'un compte o
 
 Les notifications dans l'application sont supprimées 90 jours après leur lecture, et au bout d'un an même si vous ne les avez pas lues.
 
-Chaque entrée du journal de sécurité est supprimée un an après sa création. Les enregistrements de vos sessions de connexion, et des liens que nous vous envoyons par e-mail, sont supprimés 30 jours après leur expiration.
+Chaque entrée du journal de sécurité est supprimée un an après sa création. Les enregistrements de vos sessions de connexion, et des liens que nous vous envoyons par e-mail, sont supprimés 30 jours après leur expiration. Une demande de changement d'adresse e-mail est supprimée 30 jours après que le changement a eu lieu, a été annulé ou a expiré.
 
 Les rapports de bogue et leurs captures sont supprimés une fois le rapport clos et sorti des archives.
 
@@ -317,9 +317,11 @@ L'identifiant Google d'un lieu que vous avez choisi, et les mots de recherche co
 
 11. VOS DROITS
 
-Vous pouvez consulter, corriger et supprimer la plupart de vos données directement dans l'application : votre profil est modifiable, votre contenu est modifiable et supprimable, et Supprimer le compte, sur l'écran de modification de votre profil sous Sécurité, efface le compte. Sans l'application, ntripi.app/delete-account fait de même.
+Vous pouvez consulter, corriger et supprimer la plupart de vos données directement dans l'application : votre profil est modifiable, votre contenu est modifiable et supprimable, et Supprimer le compte, sur l'écran de modification de votre profil sous Zone de danger, efface le compte. Sans l'application, ntripi.app/delete-account fait de même.
 
-Pour tout le reste, écrivez à privacy@ntripi.app : pour recevoir une copie de vos données, faire corriger votre adresse e-mail, votre nom d'utilisateur ou votre date de naissance, ou limiter l'utilisation de vos données ou vous y opposer. C'est gratuit, et nous répondons dans un délai d'un mois. Si une demande est complexe, il peut nous falloir jusqu'à deux mois de plus ; dans ce cas, nous vous en informons dans le premier mois en expliquant pourquoi.
+Vous pouvez aussi changer votre adresse e-mail dans l'application, sur l'écran de modification de votre profil, sous Sécurité, Adresse e-mail. Nous envoyons un lien à la nouvelle adresse et un autre à votre adresse actuelle, et l'adresse change une fois les deux ouverts. Si vous ne pouvez plus ouvrir votre adresse actuelle, le changement a lieu après 7 jours, et d'ici là il peut être annulé depuis votre adresse actuelle ou dans l'application.
+
+Pour tout le reste, écrivez à privacy@ntripi.app : pour recevoir une copie de vos données, faire corriger votre nom d'utilisateur ou votre date de naissance, ou limiter l'utilisation de vos données ou vous y opposer. C'est gratuit, et nous répondons dans un délai d'un mois. Si une demande est complexe, il peut nous falloir jusqu'à deux mois de plus ; dans ce cas, nous vous en informons dans le premier mois en expliquant pourquoi.
 
 Vous pouvez aussi introduire une réclamation auprès d'une autorité de protection des données : l'Autorité de protection des données de Belgique (www.autoriteprotectiondonnees.be), puisque Ntripi est exploité depuis la Belgique, ou l'autorité du pays où vous vivez ou travaillez.
 

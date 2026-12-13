@@ -32,6 +32,9 @@ const _storesNoText = {
   'lib/features/itineraries/presentation/visibility_screen.dart',
   // The editor itself: each screen that uses it names the RuledField.
   'lib/features/itineraries/presentation/widgets/markdown_notes_editor.dart',
+  // An email address, held by the email validator and the server's own
+  // rules (EmailStr, ASCII), and the password that confirms the change.
+  'lib/features/profile/presentation/change_email_screen.dart',
   // Passwords, held to bcrypt's 72 bytes — under the server's 128 cap.
   'lib/features/profile/presentation/change_password_screen.dart',
   // A filter over the country list, on the device.

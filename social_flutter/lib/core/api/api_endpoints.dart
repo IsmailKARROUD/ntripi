@@ -68,6 +68,9 @@ const kGoogleServerClientId =
 // User endpoints
 // ---------------------------------------------------------------------------
 const kMyProfileEndpoint = '/users/me';
+// The signed-in account's email change: GET the one in progress, POST to ask,
+// DELETE to cancel (email_change_service on the server).
+const kEmailChangeEndpoint = '/users/me/email-change';
 const kSearchUsersEndpoint = '/users/search';
 const kMyAvatarEndpoint = '/users/me/avatar';
 const kMyCoverImageEndpoint = '/users/me/cover-image';

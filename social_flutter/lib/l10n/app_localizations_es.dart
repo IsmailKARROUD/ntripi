@@ -3708,4 +3708,116 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get durationLongSeparator => ', ';
+
+  @override
+  String get changeEmailTitle => 'Dirección de correo';
+
+  @override
+  String changeEmailRowPending(String email) {
+    return 'Cambiando a $email';
+  }
+
+  @override
+  String get changeEmailCurrentLabel => 'Dirección actual';
+
+  @override
+  String get changeEmailIntro =>
+      'Enviaremos un enlace a tu nueva dirección y otro a la actual. Tu dirección cambia cuando abras los dos, antes de 24 horas.';
+
+  @override
+  String get changeEmailNewLabel => 'Nueva dirección de correo';
+
+  @override
+  String get changeEmailLostOld => 'Ya no puedo abrir mi dirección actual';
+
+  @override
+  String get changeEmailLostOldHelp =>
+      'Entonces el cambio se hará después de 7 días. Avisamos a tu dirección actual y, hasta entonces, el cambio se puede cancelar desde allí o desde aquí.';
+
+  @override
+  String get changeEmailPasswordLabel => 'Tu contraseña';
+
+  @override
+  String get changeEmailSubmit => 'Enviar los enlaces';
+
+  @override
+  String get changeEmailGoogleExplain =>
+      'Inicias sesión con Google, así que confirma con Google que eres tú.';
+
+  @override
+  String get changeEmailGoogleButton => 'Confirmar con Google y enviar';
+
+  @override
+  String get changeEmailGoogleAlternative =>
+      'O confirma con Google en lugar de tu contraseña.';
+
+  @override
+  String get changeEmailPendingBothTitle => 'Esperando a las dos direcciones';
+
+  @override
+  String changeEmailPendingBothBody(String email) {
+    return 'Abre el enlace que enviamos a $email y el que enviamos a tu dirección actual. Los dos enlaces funcionan durante 24 horas.';
+  }
+
+  @override
+  String get changeEmailOldApproved => 'Aprobado desde tu dirección actual';
+
+  @override
+  String get changeEmailOldWaiting =>
+      'Aún sin aprobar desde tu dirección actual';
+
+  @override
+  String get changeEmailNewConfirmed => 'Confirmado desde la nueva dirección';
+
+  @override
+  String get changeEmailNewWaiting =>
+      'Aún sin confirmar desde la nueva dirección';
+
+  @override
+  String changeEmailPendingWaitTitle(String date) {
+    return 'Tu dirección cambia el $date';
+  }
+
+  @override
+  String changeEmailPendingWaitBody(String email) {
+    return 'Hemos avisado a tu dirección actual. Salvo que se cancele, ese día enviaremos un enlace a $email; ábrelo para terminar.';
+  }
+
+  @override
+  String get changeEmailPendingLinkSentTitle => 'Un último paso';
+
+  @override
+  String changeEmailPendingLinkSentBody(String email) {
+    return 'Hemos enviado un enlace a $email. Ábrelo antes de 24 horas para terminar el cambio.';
+  }
+
+  @override
+  String get changeEmailCancel => 'Cancelar este cambio';
+
+  @override
+  String changeEmailCancelConfirm(String email) {
+    return '¿Cancelar el cambio a $email? Puedes volver a pedirlo, dos veces al día como máximo.';
+  }
+
+  @override
+  String get changeEmailKeep => 'Mantener el cambio';
+
+  @override
+  String get changeEmailCancelled => 'Se ha cancelado el cambio.';
+
+  @override
+  String get changeEmailUnavailable =>
+      'No se puede usar esta dirección de correo.';
+
+  @override
+  String get apiErrorEmailSameAsCurrent => 'Este ya es tu correo.';
+
+  @override
+  String get apiErrorEmailChangeLimited =>
+      'Puedes pedir un cambio de correo dos veces al día y cambiarlo una vez al día. Vuelve a intentarlo mañana.';
+
+  @override
+  String googleSignInUnavailableChangeEmailInBrowser(String address) {
+    return 'El inicio de sesión con Google no está disponible en este dispositivo. Aun así puedes cambiar tu correo en la aplicación web, en $address.';
+  }
 }

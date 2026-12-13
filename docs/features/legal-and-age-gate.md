@@ -18,7 +18,7 @@ for one.
 | Document | Version | Date |
 |---|---|---|
 | Terms of Service | **3.3** | 2026-11-03 |
-| Privacy Policy | **2.7** | 2026-12-13 |
+| Privacy Policy | **2.8** | 2026-12-13 |
 | Community Guidelines | **1.1** | 2026-08-06 |
 
 - **Bodies live in `app/constants/legal/<lang>.py`, one module per *language*
@@ -66,6 +66,16 @@ for one.
 
 ### Acceptance
 
+- **The email change in the app (Privacy 2.8, 2026-12-13).** §11 says the
+  address is changed in the app — Security, Email address: both addresses
+  confirm, or a 7-day wait anyone can cancel — and privacy@ keeps only the
+  username and date-of-birth corrections. §2 lists the email-change events in
+  the security log, §10 keeps a request 30 days after it closes, and §10–11
+  put Delete account under **Danger zone**, where the screen shows it (2.7
+  still said Security). `test_privacy_names_the_apps_own_labels` reads the
+  app's `.arb` files and fails a language whose policy does not name the
+  screen's own labels; the Chinese policy now quotes 删除账号 as the button
+  does. No ToS bump. See [email-change.md](email-change.md).
 - **Who runs Ntripi, and the rights as they really work (Privacy 2.7,
   2026-12-13).** From the check against Moroccan Law 09-08 and the GDPR's
   information duties (Art. 13). §1 names Ismail KARROUD as the person who runs

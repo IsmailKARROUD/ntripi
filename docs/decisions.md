@@ -4972,3 +4972,42 @@ classic takeover step: whoever holds the address holds the password resets.
   and asking about their own account, so the 429 says so.
 - **The pending address on `users`**: a row of its own keeps the request's
   state and its links together, and the sweep can delete it.
+
+### 2026-12-13 — The email change in the app; the policy names the screen's own labels (Privacy 2.8)
+
+**Context.** The backend for the email change shipped earlier the same day
+([the email-change entry](#2026-12-13--the-email-address-changes-in-the-app-both-addresses-agree-or-a-7-day-wait)).
+Privacy 2.7 §11 still sent email corrections to privacy@, and §10–11 put Delete
+account "under Security", a section the edit screen had stopped using for it,
+and showed only on password accounts.
+
+**Decision.**
+- **The Security section of the profile editor shows on every account**, with an
+  **Email address** row: the address, or "Changing to …" while a change is open.
+  Change password stays on password accounts only. Both rows are the shared
+  `EditorialRow`, no longer a hand-built row.
+- **`ChangeEmailScreen`** (`/settings/change-email`):
+  - re-authenticates as the delete-account screen does;
+  - shows the change in progress, which it reads again on opening and on the
+    app's resume, since the change completes in a browser;
+  - cancels behind a confirm dialog.
+- **Privacy 2.8:**
+  - §11 sends the address change to the app; privacy@ keeps the username and
+    date-of-birth corrections;
+  - §2 and §10 add the email-change events and how long a request is kept;
+  - §10–11 put Delete account under Danger zone.
+- **`test_privacy_names_the_apps_own_labels`** reads the app's `.arb` files and
+  fails a language whose policy does not name the screen's labels. It found the
+  Chinese policy quoting 删除账户 where the button says 删除账号.
+
+**Consequences.**
+- The help centre answers "How do I change my email address?" in six
+  languages, and What's New has the entry.
+- The backlog item on "under Security" is done. The sentence on backups, waiting
+  on counsel, stays out.
+
+**Alternatives rejected.**
+- **A new "Account" section for the email row**: Security already holds what
+  proves who you are, and a section on every account costs nothing.
+- **Checking the labels by eye at each revision**: the "under Security" mistake
+  survived three policy versions that way.

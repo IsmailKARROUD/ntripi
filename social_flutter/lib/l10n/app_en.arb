@@ -1844,5 +1844,167 @@
   "durationLongSeparator": ", ",
   "@durationLongSeparator": {
     "description": "Between the parts of a spelled-out duration: 3 days, 4 hours. Leading and trailing spaces count."
+  },
+  "changeEmailTitle": "Email address",
+  "@changeEmailTitle": {
+    "description": "Profile editor's Security row and the change-email screen's title."
+  },
+  "changeEmailRowPending": "Changing to {email}",
+  "@changeEmailRowPending": {
+    "description": "Security row subtitle while a change is in progress. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailCurrentLabel": "Current address",
+  "@changeEmailCurrentLabel": {
+    "description": "Change-email screen: label above the account's current address."
+  },
+  "changeEmailIntro": "We'll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours.",
+  "@changeEmailIntro": {
+    "description": "Change-email screen: what happens when they ask."
+  },
+  "changeEmailNewLabel": "New email address",
+  "@changeEmailNewLabel": {
+    "description": "Change-email screen: the new address field."
+  },
+  "changeEmailLostOld": "I can no longer open my current address",
+  "@changeEmailLostOld": {
+    "description": "Change-email screen: switch for someone who lost their old inbox."
+  },
+  "changeEmailLostOldHelp": "Then the change happens after 7 days. We tell your current address, and until then the change can be cancelled from there or here.",
+  "@changeEmailLostOldHelp": {
+    "description": "Under the switch above: the 7-day wait."
+  },
+  "changeEmailPasswordLabel": "Your password",
+  "@changeEmailPasswordLabel": {
+    "description": "Change-email screen: the password asked again."
+  },
+  "changeEmailSubmit": "Send the links",
+  "@changeEmailSubmit": {
+    "description": "Change-email screen: the button that asks for the change."
+  },
+  "changeEmailGoogleExplain": "You sign in with Google, so confirm it's you with Google.",
+  "@changeEmailGoogleExplain": {
+    "description": "Change-email screen, account without a password: confirm with Google."
+  },
+  "changeEmailGoogleButton": "Confirm with Google and send",
+  "@changeEmailGoogleButton": {
+    "description": "Change-email screen: the button that confirms with Google, then asks."
+  },
+  "changeEmailGoogleAlternative": "Or confirm with Google instead of your password.",
+  "@changeEmailGoogleAlternative": {
+    "description": "Change-email screen, password + Google account: the alternative."
+  },
+  "changeEmailPendingBothTitle": "Waiting for both addresses",
+  "@changeEmailPendingBothTitle": {
+    "description": "Change-email screen: both addresses must still open their link."
+  },
+  "changeEmailPendingBothBody": "Open the link we sent to {email}, and the one we sent to your current address. Both links work for 24 hours.",
+  "@changeEmailPendingBothBody": {
+    "description": "Under the title above. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailOldApproved": "Approved from your current address",
+  "@changeEmailOldApproved": {
+    "description": "Status line: the current address approved."
+  },
+  "changeEmailOldWaiting": "Not yet approved from your current address",
+  "@changeEmailOldWaiting": {
+    "description": "Status line: the current address has not approved yet."
+  },
+  "changeEmailNewConfirmed": "Confirmed from the new address",
+  "@changeEmailNewConfirmed": {
+    "description": "Status line: the new address confirmed."
+  },
+  "changeEmailNewWaiting": "Not yet confirmed from the new address",
+  "@changeEmailNewWaiting": {
+    "description": "Status line: the new address has not confirmed yet."
+  },
+  "changeEmailPendingWaitTitle": "Your address changes on {date}",
+  "@changeEmailPendingWaitTitle": {
+    "description": "The 7-day wait. {date} is when the new address gets its link.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "20 December 2026"
+      }
+    }
+  },
+  "changeEmailPendingWaitBody": "We told your current address. Unless the change is cancelled, we'll email a link to {email} then; open it to finish.",
+  "@changeEmailPendingWaitBody": {
+    "description": "Under the title above. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailPendingLinkSentTitle": "One last step",
+  "@changeEmailPendingLinkSentTitle": {
+    "description": "The wait is over and the new address has its link."
+  },
+  "changeEmailPendingLinkSentBody": "We emailed a link to {email}. Open it within 24 hours to finish the change.",
+  "@changeEmailPendingLinkSentBody": {
+    "description": "Under the title above. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailCancel": "Cancel this change",
+  "@changeEmailCancel": {
+    "description": "Button: cancel the change in progress."
+  },
+  "changeEmailCancelConfirm": "Cancel the change to {email}? You can ask again, twice a day at most.",
+  "@changeEmailCancelConfirm": {
+    "description": "Confirm dialog before cancelling. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailKeep": "Keep the change",
+  "@changeEmailKeep": {
+    "description": "Confirm dialog's other button: keep the change going."
+  },
+  "changeEmailCancelled": "The change was cancelled.",
+  "@changeEmailCancelled": {
+    "description": "Snackbar after a cancel."
+  },
+  "changeEmailUnavailable": "This email address can't be used.",
+  "@changeEmailUnavailable": {
+    "description": "Change-email screen: the server answered email_unavailable (never says why)."
+  },
+  "apiErrorEmailSameAsCurrent": "This is already your email address.",
+  "@apiErrorEmailSameAsCurrent": {
+    "description": "API error email_same_as_current."
+  },
+  "apiErrorEmailChangeLimited": "You can ask for an email change twice a day and change it once a day. Please try again tomorrow.",
+  "@apiErrorEmailChangeLimited": {
+    "description": "API error email_change_limited."
+  },
+  "googleSignInUnavailableChangeEmailInBrowser": "Google sign-in isn't available on this device. You can still change your email address in the web app, at {address}.",
+  "@googleSignInUnavailableChangeEmailInBrowser": {
+    "description": "Change-email screen, account without a password: this device cannot run Google sign-in. The web app (Google's web button) still works. {address} is the web app's host and path, written as text.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "ntripi.app/app"
+      }
+    }
   }
 }

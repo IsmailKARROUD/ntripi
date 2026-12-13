@@ -32,6 +32,7 @@ import 'package:ntripi/shared/widgets/loaders.dart';
 import 'package:ntripi/features/reports/presentation/ugc_actions.dart';
 import 'package:ntripi/shared/models/follow.dart';
 import 'package:ntripi/shared/models/user.dart';
+import 'package:ntripi/features/profile/domain/email_change.dart';
 
 // ── Test fixtures ─────────────────────────────────────────────────────────
 
@@ -147,9 +148,14 @@ class _FakeMyProfileRefusingSave extends _FakeMyProfile {
 /// The profile's own reads — what a reload of it sends — answered with the
 /// test user, or failed with [failWith].
 class _FakeProfileRepo extends ProfileRepository {
-  _FakeProfileRepo({this.failWith}) : super(Dio());
+  _FakeProfileRepo({this.failWith, this.change}) : super(Dio());
 
   final Object? failWith;
+  // The email change in progress the editor's Security row reads.
+  final EmailChange? change;
+
+  @override
+  Future<EmailChange?> getEmailChange() async => change;
 
   @override
   Future<User> getMyProfile({bool forceRefresh = false}) async {
@@ -643,6 +649,52 @@ void main() {
     });
 
     // ── Layout coverage introduced by the unified ProfileScreen ──────────
+
+    group('edit mode: Security', () {
+      Future<void> openEditor(WidgetTester tester, User user,
+          {EmailChange? change}) async {
+        tester.view.physicalSize = const Size(1080, 1920);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(_buildScreen(
+            user: user, profileRepo: _FakeProfileRepo(change: change)));
+        await tester.pump();
+        await tester.pump();
+        await tester.tap(find.byTooltip('Edit profile'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets(
+          'Given a Google-only account, When the editor opens, '
+          'Then Security shows the email address and no password row',
+          (tester) async {
+        await openEditor(
+            tester,
+            _testUser.copyWith(
+                email: 'ismauo@example.com', hasPassword: false, hasGoogle: true));
+
+        expect(find.text('Email address'), findsOneWidget);
+        expect(find.text('ismauo@example.com'), findsOneWidget);
+        expect(find.text('Change password'), findsNothing);
+      });
+
+      testWidgets(
+          'Given a change in progress, When the editor opens, '
+          'Then the email row says what the address is changing to',
+          (tester) async {
+        await openEditor(
+            tester,
+            _testUser.copyWith(email: 'ismauo@example.com', hasPassword: true),
+            change: EmailChange(
+                newEmail: 'new@example.com',
+                waitMode: false,
+                createdAt: DateTime(2026, 12, 13)));
+
+        expect(find.text('Changing to new@example.com'), findsOneWidget);
+        expect(find.text('Change password'), findsOneWidget);
+      });
+    });
 
     group('self-only layout (merged screen)', () {
       // The other half of the profile ugc-actions invariant: the menu offers

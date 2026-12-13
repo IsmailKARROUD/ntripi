@@ -20,6 +20,13 @@ void main() {
     expect(localizedApiError('dob_required', en), en.errorDobRequired);
   });
 
+  test('the email-change codes are localized', () {
+    expect(localizedApiError('email_same_as_current', en),
+        en.apiErrorEmailSameAsCurrent);
+    expect(localizedApiError('email_change_limited', en),
+        en.apiErrorEmailChangeLimited);
+  });
+
   test('a Google account mismatch on delete is localized', () {
     expect(localizedApiError('google_account_mismatch', en),
         en.apiErrorGoogleAccountMismatch);

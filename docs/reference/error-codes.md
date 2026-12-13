@@ -31,7 +31,7 @@ Two service layers raise their own exception types that routers convert to
    `code == 'text_contains_link'` → `textRuleNoLinks(match)`, quoting the link
    the server found (`usernameLooksLikeLink` when `field` is `username`).
 4. `localizedApiError(code, l10n)` (`lib/core/api/api_error_codes.dart`) — a
-   localized string for **57 of the 72 codes** (re-counted 2026-12-13).
+   localized string for **59 of the 72 codes** (re-counted 2026-12-13).
 5. Fall back to the server's `detail` when it is a string — **English,
    untranslated**. When it is FastAPI's validation list (a 422 with no `code`),
    never the list itself, which carries each refused text as `input`:
@@ -109,13 +109,13 @@ from the router. `DateOfBirthField` refuses both before anything is sent, and a
 
 | Code | Status | Raised at | Client |
 |---|---|---|---|
-| `email_same_as_current` | 400 | `email_change_service.request_change` | — |
-| `email_change_limited` | 429 | `email_change_service.request_change` | — |
+| `email_same_as_current` | 400 | `email_change_service.request_change` | localized |
+| `email_change_limited` | 429 | `email_change_service.request_change` | localized |
 
 The request also answers `email_taken` (409), `email_unavailable` (400) and the
-re-authentication codes of `DELETE /users/me`. The app's screen, and the
-translations of the two new codes, come with it — see
-[email-change.md](../features/email-change.md).
+re-authentication codes of `DELETE /users/me`. The change-email screen words
+`email_unavailable` itself (`changeEmailUnavailable`): the shared string speaks
+of creating an account — see [email-change.md](../features/email-change.md).
 
 `email_unavailable` is the address of a suspended account that was erased
 (`signup_blocks`), refused by both sign-up paths before any paid moderation

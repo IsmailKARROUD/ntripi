@@ -150,9 +150,10 @@ Change-password errors all arrive as 403/400 with the generic
 
 - **Screens** — `ForgotPasswordScreen` (`/forgot-password`),
   `ChangePasswordScreen` (`/settings/change-password`).
-- The change-password entry point lives in the profile edit **Security** section
-  and is **gated on `has_password`** — a Google-only account has nothing to
-  change.
+- The change-password entry point is the profile edit **Security** section's
+  Change password row, **gated on `has_password`** — a Google-only account has
+  nothing to change. Since 2026-12-13 the section itself shows on every account,
+  for its Email address row ([email-change.md](email-change.md)).
 - Reset and verification both complete **in the browser**, not in the app: the
   emailed link opens a server-rendered page.
 - `VerifyEmailBanner` (on the user's own profile) offers **Verify with Google**

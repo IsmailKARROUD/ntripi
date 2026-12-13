@@ -17,7 +17,7 @@ The bodies live in app/constants/legal/<lang>.py; English is authoritative.
 
 from app.constants import legal
 
-PRIVACY_VERSION = "2.7"
+PRIVACY_VERSION = "2.8"
 PRIVACY_DATE = "2026-12-13"
 
 

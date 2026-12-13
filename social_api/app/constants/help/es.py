@@ -133,6 +133,12 @@ RELEASES: tuple[Release, ...] = (
             "seguridad y los registros de inicio de sesión, y cómo pedir "
             "una copia de tus datos o una rectificación: es gratuito y "
             "se responde en un mes.",
+            "**Cambia tu correo en la aplicación.** Perfil ▸ editar ▸ "
+            "Seguridad ▸ Dirección de correo: se envía un enlace a la "
+            "nueva dirección y otro a la actual, y la dirección cambia "
+            "cuando se abren los dos. ¿Ya no puedes abrir la antigua? El "
+            "cambio espera entonces 7 días y se puede cancelar hasta ese "
+            "momento.",
         ),
     ),
     Release(
@@ -1691,9 +1697,11 @@ Si parte de tu cuenta está **bajo revisión legal**, la eliminación espera a q
                 "*, el contacto de protección de datos que figura en la "
                 "[política de privacidad](/privacy), que también indica "
                 "quién gestiona Ntripi.\n\n"
-                "La misma dirección atiende las rectificaciones —tu correo "
-                "electrónico, tu nombre de usuario o tu fecha de nacimiento— "
-                "y las solicitudes de limitación u oposición. Cada solicitud "
+                "Tu correo lo cambias tú en la aplicación "
+                "([cómo](/help/sign-in-and-account-security#changing-email))."
+                " La misma dirección atiende las rectificaciones de tu "
+                "nombre de usuario o tu fecha de nacimiento, y las "
+                "solicitudes de limitación u oposición. Cada solicitud "
                 "es gratuita y se responde en el plazo de un mes; una "
                 "compleja puede tardar hasta dos meses más, y se te avisa "
                 "dentro del primero.\n\n"
@@ -1761,6 +1769,24 @@ Si habías puesto una contraseña en una cuenta que nunca verificaste y después
 Cambiarla cierra todas las **demás** sesiones y mantiene la que estás usando, así que si la cambias porque crees que alguien ha entrado, eso solo ya lo expulsa.""",
             ),
             Block(
+                anchor="changing-email",
+                heading="¿Cómo cambio mi dirección de correo?",
+                kind=KIND_FAQ,
+                body=(
+                    "Perfil ▸ editar ▸ **Seguridad ▸ Dirección de correo**. Lo "
+                    "confirmas con tu contraseña, o con Google si así es como "
+                    "inicias sesión.\n\n"
+                    "Enviamos un enlace a la nueva dirección y otro a la actual; "
+                    "la dirección cambia cuando se abren los dos, antes de 24 "
+                    "horas. Si ya no puedes abrir tu dirección actual, activa "
+                    "**Ya no puedo abrir mi dirección actual**: el cambio se "
+                    "hace entonces después de 7 días y, hasta entonces, se puede "
+                    "cancelar desde tu dirección actual o en la misma pantalla.\n\n"
+                    "Puedes pedir un cambio dos veces al día y cambiar tu "
+                    "dirección una vez al día."
+                ),
+            ),
+            Block(
                 anchor="age",
                 heading="¿Por qué me pide Ntripi la fecha de nacimiento?",
                 kind=KIND_FAQ,
@@ -1806,9 +1832,10 @@ Es permanente, y se lleva tus viajes con ella. Si solo quieres desaparecer de la
             "edad",
             "16",
             "eliminar cuenta sin la app",
+            "cambiar correo", "nueva dirección de correo",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-09",
+        updated="2026-12-13",
     ),
     Article(
         slug="report-and-block",

@@ -134,6 +134,12 @@ RELEASES: tuple[Release, ...] = (
             "conservés, et comment demander une copie de vos données ou "
             "une rectification : c’est gratuit, avec une réponse sous un "
             "mois.",
+            "**Changez votre adresse e-mail dans l’application.** Profil "
+            "▸ modifier ▸ Sécurité ▸ Adresse e-mail : un lien part vers "
+            "la nouvelle adresse et un autre vers l’actuelle, et "
+            "l’adresse change une fois les deux ouverts. Vous n’avez "
+            "plus accès à l’ancienne boîte ? Le changement attend alors "
+            "7 jours, et peut être annulé d’ici là.",
         ),
     ),
     Release(
@@ -1697,9 +1703,11 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
                 "*, le contact de protection des données nommé dans la "
                 "[politique de confidentialité](/privacy), qui indique aussi "
                 "qui exploite Ntripi.\n\n"
-                "La même adresse traite les rectifications — votre adresse "
-                "e-mail, votre nom d’utilisateur ou votre date de naissance "
-                "— et les demandes de limitation ou d’opposition. Chaque "
+                "Votre adresse e-mail, vous la changez vous-même dans "
+                "l’application ([comment](/help/sign-in-and-account-security#"
+                "changing-email)). La même adresse traite les rectifications "
+                "de votre nom d’utilisateur ou de votre date de naissance, "
+                "et les demandes de limitation ou d’opposition. Chaque "
                 "demande est gratuite et reçoit une réponse dans un délai "
                 "d’un mois ; une demande complexe peut prendre jusqu’à deux "
                 "mois de plus, et vous en êtes informé dans le premier.\n\n"
@@ -1768,6 +1776,25 @@ Si vous aviez créé un mot de passe sur un compte jamais vérifié, vous connec
 Le changer déconnecte toutes les **autres** sessions et conserve celle que vous utilisez — si vous le changez parce que vous pensez que quelqu’un s’est introduit, cela seul l’expulse.""",
             ),
             Block(
+                anchor="changing-email",
+                heading="Comment changer mon adresse e-mail ?",
+                kind=KIND_FAQ,
+                body=(
+                    "Profil ▸ modifier ▸ **Sécurité ▸ Adresse e-mail**. Vous "
+                    "confirmez avec votre mot de passe, ou avec Google si c’est "
+                    "ainsi que vous vous connectez.\n\n"
+                    "Nous envoyons un lien à la nouvelle adresse et un autre à "
+                    "votre adresse actuelle ; l’adresse change une fois les deux "
+                    "ouverts, dans les 24 heures. Si vous ne pouvez plus ouvrir "
+                    "votre adresse actuelle, activez **Je ne peux plus ouvrir "
+                    "mon adresse actuelle** : le changement a alors lieu après 7 "
+                    "jours, et d’ici là il peut être annulé depuis votre adresse "
+                    "actuelle ou sur le même écran.\n\n"
+                    "Vous pouvez demander un changement deux fois par jour, et "
+                    "changer d’adresse une fois par jour."
+                ),
+            ),
+            Block(
                 anchor="age",
                 heading="Pourquoi Ntripi demande-t-il ma date de naissance ?",
                 kind=KIND_FAQ,
@@ -1813,9 +1840,10 @@ C’est définitif, et cela emporte vos voyages. Si vous voulez seulement dispar
             "âge",
             "16 ans",
             "supprimer mon compte sans l’application",
+            "changer d’adresse e-mail", "nouvelle adresse e-mail",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-09",
+        updated="2026-12-13",
     ),
     Article(
         slug="report-and-block",
