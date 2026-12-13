@@ -26,11 +26,13 @@ if TYPE_CHECKING:
 # are server-rendered forms and must keep opening in the browser.
 APP_LINK_PATHS = ("/share/i/*", "/share/u/*")
 
-# The homepage's download section, where a store not yet live leads. There
-# home.html decides for the visitor: a phone's own store once it is live, else
-# the hero, whose badge says which store is live and which is coming soon. The
-# help CTA and the web app's banner (social_flutter store_links.dart
-# kGetTheAppUrl) land here too.
+# The homepage's download section: where a link that names no store leads, and
+# a store's button before launch when JS is off (with JS a tap there says the
+# app is coming soon, in place). There home.html decides for the visitor: a
+# phone's own store once it is live, the store buttons on a computer with a
+# store to offer, else the message that the app is coming soon. The help CTA
+# and the web app's banner (social_flutter store_links.dart kGetTheAppUrl) land
+# here too.
 GET_THE_APP_PATH = "/#get-the-app"
 
 # The two <meta> tags in the Flutter web build's index.html that _SPAStaticFiles
@@ -111,9 +113,11 @@ def store_links(settings: "Settings") -> dict:
 
     Every download button on the web follows these: the share pages, the
     homepage (and through it the help CTA), and the web app's banner
-    (web_app_store_meta). `*_live` says the listing is real: a page shows a
-    store's button only then. The fallback URL is for links that name no store
-    — Chrome's intent link sends an Android phone without the app there.
+    (web_app_store_meta). `*_live` says the listing is real: only then may a
+    page send a phone to that store; until then its button says the app is
+    coming soon (_app_links.html coming_soon). The fallback URL is that
+    button's link without JS, and where Chrome's intent link sends an Android
+    phone without the app.
     """
     app_store = settings.APP_STORE_URL.strip()
     play_store = settings.PLAY_STORE_URL.strip()
@@ -129,7 +133,8 @@ def web_app_store_meta(settings: "Settings") -> dict[str, str]:
     """The store URLs the web app's index.html carries, by <meta> name.
 
     Empty means that store is not live: the web app then sends its Download
-    to GET_THE_APP_PATH, where the homepage says what is live today.
+    to GET_THE_APP_PATH, where the homepage tells that phone the app is coming
+    soon to its store.
     """
     return {
         PLAY_STORE_META: settings.PLAY_STORE_URL.strip(),

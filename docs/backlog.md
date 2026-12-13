@@ -934,7 +934,7 @@ a screen reader hears "button" and not whose request it declines. Needs a
   the web follows `APP_STORE_URL` / `PLAY_STORE_URL` (the share pages since
   2026-10-18, the homepage, the help CTA and the web app's banner since
   2026-12-09), so the App Store's launch day is setting `APP_STORE_URL`; until
-  then an iPhone is shown no store button and told iOS is coming soon.
+  then a tap on the App Store button says the app is coming soon there.
 
 ### idea — Order by distance through Google Routes (measures Google picks)
 

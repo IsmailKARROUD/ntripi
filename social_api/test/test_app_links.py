@@ -8,14 +8,17 @@ Coverage:
   TestAppLinkSettings  — each refusal of _validate_app_links, and fingerprint
                          normalisation
   TestShareCta         — every share page's way in: the web app link, store
-                         buttons (only once set), the Android intent link,
-                         the Smart App Banner; no ntripi://
+                         buttons (coming soon until set), the Android intent
+                         link, the Smart App Banner; no ntripi://
   TestOneStorePerPhone — every page with store buttons decides the platform
                          once, in <head>, so a phone is shown its own store
-                         only; every live store stays in the HTML for laptops
-                         and no-JS, and a store not yet live has no button
+                         only; both stay in the HTML for laptops and no-JS,
+                         a store not yet live included
   TestHomepageStores   — the homepage's store buttons, badge and #get-the-app
                          follow the same store links as the share pages
+  TestComingSoon       — what a tap on a store not yet live opens: a message
+                         in place, once per page, naming only the stores not
+                         live; nothing asked, nothing sent
   TestSignedInReader   — a reader signed in on the web goes straight into the
                          web app, decided in <head> from the web app's hint
   TestAndroidAppCheck  — the manifest Chrome reads to say the app is installed,
@@ -32,6 +35,7 @@ from markupsafe import escape
 from pydantic import ValidationError
 
 from app.config import Settings, get_settings
+from app.i18n import SUPPORTED, TRANSLATIONS
 from app.main import app
 from app.services.app_links import APP_LINK_PATHS, WEB_SESSION_HINT_KEY
 
@@ -225,12 +229,16 @@ def _all_share_pages(client):
 
 class TestShareCta:
 
-    def test_unconfigured_pages_offer_the_web_and_no_store(self, client):
+    def test_unconfigured_pages_offer_the_web_and_the_stores_coming_soon(self, client):
         for name, (url, path) in _all_share_pages(client).items():
             html = client.get(url).text
-            # No store is live: no badge row; Get the app leads to the homepage.
-            assert 'class="store-row"' not in html, name
-            assert 'href="/#get-the-app"' in html, name
+            # No store is live: each badge says so where it is tapped, and
+            # without JS leads to the homepage's download section.
+            for store in ("ios", "android"):
+                assert (
+                    f'<a href="/#get-the-app" class="store-badge" data-store="{store}" '
+                    f'data-coming-soon="{store}">'
+                ) in html, (name, store)
             # Nothing to open without a package: the Android button is absent.
             assert "intent://" not in html, name
             assert "apple-itunes-app" not in html, name
@@ -241,6 +249,9 @@ class TestShareCta:
             html = client.get(url).text
             assert 'href="https://apps.apple.com/app/id1234567890"' in html, name
             assert f"https://play.google.com/store/apps/details?id={PACKAGE}" in html, name
+            # Both live: no badge is coming soon, and no message is drawn.
+            assert 'data-coming-soon="' not in html, name
+            assert 'id="coming-soon"' not in html, name
             # Android only, revealed by the script; hidden until then.
             assert f"intent://ntripi.app{path}#Intent;scheme=https;package={PACKAGE};" in html, name
             assert 'data-app-open="android" hidden' in html, name
@@ -345,11 +356,14 @@ class TestOneStorePerPhone:
             assert 'data-store="ios"' in body, name
             assert 'data-store="android"' in body, name
 
-    def test_a_store_not_yet_live_has_no_button(self, client):
-        # Since the waitlist went (2026-12-13) it would have nowhere to go.
+    def test_a_store_not_yet_live_keeps_its_button(self, client):
+        # A tap says the app is coming soon there (TestComingSoon); a laptop, a
+        # browser without JS and a crawler still see both stores.
         for name, url in _store_button_pages(client).items():
             body = client.get(url).text.split("</head>", 1)[1]
-            assert "data-store=" not in body, name
+            for store in ("ios", "android"):
+                assert f'data-store="{store}"' in body, (name, store)
+                assert f'data-coming-soon="{store}"' in body, (name, store)
 
 
 # ---------------------------------------------------------------------------
@@ -367,18 +381,14 @@ def _homepage(client, monkeypatch, *, play="", app_store="") -> str:
     return client.get("/").text
 
 
-def _hero(html: str) -> str:
-    """The homepage's hero, where #get-the-app lands."""
-    return html.split('id="get-the-app"', 1)[1].split("</section>", 1)[0]
-
-
 def _store_button(html: str, store: str) -> str:
     """The opening tag of the hero's button for `store` (android / ios)."""
-    return _hero(html).split(f'data-store="{store}"', 1)[1].split(">", 1)[0]
+    downloads = html.split('id="get-the-app"', 1)[1]
+    return downloads.split(f'data-store="{store}"', 1)[1].split(">", 1)[0]
 
 
-def _badge(key: str) -> str:
-    from app.i18n import TRANSLATIONS
+def _en(key: str) -> str:
+    """The English string, escaped as the page writes it."""
     return str(escape(TRANSLATIONS[key]["en"]))
 
 
@@ -386,56 +396,133 @@ class TestHomepageStores:
     """The homepage follows the same store links as the share pages, so the
     two never disagree about whether the app can be installed."""
 
-    def test_unset_shows_no_store_button(self, client, monkeypatch):
+    def test_unset_both_buttons_say_coming_soon(self, client, monkeypatch):
         html = _homepage(client, monkeypatch)
-        assert "data-store=" not in _hero(html)
-        assert 'class="hero-downloads"' not in html
-        # The badge is what a #get-the-app landing reads.
-        assert _badge("home_coming_soon") in _hero(html)
+        for store in ("android", "ios"):
+            button = _store_button(html, store)
+            assert 'href="/#get-the-app"' in button, store
+            assert f'data-coming-soon="{store}"' in button, store
+        assert _en("home_coming_soon") in html
         assert "play.google.com" not in html
         assert "android: null," in _head(html)
         assert "ios: null\n" in _head(html)
 
-    def test_play_live_shows_google_play_only(self, client, monkeypatch):
+    def test_play_live_links_google_play_and_ios_says_coming_soon(self, client, monkeypatch):
         html = _homepage(client, monkeypatch, play=PLAY_URL)
-        assert f'href="{PLAY_URL}"' in _store_button(html, "android")
-        assert 'data-store="ios"' not in _hero(html)
-        assert _badge("home_now_on_android") in html
-        assert _badge("home_coming_soon") not in html
+        play = _store_button(html, "android")
+        assert f'href="{PLAY_URL}"' in play
+        assert "data-coming-soon" not in play
+        ios = _store_button(html, "ios")
+        assert 'href="/#get-the-app"' in ios
+        assert 'data-coming-soon="ios"' in ios
+        assert _en("home_now_on_android") in html
+        assert _en("home_coming_soon") not in html
         # An Android phone sent to #get-the-app goes on to Play from <head>.
         head = _head(html)
         assert f'android: "{PLAY_URL}",' in head
         assert "ios: null\n" in head
 
-    def test_app_store_live_shows_the_app_store_only(self, client, monkeypatch):
+    def test_app_store_live_links_the_app_store_and_android_says_coming_soon(
+        self, client, monkeypatch,
+    ):
         html = _homepage(client, monkeypatch, app_store=APP_STORE_URL)
         assert f'href="{APP_STORE_URL}"' in _store_button(html, "ios")
-        assert 'data-store="android"' not in _hero(html)
-        assert _badge("home_now_on_ios") in html
+        assert 'data-coming-soon="android"' in _store_button(html, "android")
+        assert _en("home_now_on_ios") in html
         assert f'ios: "{APP_STORE_URL}"' in _head(html)
 
     def test_both_live_link_both_stores(self, client, monkeypatch):
         html = _homepage(client, monkeypatch, play=PLAY_URL, app_store=APP_STORE_URL)
         assert f'href="{PLAY_URL}"' in _store_button(html, "android")
         assert f'href="{APP_STORE_URL}"' in _store_button(html, "ios")
-        assert _badge("home_now_on_both") in html
+        assert 'data-coming-soon="' not in html
+        assert _en("home_now_on_both") in html
 
     def test_get_the_app_is_decided_on_the_page(self, client, monkeypatch):
         # The help CTA and the web app's banner link here without knowing the
         # settings; the page leaves for a live store with replace, so Back
-        # never lands on a page that sends it forward again.
+        # never lands on a page that sends it forward again. Anyone else is
+        # decided for on arrival, where the waitlist used to open.
         html = _homepage(client, monkeypatch, play=PLAY_URL)
         assert "location.replace(window.ntripiOwnStore)" in _head(html)
         assert 'onclick="getTheApp(); return false;"' in html
         assert "function getTheApp()" in html
+        assert "if (location.hash === '#get-the-app' && !window.ntripiOwnStore)" in html
 
-    def test_the_waitlist_is_gone(self, client, monkeypatch):
-        # Removed 2026-12-13 (decisions.md): no form, no route, no table.
+
+# ---------------------------------------------------------------------------
+# TestComingSoon
+# ---------------------------------------------------------------------------
+
+SOON_KEYS = ("soon_title", "soon_ios", "soon_android", "soon_both", "soon_ok")
+
+
+def _dialog(html: str) -> str:
+    """The coming-soon message, from its tag to its end."""
+    return html.split('<dialog id="coming-soon"', 1)[1].split("</dialog>", 1)[0]
+
+
+class TestComingSoon:
+    """A store not yet live keeps its button, and a tap says the app is coming
+    soon there — in place, asking for nothing (the waitlist went 2026-12-13)."""
+
+    def test_every_page_with_store_buttons_carries_it_once(self, client):
+        for name, url in _store_button_pages(client).items():
+            html = client.get(url).text
+            assert html.count('<dialog id="coming-soon"') == 1, name
+            # Its style in <head>, where a <style> is valid HTML.
+            assert ".coming-soon {" in _head(html), name
+            assert "window.ntripiComingSoon = function (store)" in html, name
+
+    def test_once_both_stores_are_live_there_is_none(self, client, configured):
+        for name, url in _store_button_pages(client).items():
+            html = client.get(url).text
+            assert 'id="coming-soon"' not in html, name
+            assert ".coming-soon {" not in html, name
+            assert "window.ntripiComingSoon = function" not in html, name
+
+    def test_it_names_only_the_stores_not_yet_live(self, client, monkeypatch):
+        dialog = _dialog(_homepage(client, monkeypatch, play=PLAY_URL))
+        assert _en("soon_title") in dialog
+        assert _en("soon_ios") in dialog
+        # Google Play is live: no sentence saying otherwise, not even hidden.
+        assert _en("soon_android") not in dialog
+        assert _en("soon_both") not in dialog
+
+    def test_with_no_store_live_it_can_name_either_or_both(self, client, monkeypatch):
+        # Both for a computer, which has no store of its own.
+        dialog = _dialog(_homepage(client, monkeypatch))
+        for key in ("soon_ios", "soon_android", "soon_both"):
+            assert _en(key) in dialog, key
+
+    def test_it_asks_for_nothing(self, client, monkeypatch):
+        # The waitlist was removed on 2026-12-13 (decisions.md): no form, no
+        # route, no table — the message has one button, and it closes it.
         html = _homepage(client, monkeypatch)
+        assert "<form" not in html
+        assert "<input" not in html
         assert "openWaitlist" not in html
         assert "/waitlist/join" not in html
+        assert _dialog(html).count("<button") == 1
         r = client.post("/waitlist/join", json={"email": "someone@example.com"})
         assert r.status_code == 404
+
+    def test_get_the_app_says_it_in_place_on_a_phone(self, client):
+        # A share page's Get the app, on a phone whose store is not live, opens
+        # the same message as that store's button instead of leaving the page.
+        public = _public_itinerary(client)
+        html = client.get(f"/share/i/{public['id']}").text
+        assert "if (!live) el.setAttribute('data-coming-soon', platform);" in html
+
+    def test_it_speaks_the_pages_language(self, client, monkeypatch):
+        _homepage(client, monkeypatch)
+        html = client.get("/?lang=fr").text
+        assert str(escape(TRANSLATIONS["soon_ios"]["fr"])) in _dialog(html)
+
+    @pytest.mark.parametrize("lang", SUPPORTED)
+    def test_every_language_has_every_sentence(self, lang):
+        for key in SOON_KEYS:
+            assert TRANSLATIONS[key][lang].strip(), (key, lang)
 
 
 # ---------------------------------------------------------------------------

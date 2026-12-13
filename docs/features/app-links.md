@@ -212,21 +212,23 @@ each page calls `teaser_gate`:
   and a desktop cannot install from a store page at all. Until 2026-10-19 this was the
   secondary **Continue on web** under a full, readable trip.
 - **Store buttons** — `APP_STORE_URL` / `PLAY_STORE_URL`. A store not yet live
-  has no badge, and with neither live there is no row (since 2026-12-13, when
-  the homepage's waitlist went). The same two settings drive every download button
+  keeps its badge, and a tap says the app is coming soon there, in place
+  (`coming_soon`, since 2026-12-13, when the homepage's waitlist went; without
+  JS the badge links `/#get-the-app`). The same two settings drive every download button
   on the web (since 2026-12-09): the homepage's, the help centre's (through the
   homepage's `#get-the-app`) and the web app's banner (see
   [web-and-platform.md](web-and-platform.md#the-store-buttons)), so
   the share pages and the homepage never disagree about whether the app can be
   installed. The nav's **Get the app** points at `/#get-the-app`, swapped for
-  the visitor's own store on a phone. **A phone sees only its own store**: Google Play on Android,
+  the visitor's own store on a phone — or, while that store is not live, for the
+  same coming-soon message, in place. **A phone sees only its own store**: Google Play on Android,
   the App Store on an iPhone — and on an iPad, whose Safari has reported a Mac
   since iPadOS 13 and is told apart by its touch points. `platform_head`
   (`_app_links.html`) decides once, in `<head>` before a badge is parsed, onto
   `<html data-platform>`, and one CSS rule hides the other store;
   `app_links_script` reads that answer rather than the User-Agent again. A
-  laptop, an unknown device and a browser without JavaScript get every live
-  store, and every live store is always in the HTML. **Once a store is live** (`app_store_live` /
+  laptop, an unknown device and a browser without JavaScript get both, and both
+  are always in the HTML. **Once a store is live** (`app_store_live` /
   `play_store_live`: its URL is set), `app_links_script` moves the store row
   above the web button on a phone of that platform and reveals "Once it's
   installed, tap the link again to open it in the app" — installing does not
@@ -274,7 +276,7 @@ JSON 422.
 | `ANDROID_APP_PACKAGE` | empty | applicationId. Set together with the next, or startup refuses |
 | `ANDROID_CERT_SHA256` | empty | SHA-256 of every signing certificate, comma-separated |
 | `IOS_APP_STORE_ID` | empty | numeric App Store id; turns the Smart App Banner on |
-| `APP_STORE_URL` / `PLAY_STORE_URL` | empty | every download button on the web — the share pages, the homepage (and through it the help centre's) and the web app's banner, which reads them from its `index.html`; empty = that store has no button anywhere, and the homepage's badge says it is coming soon. Paste them without a country or language (no `/us/`, no `&hl=`), or the store opens in that one for everyone |
+| `APP_STORE_URL` / `PLAY_STORE_URL` | empty | every download button on the web — the share pages, the homepage (and through it the help centre's) and the web app's banner, which reads them from its `index.html`; empty = that store's button says the app is coming soon there, and asks for nothing. Paste them without a country or language (no `/us/`, no `&hl=`), or the store opens in that one for everyone |
 | `APP_OPEN_HOST` | empty | the second host the iPhone **Open in Ntripi** links (`open.ntripi.app`, as the entitlements claim). Needs `IOS_APP_IDS`; must differ from the share host. Set it only once the host answers — a Railway custom domain and a proxied Cloudflare CNAME — and Apple's CDN serves its AASA |
 
 ## Flutter surface

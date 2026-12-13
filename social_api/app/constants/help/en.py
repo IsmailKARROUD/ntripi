@@ -276,9 +276,8 @@ RELEASES: tuple[Release, ...] = (
             "**Get Ntripi on Google Play.** On an Android phone, every download "
             "button on ntripi.app — in the web app too — now opens Ntripi on "
             "Google Play. On a computer it leads to the home page's Google Play "
-            "and App Store buttons. On an iPhone it still asks for your email or "
-            "WhatsApp number, so we can tell you the moment Ntripi reaches the "
-            "App Store.",
+            "and App Store buttons. On an iPhone it says Ntripi is coming soon to "
+            "the App Store, and no longer asks for your email or WhatsApp number.",
         ),
     ),
     Release(

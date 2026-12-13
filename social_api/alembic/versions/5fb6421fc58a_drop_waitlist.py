@@ -3,8 +3,8 @@
 The homepage's waitlist is gone (decisions.md, 2026-12-13): its form took an
 email address or a WhatsApp number with no notice at collection, nothing ever
 deleted a row, and the table was empty when the owner removed it — the App
-Store listing follows Apple's review, and a store that is not live now simply
-shows no button.
+Store listing follows Apple's review, and the button of a store that is not
+live now says the app is coming soon there, and asks for nothing.
 
 The form stays live until this release replaces it, so somebody could still
 join in between. Rather than drop their contact unseen, the upgrade refuses

@@ -4762,3 +4762,56 @@ hero: its badge says which store is live and which is coming soon.
 - **Hiding the web app's banner where there is nothing to download**: a second
   rule for one surface. The banner already leads where every link that names no
   store leads, and the gap closes when `APP_STORE_URL` is set.
+
+### 2026-12-13 — A store not yet live keeps its button, which says the app is coming soon
+
+**Context.** The [waitlist's removal](#2026-12-13--the-homepages-waitlist-is-removed)
+took the button of a store not yet live away with it, on the homepage and the
+share pages: an iPhone was shown a badge saying iOS is coming soon and no App
+Store button at all. The owner asked for the button back as it was, with a
+message saying the app is coming soon where the waitlist form used to open.
+
+**Decision.** Every store keeps its button, live or not (the owner's choice),
+which supersedes the "no button for a store not yet live" half of the
+waitlist's entry; the removal itself stands. A store not yet live is marked
+`data-coming-soon`, and a tap opens one native `<dialog>` where it was tapped:
+"Coming soon", one sentence naming that store (`soon_ios`, `soon_android`, or
+`soon_both` for a computer while neither is live) and **OK**. It asks for
+nothing and sends nothing. `_app_links.html` holds it (`coming_soon_style` in
+`<head>`, `coming_soon` in the body); the homepage and `_share_layout.html` each
+render it once, and only while a store is not live. `/#get-the-app` is the
+store buttons again (`.hero-downloads`) and decides as it did before the
+removal, with the message where the form opened: a phone whose store is live
+goes to it, a computer with a store live is shown the two buttons, anyone else
+is told the app is coming soon. A share page's **Get the app**, on a phone whose
+store is not live, opens the same message in place.
+
+**Consequences.**
+- On an iPhone before `APP_STORE_URL` is set, the App Store button — on the
+  homepage, on a share page, or reached through the help centre's Download or
+  the web app's banner — says the app is coming soon to the App Store. Launch
+  day is still setting `APP_STORE_URL`, with no deploy: the button becomes a
+  link, and the message is no longer rendered.
+- The dialog carries only the sentences true today, so no page says a live
+  store is coming soon, not even in hidden markup a crawler reads.
+- Without JS, or in a browser with no `<dialog>`, a store not yet live is a
+  link to `/#get-the-app`, as it was before the waitlist went.
+- The homepage's `scroll-padding-top` (the sticky nav's 64 px, plus air) keeps
+  an arrival at `#get-the-app` out from under the nav.
+- What's New had kept saying an iPhone is asked for an email or a WhatsApp
+  number (0.4.0, "Get Ntripi on Google Play"); in all six languages it now says
+  the app is coming soon there and asks for neither.
+- `test_app_links.py` holds it (`TestComingSoon` and the store tests): both
+  buttons on every page with store buttons, `data-coming-soon` exactly on the
+  stores not live, one dialog per page and none once both are live, only the
+  true sentences, all six languages, no `<form>` or `<input>` on the homepage,
+  and `POST /waitlist/join` still answering 404.
+
+**Alternatives rejected.**
+- **No button for a store not yet live** (the waitlist entry's rule): an iPhone
+  had no way to the App Store at all, only a badge; the owner wanted the button.
+- **Sending a share page's taps to the homepage, as its badges did while the
+  waitlist lived there**: the form needed the homepage, the message does not,
+  and the reader would leave the trip they were reading to learn one sentence.
+- **A message that offers to tell you when**: that is the waitlist again, with
+  the notice, the policy paragraph and the retention it lacked.

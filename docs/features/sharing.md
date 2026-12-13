@@ -107,9 +107,9 @@ Every page but not-found carries the same gate (`_app_links.html`
   installed, under the web button on an iPhone (through `APP_OPEN_HOST`) — then
   **the store buttons**. **A phone is shown its own store only** — Google Play on Android, the App Store on an iPhone or an
   iPad — decided once in `<head>` by `platform_head`; a laptop, an unknown device
-  and a browser without JavaScript get every live store, all of them in the
-  HTML. A store not yet live has no button (since 2026-12-13), so before launch
-  the web button leads.
+  and a browser without JavaScript get both, both of them in the HTML. A store
+  not yet live keeps its button, and a tap says the app is coming soon there, in
+  place (since 2026-12-13); before launch the web button leads.
   **Once a store URL is set, a phone of that platform gets its store first**
   (`store-first`, set by `app_links_script` from `app_store_live` /
   `play_store_live`), with the hint "Once it's installed, tap the link again to

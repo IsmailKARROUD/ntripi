@@ -1226,6 +1226,42 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "es": "Ve temprano: los zocos están tranquilos al amanecer",
         "zh": "早点出发——日出时的集市很安静",
     },
+    # ── Coming soon (_app_links.html coming_soon) ─────────────────────────
+    # What a tap on a store not yet live says, on the homepage and the share
+    # pages. soon_ok is the app's own `ok`, word for word.
+    "soon_title": {
+        "en": "Coming soon",
+        "fr": "Bientôt disponible",
+        "ar": "قريبًا",
+        "de": "Demnächst verfügbar",
+        "es": "Próximamente",
+        "zh": "即将推出",
+    },
+    "soon_ios": {
+        "en": "The app is coming soon to the App Store.",
+        "fr": "L'application arrive bientôt sur l'App Store.",
+        "ar": "سيتوفر التطبيق قريبًا على App Store.",
+        "de": "Die App gibt es bald im App Store.",
+        "es": "La aplicación llegará pronto al App Store.",
+        "zh": "应用即将登陆 App Store。",
+    },
+    "soon_android": {
+        "en": "The app is coming soon to Google Play.",
+        "fr": "L'application arrive bientôt sur Google Play.",
+        "ar": "سيتوفر التطبيق قريبًا على Google Play.",
+        "de": "Die App gibt es bald bei Google Play.",
+        "es": "La aplicación llegará pronto a Google Play.",
+        "zh": "应用即将登陆 Google Play。",
+    },
+    "soon_both": {
+        "en": "The app is coming soon to the App Store and Google Play.",
+        "fr": "L'application arrive bientôt sur l'App Store et Google Play.",
+        "ar": "سيتوفر التطبيق قريبًا على App Store وGoogle Play.",
+        "de": "Die App gibt es bald im App Store und bei Google Play.",
+        "es": "La aplicación llegará pronto al App Store y a Google Play.",
+        "zh": "应用即将登陆 App Store 与 Google Play。",
+    },
+    "soon_ok": {"en": "OK", "fr": "OK", "ar": "حسنًا", "de": "OK", "es": "Aceptar", "zh": "好的"},
     # ── Legal ─────────────────────────────────────────────────────────────
     # Document headings and labels, so the legal pages are not an English
     # island inside an otherwise translated site.

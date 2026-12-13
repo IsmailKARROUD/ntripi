@@ -258,33 +258,48 @@ fallback.
 
 ### The store buttons
 
-- **A store's button shows only once its URL is set.** The homepage's buttons
-  follow `PLAY_STORE_URL` / `APP_STORE_URL` (since 2026-12-09) through
-  `app_links.store_links(settings)`, the share pages' source
-  ([app-links.md](app-links.md#the-share-pages-a-teaser-and-one-way-in)): a
-  store whose URL is set is a link to its listing, a store not yet live has no
-  button (since 2026-12-13), and with neither live there is no button row. A
-  phone sees only its own store's button (`platform_head`, the share pages'
-  rule).
+- **Both stores always have a button; a store not yet live says it is coming
+  soon.** The homepage's buttons follow `PLAY_STORE_URL` / `APP_STORE_URL`
+  (since 2026-12-09) through `app_links.store_links(settings)`, the share pages'
+  source ([app-links.md](app-links.md#the-share-pages-a-teaser-and-one-way-in)):
+  a store whose URL is set is a link to its listing. A store not yet live keeps
+  its button, marked `data-coming-soon`, and a tap opens a message where it was
+  tapped — "Coming soon", one sentence naming that store, and **OK** (since
+  2026-12-13). A phone sees only its own store's button (`platform_head`, the
+  share pages' rule).
+- **The message asks for nothing.** One native `<dialog>`, `_app_links.html`
+  `coming_soon` (its style, `coming_soon_style`, in `<head>`), rendered once by
+  the homepage and once by `_share_layout.html`, and only while a store is not
+  live. It carries only the sentences true today — `soon_ios`, `soon_android`,
+  and `soon_both` while neither is live — so no page says a live store is
+  coming soon, not even hidden. **OK**, Escape and a tap on the backdrop close
+  it. Without JS, or in a browser with no `<dialog>`, the button is a link to
+  `/#get-the-app`.
 - **There is no waitlist** (removed 2026-12-13, [decisions.md](../decisions.md)).
   It took an email address or a WhatsApp number with no notice at collection,
-  and nothing ever deleted a row; the table was empty when it went. The hero
-  badge says a store is coming soon, and nobody's contact is collected.
+  and nothing ever deleted a row; the table was empty when it went. The
+  coming-soon message opens on the same taps its form did.
 - **The hero badge says which stores are live**: "Coming soon on iOS & Android"
   (`home_coming_soon`) with neither set, "Now on Android · coming soon on iOS"
   (`home_now_on_android`), its iOS mirror (`home_now_on_ios`), or "Now on iOS &
   Android" (`home_now_on_both`).
-- **`#get-the-app` is the hero** — the help centre's Download, the share pages'
-  **Get the app**, the web app's banner and **Download the App** all go through
-  it. A phone whose own store is live leaves for it from `<head>`
-  (`location.replace`, the body hidden meanwhile); anyone else lands on the
-  hero (`<section class="hero" id="get-the-app">`), whose badge says which
-  store is live and which is coming soon, above the live stores' buttons. The
-  platform is `platform_head`'s answer, never the User-Agent again.
+- **`#get-the-app` is the store buttons** (`<div class="hero-downloads"
+  id="get-the-app">`) — the help centre's Download, the share pages' **Get the
+  app** on a computer, the web app's banner and **Download the App** all go
+  through it. A phone whose own store is live leaves for it from `<head>`
+  (`location.replace`, the body hidden meanwhile); a computer, when a store is
+  live, is scrolled to the two buttons; anyone else is told the app is coming
+  soon — to the phone's own store, or to both on a computer with neither live.
+  `scroll-padding-top` (the sticky nav's 64 px, plus air) keeps the buttons
+  out from under the nav on arrival. The platform is `platform_head`'s answer,
+  never the User-Agent again.
+- **A share page's Get the app says it in place**: on a phone whose store is
+  not live, `app_links_script` marks it `data-coming-soon` with that store, so
+  the reader is told where they are instead of being sent to the homepage.
 - **The web app's banner follows the same settings** (`DownloadAppBanner`,
   [Flutter surface](#flutter-surface)): its Download is the visitor's own live
   store, else `/#get-the-app` — on an iPhone before `APP_STORE_URL` is set, the
-  hero saying iOS is coming soon.
+  homepage's message that the app is coming soon to the App Store.
 
 ## Data model
 
