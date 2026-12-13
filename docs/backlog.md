@@ -629,7 +629,7 @@ restored for 48 hours only, and a delete may reach both environments at once —
 never with `railway volume delete`, whose request names no environment. →
 [decisions.md](decisions.md)
 
-### planned — four Google profile photos on production are still Google's addresses
+### ~~planned — four Google profile photos on production are still Google's addresses~~ — done 2026-12-13
 
 On 2026-12-12 four profile photos on production pointed to
 `lh3.googleusercontent.com`: accounts made with Google before 2026-11-09, when
@@ -637,6 +637,10 @@ sign-up started copying the photo. Until `scripts/copy_google_avatars.py` runs
 (dry run first, inside the production API), they skip our image scan and
 Cloudflare's CSAM scan, and Google can change them at any time. →
 [features/google-sign-in.md](features/google-sign-in.md)
+
+Done 2026-12-13: the script ran inside the production API (`railway ssh`), a dry
+run first. All four photos were copied and none removed, a second dry run found
+none left, and each copy answers from `images.ntripi.app` through Cloudflare.
 
 ### idea — the in-app deletion does not wait for a legal escalation
 

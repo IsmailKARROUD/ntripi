@@ -93,7 +93,8 @@ forgot-password. See [decisions.md](../decisions.md).
   unreachable, not an image, or storage down → the account starts without a
   photo; the sign-up never fails over it. It costs the sign-up the time of one
   fetch and one image scan. Accounts made before the change are copied by
-  `scripts/copy_google_avatars.py` (dry run first).
+  `scripts/copy_google_avatars.py` (dry run first); on production it ran on
+  2026-12-13 and copied all four such photos, none removed.
 
 ### Fields only branch 3 may read
 
