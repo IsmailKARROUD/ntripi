@@ -230,6 +230,7 @@ username, refresh_expires_at}`.
 - [reference/error-codes.md](../reference/error-codes.md#authentication-and-session)
 - [reference/data-model.md](../reference/data-model.md)
 - [account-deletion.md](account-deletion.md) — the sign-up block on `/auth/register`, and erasure
+- [email-change.md](email-change.md) — changing the address; sessions stay signed in
 
 ## OPEN QUESTIONS
 

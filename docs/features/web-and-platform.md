@@ -135,7 +135,7 @@ the three affects the security ordering.
 | 120/minute (`SHARE_RATE_LIMIT`) | `GET /share/i/{id}`, `GET /share/u/{username}` |
 
 The `/share` limit and the two `/delete-account` form posts answer with an **HTML**
-page (`share_rate_limited.html`, `delete_account_message.html`; `Retry-After` set
+page (`share_rate_limited.html`, `message.html`; `Retry-After` set
 through `limiter.retry_after`) rather than slowapi's JSON, because those pages
 are read in browsers — `main.py`'s `_rate_limit_response` picks by path; every
 other limited route keeps the JSON body, `/web/appeal-request` included.

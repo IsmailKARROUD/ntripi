@@ -244,18 +244,19 @@ def mark_email_verified(email: str) -> None:
 
 
 def patch_google_verifier(monkeypatch, *, sub, email="gina@x.com") -> None:
-    """Patch verify_google_id_token on BOTH router modules — each imported it
-    via `from ... import`, so the name must be patched on each importing module
-    (auth for /auth/google sign-in, users for DELETE re-auth)."""
+    """Patch verify_google_id_token on BOTH importing modules — each imported it
+    via `from ... import`, so the name must be patched on each (the auth router
+    for /auth/google sign-in, user_service for reauthenticate: account deletion
+    and the email change)."""
     import app.routers.auth as auth_router
-    import app.routers.users as users_router
+    import app.services.user_service as user_service
 
     def _claims(token):
         return {"sub": sub, "email": email, "email_verified": True,
                 "name": None, "picture": None}
 
     monkeypatch.setattr(auth_router, "verify_google_id_token", _claims)
-    monkeypatch.setattr(users_router, "verify_google_id_token", _claims)
+    monkeypatch.setattr(user_service, "verify_google_id_token", _claims)
 
 
 def auth_headers(token: str) -> dict:

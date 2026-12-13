@@ -247,3 +247,4 @@ sign-in: `DELETE /users/me` (account deletion) answers 401
 - [web-and-platform.md](web-and-platform.md) — the SPA meta-tag injection
 - [reference/error-codes.md](../reference/error-codes.md#google-sign-in)
 - [account-deletion.md](account-deletion.md) — the sign-up block on the new-account branch
+- [email-change.md](email-change.md) — a changed address leaves Google sign-in working: the returning branch matches the Google ID, not the email

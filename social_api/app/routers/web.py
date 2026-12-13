@@ -61,7 +61,7 @@ from app.models.moderation_log import ModerationLog
 from app.models.user import User
 from app.services import (
     account_service, app_links, appeal_service, appeal_token, auth_service,
-    email_service, email_token_service, help_service, seo,
+    email_change_service, email_service, email_token_service, help_service, seo,
 )
 from app.services.help_render import render_markdown
 from app.templating import templates
@@ -523,11 +523,11 @@ def _deletion_form(request: Request, error_message: str | None = None) -> HTMLRe
     })
 
 
-def _deletion_message(
+def _message_page(
     request: Request, heading: str, body: str, **response_kwargs,
 ) -> HTMLResponse:
-    """Every answer in this flow that is only words."""
-    return templates.TemplateResponse(request, "delete_account_message.html", {
+    """Every answer that is only words, in the deletion and email-change flows."""
+    return templates.TemplateResponse(request, "message.html", {
         "page_title": f"{heading} — Ntripi",
         "heading": heading,
         "body": body,
@@ -539,7 +539,7 @@ def deletion_rate_limited_page(request: Request, exc) -> HTMLResponse:
     shared address, and slowapi's JSON would be a screen of raw English. Registered
     in main.py."""
     t = _t(request)
-    return _deletion_message(
+    return _message_page(
         request, t("share_rate_limited_heading"), t("delete_rate_limited_body"),
         status_code=429, headers={"Retry-After": retry_after(exc)},
     )
@@ -579,7 +579,7 @@ def web_delete_account_request(
     )
     # The same page for every address, known or not: never branch on the account.
     t = _t(request)
-    return _deletion_message(request, t("delete_sent_heading"), t("delete_sent_body"))
+    return _message_page(request, t("delete_sent_heading"), t("delete_sent_body"))
 
 
 @router.get("/delete-account/confirm", response_class=HTMLResponse)
@@ -631,10 +631,132 @@ def web_delete_account(
         # Evidence under an open legal escalation: recorded, and erased by the
         # sweep once it closes. The page says nothing about why.
         account_service.defer_erasure(db, user, resolve_lang(request))
-        return _deletion_message(
+        return _message_page(
             request, t("delete_deferred_heading"),
             t("delete_deferred_body", email=settings.PRIVACY_CONTACT_EMAIL),
         )
 
     account_service.erase_account(db, user)
-    return _deletion_message(request, t("delete_done_heading"), t("delete_done_body"))
+    return _message_page(request, t("delete_done_heading"), t("delete_done_body"))
+
+
+# ── Email change (email_change_service) ───────────────────────────────────────
+# Two links, each with a page that reads it without spending it — mail scanners
+# open every link in an email — and a form whose button acts.
+
+# Answered with a page when rate-limited, in the reader's language (main.py).
+EMAIL_CHANGE_FORM_PATHS = ("/web/email-change/review", "/web/email-change/confirm")
+
+
+def _client(request: Request) -> tuple[str | None, str | None]:
+    return (request.client.host if request.client else None,
+            request.headers.get("user-agent"))
+
+
+def _email_change_invalid(request: Request) -> HTMLResponse:
+    t = _t(request)
+    return templates.TemplateResponse(request, "token_invalid.html", {
+        "page_title": f"{t('token_invalid_heading')} — Ntripi",
+        "message": t("email_change_link_invalid"),
+    }, status_code=200)
+
+
+def email_change_rate_limited_page(request: Request, exc) -> HTMLResponse:
+    """Registered in main.py, like the deletion forms' limit."""
+    t = _t(request)
+    return _message_page(
+        request, t("share_rate_limited_heading"), t("email_change_rate_limited_body"),
+        status_code=429, headers={"Retry-After": retry_after(exc)},
+    )
+
+
+_OUTCOME_MESSAGES = {
+    email_change_service.APPROVED: ("email_change_approved_heading", "email_change_approved_body"),
+    email_change_service.CONFIRMED: ("email_change_confirmed_heading", "email_change_confirmed_body"),
+    email_change_service.CHANGED: ("email_changed_heading", "email_change_done_body"),
+    email_change_service.CANCELLED: ("email_change_cancelled_heading", "email_change_cancelled_body"),
+    email_change_service.TAKEN: ("email_change_taken_heading", "email_change_taken_body"),
+}
+
+
+def _email_change_outcome(request: Request, outcome) -> HTMLResponse:
+    if outcome.kind == email_change_service.INVALID:
+        return _email_change_invalid(request)
+    t = _t(request)
+    heading, body = _OUTCOME_MESSAGES[outcome.kind]
+    return _message_page(request, t(heading), t(body, new=outcome.new_email or ""))
+
+
+@router.get("/email-change/review", response_class=HTMLResponse)
+def email_change_review_page(
+    request: Request,
+    token: str = "",
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    """The old address's page: approve ("both" mode) or cancel."""
+    view = email_change_service.view_review(db, token)
+    if view is None:
+        return _email_change_invalid(request)
+    t = _t(request)
+    return templates.TemplateResponse(request, "email_change_review.html", {
+        "page_title": f"{t('email_change_heading')} — Ntripi",
+        "token": token,
+        "username": view.username,
+        "new_email": view.masked_new_email,
+        "wait": view.mode == email_change_service.MODE_WAIT,
+        "can_approve": view.can_approve,
+    })
+
+
+@router.post("/web/email-change/review", response_class=HTMLResponse)
+@limiter.limit("10/hour")
+def web_email_change_review(
+    request: Request,  # required first positional for slowapi rate limiting
+    background_tasks: BackgroundTasks,
+    token: str = Form(""),
+    action: str = Form(""),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    ip, user_agent = _client(request)
+    if action == "approve":
+        outcome = email_change_service.approve(db, token, ip=ip, user_agent=user_agent)
+    elif action == "cancel":
+        outcome = email_change_service.cancel(db, token, ip=ip, user_agent=user_agent)
+    else:
+        return _email_change_invalid(request)
+    background_tasks.add_task(email_change_service.send, outcome.mails)
+    return _email_change_outcome(request, outcome)
+
+
+@router.get("/email-change/confirm", response_class=HTMLResponse)
+def email_change_confirm_page(
+    request: Request,
+    token: str = "",
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    """The new address's page: confirm it."""
+    found = email_change_service.view_confirm(db, token)
+    if found is None:
+        return _email_change_invalid(request)
+    username, new_email = found
+    t = _t(request)
+    return templates.TemplateResponse(request, "email_change_confirm.html", {
+        "page_title": f"{t('email_change_new_heading')} — Ntripi",
+        "token": token,
+        "username": username,
+        "new_email": new_email,
+    })
+
+
+@router.post("/web/email-change/confirm", response_class=HTMLResponse)
+@limiter.limit("10/hour")
+def web_email_change_confirm(
+    request: Request,  # required first positional for slowapi rate limiting
+    background_tasks: BackgroundTasks,
+    token: str = Form(""),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    ip, user_agent = _client(request)
+    outcome = email_change_service.confirm(db, token, ip=ip, user_agent=user_agent)
+    background_tasks.add_task(email_change_service.send, outcome.mails)
+    return _email_change_outcome(request, outcome)

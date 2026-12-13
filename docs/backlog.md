@@ -498,7 +498,7 @@ as "for future API consumers" in `api_endpoints.dart:199` and
 
 | Thing | Note |
 |---|---|
-| `security_audit_log` | holds three `event_type` values; **no endpoint, admin lane or query in `app/` reads the table** |
+| `security_audit_log` | holds six `event_type` values; **no endpoint, admin lane or query in `app/` reads the table** |
 | `refresh_tokens.rotated_to` | written at rotation, documented "informational" |
 | `refresh_tokens.user_agent` | captured for a **"list active sessions" UI** its docstring anticipates, which does not exist |
 | `Storage.exists()` | on the ABC, implemented by both backends, **no caller anywhere** |

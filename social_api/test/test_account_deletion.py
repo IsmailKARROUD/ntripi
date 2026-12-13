@@ -406,9 +406,9 @@ class TestGoogleAccountDeletion:
         token = google_signin(client, sub="g-1")["access_token"]
 
         # The re-auth token belongs to a DIFFERENT Google account.
-        import app.routers.users as users_router
+        import app.services.user_service as user_service
         monkeypatch.setattr(
-            users_router, "verify_google_id_token",
+            user_service, "verify_google_id_token",
             lambda t: {"sub": "someone-else"},
         )
         r = delete_account_google(client, token)
@@ -429,12 +429,12 @@ class TestGoogleAccountDeletion:
         token = google_signin(client, sub="g-1")["access_token"]
 
         # Verifier raises → any verification failure is a clean 401 (not a 500).
-        import app.routers.users as users_router
+        import app.services.user_service as user_service
 
         def _raise(t):
             raise ValueError("bad signature")
 
-        monkeypatch.setattr(users_router, "verify_google_id_token", _raise)
+        monkeypatch.setattr(user_service, "verify_google_id_token", _raise)
         r = delete_account_google(client, token)
         assert r.status_code == 401
         assert r.json()["code"] == "google_token_invalid"
@@ -499,9 +499,9 @@ class TestDualMethodDeletion:
         token = link_google(client, monkeypatch, "alice@x.com", sub="g-dual")
 
         # A Google token for a DIFFERENT account must not delete this one.
-        import app.routers.users as users_router
+        import app.services.user_service as user_service
         monkeypatch.setattr(
-            users_router, "verify_google_id_token", lambda t: {"sub": "someone-else"},
+            user_service, "verify_google_id_token", lambda t: {"sub": "someone-else"},
         )
         r = delete_account_google(client, token)
         assert r.status_code == 401

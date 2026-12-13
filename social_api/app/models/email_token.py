@@ -42,7 +42,8 @@ class EmailToken(Base):
         String(64), nullable=False, unique=True, index=True
     )
 
-    # "password_reset" | "email_verify" | "account_delete".
+    # "password_reset" | "email_verify" | "account_delete" | "email_change_old"
+    # | "email_change_new".
     purpose: Mapped[str] = mapped_column(String(20), nullable=False)
 
     expires_at: Mapped[datetime] = mapped_column(
@@ -56,4 +57,13 @@ class EmailToken(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    # The email-change request this link answers (email_change_service); null
+    # for every other purpose. The link goes with its request.
+    email_change_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("email_change_requests.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
     )

@@ -52,7 +52,7 @@ from app.models.text_moderation_decision import TextModerationDecision
 from app.models.user import User
 from app.services import (
     account_service, admin_service, bug_report_service, edit_lock_service,
-    email_token_service, google_places,
+    email_change_service, email_token_service, google_places,
     moderation_actions, notification_service, refresh_token_service,
     text_moderation_service, translation_service,
 )
@@ -96,6 +96,8 @@ def run_moderation_sweep(db: Session, settings) -> dict:
         "security_log_purged": 0,
         "refresh_tokens_purged": 0,
         "email_tokens_purged": 0,
+        "email_change_links_sent": 0,
+        "email_change_requests_purged": 0,
         "edit_locks_purged": 0,
         "translations_purged": 0,
         "place_search_usage_purged": 0,
@@ -108,6 +110,9 @@ def run_moderation_sweep(db: Session, settings) -> dict:
         notifications: list[dict] = []
         _enforce_sla(db, settings, counters, notifications)
         _recheck_pending(db, settings, counters, notifications)
+        # An email change whose 7-day wait is over: the new address's link.
+        change_mails = email_change_service.send_due_links(db)
+        counters["email_change_links_sent"] = len(change_mails)
         _purge(db, settings, counters)
         db.commit()
 
@@ -117,6 +122,7 @@ def run_moderation_sweep(db: Session, settings) -> dict:
                 send_auto_action_email(settings=settings, **note)
             except Exception:
                 logger.exception("sweep author notification failed")
+        email_change_service.send(change_mails)
 
         # Its own commits, and it calls Google: after everything above has
         # landed, so a Google outage can never cost the moderation work.
@@ -407,6 +413,8 @@ def _purge(db: Session, settings, counters: dict) -> None:
     # Sessions and emailed links, a month after they expire (token_util.EXPIRED_TOKEN_KEPT).
     counters["refresh_tokens_purged"] = refresh_token_service.purge_expired(db, now)
     counters["email_tokens_purged"] = email_token_service.purge_expired(db, now)
+    # Email changes, 30 days after they complete, are cancelled or expire.
+    counters["email_change_requests_purged"] = email_change_service.purge(db, now)
 
     # Housekeeping only: a claim that survives this is still correctly reported
     # as takeable, since staleness is derived from last_heartbeat_at at read

@@ -18,7 +18,7 @@ single-use opaque tokens; none of them ever stores a raw token.
   the shared `token_util` helpers (`hash_token` / `as_aware_utc` /
   `new_raw_token`) that every opaque-token service in the project uses.
 - **Single-use** (`used_at`), **purpose-scoped** (`password_reset`,
-  `email_verify`, and since 2026-11-03 `account_delete` — the
+  `email_verify`, since 2026-11-03 `account_delete` — the
   [account-deletion.md](account-deletion.md) link), and expiry-checked. Presenting
   a reset token to the verify route is reported as an *unknown token*, not a
   wrong-purpose error.
@@ -177,8 +177,10 @@ Change-password errors all arrive as 403/400 with the generic
   set", "current password incorrect", "can't reuse a recent password" and
   "password appeared in a breach" all arrive as `auth_error`, and all four
   surface on the same screen needing different UI.
-- **`security_audit_log` is write-only.** It holds three `event_type` values
-  (the two password-change events and the Google-link password drop) and **nothing in `app/` reads the table** — no endpoint, no admin lane,
+- **`security_audit_log` is write-only.** It holds six `event_type` values
+  (the two password-change events, the Google-link password drop, and since
+  2026-12-13 the email change's `email_change_requested`, `email_changed` and
+  `email_change_cancelled`) and **nothing in `app/` reads the table** — no endpoint, no admin lane,
   no query. Only the sweep deletes from it.
 - `PWNED_CHECK_ENABLED` is absent from `.env.example`.
 
@@ -189,6 +191,7 @@ Change-password errors all arrive as 403/400 with the generic
 - [accounts-and-profiles.md](accounts-and-profiles.md) — `has_password` / `has_google`
 - [admin-and-appeals.md](admin-and-appeals.md) — the public appeal form shares this email plumbing
 - [account-deletion.md](account-deletion.md) — the `account_delete` link and the translated deletion emails
+- [email-change.md](email-change.md) — the two email-change links, their limit, and the links a change retires
 - [web-and-platform.md](web-and-platform.md) — the server-rendered pages
 - [reference/data-model.md](../reference/data-model.md)
 

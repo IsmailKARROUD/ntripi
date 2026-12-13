@@ -1,0 +1,29 @@
+{% extends "_base.html" %}
+{% block content %}
+
+{# The old address's page (web.py email_change_review_page): approve the change
+   ("both" mode) or cancel it. The new address is masked — this inbox may not be
+   the owner's any more. #}
+<section class="card" style="max-width:480px;margin:0 auto">
+  <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:6px;text-align:center">{{ _('email_change_heading') }}</h2>
+  <p style="text-align:center;font-weight:700;margin-bottom:16px"><bdi>@{{ username }}</bdi></p>
+
+  <p style="color:var(--text2);margin-bottom:10px">{{ _('email_change_review_body', new=new_email) }}</p>
+  {% if wait %}
+  <p style="color:var(--text2);margin-bottom:16px">{{ _('email_change_review_wait') }}</p>
+  {% endif %}
+
+  {# A form, not a link: this page is what a mail scanner may open, so only a
+     button acts. #}
+  <form method="POST" action="/web/email-change/review?lang={{ lang }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    {% if can_approve %}
+    <button type="submit" name="action" value="approve" class="btn-primary"
+            style="width:100%;margin-bottom:10px">{{ _('email_change_approve_button') }}</button>
+    {% endif %}
+    <button type="submit" name="action" value="cancel" class="btn-secondary"
+            style="width:100%">{{ _('email_change_cancel_button') }}</button>
+  </form>
+</section>
+
+{% endblock %}

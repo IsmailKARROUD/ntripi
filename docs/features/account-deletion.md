@@ -9,7 +9,8 @@
 GDPR erasure of an account, by two routes that end in one function:
 
 - **In the app** — `DELETE /users/me`, after re-authenticating with a password
-  or a fresh Google ID token.
+  or a fresh Google ID token (`user_service.reauthenticate`, since 2026-12-13
+  shared with the email change).
 - **Without the app** — `/delete-account`, a public web page. Google Play's
   Data safety form needs a URL where someone who no longer has the app can get
   their account deleted, and this is it: **`https://ntripi.app/delete-account`**.
@@ -264,6 +265,7 @@ the entry. None of the eight in-app FAQ answers covers deletion. Since
 - [ratings.md](ratings.md) — a deleted account's reviews stay, anonymised
 - [help-centre.md](help-centre.md) — the block the page renders
 - [web-and-platform.md](web-and-platform.md) — the public surface and the rate limit
+- [email-change.md](email-change.md) — the other write behind `user_service.reauthenticate`, and the same pages that never spend a link on a GET
 - [reference/data-model.md](../reference/data-model.md) · [reference/error-codes.md](../reference/error-codes.md)
 
 ## OPEN QUESTIONS

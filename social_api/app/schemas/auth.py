@@ -3,16 +3,9 @@ from datetime import date, datetime
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 from app.services.age_service import is_plausible
+from app.validators.email import email_must_be_ascii
 from app.validators.password import validate_password_strength
 from app.validators.username import validate_username, validate_display_name
-
-
-def _email_must_be_ascii(v: str) -> str:
-    # Internationalized addresses pass EmailStr, but reset/verification mail
-    # delivery to them (SMTPUTF8) is unreliable — reject at the door.
-    if not v.isascii():
-        raise ValueError("Email must contain only Latin (ASCII) characters.")
-    return v
 
 
 def _dob_must_be_plausible(v: date | None) -> date | None:
@@ -50,7 +43,7 @@ class RegisterRequest(BaseModel):
     @field_validator("email")
     @classmethod
     def _check_email_ascii(cls, v: str) -> str:
-        return _email_must_be_ascii(v)
+        return email_must_be_ascii(v)
 
     @field_validator("password")
     @classmethod
@@ -135,7 +128,7 @@ class ForgotPasswordRequest(BaseModel):
     @field_validator("email")
     @classmethod
     def _check_email_ascii(cls, v: str) -> str:
-        return _email_must_be_ascii(v)
+        return email_must_be_ascii(v)
 
 
 class ResetPasswordRequest(BaseModel):

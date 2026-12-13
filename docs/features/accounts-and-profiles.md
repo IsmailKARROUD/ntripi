@@ -246,4 +246,5 @@ itinerary_id, stop_id}]}` — derived from the user's stops, filtered by
 - [app-links.md](app-links.md) — a shared profile link opening the profile in the app
 - [translations.md](translations.md) — account deletion cascades a user's trips' translations
 - [account-deletion.md](account-deletion.md) — the erasure, the web route without the app, the deferral and the sign-up block
+- [email-change.md](email-change.md) — changing the account's email address
 - [reference/data-model.md](../reference/data-model.md)

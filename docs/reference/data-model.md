@@ -1,7 +1,7 @@
 # Data model — all tables
 
 Every table in the schema, extracted from `social_api/app/models/` via SQLAlchemy
-metadata. **34 tables.** Each row links to the feature doc that owns it.
+metadata. **35 tables.** Each row links to the feature doc that owns it.
 
 Conventions that hold everywhere:
 
@@ -30,7 +30,8 @@ Conventions that hold everywhere:
 | `user_blocks` | [blocking.md](../features/blocking.md) | one-way block row, consulted in both directions |
 | `signup_blocks` | [account-deletion.md](../features/account-deletion.md) | keyed hash of an erased suspended account's address, refused at sign-up |
 | `refresh_tokens` | [authentication.md](../features/authentication.md) | rotating refresh-token family |
-| `email_tokens` | [passwords-and-email.md](../features/passwords-and-email.md) | password-reset, email-verification and account-deletion tokens |
+| `email_tokens` | [passwords-and-email.md](../features/passwords-and-email.md) | password-reset, email-verification, account-deletion and email-change tokens |
+| `email_change_requests` | [email-change.md](../features/email-change.md) | an email-address change in progress: both addresses agree, or the 7-day wait |
 | `password_history` | [passwords-and-email.md](../features/passwords-and-email.md) | previous hashes, for reuse rejection |
 | `security_audit_log` | [passwords-and-email.md](../features/passwords-and-email.md) | security-event trail |
 | `itineraries` | [itineraries.md](../features/itineraries.md) | the trip: title, cost, visibility, soft-delete state |
@@ -165,9 +166,20 @@ The sweep deletes a row 30 days after `expires_at`
 | `token_hash` | VARCHAR(64) | NOT NULL, UNIQUE (indexed) |
 | `purpose` | VARCHAR(20) | NOT NULL — `password_reset`, `email_verify` or `account_delete`; no CHECK, so a new purpose needs no migration |
 | `expires_at`, `used_at` | TIMESTAMPTZ | `used_at` non-null = spent |
+| `email_change_id` | UUID | nullable, indexed, FK → `email_change_requests.id` CASCADE — set on the two email-change purposes only |
 
 The sweep deletes a row 30 days after `expires_at`
 (`email_token_service.purge_expired`).
+
+### `email_change_requests`
+
+`id` PK · `user_id` FK → `users.id` CASCADE (indexed) · `new_email` VARCHAR(255),
+lowercased · `mode` VARCHAR(8) (`both` | `wait`) · `lang` VARCHAR(8) · `created_at` ·
+`available_at` (`wait` only) · `expires_at` · `old_confirmed_at` ·
+`new_link_sent_at` · `new_confirmed_at` · `completed_at` · `cancelled_at`.
+The sweep deletes a row 30 days after it completes, is cancelled or expires;
+its links go with it. Migration `b1f903310c4b`. See
+[email-change.md](../features/email-change.md).
 
 ### `password_history`
 

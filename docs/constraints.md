@@ -123,11 +123,13 @@ the constraints. Logged in [backlog.md](backlog.md).
 | **A missing `Authorization` header is 403, not 401** | the Flutter `AuthInterceptor` only logs out on a *codeless* 401 |
 | **Never store tokens in Riverpod state** — `flutter_secure_storage` only | and `ref.invalidate()` every user-specific provider on logout |
 | **Sign-out must `DELETE /devices/{token}` before discarding the access token** | otherwise the next user on that phone inherits these notifications |
-| **An emailed link is limited per account, silently** — `email_token_service.within_limits` counts the account's `email_tokens` rows (reset 2/hour and 5/24 h, deletion 2/24 h); over a limit nothing is sent and the answer does not change. Both request routes take no database session and send from a background job | a per-IP limit is reset by a deploy and dodged by switching connections; a different answer or a slower one would reveal that the address has an account |
+| **An emailed link is limited per account, silently** — `email_token_service.within_limits` counts the account's `email_tokens` rows (reset 2/hour and 5/24 h, deletion 2/24 h; an email change's requests 2/24 h, said rather than silent, since the person is signed in); over a limit nothing is sent and the answer does not change. Both request routes take no database session and send from a background job | a per-IP limit is reset by a deploy and dodged by switching connections; a different answer or a slower one would reveal that the address has an account |
+| **An account's email address changes only in `email_change_service`**, once both addresses agree, or — the old inbox lost — once the new one confirms after a 7-day wait the old address and the app can cancel; re-authentication first (`user_service.reauthenticate`), and the old address only ever sees the new one masked | an account whose password leaked must not be taken over by swapping its address; the old inbox is the owner's alarm |
 
 → [authentication.md](features/authentication.md) ·
 [google-sign-in.md](features/google-sign-in.md) ·
-[passwords-and-email.md](features/passwords-and-email.md)
+[passwords-and-email.md](features/passwords-and-email.md) ·
+[email-change.md](features/email-change.md)
 
 ---
 

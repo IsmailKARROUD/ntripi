@@ -278,7 +278,7 @@ def login_or_register_google(
             # account the moment the real owner signs in.
             existing.password_hash = None
             refresh_token_service.revoke_all_for_user(db, existing.id)
-            _record_security_event(
+            record_security_event(
                 db, existing.id, "unverified_password_dropped_on_google_link",
                 None, None,
             )
@@ -557,10 +557,12 @@ def _password_recently_used(db: Session, user: User, new_password: str) -> bool:
     return any(verify_password(new_password, h) for h in hashes)
 
 
-def _record_security_event(
+def record_security_event(
     db: Session, user_id, event_type: str, ip: str | None, user_agent: str | None
 ) -> None:
-    """Append a row to the security audit trail. Never stores secrets."""
+    """Append a row to the security audit trail — the one writer of
+    security_audit_log, shared with email_change_service. Never stores secrets.
+    The events are listed in Privacy §2; a new one is named there too."""
     db.add(
         SecurityAuditLog(
             user_id=user_id,
@@ -610,7 +612,7 @@ def change_password(
         raise AuthError("This account has no password set.", http_status=400)
 
     if not verify_password(current_password, user.password_hash):
-        _record_security_event(db, user.id, "password_change_failed", ip, user_agent)
+        record_security_event(db, user.id, "password_change_failed", ip, user_agent)
         db.commit()
         # 403 (not 401): the session is valid — only the re-auth check failed.
         # The Flutter AuthInterceptor treats any 401 as session-dead and redirects
@@ -634,7 +636,7 @@ def change_password(
     email_token_service.retire_unused(
         db, user.id, email_token_service.PURPOSE_PASSWORD_RESET
     )
-    _record_security_event(db, user.id, "password_change", ip, user_agent)
+    record_security_event(db, user.id, "password_change", ip, user_agent)
     db.commit()
 
     # Best-effort — a mail outage must not fail the change the user completed.

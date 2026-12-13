@@ -43,6 +43,11 @@ PURGED = {
         ("test_moderation_sweep.py::test_email_links_go_a_month_after_they_expire",
          "test_moderation_sweep.py::test_no_email_link_limit_looks_back_past_the_purge"),
     ),
+    "email_change_requests": (
+        "email_change_service.KEPT_AFTER_CLOSE after the change completes, is "
+        "cancelled or expires, its links with it — the sweep",
+        ("test_email_change.py::TestPurge::test_closed_requests_go_after_30_days_with_their_links",),
+    ),
     "device_tokens": (
         "DEVICE_TOKEN_RETENTION_DAYS without a check-in — the sweep; at once when "
         "FCM says the token is dead",

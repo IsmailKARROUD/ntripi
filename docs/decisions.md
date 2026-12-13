@@ -4920,3 +4920,55 @@ the sweep has kept them for since
   details, which the email address gives; the owner chose not to publish one.
 - **Naming no authority, only "your country's"**: true, but less useful. The
   Belgian authority is the competent one while Ntripi is run from Belgium.
+
+### 2026-12-13 — The email address changes in the app: both addresses agree, or a 7-day wait
+
+**Context.** Nobody could correct their own email address; only privacy@ could
+(Privacy 2.7 §11). The GDPR (Art. 16) and Moroccan Law 09-08 (Art. 8, within 10
+days) give a right to correction. Changing an account's address is also the
+classic takeover step: whoever holds the address holds the password resets.
+
+**Decision.** The owner's design:
+- **Both addresses agree.** The old address approves and the new one confirms,
+  each from its own link, within 24 hours.
+- **The old inbox is lost: a 7-day wait.** The old address is told and can
+  cancel, and so can the app; then the new address gets its link.
+- **Limits:** two requests a day, one completed change a day.
+- **Re-authentication first**, through `user_service.reauthenticate`, now
+  shared with account deletion.
+- **The old address only ever sees the new one masked** (`n***@example.com`).
+- **What a change does:**
+  - the new address becomes verified;
+  - the links that went to the old address are retired;
+  - both addresses are told;
+  - sessions stay signed in.
+- **How it is built:**
+  - `email_change_service` is the only code that changes `users.email`;
+  - its links are `email_tokens` rows (`email_change_old`, `email_change_new`)
+    tied to an `email_change_requests` row;
+  - the sweep sends the `wait`-mode link, and deletes requests 30 days after
+    they close.
+- This entry is the backend (E1). The app's screen and Privacy 2.8 follow.
+
+**Consequences.**
+- The deletion route's re-authentication moved into `user_service.reauthenticate`
+  unchanged; tests that fake Google's check now patch `user_service`.
+- The security log gains three events. Privacy §2 names them in 2.8, with the
+  screen.
+- `_deletion_message` became `_message_page`, and its template `message.html`,
+  shared by both flows.
+- The ASCII-only email check moved to `validators/email.py`, shared by sign-up,
+  the password reset and the email change.
+
+**Alternatives rejected.**
+- **Confirming the new address only**, the common pattern: a leaked password
+  would be enough to take the account. The old inbox is the owner's alarm.
+- **No change without the old inbox**: someone who lost it would depend on
+  privacy@. The wait gives the real owner a week to see the warning and cancel.
+- **Signing out every session after a change**: the owner's own devices would be
+  signed out by their own change. The two emails are the alarm instead.
+- **A silent limit, like the password reset's**: that one hides whether an
+  address has an account from anyone who types it. Here the person is signed in
+  and asking about their own account, so the 429 says so.
+- **The pending address on `users`**: a row of its own keeps the request's
+  state and its links together, and the sweep can delete it.

@@ -73,8 +73,8 @@ last month's behaviour is worse than none, because the reader follows it.**
 
 | Document | What it is |
 |---|---|
-| [reference/data-model.md](reference/data-model.md) | All **34 tables**: columns, keys, FK on-delete behaviour, indexes, plus the **migration-only objects** the test suite cannot see |
-| [reference/error-codes.md](reference/error-codes.md) | All **70 error codes**: HTTP status, raise site, and whether the client localizes it |
+| [reference/data-model.md](reference/data-model.md) | All **35 tables**: columns, keys, FK on-delete behaviour, indexes, plus the **migration-only objects** the test suite cannot see |
+| [reference/error-codes.md](reference/error-codes.md) | All **72 error codes**: HTTP status, raise site, and whether the client localizes it |
 
 ### Features
 
@@ -88,6 +88,7 @@ last month's behaviour is worse than none, because the reader follows it.**
 | [accounts-and-profiles.md](features/accounts-and-profiles.md) | Profile CRUD, avatar and cover, travel identity, visited locations, privacy toggle, the in-app delete screen |
 | [legal-and-age-gate.md](features/legal-and-age-gate.md) | ToS / Privacy / Guidelines in six languages, acceptance on both signup paths, the re-acceptance gate, the 16+ gate |
 | [account-deletion.md](features/account-deletion.md) | GDPR erasure in the app and without it (`/delete-account`, Play's deletion URL): one erase function, the emailed link, deferral under a legal escalation, the sign-up block for an erased suspended account |
+| [email-change.md](features/email-change.md) | Changing the email address: both addresses agree, or a 7-day wait the old address and the app can cancel; the links, the limits, the sweep |
 
 #### Social graph
 

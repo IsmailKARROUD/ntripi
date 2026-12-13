@@ -1,6 +1,6 @@
 # API error codes
 
-Every machine-readable error code the backend raises. **70 codes.**
+Every machine-readable error code the backend raises. **72 codes.**
 
 ## How the mechanism works
 
@@ -31,7 +31,7 @@ Two service layers raise their own exception types that routers convert to
    `code == 'text_contains_link'` → `textRuleNoLinks(match)`, quoting the link
    the server found (`usernameLooksLikeLink` when `field` is `username`).
 4. `localizedApiError(code, l10n)` (`lib/core/api/api_error_codes.dart`) — a
-   localized string for **57 of the 70 codes** (re-counted 2026-12-13).
+   localized string for **57 of the 72 codes** (re-counted 2026-12-13).
 5. Fall back to the server's `detail` when it is a string — **English,
    untranslated**. When it is FastAPI's validation list (a 422 with no `code`),
    never the list itself, which carries each refused text as `input`:
@@ -97,13 +97,25 @@ See [google-sign-in.md](../features/google-sign-in.md#the-three-branches).
 | `tos_required` | 400 | `auth.py:90`, `auth_service.py:122,292` | localized |
 | `underage` | 400 | `auth.py:99,444`, `auth_service.py:132,316` | localized |
 | `dob_required` | 400 | `auth.py:435`, `auth_service.py:310` | localized |
-| `email_unavailable` | 400 | `auth.py:108`, `auth_service.py:146,286` | localized |
+| `email_unavailable` | 400 | `auth.py:108`, `auth_service.py:146,286`, `email_change_service.py` | localized |
 
 **Shape errors are 422; policy refusals are 400.** A future or >120-year date
 fails the Pydantic validator (422); a real date under 16 answers 400 `underage`
 from the router. `DateOfBirthField` refuses both before anything is sent, and a
 400 that still arrives is shown in the reader's language via `errorUnderage` /
 `errorDobRequired` — see [legal-and-age-gate.md](../features/legal-and-age-gate.md).
+
+### Changing the email address
+
+| Code | Status | Raised at | Client |
+|---|---|---|---|
+| `email_same_as_current` | 400 | `email_change_service.request_change` | — |
+| `email_change_limited` | 429 | `email_change_service.request_change` | — |
+
+The request also answers `email_taken` (409), `email_unavailable` (400) and the
+re-authentication codes of `DELETE /users/me`. The app's screen, and the
+translations of the two new codes, come with it — see
+[email-change.md](../features/email-change.md).
 
 `email_unavailable` is the address of a suspended account that was erased
 (`signup_blocks`), refused by both sign-up paths before any paid moderation

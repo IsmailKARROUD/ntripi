@@ -25,6 +25,11 @@ PURPOSE_EMAIL_VERIFY = "email_verify"
 # The /delete-account link. email_tokens.purpose is VARCHAR(20) with no CHECK,
 # so a new purpose needs no migration.
 PURPOSE_ACCOUNT_DELETE = "account_delete"
+# The email-change links (email_change_service), each tied to its request by
+# email_change_id: the old address's approve-or-cancel page, and the new
+# address's confirmation.
+PURPOSE_EMAIL_CHANGE_OLD = "email_change_old"
+PURPOSE_EMAIL_CHANGE_NEW = "email_change_new"
 
 
 class InvalidTokenError(Exception):
@@ -74,6 +79,8 @@ def issue(
     user_id: uuid.UUID,
     purpose: str,
     ttl: timedelta,
+    *,
+    email_change_id: uuid.UUID | None = None,
 ) -> str:
     """Create a token row and return the raw token (never readable again)."""
     raw = new_raw_token()
@@ -82,6 +89,7 @@ def issue(
         token_hash=hash_token(raw),
         purpose=purpose,
         expires_at=datetime.now(timezone.utc) + ttl,
+        email_change_id=email_change_id,
     )
     db.add(row)
     db.flush()
@@ -110,6 +118,19 @@ def peek(db: Session, raw_token: str, purpose: str) -> uuid.UUID:
     InvalidTokenError exactly as consume() does.
     """
     return _valid_row(db, raw_token, purpose).user_id
+
+
+def peek_row(db: Session, raw_token: str, purpose: str) -> EmailToken:
+    """peek() for a link that carries more than its user (email_change_id):
+    the still-valid row itself, unspent."""
+    return _valid_row(db, raw_token, purpose)
+
+
+def consume_row(db: Session, raw_token: str, purpose: str) -> EmailToken:
+    """consume() returning the spent row. The caller commits."""
+    row = _valid_row(db, raw_token, purpose)
+    row.used_at = datetime.now(timezone.utc)
+    return row
 
 
 def consume(db: Session, raw_token: str, purpose: str) -> uuid.UUID:

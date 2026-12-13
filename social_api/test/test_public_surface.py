@@ -86,6 +86,13 @@ PUBLIC_ROUTES = {
     ("POST", "/web/delete-account-request"): TOKEN_FORM,
     ("GET", "/delete-account/confirm"): TOKEN_FORM,
     ("POST", "/web/delete-account"): TOKEN_FORM,
+    # The email change: each page reads its link without spending it and shows
+    # only the account's @username and the new address — masked on the old
+    # address's page; each POST needs the link.
+    ("GET", "/email-change/review"): TOKEN_FORM,
+    ("POST", "/web/email-change/review"): TOKEN_FORM,
+    ("GET", "/email-change/confirm"): TOKEN_FORM,
+    ("POST", "/web/email-change/confirm"): TOKEN_FORM,
     ("GET", "/robots.txt"): MACHINE,
     ("GET", "/sitemap.xml"): MACHINE,
     ("GET", "/llms.txt"): MACHINE,
