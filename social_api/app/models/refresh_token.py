@@ -16,6 +16,9 @@ class RefreshToken(Base):
     Rotation chain: every refresh request consumes one token and issues a
     successor in the same `family_id`. If a revoked token is ever replayed,
     we revoke the whole family (theft detection).
+
+    The sweep deletes a row a month after it expires
+    (refresh_token_service.purge_expired).
     """
 
     __tablename__ = "refresh_tokens"

@@ -2,7 +2,7 @@
 
 **Status:** shipped
 **Tables:** `email_tokens`, `password_history`, `security_audit_log`
-**Config:** `EMAIL_BACKEND`, `RESEND_API_KEY`, `EMAIL_FROM`, `PWNED_CHECK_ENABLED`, `SHARE_BASE_URL`
+**Config:** `EMAIL_BACKEND`, `RESEND_API_KEY`, `EMAIL_FROM`, `PWNED_CHECK_ENABLED`, `SHARE_BASE_URL`, `SECURITY_LOG_RETENTION_DAYS`
 
 ## Purpose
 
@@ -27,6 +27,11 @@ single-use opaque tokens; none of them ever stores a raw token.
   link in an email; only the page's POST calls `consume`.
 - TTLs: **password reset 30 minutes**, **email verification 24 hours**,
   **account deletion 1 hour**.
+- **The sweep deletes a link 30 days after it expires** (since 2026-12-13;
+  `email_token_service.purge_expired`, `token_util.EXPIRED_TOKEN_KEPT`). That
+  is far past the longest limit window (24 hours), and `within_limits` raises
+  on a window longer than the 30 days, so a purge can never make a limit
+  count fewer links than were sent.
 
 ### Forgotten password
 
@@ -113,13 +118,16 @@ changing your password does not sign you out of the device you did it on.
 ## Data model
 
 `email_tokens` — `user_id` CASCADE, `token_hash` UNIQUE, `purpose` VARCHAR(20),
-`expires_at`, `used_at`. Migration `58de08fcefdf`.
+`expires_at`, `used_at`. Migration `58de08fcefdf`. The sweep deletes a row 30
+days after it expires.
 
 `password_history` — `user_id` CASCADE, `password_hash`, `created_at`. Only the
 last 5 matter.
 
 `security_audit_log` — `user_id` CASCADE, `event_type` VARCHAR(64) (free-form),
-`ip_address`, `user_agent`. Both from `1b3aeb06f54f`.
+`ip_address`, `user_agent`. Both from `1b3aeb06f54f`. Each row holds an IP
+address and a browser, so the sweep deletes it `SECURITY_LOG_RETENTION_DAYS`
+(default 365) after the event (since 2026-12-13).
 
 Full columns:
 [reference/data-model.md](../reference/data-model.md#email_tokens).
@@ -171,7 +179,7 @@ Change-password errors all arrive as 403/400 with the generic
   surface on the same screen needing different UI.
 - **`security_audit_log` is write-only.** It holds three `event_type` values
   (the two password-change events and the Google-link password drop) and **nothing in `app/` reads the table** — no endpoint, no admin lane,
-  no query.
+  no query. Only the sweep deletes from it.
 - `PWNED_CHECK_ENABLED` is absent from `.env.example`.
 
 ## Related

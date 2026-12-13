@@ -812,6 +812,34 @@ wiring the four `@ntripi.app` mailboxes into the app) also flagged **incomplete
 SPF / DKIM / DMARC** on the sending domain. Whether that half shipped is not
 visible from the repository — it is DNS state. → [constraints.md](constraints.md#mailboxes)
 
+### planned — how long moderation records and reports are kept
+
+Three tables keep personal data with no end date: `moderation_log` (an
+operator's row keeps a copy of what it decided about — a text, or a deleted
+account's email address and username), `content_reports` (the reason and the
+reporter's note; the IP hash is cleared after a day) and `legal_escalations`.
+Privacy §10 says moderation decisions are kept "without a time limit". The GDPR
+(Art. 5(1)(e)) and Moroccan Law 09-08 (Art. 3.1.e) ask for a period. The owner
+decides it, ideally with a lawyer; `moderation_log.content_snapshot` is then
+cleared that long after the decision once the account is gone, the decision
+rows stay, and a known-illegal-image match stays as it is.
+`test_retention_coverage.py` lists the three as kept and points here. →
+[features/admin-and-appeals.md](features/admin-and-appeals.md),
+[features/content-reports.md](features/content-reports.md)
+
+### idea — two purges run only when the next row is written
+
+`image_moderation_logs` loses its rows past `moderation_service.LOG_RETENTION`
+(90 days) when the next image is scanned, and an anonymous reporter's IP hash is
+cleared by the next anonymous report once a day has passed
+(`report_service.scrub_expired_ip_hashes`). Without a next scan or report, a row
+stays past its window. Running both from the sweep as well would hold the
+window whatever the traffic; the image half touches the code that keeps a
+known-illegal-image match, so it is a change of its own. Found while writing
+`test_retention_coverage.py` (2026-12-13). →
+[features/image-moderation.md](features/image-moderation.md),
+[features/content-reports.md](features/content-reports.md)
+
 ---
 
 ## Translation

@@ -334,6 +334,14 @@ external scheduler) **or SLA auto-hide and post-outage re-checks never run.**
   and the object is deleted before the row.
 - **Unread notifications are never purged inside the read-retention window** — an
   unread notice is the recipient's only record that something happened to them.
+- **Every table has a stated retention period.** `test_retention_coverage.py`
+  classifies each one — purged after a period (naming the test that proves
+  it), deleted with its owner (it checks the ON DELETE CASCADE path to
+  `users`), or kept for a stated reason — and fails on a new table until it
+  is classified (GDPR Art. 5(1)(e), Law 09-08 Art. 3.1.e). The privacy
+  policy's §10 must say the same. Since 2026-12-13 the sweep deletes
+  security-log rows after `SECURITY_LOG_RETENTION_DAYS` (365) and session
+  and email-link tokens 30 days after they expire.
 - **`date_of_birth` is owner-visible only** and is never backfilled — inventing
   one fakes the evidence the gate exists to produce.
 - **Never put the bug reporter's email in the Jira payload**, and never log

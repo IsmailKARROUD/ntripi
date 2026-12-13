@@ -73,8 +73,8 @@ last month's behaviour is worse than none, because the reader follows it.**
 
 | Document | What it is |
 |---|---|
-| [reference/data-model.md](reference/data-model.md) | All **35 tables**: columns, keys, FK on-delete behaviour, indexes, plus the **migration-only objects** the test suite cannot see |
-| [reference/error-codes.md](reference/error-codes.md) | All **68 error codes**: HTTP status, raise site, and whether the client localizes it |
+| [reference/data-model.md](reference/data-model.md) | All **34 tables**: columns, keys, FK on-delete behaviour, indexes, plus the **migration-only objects** the test suite cannot see |
+| [reference/error-codes.md](reference/error-codes.md) | All **70 error codes**: HTTP status, raise site, and whether the client localizes it |
 
 ### Features
 

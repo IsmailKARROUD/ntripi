@@ -78,6 +78,11 @@ class Settings(BaseSettings):
     # must log in again. Rotates on every refresh (RFC 6749 best practice).
     REFRESH_TOKEN_EXPIRE_DAYS: int = 30
 
+    # How long a security_audit_log row (a password event, with its IP address
+    # and browser) is kept before the sweep deletes it: long enough to answer a
+    # "was that me?" months later. The privacy policy must state the same period.
+    SECURITY_LOG_RETENTION_DAYS: int = Field(default=365, ge=1)
+
     # Debug mode: enables verbose errors and relaxed CORS in development.
     # ALWAYS set to False in production.
     DEBUG: bool = False

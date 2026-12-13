@@ -13,6 +13,10 @@ Conventions that hold everywhere:
   never the referencing column — see [constraints.md](../constraints.md#database).
 - **`rank` columns are `TEXT COLLATE "C"`** — lexicographic fractional-index keys,
   never numbers. See [tracks-and-stops.md](../features/tracks-and-stops.md).
+- **Every table has a stated retention period** — purged after a period, deleted
+  with its owner (an ON DELETE CASCADE path to `users`), or kept for a stated
+  reason. `social_api/test/test_retention_coverage.py` holds the list and fails
+  on a new table until it is classified.
 - **Some schema objects exist only in migrations, not in the ORM models.** They
   are listed in [Migration-only objects](#migration-only-objects) and are
   invisible to the test suite — see the warning there.
@@ -149,6 +153,9 @@ Conventions that hold everywhere:
 | `rotated_to` | UUID | nullable — the successor token |
 | `user_agent` | VARCHAR(255) | nullable — captured for a *future* "active sessions" UI (unbuilt) |
 
+The sweep deletes a row 30 days after `expires_at`
+(`refresh_token_service.purge_expired`).
+
 ### `email_tokens`
 
 | Column | Type | Notes |
@@ -159,6 +166,9 @@ Conventions that hold everywhere:
 | `purpose` | VARCHAR(20) | NOT NULL — `password_reset`, `email_verify` or `account_delete`; no CHECK, so a new purpose needs no migration |
 | `expires_at`, `used_at` | TIMESTAMPTZ | `used_at` non-null = spent |
 
+The sweep deletes a row 30 days after `expires_at`
+(`email_token_service.purge_expired`).
+
 ### `password_history`
 
 `id` PK · `user_id` FK → `users.id` CASCADE (indexed) · `password_hash` VARCHAR(255) · `created_at`.
@@ -166,7 +176,8 @@ Conventions that hold everywhere:
 ### `security_audit_log`
 
 `id` PK · `user_id` FK → `users.id` CASCADE (indexed) · `event_type` VARCHAR(64) ·
-`ip_address` VARCHAR(64) · `user_agent` VARCHAR(255) · `created_at`.
+`ip_address` VARCHAR(64) · `user_agent` VARCHAR(255) · `created_at`. The sweep
+deletes a row `SECURITY_LOG_RETENTION_DAYS` (default 365) after `created_at`.
 
 ---
 

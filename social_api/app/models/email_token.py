@@ -10,12 +10,14 @@ from app.database import Base
 
 class EmailToken(Base):
     """
-    Single-use, expiring token sent by email — for password reset and email
-    verification. Like refresh tokens, the raw value is never stored, only its
-    SHA-256 hash (same threat model as password storage).
+    Single-use, expiring token sent by email — for password reset, email
+    verification and account deletion. Like refresh tokens, the raw value is
+    never stored, only its SHA-256 hash (same threat model as password storage).
 
-    `purpose` distinguishes the two flows so a reset token can't be replayed as
-    a verification token (or vice versa).
+    `purpose` distinguishes the flows so a reset token can't be replayed as a
+    verification token (or vice versa). The rows also count the links sent
+    (email_token_service.within_limits); the sweep deletes a row a month after
+    it expires (purge_expired).
     """
 
     __tablename__ = "email_tokens"
@@ -40,7 +42,7 @@ class EmailToken(Base):
         String(64), nullable=False, unique=True, index=True
     )
 
-    # "password_reset" | "email_verify".
+    # "password_reset" | "email_verify" | "account_delete".
     purpose: Mapped[str] = mapped_column(String(20), nullable=False)
 
     expires_at: Mapped[datetime] = mapped_column(

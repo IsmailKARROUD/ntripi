@@ -4815,3 +4815,59 @@ store is not live, opens the same message in place.
   and the reader would leave the trip they were reading to learn one sentence.
 - **A message that offers to tell you when**: that is the waitlist again, with
   the notice, the policy paragraph and the retention it lacked.
+
+### 2026-12-13 — Every table has a stated retention period; old security-log rows and spent tokens go
+
+**Context.** Checking Ntripi against Moroccan Law 09-08 (Art. 3.1.e) and the
+GDPR (Art. 5(1)(e)) — personal data is kept no longer than its purpose needs —
+found three tables that kept rows for as long as the account existed:
+`security_audit_log` (the IP address and browser of every password event),
+`refresh_tokens` (the browser of every sign-in, long after the session ended)
+and `email_tokens` (every link ever emailed). Nothing listed how long each
+table keeps its rows, so a new table could repeat it unnoticed.
+
+**Decision.**
+- **The sweep deletes a security-log row `SECURITY_LOG_RETENTION_DAYS` after the
+  event** — a new setting, default 365, at least 1: long enough to answer a
+  "was that me?" months later.
+- **The sweep deletes a session or email-link token 30 days after it expires**
+  (`token_util.EXPIRED_TOKEN_KEPT`; `refresh_token_service.purge_expired`,
+  `email_token_service.purge_expired`).
+  - Theft detection loses nothing: `rotate()` refuses an expired token before
+    it reads `revoked_at`, so only an unexpired row can revoke a family, and the
+    sweep never touches one. An unknown token and an expired one both answer
+    401 `invalid_grant`.
+  - The email-link limits lose nothing: their longest window is 24 hours, and
+    `within_limits` raises on any window longer than `EXPIRED_TOKEN_KEPT`.
+    This supersedes one clause of
+    [the 2026-12-09 entry](#2026-12-09--emailed-links-are-limited-per-account-counted-from-email_tokens):
+    a row is no longer kept forever, only long enough for every window that
+    counts it.
+- **`test_retention_coverage.py` classifies every table exactly once**:
+  - purged after a period, naming the tests that prove it (13 tables);
+  - deleted with its owner, checked as an ON DELETE CASCADE path to `users`
+    (16 tables);
+  - kept for a stated reason (5 tables).
+  A new table fails the suite until it is classified, like
+  `test_public_surface.py`.
+
+**Consequences.**
+- Writing the list found the place-search counters' purge untested; it has a
+  test now (`test_places_proxy.py`).
+- Three tables keep personal data with no end date: `moderation_log`,
+  `content_reports` and `legal_escalations`. Their period is the owner's call,
+  ideally with a lawyer; the test names them, and the backlog holds the item.
+- Two purges run only when the next row is written: image moderation logs, and
+  an anonymous reporter's IP hash. Moving them to the sweep is a backlog idea.
+- Privacy §10 still says account data is kept until it is deleted, which stays
+  true: these rows now go sooner. The next policy version states the periods.
+
+**Alternatives rejected.**
+- **A setting for the 30 days**: it is a margin past a token's expiry, not a
+  policy choice, and the email-link limits depend on it; a constant beside the
+  token helpers keeps the two together.
+- **Deleting a token as soon as it expires**: support could no longer see the
+  browser of a session that ended yesterday, or answer "I asked for a link
+  last week"; a month costs little.
+- **Listing retention in the docs only**: a list nothing checks drifts the first
+  time someone adds a table.

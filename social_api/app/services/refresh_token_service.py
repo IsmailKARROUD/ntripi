@@ -22,13 +22,15 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models.refresh_token import RefreshToken
 from app.services.auth import create_access_token
-from app.services.token_util import as_aware_utc, hash_token, new_raw_token
+from app.services.token_util import (
+    EXPIRED_TOKEN_KEPT, as_aware_utc, hash_token, new_raw_token,
+)
 
 
 class InvalidGrantError(Exception):
@@ -169,4 +171,16 @@ def revoke_family(
             family_id,
             replayer_user_agent[:255],
         )
+    return result.rowcount or 0
+
+
+def purge_expired(db: Session, now: datetime) -> int:
+    """Delete rows EXPIRED_TOKEN_KEPT past their expiry; returns how many went.
+
+    Theft detection loses nothing: rotate() refuses an expired token before it
+    reads revoked_at, so only an unexpired row can revoke a family, and none is
+    touched. Each row holds the browser of a sign-in. The caller commits."""
+    result = db.execute(
+        delete(RefreshToken).where(RefreshToken.expires_at < now - EXPIRED_TOKEN_KEPT)
+    )
     return result.rowcount or 0

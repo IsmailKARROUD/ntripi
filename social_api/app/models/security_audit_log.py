@@ -10,9 +10,11 @@ from app.database import Base
 
 class SecurityAuditLog(Base):
     """
-    Append-only trail of account-security events (currently password changes,
-    successful and failed). Captures IP + user-agent so support can triage a
-    "was I hacked?" report. Never store secrets here.
+    Append-only trail of account-security events: password changes (made and
+    failed) and a password dropped when Google sign-in takes over an unverified
+    account. Captures IP + user-agent so support can triage a "was I hacked?"
+    report; the sweep deletes a row after SECURITY_LOG_RETENTION_DAYS. Never
+    store secrets here.
     """
 
     __tablename__ = "security_audit_log"

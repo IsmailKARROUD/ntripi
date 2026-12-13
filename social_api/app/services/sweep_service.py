@@ -13,7 +13,9 @@ Three jobs, in one pass so a single scheduler trigger is all the deployment need
      provider answered is scanned again. This is the other half of the
      never-silently-approve promise: 'pending' is not a resting state.
 
-  3. Housekeeping. Expired cache entries and old reviewed decisions are purged.
+  3. Housekeeping. Expired cache entries and old reviewed decisions are purged,
+     and so is every row past its retention period — test_retention_coverage.py
+     states each table's.
 
   4. Place IDs. Google place IDs a year old are refreshed with the free
      IDs-only call, after the commit and outside any transaction.
@@ -43,15 +45,16 @@ from app.models.content_report import ContentReport
 from app.models.device_token import DeviceToken
 from app.models.itinerary import Itinerary
 from app.models.itinerary_rating import ItineraryRating
+from app.models.security_audit_log import SecurityAuditLog
 from app.models.stop import Stop
 from app.models.text_moderation_cache import TextModerationCache
 from app.models.text_moderation_decision import TextModerationDecision
 from app.models.user import User
 from app.services import (
     account_service, admin_service, bug_report_service, edit_lock_service,
-    google_places,
-    moderation_actions, notification_service, text_moderation_service,
-    translation_service,
+    email_token_service, google_places,
+    moderation_actions, notification_service, refresh_token_service,
+    text_moderation_service, translation_service,
 )
 from app.services.moderation_email_service import build_reason, send_auto_action_email
 from app.validators.map_link import map_link_words
@@ -90,6 +93,9 @@ def run_moderation_sweep(db: Session, settings) -> dict:
         "bug_reports_purged": 0,
         "notifications_purged": 0,
         "device_tokens_purged": 0,
+        "security_log_purged": 0,
+        "refresh_tokens_purged": 0,
+        "email_tokens_purged": 0,
         "edit_locks_purged": 0,
         "translations_purged": 0,
         "place_search_usage_purged": 0,
@@ -390,6 +396,17 @@ def _purge(db: Session, settings, counters: dict) -> None:
         delete(DeviceToken).where(DeviceToken.last_seen_at < device_cutoff)
     )
     counters["device_tokens_purged"] = result.rowcount or 0
+
+    # Each row holds an IP address and a browser; the privacy policy must state the period.
+    log_cutoff = now - timedelta(days=settings.SECURITY_LOG_RETENTION_DAYS)
+    result = db.execute(
+        delete(SecurityAuditLog).where(SecurityAuditLog.created_at < log_cutoff)
+    )
+    counters["security_log_purged"] = result.rowcount or 0
+
+    # Sessions and emailed links, a month after they expire (token_util.EXPIRED_TOKEN_KEPT).
+    counters["refresh_tokens_purged"] = refresh_token_service.purge_expired(db, now)
+    counters["email_tokens_purged"] = email_token_service.purge_expired(db, now)
 
     # Housekeeping only: a claim that survives this is still correctly reported
     # as takeable, since staleness is derived from last_heartbeat_at at read

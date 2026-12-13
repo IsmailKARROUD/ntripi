@@ -259,7 +259,8 @@ Errors: 422 `appeal_reason_required` / `appeal_reason_too_long`, 404
 
 Counters, in order: `sla_hidden, sla_already_hidden, rechecked, still_pending,
 recheck_hidden, cache_purged, decisions_purged, bug_reports_purged,
-notifications_purged, device_tokens_purged, edit_locks_purged,
+notifications_purged, device_tokens_purged, security_log_purged,
+refresh_tokens_purged, email_tokens_purged, edit_locks_purged,
 translations_purged, place_search_usage_purged, place_ids_checked,
 place_ids_changed, place_ids_missing, deferred_erasures`. `translations_purged`
 covers orphaned translations, translations of removed trips and stale
