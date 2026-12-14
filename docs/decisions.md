@@ -5114,3 +5114,65 @@ after a change as normal. The owner called it a bug.
   agree, and it would be asked even when the new address is a Google account.
 - **Keeping the Google link for accounts without a password**: the old address
   would go on signing in for exactly the accounts that use Google.
+
+### 2026-12-14 — A moderator can correct a date of birth; a date under 16 suspends the account, and the sweep deletes it 30 days later
+
+**Context.** A date of birth was "never overwritten": a declaration of record,
+which re-declaring on demand would defeat (the age-gate entries). Moroccan Law
+09-08 (Art. 8) and the GDPR (Art. 16) give a right to have it corrected, and
+until now only an email to privacy@ did. The owner chose a request in the app,
+decided by a moderator, with no proof of age ever asked, and a date under 16
+shown with a warning the person must confirm, then marked for the moderator.
+The plan said such an account would be suspended, but the privacy policy
+promises to remove a child's account, and a suspended account keeps all its
+data.
+
+**Decision.** This narrows "an existing date is never overwritten" to: except a
+correction a moderator approves.
+- **`dob_correction_service`** owns it, with `dob_correction_requests` (migration
+  `c69ed48493ec`): one pending request per account, a new one cancelling it, at
+  most 2 a day (429 `dob_correction_limited`, the owner's choice).
+- **Approve** sets the date and `dob_source` `corrected`; **Decline** changes
+  nothing. No proof of age is asked: the moderator approves an obvious typo and
+  declines when unsure.
+- **A date under 16 is never approved.** It needs `confirm_under_minimum_age`
+  (400 `underage_confirmation_required` without), and the age is checked again
+  on the day of the decision.
+- **Its Suspend** goes through `admin_service.suspend_account`, now the shared
+  steps of `ban_user`, and **the sweep deletes the account 30 days later**
+  (`erase_underage`, through `account_service.erase_account`, which blocks the
+  address from signing up again) — the owner's choice over suspending only or
+  deleting at once. A restored account stays (its request becomes `restored`);
+  an appeal waiting or a legal hold makes the sweep ask again. The account keeps
+  its old date while suspended, so a restore never leaves an active account
+  holding a date under 16.
+- **A suspension ends only through `admin_service.reactivate_account`**, the
+  twin of `deactivate_account`, which the unban and an appeal that lifts a ban
+  now share. It marks an under-age request `restored` at once: marked by the
+  sweep instead, a restore and a new suspension inside the 30 days would still
+  have deleted the account.
+- **The person is emailed each decision in their language**: approved,
+  declined, suspended (with the appeal link), deleted.
+
+**Consequences.**
+- `UserPrivateProfile` gains `dob_source`, last, for the app's screen.
+- The requests are kept with the account and deleted with it (`WITH_OWNER`).
+- `email_service` gains `Mail`, `send_mails` and `web_app_link`, which the email
+  change and the appeal email had as private copies; the date-of-birth shape
+  check moves to `validators/date_of_birth.py`.
+- The sweep's answer gains `underage_erasures`, appended last.
+- The app's screen, Privacy 2.9 and the help centre follow in D2; until then
+  the four new codes are unmapped.
+- Tests: `test_dob_correction.py` (23), each rule proven to fail without its
+  check; `test_retention_coverage.py` classifies the table.
+
+**Alternatives rejected.**
+- **Asking for proof of age** (an ID copy): a processing activity of its own,
+  which the CNDP calls "manifestly excessive" outside specific needs.
+- **Suspending only**: a child's data would stay until someone deleted the
+  account, against the policy's promise to remove it.
+- **Deleting at once**: a mistaken date could not be appealed.
+- **Writing the under-16 date onto the suspended account**: an appeal that
+  restores the account would leave an active account holding it.
+- **Writing the deletion to `moderation_log`**: its actions are a fixed list,
+  and the suspension's `ban` row already stays as the record.

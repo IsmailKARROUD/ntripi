@@ -179,6 +179,7 @@ password.
 - [google-sign-in.md](google-sign-in.md) — a returning Google sign-in matches the account's Google ID, not its email, which is why a change ends the link
 - [account-deletion.md](account-deletion.md) — the other route behind `reauthenticate`, and the sign-up block
 - [accounts-and-profiles.md](accounts-and-profiles.md) — the profile the address belongs to
+- [dob-correction.md](dob-correction.md) — the other correction asked for in the app, decided by a moderator
 - [reference/data-model.md](../reference/data-model.md#email_change_requests)
 - [reference/error-codes.md](../reference/error-codes.md)
 

@@ -32,6 +32,7 @@ Conventions that hold everywhere:
 | `refresh_tokens` | [authentication.md](../features/authentication.md) | rotating refresh-token family |
 | `email_tokens` | [passwords-and-email.md](../features/passwords-and-email.md) | password-reset, email-verification, account-deletion and email-change tokens |
 | `email_change_requests` | [email-change.md](../features/email-change.md) | an email-address change in progress: both addresses agree, or the 7-day wait |
+| `dob_correction_requests` | [dob-correction.md](../features/dob-correction.md) | a date-of-birth correction a moderator decides, and the record of what was declared |
 | `password_history` | [passwords-and-email.md](../features/passwords-and-email.md) | previous hashes, for reuse rejection |
 | `security_audit_log` | [passwords-and-email.md](../features/passwords-and-email.md) | security-event trail |
 | `itineraries` | [itineraries.md](../features/itineraries.md) | the trip: title, cost, visibility, soft-delete state |
@@ -91,7 +92,7 @@ Conventions that hold everywhere:
 | `tos_accepted_at` | TIMESTAMPTZ | nullable |
 | `tos_accepted_version` | VARCHAR(16) | nullable — the version string verbatim, never backfilled |
 | `date_of_birth` | DATE | nullable — **never backfilled**; owner-visible only |
-| `dob_source` | VARCHAR(16) | nullable — which source supplied the date |
+| `dob_source` | VARCHAR(16) | nullable — which source supplied the date: `self`, `google`, or `corrected` (a moderator approved a correction) |
 | `erasure_requested_at` | TIMESTAMPTZ | nullable — a web deletion held by an open legal escalation; the first request's time ([account-deletion.md](../features/account-deletion.md)) |
 | `erasure_request_lang` | VARCHAR(8) | nullable — the latest request's language, for the email sent when the sweep erases it |
 | `moderation_status` | VARCHAR(20) | NOT NULL, default `approved` |
@@ -181,6 +182,17 @@ lowercased · `mode` VARCHAR(8) (`both` | `wait`) · `lang` VARCHAR(8) · `creat
 The sweep deletes a row 30 days after it completes, is cancelled or expires;
 its links go with it. Migration `b1f903310c4b`. See
 [email-change.md](../features/email-change.md).
+
+### `dob_correction_requests`
+
+`id` PK · `user_id` FK → `users.id` CASCADE (indexed) · `previous_date` DATE and
+`previous_source` VARCHAR(16) (what stood when it was asked) · `requested_date`
+DATE · `under_minimum_age` BOOLEAN · `status` VARCHAR(16) (`pending` |
+`approved` | `declined` | `cancelled` | `suspended` | `restored`,
+`ck_dob_correction_status`) · `lang` VARCHAR(8) · `created_at` · `decided_at` ·
+`decided_by` FK → `users.id` SET NULL (indexed). Kept with the account and
+deleted with it. Migration `c69ed48493ec`. See
+[dob-correction.md](../features/dob-correction.md).
 
 ### `password_history`
 

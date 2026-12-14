@@ -361,6 +361,11 @@ external scheduler) **or SLA auto-hide and post-outage re-checks never run.**
 
 - **The 16+ age gate is enforced on all three write paths**, and the arithmetic
   lives only in `age_service.py`.
+- **An existing `date_of_birth` changes only through a correction a moderator
+  approves** (`dob_correction_service.decide`, `dob_source` `corrected`), with no
+  proof of age asked. A date under 16 is never approved: the account is
+  suspended and the sweep deletes it 30 days later unless it was restored or an
+  appeal is waiting.
 - **`tos_accepted` must never default `True` anywhere** — an account created
   without an explicit acceptance is the App Store 1.2 / Play UGC violation this was
   built to close.

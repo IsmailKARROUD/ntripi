@@ -730,7 +730,7 @@ def web_email_change_review(
         outcome = email_change_service.cancel(db, token, ip=ip, user_agent=user_agent)
     else:
         return _email_change_invalid(request)
-    background_tasks.add_task(email_change_service.send, outcome.mails)
+    background_tasks.add_task(email_service.send_mails, outcome.mails)
     return _email_change_outcome(request, outcome)
 
 
@@ -764,5 +764,5 @@ def web_email_change_confirm(
 ) -> HTMLResponse:
     ip, user_agent = _client(request)
     outcome = email_change_service.confirm(db, token, ip=ip, user_agent=user_agent)
-    background_tasks.add_task(email_change_service.send, outcome.mails)
+    background_tasks.add_task(email_service.send_mails, outcome.mails)
     return _email_change_outcome(request, outcome)

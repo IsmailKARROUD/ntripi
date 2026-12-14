@@ -320,20 +320,25 @@ def erase_deferred(db: Session, settings) -> int:
     return erased
 
 
+def what_deletion_keeps_link(lang: str, settings) -> str:
+    """The help answer on what an erased account leaves behind, the button of
+    every "account deleted" email."""
+    return (
+        seo.canonical_url(seo.article_path("your-data-and-privacy"), lang, settings)
+        + "#what-deletion-keeps"
+    )
+
+
 def _send_erased_email(address: str, lang: str, settings) -> None:
     """The deferred deletion is done — the page that took the request said we
     would write. Best-effort: send_email swallows its own failures."""
     t = translator(lang)
-    keeps = (
-        seo.canonical_url(seo.article_path("your-data-and-privacy"), lang, settings)
-        + "#what-deletion-keeps"
-    )
     email_service.send_email(
         to=address,
         subject=t("deleted_email_subject"),
         html=email_service.branded_email_html(
             t("delete_done_heading"), t("deleted_email_body"),
-            t("delete_keeps_link"), keeps, lang=lang,
+            t("delete_keeps_link"), what_deletion_keeps_link(lang, settings), lang=lang,
         ),
     )
 

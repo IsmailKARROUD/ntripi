@@ -50,6 +50,20 @@ variable with the `NtripiColors.light` field of the same name, as
 
 ## Half-built features
 
+### in-progress — correcting the date of birth: the app's screen (D2)
+
+The backend and the moderator page shipped on 2026-12-14
+([dob-correction.md](features/dob-correction.md)); no app screen asks for a
+correction yet. D2 adds `/settings/date-of-birth`: the current date and where it
+came from (`UserPrivateProfile.dob_source`), "Ask to correct it" through
+`DateOfBirthField`, a warning to confirm for a date under 16 (it sends
+`confirm_under_minimum_age`), and the request's state with Cancel; the four new
+codes mapped in `api_error_codes.dart`; Privacy 2.9 (§11: corrections in the
+app, decided by a person, no proof of age; §10: the requests are kept with the
+account; an under-16 account is deleted 30 days after its suspension); the help
+centre's age answer ("asked once") and What's New, in six languages. →
+[decisions.md](decisions.md)
+
 ### planned — Sign in with Apple (Guideline 4.8)
 
 Until 2026-12-09 an Apple device's login screen showed **Continue with Apple**,

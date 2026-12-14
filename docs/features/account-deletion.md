@@ -24,8 +24,10 @@ GDPR erasure of an account, by two routes that end in one function:
 **`account_service.erase_account(db, user)` is the only code that deletes a
 User row** (`account_service.py:68`). Its callers do their own proof of who is
 asking — re-authentication in the app, an emailed single-use link on the web,
-and the sweep finishing an erasure that had to wait — and then hand over. Order
-is load-bearing:
+the sweep finishing an erasure that had to wait, and the sweep deleting an
+account 30 days after a suspension for a date of birth under 16
+([dob-correction.md](dob-correction.md)) — and then hand over. Order is
+load-bearing:
 
 1. **Lock the user row** (`SELECT … FOR UPDATE`, re-read). Two erasures of one
    account — the web link and the sweep, or two devices — would otherwise both
@@ -267,6 +269,7 @@ the entry. None of the eight in-app FAQ answers covers deletion. Since
 - [help-centre.md](help-centre.md) — the block the page renders
 - [web-and-platform.md](web-and-platform.md) — the public surface and the rate limit
 - [email-change.md](email-change.md) — the other write behind `user_service.reauthenticate`, and the same pages that never spend a link on a GET
+- [dob-correction.md](dob-correction.md) — the sweep's other erasure: an account 30 days after its suspension for a date of birth under 16
 - [reference/data-model.md](../reference/data-model.md) · [reference/error-codes.md](../reference/error-codes.md)
 
 ## OPEN QUESTIONS

@@ -44,6 +44,7 @@ from app.models.email_token import EmailToken
 from app.models.user import User
 from app.services import account_service, auth_service, email_service, user_service
 from app.services import email_token_service as tokens
+from app.services.email_service import Mail
 from app.services.token_util import as_aware_utc
 
 WAIT_PERIOD = timedelta(days=7)
@@ -83,13 +84,6 @@ _TAKEN_DETAIL = "An account with this email already exists."
 _LIMITED_DETAIL = (
     "An email address can be changed once a day, and a change asked for twice a day."
 )
-
-
-@dataclass(frozen=True)
-class Mail:
-    to: str
-    subject: str
-    html: str
 
 
 @dataclass(frozen=True)
@@ -461,12 +455,6 @@ def purge(db: Session, now: datetime) -> int:
     return result.rowcount or 0
 
 
-def send(mails) -> None:
-    """Best-effort, after the commit: send_email never raises."""
-    for mail in mails:
-        email_service.send_email(to=mail.to, subject=mail.subject, html=mail.html)
-
-
 # ---------------------------------------------------------------------------
 # Emails — branded_email_html takes HTML, so anything from a person is escaped.
 # ---------------------------------------------------------------------------
@@ -503,10 +491,6 @@ def _confirm_mail(req: EmailChangeRequest, raw: str) -> Mail:
     )
 
 
-def _open_app_link() -> str:
-    return f"{get_settings().share_base_url}/app/"
-
-
 def _changed_old_mail(old_address: str, new_address: str, lang: str) -> Mail:
     t = translator(lang)
     support = html.escape(get_settings().SUPPORT_CONTACT_EMAIL)
@@ -516,7 +500,7 @@ def _changed_old_mail(old_address: str, new_address: str, lang: str) -> Mail:
         html=email_service.branded_email_html(
             t("email_changed_heading"),
             t("email_changed_old_body", new=html.escape(mask(new_address)), support=support),
-            t("open_ntripi"), _open_app_link(), lang=lang,
+            t("open_ntripi"), email_service.web_app_link(), lang=lang,
         ),
     )
 
@@ -531,6 +515,6 @@ def _changed_new_mail(address: str, lang: str, note: str | None) -> Mail:
         subject=t("email_changed_new_subject"),
         html=email_service.branded_email_html(
             t("email_changed_heading"), body,
-            t("open_ntripi"), _open_app_link(), lang=lang,
+            t("open_ntripi"), email_service.web_app_link(), lang=lang,
         ),
     )

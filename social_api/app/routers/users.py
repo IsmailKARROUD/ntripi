@@ -32,6 +32,8 @@ from app.models.user import User
 from app.routers.follows import counts_answer
 from app.schemas.user import (
     DeleteAccountRequest,
+    DobCorrectionBody,
+    DobCorrectionState,
     EmailChangeBody,
     EmailChangeState,
     UserImageResponse,
@@ -59,7 +61,8 @@ from app.services.image_service import (
 )
 from app.services.moderation_service import ModerationContext, ModerationRejectedError
 from app.services import (
-    account_service, block_service, email_change_service, notification_service,
+    account_service, block_service, dob_correction_service, email_change_service,
+    email_service, notification_service,
 )
 from app.services.itinerary_access import can_view_itinerary
 from app.services.text_moderation_service import (
@@ -305,7 +308,7 @@ def request_email_change(
         ip=request.client.host if request.client else None,
         user_agent=request.headers.get("user-agent"),
     )
-    background_tasks.add_task(email_change_service.send, mails)
+    background_tasks.add_task(email_service.send_mails, mails)
     return _email_change_state(req)
 
 
@@ -325,6 +328,67 @@ def cancel_my_email_change(
         ip=request.client.host if request.client else None,
         user_agent=request.headers.get("user-agent"),
     )
+
+
+def _dob_correction_state(req) -> DobCorrectionState | None:
+    if req is None:
+        return None
+    return DobCorrectionState(
+        requested_date=req.requested_date,
+        under_minimum_age=req.under_minimum_age,
+        status=req.status,
+        created_at=req.created_at,
+        decided_at=req.decided_at,
+    )
+
+
+@router.get(
+    "/me/dob-correction",
+    response_model=DobCorrectionState | None,
+    summary="The signed-in user's date-of-birth correction: the pending one, else the latest decision",
+)
+def get_my_dob_correction(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> DobCorrectionState | None:
+    return _dob_correction_state(dob_correction_service.current(db, current_user.id))
+
+
+@router.post(
+    "/me/dob-correction",
+    response_model=DobCorrectionState,
+    status_code=status.HTTP_201_CREATED,
+    summary="Ask a moderator to correct the signed-in user's date of birth",
+)
+@limiter.limit("10/hour")
+def request_dob_correction(
+    request: Request,  # required first positional for slowapi rate limiting
+    payload: DobCorrectionBody,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> DobCorrectionState:
+    """A moderator decides; no proof of age is asked (dob_correction_service).
+    A date under the minimum age needs `confirm_under_minimum_age`. Answers the
+    request as the screen shows it next."""
+    req = dob_correction_service.request_correction(
+        db, current_user, payload.date_of_birth,
+        confirm_under_minimum_age=payload.confirm_under_minimum_age,
+        lang=payload.lang,
+    )
+    return _dob_correction_state(req)
+
+
+@router.delete(
+    "/me/dob-correction",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Withdraw the signed-in user's pending date-of-birth correction",
+)
+def cancel_my_dob_correction(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    """Idempotent: nothing to withdraw answers the same."""
+    dob_correction_service.cancel(db, current_user)
 
 
 @router.get(

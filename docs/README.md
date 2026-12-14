@@ -89,6 +89,7 @@ last month's behaviour is worse than none, because the reader follows it.**
 | [legal-and-age-gate.md](features/legal-and-age-gate.md) | ToS / Privacy / Guidelines in six languages, acceptance on both signup paths, the re-acceptance gate, the 16+ gate |
 | [account-deletion.md](features/account-deletion.md) | GDPR erasure in the app and without it (`/delete-account`, Play's deletion URL): one erase function, the emailed link, deferral under a legal escalation, the sign-up block for an erased suspended account |
 | [email-change.md](features/email-change.md) | Changing the email address: both addresses agree, or a 7-day wait the old address and the app can cancel; the links, the limits, the sweep |
+| [dob-correction.md](features/dob-correction.md) | Correcting the date of birth: a request in the app, a moderator decides, no proof of age; a date under 16 suspends the account and the sweep deletes it 30 days later |
 
 #### Social graph
 

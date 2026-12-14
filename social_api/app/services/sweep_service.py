@@ -24,6 +24,10 @@ Three jobs, in one pass so a single scheduler trigger is all the deployment need
      escalation held the account is done once every escalation on it is
      closed (account_service.erase_deferred) — each erasure its own commit.
 
+  6. Under-age deletions. An account suspended for a date of birth under the
+     minimum age is deleted 30 days later, unless it was restored or an appeal
+     is waiting (dob_correction_service.erase_underage).
+
 Every step is idempotent — running twice produces no additional effect — and a
 PostgreSQL advisory lock makes concurrent runs impossible, so the HTTP endpoint,
 the in-process timer, and a second container can all fire without stepping on
@@ -51,8 +55,9 @@ from app.models.text_moderation_cache import TextModerationCache
 from app.models.text_moderation_decision import TextModerationDecision
 from app.models.user import User
 from app.services import (
-    account_service, admin_service, bug_report_service, edit_lock_service,
-    email_change_service, email_token_service, google_places,
+    account_service, admin_service, bug_report_service, dob_correction_service,
+    edit_lock_service, email_change_service, email_service, email_token_service,
+    google_places,
     moderation_actions, notification_service, refresh_token_service,
     text_moderation_service, translation_service,
 )
@@ -105,6 +110,7 @@ def run_moderation_sweep(db: Session, settings) -> dict:
         "place_ids_changed": 0,
         "place_ids_missing": 0,
         "deferred_erasures": 0,
+        "underage_erasures": 0,
     }
     try:
         notifications: list[dict] = []
@@ -122,7 +128,7 @@ def run_moderation_sweep(db: Session, settings) -> dict:
                 send_auto_action_email(settings=settings, **note)
             except Exception:
                 logger.exception("sweep author notification failed")
-        email_change_service.send(change_mails)
+        email_service.send_mails(change_mails)
 
         # Its own commits, and it calls Google: after everything above has
         # landed, so a Google outage can never cost the moderation work.
@@ -139,6 +145,11 @@ def run_moderation_sweep(db: Session, settings) -> dict:
         except Exception:
             db.rollback()
             logger.exception("deferred account erasures failed")
+        try:
+            counters["underage_erasures"] = dob_correction_service.erase_underage(db, settings)
+        except Exception:
+            db.rollback()
+            logger.exception("under-age account erasures failed")
     except Exception:
         db.rollback()
         raise

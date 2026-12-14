@@ -5,6 +5,7 @@ from app.models.user import User
 from app.models.refresh_token import RefreshToken
 from app.models.email_token import EmailToken
 from app.models.email_change_request import EmailChangeRequest
+from app.models.dob_correction_request import DobCorrectionRequest
 from app.models.password_history import PasswordHistory
 from app.models.security_audit_log import SecurityAuditLog
 from app.models.follow import Follow, FollowStatus
@@ -37,7 +38,8 @@ from app.models.place_search_usage import PlaceSearchUsage
 from app.models.signup_block import SignupBlock
 
 __all__ = [
-    "User", "RefreshToken", "EmailToken", "EmailChangeRequest", "PasswordHistory",
+    "User", "RefreshToken", "EmailToken", "EmailChangeRequest", "DobCorrectionRequest",
+    "PasswordHistory",
     "SecurityAuditLog",
     "Follow", "FollowStatus",
     "Itinerary", "ItineraryAllowedUser", "ItineraryEditor", "ItineraryEditLock",

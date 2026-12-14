@@ -213,7 +213,10 @@ for one.
   `AcceptTermsScreen` shows the field exactly when
   `UserPrivateProfile.date_of_birth` is null, and `accept-tos` 400s `dob_required`
   until one arrives. **An existing date is never overwritten** — it is a
-  declaration of record, and re-declaring on demand would defeat the gate.
+  declaration of record, and re-declaring on demand would defeat the gate —
+  **except by a correction a moderator approves** (since 2026-12-14,
+  [dob-correction.md](dob-correction.md)): `dob_source` then reads `corrected`,
+  no proof of age is asked, and a date under 16 is never approved.
 - **`date_of_birth` is on `UserPrivateProfile` only** — never on `UserBase` or
   `UserPublicProfile`.
 
@@ -298,3 +301,4 @@ New error codes: `tos_required`, `underage`, `dob_required`.
 - [image-moderation.md](image-moderation.md) — the two image scanners Privacy §4 and §5 disclose
 - [places-and-maps.md](places-and-maps.md) — Terms 3.2 and Privacy 2.5 name Google Maps Platform
 - [account-deletion.md](account-deletion.md) — Terms 3.3 and Privacy 2.6 describe it
+- [dob-correction.md](dob-correction.md) — the one way an existing date changes: a moderator approves a correction

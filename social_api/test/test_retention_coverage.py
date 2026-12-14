@@ -109,6 +109,9 @@ WITH_OWNER = {
     "password_history": "the newest five password hashes; an older one goes when "
                         "a new password is set",
     "appeals": "the account's appeals against moderation decisions",
+    "dob_correction_requests": "the dates of birth the account asked to correct "
+                               "to, and each decision: the record of what was "
+                               "declared",
     "itineraries": "the account's trips",
     "tracks": "a trip's columns of stops",
     "stops": "a trip's places",

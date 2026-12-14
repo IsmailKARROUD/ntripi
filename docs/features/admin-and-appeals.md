@@ -210,6 +210,7 @@ Migrations: `e190f1dcbf2c` created both; `cc74b2080cbf` allowed rating targets;
 | legal | `GET /admin/legal` (the open escalations, and below them the web deletions they hold — read-only, the sweep erases each once nothing holds it), `POST /admin/legal/takedown`, `POST /admin/legal/{id}/close` |
 | appeals | `GET /admin/appeals`, `POST /admin/appeals/{id}/decide` |
 | bugs | `GET /admin/bugs`, `POST /admin/bugs/{id}/close`, `POST /admin/bugs/{id}/jira` |
+| birth dates | `GET /admin/dob-corrections`, `POST /admin/dob-corrections/{id}/decide` (`approve` \| `decline` \| `suspend`) — [dob-correction.md](dob-correction.md) |
 | outcomes | `GET /admin/log`, `/hidden`, `/removed`, `/suspended` |
 | itinerary | `GET /admin/itineraries/{id}`, `POST …/unhide`, `…/restore`, `…/remove` |
 | reversals | `POST /admin/ratings/{id}/unhide`, `POST /admin/users/{id}/unhide`, `POST /admin/users/{id}/unban` |
@@ -267,11 +268,14 @@ notifications_purged, device_tokens_purged, security_log_purged,
 refresh_tokens_purged, email_tokens_purged, email_change_links_sent,
 email_change_requests_purged, edit_locks_purged,
 translations_purged, place_search_usage_purged, place_ids_checked,
-place_ids_changed, place_ids_missing, deferred_erasures`. `translations_purged`
+place_ids_changed, place_ids_missing, deferred_erasures, underage_erasures`. `translations_purged`
 covers orphaned translations, translations of removed trips and stale
 translation usage counters ([translations.md](translations.md#housekeeping));
 `deferred_erasures` is the accounts the run erased
-([account-deletion.md](account-deletion.md)).
+([account-deletion.md](account-deletion.md)); `underage_erasures` the accounts
+deleted 30 days after a suspension for a date of birth under 16
+([dob-correction.md](dob-correction.md)). New counters are appended, so the
+answer's keys never move.
 
 ## Config
 
@@ -351,3 +355,4 @@ There is no admin client — `/admin` is server-rendered. The user-facing half:
 - `../../social_api/docs/csam_response_runbook.md`
 - [places-and-maps.md](places-and-maps.md) — the sweep's yearly place-ID refresh
 - [account-deletion.md](account-deletion.md) — the sweep's deferred erasures, the Legal lane's waiting deletions, the sign-up block lift
+- [dob-correction.md](dob-correction.md) — the Birth dates queue, the under-16 suspension (`admin_service.suspend_account`) and its deletion
