@@ -76,6 +76,7 @@ Conventions that hold everywhere:
 | `password_hash` | VARCHAR(255) | nullable — null on a Google-only account |
 | `google_sub` | VARCHAR(255) | UNIQUE, nullable — Google's stable subject id |
 | `email_verified` | BOOLEAN | NOT NULL, default `false` |
+| `session_version` | INTEGER | NOT NULL, default `0` — written into every access token as `sv`; raised by `user_service.sign_out_everywhere` to end every session at once. Migration `e7603efc783c` |
 | `display_name` | VARCHAR(50) | nullable — free Unicode, falls back to `@username` |
 | `bio` | TEXT | nullable |
 | `avatar_url`, `cover_image_url` | TEXT | nullable |

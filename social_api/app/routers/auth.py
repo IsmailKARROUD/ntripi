@@ -359,7 +359,9 @@ def change_password(
         user_id=current_user.id,
         user_agent=request.headers.get("user-agent"),
     )
-    access_token = create_access_token(subject=str(current_user.id))
+    access_token = create_access_token(
+        subject=str(current_user.id), session_version=current_user.session_version,
+    )
     db.commit()
     return _token_pair(current_user, access_token, refresh_raw, refresh_row)
 

@@ -25,6 +25,7 @@ from sqlalchemy import select
 from app.config import get_settings
 from app.i18n import TRANSLATIONS
 from app.models.email_change_request import EmailChangeRequest
+from app.models.device_token import DeviceToken
 from app.models.email_token import EmailToken
 from app.models.security_audit_log import SecurityAuditLog
 from app.models.user import User
@@ -50,7 +51,12 @@ def outbox(monkeypatch):
 @pytest.fixture()
 def alice(client: TestClient):
     body = register_user(client, "alice", "alice@example.com")
-    return {"id": uuid.UUID(body["user_id"]), "headers": auth_headers(body["access_token"])}
+    return {
+        "id": uuid.UUID(body["user_id"]),
+        "headers": auth_headers(body["access_token"]),
+        "access": body["access_token"],
+        "refresh": body["refresh_token"],
+    }
 
 
 def _ask(client, account, new_email=NEW, **extra):
@@ -192,8 +198,10 @@ class TestRequest:
         _approve(client, _token(_mail_to(outbox, "alice@example.com")[2], "/email-change/review"))
         _confirm(client, _token(_mail_to(outbox, NEW)[2], "/email-change/confirm"))
         assert _user(alice["id"]).email == NEW
+        # The change signed every session out: sign in again, with the new address.
+        token = client.post("/auth/login", json={"identifier": NEW, "password": PASSWORD}).json()["access_token"]
 
-        again = _ask(client, alice, "later@example.com")
+        again = _ask(client, {"headers": auth_headers(token)}, "later@example.com")
 
         assert (again.status_code, again.json()["code"]) == (429, "email_change_limited")
 
@@ -235,10 +243,10 @@ class TestBoth:
         assert told_old[1] == TRANSLATIONS["email_changed_old_subject"]["en"]
         assert "n***@example.com" in told_old[2] and NEW not in told_old[2]
         assert _mail_to(outbox, NEW)[1] == TRANSLATIONS["email_changed_new_subject"]["en"]
-        # And the new address signs in.
+        # And the new address signs in — the old session ended with the change.
         login = client.post("/auth/login", json={"identifier": NEW, "password": PASSWORD})
         assert login.status_code == 200
-        assert client.get(API, headers=alice["headers"]).json() is None
+        assert client.get(API, headers=auth_headers(login.json()["access_token"])).json() is None
 
     def test_confirm_then_approve_changes_it_and_the_old_page_stays_masked(self, client, alice, outbox):
         _ask(client, alice)
@@ -278,6 +286,64 @@ class TestBoth:
 
         assert _shown("email_change_link_invalid") in _confirm(client, confirm).text
         assert _user(alice["id"]).email == "alice@example.com"
+
+
+class TestSignOut:
+    """Once both addresses agree, every session ends and only the new address
+    signs in — the old one is refused before and after."""
+
+    def _login(self, client, identifier):
+        return client.post("/auth/login", json={"identifier": identifier, "password": PASSWORD})
+
+    def _complete(self, client, account, outbox):
+        _ask(client, account)
+        _approve(client, _token(_mail_to(outbox, "alice@example.com")[2], "/email-change/review"))
+        assert _shown("email_changed_heading") in _confirm(
+            client, _token(_mail_to(outbox, NEW)[2], "/email-change/confirm")).text
+
+    def test_every_session_ends_and_only_the_new_address_signs_in(self, client, alice, outbox):
+        # A second device, signed in on its own, with push registered.
+        second = self._login(client, "alice@example.com").json()
+        registered = client.post(
+            "/devices", json={"token": "alice-phone", "platform": "android", "locale": "en"},
+            headers=auth_headers(second["access_token"]),
+        )
+        assert registered.status_code == 204
+
+        self._complete(client, alice, outbox)
+
+        # Neither device works: not with its access token, which has not
+        # expired, and not by renewing the session.
+        for access, refresh in ((alice["access"], alice["refresh"]),
+                                (second["access_token"], second["refresh_token"])):
+            assert client.get("/users/me", headers=auth_headers(access)).status_code == 401
+            renewed = client.post("/auth/refresh", json={"refresh_token": refresh})
+            assert (renewed.status_code, renewed.json()["code"]) == (401, "invalid_grant")
+        # No signed-in device remains to send notifications to.
+        db = TestingSessionLocal()
+        try:
+            assert db.query(DeviceToken).filter(DeviceToken.user_id == alice["id"]).count() == 0
+        finally:
+            db.close()
+
+        # The old address cannot sign in — before the new one has...
+        before = self._login(client, "alice@example.com")
+        assert (before.status_code, before.json()["code"]) == (401, "login_invalid")
+        # ...the new one does, and its session works...
+        signed_in = self._login(client, NEW)
+        assert signed_in.status_code == 200
+        me = client.get("/users/me", headers=auth_headers(signed_in.json()["access_token"]))
+        assert (me.status_code, me.json()["email"]) == (200, NEW)
+        # ...and the old address still cannot, after.
+        after = self._login(client, "alice@example.com")
+        assert (after.status_code, after.json()["code"]) == (401, "login_invalid")
+
+    def test_nothing_is_signed_out_while_the_change_waits(self, client, alice, outbox):
+        _ask(client, alice)
+        _approve(client, _token(_mail_to(outbox, "alice@example.com")[2], "/email-change/review"))
+
+        assert client.get("/users/me", headers=alice["headers"]).status_code == 200
+        assert self._login(client, "alice@example.com").status_code == 200
 
 
 class TestCancel:

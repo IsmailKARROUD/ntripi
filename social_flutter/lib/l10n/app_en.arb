@@ -1863,7 +1863,7 @@
   "@changeEmailCurrentLabel": {
     "description": "Change-email screen: label above the account's current address."
   },
-  "changeEmailIntro": "We'll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours.",
+  "changeEmailIntro": "We'll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours. Every device is then signed out, and you sign in again with the new address.",
   "@changeEmailIntro": {
     "description": "Change-email screen: what happens when they ask."
   },

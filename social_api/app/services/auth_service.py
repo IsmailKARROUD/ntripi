@@ -101,7 +101,7 @@ def authenticate_user(identifier: str, password: str, db: Session) -> tuple[User
             code="account_deactivated",
         )
 
-    token = create_access_token(subject=str(user.id))
+    token = create_access_token(subject=str(user.id), session_version=user.session_version)
     return user, token
 
 
@@ -199,7 +199,9 @@ def create_user(
     _record_password_history(db, new_user.id, new_user.password_hash)
     db.commit()
 
-    token = create_access_token(subject=str(new_user.id))
+    token = create_access_token(
+        subject=str(new_user.id), session_version=new_user.session_version,
+    )
     return new_user, token
 
 
@@ -247,7 +249,9 @@ def login_or_register_google(
             user.email_verified = True
         db.commit()
         db.refresh(user)
-        return user, create_access_token(subject=str(user.id))
+        return user, create_access_token(
+            subject=str(user.id), session_version=user.session_version,
+        )
 
     # 2. An account already exists on this email — link Google to it.
     existing = db.execute(
@@ -287,7 +291,9 @@ def login_or_register_google(
         existing.email_verified = True
         db.commit()
         db.refresh(existing)
-        return existing, create_access_token(subject=str(existing.id))
+        return existing, create_access_token(
+            subject=str(existing.id), session_version=existing.session_version,
+        )
 
     # 3. Brand-new account from the Google profile.
     # A blocked address (an erased suspended account's) is refused first. Ahead
@@ -400,7 +406,9 @@ def login_or_register_google(
         new_user.avatar_url = avatar_url
         db.commit()
         db.refresh(new_user)
-    return new_user, create_access_token(subject=str(new_user.id))
+    return new_user, create_access_token(
+        subject=str(new_user.id), session_version=new_user.session_version,
+    )
 
 
 def _google_username(email: str, is_taken) -> str:

@@ -1781,6 +1781,8 @@ Die Änderung meldet alle **anderen** Sitzungen ab und behält die, die Sie gera
                     "dann nach 7 Tagen, und bis dahin kann sie über Ihre "
                     "aktuelle Adresse oder im selben Bildschirm abgebrochen "
                     "werden.\n\n"
+                    "Sobald sich die Adresse ändert, werden alle Geräte "
+                    "abgemeldet: Melden Sie sich mit der neuen Adresse erneut an.\n\n"
                     "Sie können eine Änderung zweimal am Tag anfordern und Ihre "
                     "Adresse einmal am Tag ändern."
                 ),

@@ -38,7 +38,7 @@ from app.i18n import SUPPORTED, translator
 from app.models.email_change_request import EmailChangeRequest
 from app.models.email_token import EmailToken
 from app.models.user import User
-from app.services import account_service, auth_service, email_service
+from app.services import account_service, auth_service, email_service, user_service
 from app.services import email_token_service as tokens
 from app.services.token_util import as_aware_utc
 
@@ -368,6 +368,8 @@ def _apply(
     # The new address just proved itself by its own link.
     user.email_verified = True
     req.completed_at = now
+    # Every session ends: the account signs in again with its new address.
+    user_service.sign_out_everywhere(db, user)
     db.execute(
         update(EmailToken)
         .where(

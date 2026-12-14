@@ -1790,6 +1790,8 @@ Le changer déconnecte toutes les **autres** sessions et conserve celle que vous
                     "mon adresse actuelle** : le changement a alors lieu après 7 "
                     "jours, et d’ici là il peut être annulé depuis votre adresse "
                     "actuelle ou sur le même écran.\n\n"
+                    "Une fois l’adresse changée, tous les appareils sont "
+                    "déconnectés : reconnectez-vous avec la nouvelle adresse.\n\n"
                     "Vous pouvez demander un changement deux fois par jour, et "
                     "changer d’adresse une fois par jour."
                 ),

@@ -817,6 +817,19 @@ wiring the four `@ntripi.app` mailboxes into the app) also flagged **incomplete
 SPF / DKIM / DMARC** on the sending domain. Whether that half shipped is not
 visible from the repository — it is DNS state. → [constraints.md](constraints.md#mailboxes)
 
+### idea — a password reset ends sessions only at their next renewal
+
+`auth_service.reset_password` revokes every refresh token, so each device signs
+out when it next renews its session; its access token keeps working until it
+expires (`ACCESS_TOKEN_EXPIRE_MINUTES`, 15 by default, 1440 in the Railway list
+`CLAUDE.md` gives), and its push registration stays. A reset after a break-in is
+the case where that matters. `user_service.sign_out_everywhere` (2026-12-13, the
+email change) ends them at once; the password change would need the same minus
+the current device, whose new tokens already carry the raised version, though
+its push registration cannot be told from the others'. The owner's call. →
+[features/authentication.md](features/authentication.md),
+[features/passwords-and-email.md](features/passwords-and-email.md)
+
 ### planned — before Ntripi is run from Morocco: Law 09-08
 
 The owner will soon run Ntripi from Morocco, and Moroccan Law 09-08 then

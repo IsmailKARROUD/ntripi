@@ -3488,7 +3488,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeEmailIntro =>
-      '我们会向你的新地址发送一个链接，并向当前地址发送另一个。两个链接都打开后，你的地址就会更改，须在 24 小时内完成。';
+      '我们会向你的新地址发送一个链接，并向当前地址发送另一个。两个链接都打开后，你的地址就会更改，须在 24 小时内完成。之后所有设备都会退出登录，你需要用新地址重新登录。';
 
   @override
   String get changeEmailNewLabel => '新邮箱地址';

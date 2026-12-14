@@ -1388,7 +1388,7 @@
   "changeEmailTitle": "Adresse e-mail",
   "changeEmailRowPending": "Changement vers {email}",
   "changeEmailCurrentLabel": "Adresse actuelle",
-  "changeEmailIntro": "Nous enverrons un lien à votre nouvelle adresse et un autre à votre adresse actuelle. Votre adresse change une fois les deux ouverts, dans les 24 heures.",
+  "changeEmailIntro": "Nous enverrons un lien à votre nouvelle adresse et un autre à votre adresse actuelle. Votre adresse change une fois les deux ouverts, dans les 24 heures. Tous les appareils sont alors déconnectés, et vous vous reconnectez avec la nouvelle adresse.",
   "changeEmailNewLabel": "Nouvelle adresse e-mail",
   "changeEmailLostOld": "Je ne peux plus ouvrir mon adresse actuelle",
   "changeEmailLostOldHelp": "Le changement aura alors lieu après 7 jours. Nous prévenons votre adresse actuelle, et d'ici là le changement peut être annulé depuis celle-ci ou ici.",

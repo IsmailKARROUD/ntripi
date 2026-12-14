@@ -5011,3 +5011,50 @@ and showed only on password accounts.
   proves who you are, and a section on every account costs nothing.
 - **Checking the labels by eye at each revision**: the "under Security" mistake
   survived three policy versions that way.
+
+### 2026-12-13 — A completed email change signs every session out, at once
+
+**Context.** The email change kept every session signed in
+([the email-change entry](#2026-12-13--the-email-address-changes-in-the-app-both-addresses-agree-or-a-7-day-wait)).
+The owner asked for the opposite: once both addresses confirm, every open
+session ends, and the old address no longer signs in, before or after the new
+one does. Revoking the refresh tokens, as the password reset does, ends a device
+only when it next renews its session. Its access token keeps working until it
+expires: 15 minutes by default, 24 hours in the Railway list `CLAUDE.md` gives.
+
+**Decision.** This supersedes "sessions stay signed in" in that entry.
+- **`users.session_version`** (migration `e7603efc783c`, default 0) is written
+  into every access token as the `sv` claim.
+- **`get_current_user` refuses a token whose `sv` is older**, with the codeless 401
+  of an expired token. The app then renews, which the revoked refresh token
+  refuses, and signs out.
+- **`user_service.sign_out_everywhere`** is the one way to end every session:
+  - `session_version` goes up, by an atomic UPDATE;
+  - every refresh token is revoked;
+  - the push registrations go, since no signed-in device remains.
+- **The email change calls it** when both ends agree. Nothing is signed out
+  while the change waits.
+- **The admin dashboard's cookie carries `sv` too**, checked on every page, so
+  an admin's open dashboard (12 hours, `ADMIN_SESSION_EXPIRE_MINUTES`) ends with
+  the rest. Pinned in `test_admin_auth.py`.
+- **Login matches the email exactly**, so the old address no longer signs in.
+  Pinned by `TestSignOut` in `test_email_change.py`, which fails without the
+  call. The emails, the page, the app's intro and the help answer say it.
+
+**Consequences.**
+- The access token claims are `{sub, exp, iat, sv}`, still with no `scope`.
+- A token made before the claim existed reads as version 0, which every
+  account started at, so the deploy signs nobody out.
+- Token renewal reads the account row, to put its version in the new token.
+- The password reset still ends sessions only at their next renewal. The
+  backlog holds it for the owner to decide.
+
+**Alternatives rejected.**
+- **Revoking the refresh tokens alone**: each device keeps working until its
+  access token expires.
+- **A cutoff time instead of a version**: token times are whole seconds, so a
+  token made in the same second as the change, the test's or a quick sign-in
+  again, falls on the wrong side either way.
+- **Checking the refresh-token family on every request**: one more query on
+  every authenticated request, where the version needs none; the account row is
+  already read.

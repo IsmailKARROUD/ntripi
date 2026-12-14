@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.models.refresh_token import RefreshToken
+from app.models.user import User
 from app.services.auth import create_access_token
 from app.services.token_util import (
     EXPIRED_TOKEN_KEPT, as_aware_utc, hash_token, new_raw_token,
@@ -100,6 +101,12 @@ def rotate(
         revoke_family(db, current.family_id, replayer_user_agent=user_agent)
         raise InvalidGrantError("refresh token revoked")
 
+    # The new access token carries the account's session version; an account
+    # that is gone has no session to continue.
+    user = db.get(User, current.user_id)
+    if user is None:
+        raise InvalidGrantError("unknown account")
+
     # Mint successor first so we can store its id on the consumed row.
     new_raw, new_row = issue(
         db,
@@ -110,7 +117,9 @@ def rotate(
     current.revoked_at = now
     current.rotated_to = new_row.id
 
-    new_access = create_access_token(subject=str(current.user_id))
+    new_access = create_access_token(
+        subject=str(current.user_id), session_version=user.session_version,
+    )
     return new_access, new_raw, new_row
 
 

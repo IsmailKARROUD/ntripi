@@ -3756,7 +3756,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get changeEmailIntro =>
-      'Nous enverrons un lien à votre nouvelle adresse et un autre à votre adresse actuelle. Votre adresse change une fois les deux ouverts, dans les 24 heures.';
+      'Nous enverrons un lien à votre nouvelle adresse et un autre à votre adresse actuelle. Votre adresse change une fois les deux ouverts, dans les 24 heures. Tous les appareils sont alors déconnectés, et vous vous reconnectez avec la nouvelle adresse.';
 
   @override
   String get changeEmailNewLabel => 'Nouvelle adresse e-mail';

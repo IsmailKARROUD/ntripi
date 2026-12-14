@@ -1222,7 +1222,7 @@
   "changeEmailTitle": "邮箱地址",
   "changeEmailRowPending": "正在更改为 {email}",
   "changeEmailCurrentLabel": "当前地址",
-  "changeEmailIntro": "我们会向你的新地址发送一个链接，并向当前地址发送另一个。两个链接都打开后，你的地址就会更改，须在 24 小时内完成。",
+  "changeEmailIntro": "我们会向你的新地址发送一个链接，并向当前地址发送另一个。两个链接都打开后，你的地址就会更改，须在 24 小时内完成。之后所有设备都会退出登录，你需要用新地址重新登录。",
   "changeEmailNewLabel": "新邮箱地址",
   "changeEmailLostOld": "我已无法打开当前地址",
   "changeEmailLostOldHelp": "这样更改将在 7 天后生效。我们会通知你的当前地址，在此之前，可以从那里或在这里取消更改。",

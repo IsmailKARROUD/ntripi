@@ -142,6 +142,13 @@ AppLocalizations _l10n(WidgetTester tester) =>
 Future<void> _type(WidgetTester tester, String label, String text) =>
     tester.enterText(find.widgetWithText(TextFormField, label), text);
 
+/// Scrolls [finder] into view first: below the fold a tap lands on nothing.
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
+
 void main() {
   testWidgets(
       'Given a password account, When the screen opens, '
@@ -171,7 +178,7 @@ void main() {
 
     await _type(tester, l10n.changeEmailNewLabel, ' new@example.com ');
     await _type(tester, l10n.changeEmailPasswordLabel, 'test1234');
-    await tester.tap(find.text(l10n.changeEmailSubmit));
+    await _tapVisible(tester, find.text(l10n.changeEmailSubmit));
     await tester.pumpAndSettle();
 
     expect(repo.requests, [
@@ -200,9 +207,9 @@ void main() {
     final l10n = _l10n(tester);
 
     await _type(tester, l10n.changeEmailNewLabel, 'new@example.com');
-    await tester.tap(find.text(l10n.changeEmailLostOld));
+    await _tapVisible(tester, find.text(l10n.changeEmailLostOld));
     await _type(tester, l10n.changeEmailPasswordLabel, 'test1234');
-    await tester.tap(find.text(l10n.changeEmailSubmit));
+    await _tapVisible(tester, find.text(l10n.changeEmailSubmit));
     await tester.pumpAndSettle();
 
     expect(repo.requests.single['lost_old_address'], isTrue);
@@ -245,7 +252,7 @@ void main() {
     expect(find.widgetWithText(TextFormField, l10n.changeEmailPasswordLabel), findsNothing);
 
     await _type(tester, l10n.changeEmailNewLabel, 'new@example.com');
-    await tester.tap(find.text(l10n.changeEmailGoogleButton));
+    await _tapVisible(tester, find.text(l10n.changeEmailGoogleButton));
     await tester.pumpAndSettle();
 
     expect(google.idTokenRequests, 1);
@@ -267,8 +274,7 @@ void main() {
     expect(find.widgetWithText(TextFormField, l10n.changeEmailPasswordLabel), findsOneWidget);
 
     await _type(tester, l10n.changeEmailNewLabel, 'new@example.com');
-    await tester.ensureVisible(find.text(l10n.changeEmailGoogleButton));
-    await tester.tap(find.text(l10n.changeEmailGoogleButton));
+    await _tapVisible(tester, find.text(l10n.changeEmailGoogleButton));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.registerPasswordRequired), findsNothing);
@@ -290,7 +296,7 @@ void main() {
     final l10n = _l10n(tester);
 
     await _type(tester, l10n.changeEmailNewLabel, 'new@example.com');
-    await tester.tap(find.text(l10n.changeEmailGoogleButton));
+    await _tapVisible(tester, find.text(l10n.changeEmailGoogleButton));
     await tester.pumpAndSettle();
 
     expect(repo.requests, isEmpty);
@@ -309,7 +315,7 @@ void main() {
 
     await _type(tester, l10n.changeEmailNewLabel, 'new@example.com');
     await _type(tester, l10n.changeEmailPasswordLabel, 'test1234');
-    await tester.tap(find.text(l10n.changeEmailSubmit));
+    await _tapVisible(tester, find.text(l10n.changeEmailSubmit));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.apiErrorEmailChangeLimited), findsOneWidget);
@@ -328,7 +334,7 @@ void main() {
 
     await _type(tester, l10n.changeEmailNewLabel, 'new@example.com');
     await _type(tester, l10n.changeEmailPasswordLabel, 'test1234');
-    await tester.tap(find.text(l10n.changeEmailSubmit));
+    await _tapVisible(tester, find.text(l10n.changeEmailSubmit));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.changeEmailUnavailable), findsOneWidget);
@@ -347,7 +353,7 @@ void main() {
 
     await _type(tester, l10n.changeEmailNewLabel, 'Amina@Example.com');
     await _type(tester, l10n.changeEmailPasswordLabel, 'test1234');
-    await tester.tap(find.text(l10n.changeEmailSubmit));
+    await _tapVisible(tester, find.text(l10n.changeEmailSubmit));
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.apiErrorEmailSameAsCurrent), findsOneWidget);

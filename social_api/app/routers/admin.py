@@ -123,6 +123,8 @@ def _mint_admin_session(user: User, settings: Settings) -> str:
         {
             "sub": str(user.id),
             "scope": _ADMIN_SCOPE,
+            # The account's session version, as in an API access token.
+            "sv": user.session_version,
             "iat": now,
             "exp": now + timedelta(minutes=settings.ADMIN_SESSION_EXPIRE_MINUTES),
         },
@@ -168,6 +170,10 @@ def _require_admin_page(
 
     user = db.get(User, user_id)
     if user is None or not user.is_admin or not user.is_active:
+        raise _login_redirect()
+    # Signed out everywhere since this cookie was made (sign_out_everywhere); a
+    # cookie made before the claim existed reads as 0, where every account started.
+    if payload.get("sv", 0) != user.session_version:
         raise _login_redirect()
     return user
 

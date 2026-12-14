@@ -1222,7 +1222,7 @@
   "changeEmailTitle": "Dirección de correo",
   "changeEmailRowPending": "Cambiando a {email}",
   "changeEmailCurrentLabel": "Dirección actual",
-  "changeEmailIntro": "Enviaremos un enlace a tu nueva dirección y otro a la actual. Tu dirección cambia cuando abras los dos, antes de 24 horas.",
+  "changeEmailIntro": "Enviaremos un enlace a tu nueva dirección y otro a la actual. Tu dirección cambia cuando abras los dos, antes de 24 horas. Entonces se cierra la sesión en todos los dispositivos y vuelves a iniciarla con la nueva dirección.",
   "changeEmailNewLabel": "Nueva dirección de correo",
   "changeEmailLostOld": "Ya no puedo abrir mi dirección actual",
   "changeEmailLostOldHelp": "Entonces el cambio se hará después de 7 días. Avisamos a tu dirección actual y, hasta entonces, el cambio se puede cancelar desde allí o desde aquí.",

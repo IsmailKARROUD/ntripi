@@ -2567,6 +2567,8 @@ ARTICLES: tuple[Article, ...] = (
                     "address**: the change then happens after 7 days, and until "
                     "then it can be cancelled from your current address or on "
                     "the same screen.\n\n"
+                    "Once the address changes, every device is signed out: sign "
+                    "in again with the new address.\n\n"
                     "You can ask for a change twice a day, and change your "
                     "address once a day."
                 ),

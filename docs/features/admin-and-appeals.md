@@ -17,7 +17,11 @@ through during an outage.
 
 - **Two layers.** HTTP Basic is a coarse gate in front of a per-admin session
   login; the session cookie carries `scope="admin"`, which an API access token
-  can never have (its claims are `{sub, exp, iat}` only).
+  can never have (its claims are `{sub, exp, iat, sv}` only).
+- **The cookie carries the account's `sv` too** (since 2026-12-13), checked on
+  every page: `user_service.sign_out_everywhere`, which a completed email change
+  calls, ends an open dashboard as it ends the app's sessions, and the admin
+  signs in again. A cookie made before the claim existed reads as 0.
 - **Both Basic credentials unset ⇒ every `/admin` route returns 404** — the panel
   is *invisible*, not merely locked. The router is also
   `include_in_schema=False`.

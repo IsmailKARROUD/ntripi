@@ -6343,7 +6343,7 @@ abstract class AppLocalizations {
   /// Change-email screen: what happens when they ask.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours.'**
+  /// **'We\'ll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours. Every device is then signed out, and you sign in again with the new address.'**
   String get changeEmailIntro;
 
   /// Change-email screen: the new address field.

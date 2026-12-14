@@ -15,9 +15,11 @@ from sqlalchemy import case, delete, select, update
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
+from app.models.device_token import DeviceToken
 from app.models.follow import Follow, FollowStatus
 from app.models.user import User
 from app.services.auth import verify_google_id_token, verify_password
+from app.services import refresh_token_service
 
 
 def _user_not_found() -> ApiError:
@@ -224,3 +226,25 @@ def reauthenticate(user: User, password: str | None, google_id_token: str | None
             status_code=status.HTTP_401_UNAUTHORIZED,
             code="reauth_required", detail="Re-authentication required.",
         )
+
+
+def sign_out_everywhere(db: Session, user: User) -> None:
+    """End every session of the account at once. The caller commits.
+
+    - The refresh tokens are revoked, so no device can renew its session.
+    - session_version goes up (an atomic UPDATE, like the counters), so
+      get_current_user refuses the access tokens already out — otherwise each
+      device would keep working until its access token expired.
+    - The push registrations go: no device is signed in any more, and a token
+      that outlives its session puts this account's notifications on a lock
+      screen. A device registers again when someone signs in on it.
+    """
+    db.execute(
+        update(User)
+        .where(User.id == user.id)
+        .values(session_version=User.session_version + 1)
+        .execution_options(synchronize_session=False)
+    )
+    db.expire(user, ["session_version"])
+    refresh_token_service.revoke_all_for_user(db, user.id)
+    db.execute(delete(DeviceToken).where(DeviceToken.user_id == user.id))

@@ -33,7 +33,13 @@ inaccurate address corrected. Until this feature, only an email to privacy@ did.
   - Reset, verification and deletion links still outstanding are retired, since
     they went to the old address.
   - Both addresses are told.
-  - Sessions stay signed in.
+  - **Every session ends at once** (`user_service.sign_out_everywhere`): the
+    refresh tokens are revoked, the access tokens still out are refused
+    (`users.session_version`, the `sv` claim), an admin's open dashboard ends
+    (its cookie carries `sv` too), and the push registrations go.
+    The person signs in again with the new address; the old one no longer
+    signs in (login matches the email exactly). Until both ends agree,
+    nothing is signed out.
 - **Re-authentication first**, through `user_service.reauthenticate`, the one
   re-authentication shared with `DELETE /users/me`: the password, or a fresh
   Google ID token whose `sub` is the account's.

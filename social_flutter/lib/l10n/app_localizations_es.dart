@@ -3722,7 +3722,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get changeEmailIntro =>
-      'Enviaremos un enlace a tu nueva dirección y otro a la actual. Tu dirección cambia cuando abras los dos, antes de 24 horas.';
+      'Enviaremos un enlace a tu nueva dirección y otro a la actual. Tu dirección cambia cuando abras los dos, antes de 24 horas. Entonces se cierra la sesión en todos los dispositivos y vuelves a iniciarla con la nueva dirección.';
 
   @override
   String get changeEmailNewLabel => 'Nueva dirección de correo';

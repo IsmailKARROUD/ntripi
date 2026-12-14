@@ -1782,6 +1782,8 @@ Cambiarla cierra todas las **demás** sesiones y mantiene la que estás usando, 
                     "**Ya no puedo abrir mi dirección actual**: el cambio se "
                     "hace entonces después de 7 días y, hasta entonces, se puede "
                     "cancelar desde tu dirección actual o en la misma pantalla.\n\n"
+                    "Cuando la dirección cambia, se cierra la sesión en todos "
+                    "los dispositivos: vuelve a iniciarla con la nueva dirección.\n\n"
                     "Puedes pedir un cambio dos veces al día y cambiar tu "
                     "dirección una vez al día."
                 ),
