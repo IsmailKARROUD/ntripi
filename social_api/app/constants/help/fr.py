@@ -142,6 +142,10 @@ RELEASES: tuple[Release, ...] = (
             "7 jours, et peut être annulé d’ici là. Une fois l’adresse "
             "changée, tous les appareils sont déconnectés, et l’ancienne "
             "adresse ne permet plus de se connecter, même avec Google.",
+            "**Corrigez votre date de naissance dans l’application.** "
+            "Profil ▸ modifier ▸ Sécurité ▸ Date de naissance : une "
+            "personne examine chaque demande, et aucune preuve d’âge "
+            "n’est jamais demandée.",
         ),
     ),
     Release(
@@ -1633,7 +1637,7 @@ Cela compte surtout pour les notifications, qu’iOS ne redemandera pas : une fo
                 kind=KIND_FAQ,
                 body="- **Votre compte** — nom affiché, nom d’utilisateur, "
                 "adresse e-mail et date de naissance (jamais montrée à "
-                "personne).\n"
+                "personne), avec toute correction que vous en avez demandée.\n"
                 "- **Ce que vous créez** — voyages, étapes, notes, "
                 "évaluations et toutes les images que vous envoyez.\n"
                 "- **Un lieu trouvé dans Google Maps** — seulement "
@@ -1707,8 +1711,10 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
                 "qui exploite Ntripi.\n\n"
                 "Votre adresse e-mail, vous la changez vous-même dans "
                 "l’application ([comment](/help/sign-in-and-account-security#"
-                "changing-email)). La même adresse traite les rectifications "
-                "de votre nom d’utilisateur ou de votre date de naissance, "
+                "changing-email)), et c’est là aussi que vous demandez la "
+                "correction de votre date de naissance ([comment](/help/"
+                "sign-in-and-account-security#age)). La même adresse traite "
+                "les rectifications de votre nom d’utilisateur, "
                 "et les demandes de limitation ou d’opposition. Chaque "
                 "demande est gratuite et reçoit une réponse dans un délai "
                 "d’un mois ; une demande complexe peut prendre jusqu’à deux "
@@ -1739,7 +1745,7 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-13",
+        updated="2026-12-14",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1809,7 +1815,7 @@ Le changer déconnecte toutes les **autres** sessions et conserve celle que vous
                 kind=KIND_FAQ,
                 body="""Ntripi impose un âge minimum de **16 ans**, et les [conditions](/terms) le disent, ce qui suppose de le demander plutôt que de le supposer.
 
-Elle n’apparaît jamais sur votre profil et n’est jamais visible par un autre utilisateur. Elle est demandée une fois et ne l’est plus.""",
+Elle n’apparaît jamais sur votre profil et n’est jamais visible par un autre utilisateur. Elle est demandée une fois. Si la vôtre est fausse, demandez une correction : Profil ▸ modifier ▸ **Sécurité ▸ Date de naissance**. Une personne examine chaque demande, et aucune preuve d’âge n’est jamais demandée : si la correction ne peut pas être confirmée, votre compte garde la date que vous avez donnée. Une date indiquant moins de 16 ans entraîne la suspension du compte, puis sa suppression avec son contenu 30 jours plus tard, sauf si vous contestez la décision.""",
             ),
             Block(
                 anchor="suspended",
@@ -1850,6 +1856,7 @@ C’est définitif, et cela emporte vos voyages. Si vous voulez seulement dispar
             "16 ans",
             "supprimer mon compte sans l’application",
             "changer d’adresse e-mail", "nouvelle adresse e-mail",
+            "date de naissance", "anniversaire", "corriger la date de naissance",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
         updated="2026-12-14",

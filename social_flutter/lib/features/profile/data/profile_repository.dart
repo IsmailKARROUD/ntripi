@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:ntripi/core/api/api_client.dart';
 import 'package:ntripi/core/api/api_endpoints.dart';
 import 'package:ntripi/core/storage/secure_storage.dart';
+import 'package:ntripi/features/profile/domain/dob_correction.dart';
 import 'package:ntripi/features/profile/domain/email_change.dart';
 import 'package:ntripi/features/profile/domain/violation.dart';
 import 'package:ntripi/features/profile/domain/visited_location.dart';
@@ -95,6 +96,39 @@ class ProfileRepository {
   /// DELETE /users/me/email-change — idempotent: nothing open answers the same.
   Future<void> cancelEmailChange() async {
     await _dio.delete(kEmailChangeEndpoint);
+  }
+
+  /// GET /users/me/dob-correction — the pending correction, else the latest
+  /// decision, or null. Never from the HTTP cache: a moderator decides it on
+  /// the dashboard, behind the app's back.
+  Future<DobCorrection?> getDobCorrection() async {
+    final response = await _dio.get(
+      kDobCorrectionEndpoint,
+      options: forceRefreshOptions(),
+    );
+    final data = response.data;
+    return data is Map<String, dynamic> ? DobCorrection.fromJson(data) : null;
+  }
+
+  /// POST /users/me/dob-correction — answers the request as the screen shows it
+  /// next. [confirmUnderMinimumAge] says the person read the warning a date
+  /// under 16 brings; [lang] is the language of the decision's email.
+  Future<DobCorrection> requestDobCorrection({
+    required DateTime dateOfBirth,
+    required bool confirmUnderMinimumAge,
+    required String lang,
+  }) async {
+    final response = await _dio.post(kDobCorrectionEndpoint, data: {
+      'date_of_birth': dateOfBirth.toIso8601String().split('T').first,
+      'confirm_under_minimum_age': confirmUnderMinimumAge,
+      'lang': lang,
+    });
+    return DobCorrection.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// DELETE /users/me/dob-correction — idempotent: nothing pending answers the same.
+  Future<void> cancelDobCorrection() async {
+    await _dio.delete(kDobCorrectionEndpoint);
   }
 
   /// PATCH /users/me — partial profile update.

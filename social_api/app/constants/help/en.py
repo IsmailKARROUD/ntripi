@@ -289,6 +289,9 @@ RELEASES: tuple[Release, ...] = (
             "waits 7 days, and can be cancelled until then. Once it "
             "changes, every device is signed out, and the old address "
             "no longer signs in, not even with Google.",
+            "**Correct your date of birth in the app.** Profile ▸ edit ▸ "
+            "Security ▸ Date of birth: a person checks each request, and "
+            "no proof of age is ever asked.",
         ),
     ),
     Release(
@@ -2338,7 +2341,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-12-13",
+        updated="2026-12-14",
         keywords=(
             "privacy", "data", "gdpr", "delete account",
             "delete account without app", "request deletion", "erase my data",
@@ -2363,7 +2366,8 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body=(
                     "- **Your account** — display name, username, email address, "
-                    "and date of birth (never shown to anyone).\n"
+                    "and date of birth (never shown to anyone), with any "
+                    "correction of it you asked for.\n"
                     "- **What you create** — trips, stops, notes, ratings, and any "
                     "images you upload.\n"
                     "- **A place found on Google Maps** — only Google's identifier "
@@ -2472,9 +2476,11 @@ ARTICLES: tuple[Article, ...] = (
                     ", the data-protection contact named in the [privacy "
                     "policy](/privacy), which also says who runs Ntripi.\n\n"
                     "You change your email address yourself, in the app "
-                    "([how](/help/sign-in-and-account-security#changing-email)). "
-                    "The same address handles corrections to your username or "
-                    "date of birth, and requests to restrict or object to how "
+                    "([how](/help/sign-in-and-account-security#changing-email)), "
+                    "and ask there for a correction of your date of birth "
+                    "([how](/help/sign-in-and-account-security#age)). "
+                    "The same address handles corrections to your username, "
+                    "and requests to restrict or object to how "
                     "your data is used. Every request is free and "
                     "answered within one month; a complex one can take up to two "
                     "more months, and you are told so within the first.\n\n"
@@ -2499,7 +2505,8 @@ ARTICLES: tuple[Article, ...] = (
             "login", "log in", "sign in", "password", "forgot password", "reset",
             "google", "apple", "verify", "verification", "email", "locked out",
             "delete account", "age", "16", "delete account without app",
-            "change email", "new email address",
+            "change email", "new email address", "date of birth", "birthday",
+            "wrong date of birth",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
         intro=(
@@ -2590,7 +2597,13 @@ ARTICLES: tuple[Article, ...] = (
                     "Ntripi has a minimum age of **16**, and the [terms](/terms) "
                     "say so, which means it has to be asked rather than assumed.\n\n"
                     "It is never shown on your profile and never visible to another "
-                    "user. It is asked once and not asked again."
+                    "user. It is asked once. If yours is wrong, ask for a "
+                    "correction: Profile ▸ edit ▸ **Security ▸ Date of birth**. "
+                    "A person checks each request, and no proof of age is ever "
+                    "asked: if the correction can't be confirmed, your account "
+                    "keeps the date you gave. A date under 16 means the account "
+                    "is suspended, then deleted with its content 30 days later "
+                    "unless you appeal."
                 ),
             ),
             Block(

@@ -168,7 +168,7 @@ Ntripi is run by Ismail KARROUD, who is the controller of the personal data desc
 
 Account: your email address, your chosen username, your display name, your date of birth, and — if you set a password — a bcrypt hash of it. We never store your password in plain text. If you sign in with Google we store the identifier Google gives us for your account, and the profile name and picture Google supplies.
 
-Your date of birth: we ask for it once, when you create your account, to check that you meet our minimum age. If you sign in with Google and grant the permission, we read it from your Google profile instead; you can refuse that permission and type it in yourself. It is never shown on your profile and never visible to other users. We record whether it came from Google or from you, so that we can answer questions about how an account's age was established.
+Your date of birth: we ask for it once, when you create your account, to check that you meet our minimum age. If you sign in with Google and grant the permission, we read it from your Google profile instead; you can refuse that permission and type it in yourself. It is never shown on your profile and never visible to other users. We record whether it came from Google, from you, or from a correction we approved, so that we can answer questions about how an account's age was established. If you ask us to correct it (section 11), we keep the date you asked for and our decision with your account.
 
 Content you create: itineraries, stop names, addresses, notes, annotations, transport details, ratings and reviews, and the photos you upload.
 
@@ -292,7 +292,7 @@ Your account data and content are kept until you delete them, or until you delet
 
 You may delete your account at any time: in the app, from your profile's edit screen under Danger zone, Delete account; or without the app at ntripi.app/delete-account, which emails a single-use link to the account's address. Deletion permanently removes your profile, itineraries and identifying information, except what this section says is kept.
 
-Your date of birth is kept for as long as the account exists and is deleted with it. We keep it rather than only the answer it gave us, because the minimum age changes with time and a stored yes or no would silently go stale.
+Your date of birth is kept for as long as the account exists and is deleted with it. We keep it rather than only the answer it gave us, because the minimum age changes with time and a stored yes or no would silently go stale. Your requests to correct it are kept, and deleted, the same way. An account whose corrected date of birth is under 16 is suspended and deleted 30 days later, unless you appeal.
 
 Ratings and reviews you have written are kept after you delete your account, without any link to you: the scores and the text stay with the itinerary, to preserve the integrity of community scores. You consent to this when you create your account, as described in our Terms of Service.
 
@@ -321,7 +321,9 @@ You can access, correct and delete most of your data directly in the app: your p
 
 You can change your email address in the app too, on your profile's edit screen under Security, Email address. We email a link to the new address and another to your current one, and the address changes once both are opened. If you can no longer open your current address, the change happens after 7 days, and until then it can be cancelled from your current address or in the app.
 
-For everything else, write to privacy@ntripi.app: to receive a copy of your data, to have your username or date of birth corrected, or to restrict or object to how we use your data. It costs nothing, and we answer within one month. If a request is complex we may need up to two more months; if so, we tell you within the first month and explain why.
+You can ask us to correct your date of birth in the app, on your profile's edit screen under Security, Date of birth. A person checks each request. We never ask for proof of age: if we cannot confirm the correction, your account keeps the date you declared. A date under 16 means your account is suspended and, unless you appeal within 30 days, deleted with its content.
+
+For everything else, write to privacy@ntripi.app: to receive a copy of your data, to have your username corrected, or to restrict or object to how we use your data. It costs nothing, and we answer within one month. If a request is complex we may need up to two more months; if so, we tell you within the first month and explain why.
 
 You can also complain to a data protection authority: the Belgian Data Protection Authority (www.dataprotectionauthority.be), since Ntripi is run from Belgium, or the authority of the country where you live or work.
 

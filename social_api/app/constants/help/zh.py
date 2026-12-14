@@ -134,6 +134,8 @@ RELEASES: tuple[Release, ...] = (
             "邮箱地址：一个链接发送到新地址，另一个发送到当前地址，两个链接都打开后地址即会更改。无法再打开旧邮箱？更改会等待 7 "
             "天，在此之前可以取消。地址更改后，所有设备都会退出登录，"
             "旧地址也无法再登录，Google 登录也不例外。",
+            "**在应用中更正出生日期。** 个人资料 ▸ 编辑 ▸ 安全 ▸ 出生日期："
+            "每份申请都由专人审核，我们从不要求年龄证明。",
         ),
     ),
     Release(
@@ -1607,7 +1609,7 @@ ARTICLES: tuple[Article, ...] = (
                 anchor="what-is-stored",
                 heading="‏Ntripi 存了我的哪些信息？",
                 kind=KIND_FAQ,
-                body="- **你的账号** — 显示名称、用户名、邮箱地址和出生日期（从不向任何人展示）。\n"
+                body="- **你的账号** — 显示名称、用户名、邮箱地址和出生日期（从不向任何人展示），以及你申请过的更正。\n"
                 "- **你创建的内容** — 行程、停靠点、提示、评分，以及你上传的所有图片。\n"
                 "- **在 Google 地图中找到的地点** — 只保存 Google 为它分配的标识符和你搜索时用的词，绝不保存 "
                 "Google 的名称或地址。\n"
@@ -1667,7 +1669,8 @@ ARTICLES: tuple[Article, ...] = (
                 body="请写信到 **[privacy@ntripi.app](mailto:privacy@ntripi.app)**。这个地"
                 "址是[隐私政策](/privacy)中载明的数据保护联系方式，隐私政策也写明了 Ntripi 由谁运营。\n\n"
                 "邮箱地址可以在应用中自行更改（[方法](/help/sign-in-and-account-security#chang"
-                "ing-email)）。同一个地址也受理用户名或出生日期的更正，以及限制处理和反对处理的请求。每个请求都免费，并会在一个"
+                "ing-email)），出生日期的更正也在应用中申请（[方法](/help/sign-in-and-account-security#age)）。"
+                "同一个地址受理用户名的更正，以及限制处理和反对处理的请求。每个请求都免费，并会在一个"
                 "月内答复；"
                 "复杂的请求最多可能再需要两个月，我们会在第一个月内告诉你。\n\n"
                 "你也可以向数据保护机构投诉：Ntripi 在比利时运营，因此可以向比利时的数据保护机构投诉，也可以向你居住或工作所在国家"
@@ -1694,7 +1697,7 @@ ARTICLES: tuple[Article, ...] = (
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-13",
+        updated="2026-12-14",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1750,7 +1753,7 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body="""‏Ntripi 的最低年龄要求是 **16 岁**，[服务条款](/terms)里也这么写，这意味着必须去问，而不能想当然。
 
-它从不出现在你的个人资料上，其他用户也永远看不到。只会问一次，之后不再问。""",
+它从不出现在你的个人资料上，其他用户也永远看不到。只会问一次。如果你的出生日期有误，请申请更正：个人资料 ▸ 编辑 ▸ **安全 ▸ 出生日期**。每份申请都由专人审核，我们从不要求年龄证明：如果无法确认更正，你的账号将保留你填写的日期。若日期显示未满 16 岁，账号会被封停，除非你提出申诉，否则会在 30 天后连同其内容一起删除。""",
             ),
             Block(
                 anchor="suspended",
@@ -1788,7 +1791,7 @@ ARTICLES: tuple[Article, ...] = (
             "年龄",
             "16岁",
             "没有应用删除账号",
-            "更改邮箱", "新邮箱",
+            "更改邮箱", "新邮箱", "出生日期", "生日", "更正出生日期",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
         updated="2026-12-14",

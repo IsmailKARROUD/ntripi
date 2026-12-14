@@ -15,6 +15,7 @@ restored or an appeal is waiting.
 import re
 import uuid
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 from sqlalchemy import select, update
@@ -458,3 +459,21 @@ class TestUnderage:
             db.close()
         assert _sweep()["underage_erasures"] == 1
         assert _user(dana["id"]) is None
+
+
+FLUTTER_LIB = Path(__file__).resolve().parents[2] / "social_flutter" / "lib"
+
+
+def test_the_app_tells_the_same_numbers():
+    """The app's warning names the minimum age and the 30 days before a
+    suspended account is deleted: read from its source, like test_text_limits."""
+    def constant(relative: str, name: str) -> int:
+        source = (FLUTTER_LIB / relative).read_text(encoding="utf-8")
+        match = re.search(rf"const int {name} = (\d+);", source)
+        assert match, f"{name} not found in {relative}"
+        return int(match.group(1))
+
+    from app.services.age_service import MINIMUM_AGE
+    assert constant("shared/widgets/date_of_birth_field.dart", "kMinimumAge") == MINIMUM_AGE
+    assert constant("features/profile/domain/dob_correction.dart", "kUnderageErasureDays") == (
+        dob_correction_service.UNDERAGE_ERASURE_DELAY.days)

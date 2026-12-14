@@ -5176,3 +5176,51 @@ correction a moderator approves.
   restores the account would leave an active account holding it.
 - **Writing the deletion to `moderation_log`**: its actions are a fixed list,
   and the suspension's `ban` row already stays as the record.
+
+### 2026-12-14 — The date-of-birth correction in the app; Privacy 2.9
+
+**Context.** D1 gave the date-of-birth correction its backend and moderator
+page ([the D1 entry](#2026-12-14--a-moderator-can-correct-a-date-of-birth-a-date-under-16-suspends-the-account-and-the-sweep-deletes-it-30-days-later));
+no screen asked for one, and the policy still sent the correction to privacy@
+and said nothing of an under-16 account's deletion.
+
+**Decision.**
+- **A Date of birth row in Security**, on every account that has a date,
+  opening `DateOfBirthScreen` (`/settings/date-of-birth`): the date and where it
+  came from, the last decision, and the form — or, while a request waits, the
+  date asked for and Withdraw.
+- **A date under 16 is sent only after a warning the person confirms**: the
+  account is suspended and deleted 30 days later unless they appeal. Confirming
+  sends `confirm_under_minimum_age`, the server's half of the same warning.
+  `DateOfBirthField` gains `refuseUnderMinimumAge`, false on this screen only:
+  everywhere else a date under 16 is refused on the spot.
+- **Privacy 2.9**, six languages: §11 says the correction is asked for in the
+  app (Security, Date of birth), checked by a person with no proof of age, and
+  that a date under 16 suspends the account and deletes it after 30 days unless
+  the person appeals; privacy@ keeps only the username correction. §2 adds the
+  corrected source and that a request is kept with the account; §10 the
+  requests' retention and the under-16 deletion. No ToS bump.
+- **Help centre**, six languages: the age answer, the requests answer, "what
+  is stored", and What's New 0.4.0.
+
+**Consequences.**
+- The four codes are localized; the unmapped list is back to 13.
+- `test_privacy_names_the_apps_own_labels` reads the row's label
+  (`dobCorrectionTitle`) too.
+- `formatBirthDate` and `FormErrorBox` are shared; the change-email screen's
+  private error box is gone.
+- `kUnderageErasureDays` and `kMinimumAge` are held equal to the server's by
+  `test_dob_correction.py`, which reads the Dart source.
+- Tests: `date_of_birth_screen_test.dart` (10), two Security-row cases in
+  `my_profile_screen_test.dart`, `api_error_codes_test.dart`; the field
+  accepting a date under 16, the warning and the same-date check are each
+  proven to fail without their code.
+
+**Alternatives rejected.**
+- **Refusing a date under 16 in the field**, as the other three places do: the
+  person may be telling the truth, and the policy promises to remove a child's
+  account, not to keep it behind a refusal.
+- **Sending a date under 16 without a warning**: the person would lose their
+  account over a mistyped year.
+- **Keeping the correction at privacy@**: an email per typo, answered by hand,
+  where the app can say what happens next.

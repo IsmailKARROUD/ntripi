@@ -18,7 +18,7 @@ for one.
 | Document | Version | Date |
 |---|---|---|
 | Terms of Service | **3.3** | 2026-11-03 |
-| Privacy Policy | **2.8** | 2026-12-13 |
+| Privacy Policy | **2.9** | 2026-12-14 |
 | Community Guidelines | **1.1** | 2026-08-06 |
 
 - **Bodies live in `app/constants/legal/<lang>.py`, one module per *language*
@@ -66,6 +66,16 @@ for one.
 
 ### Acceptance
 
+- **The date-of-birth correction in the app (Privacy 2.9, 2026-12-14).** §11
+  says the date is corrected in the app — Security, Date of birth: a person
+  checks each request, no proof of age is ever asked, a date that cannot be
+  confirmed stays as declared, and a date under 16 suspends the account and
+  deletes it 30 days later unless the person appeals — and privacy@ keeps only
+  the username correction. §2 adds the corrected source and that a request is
+  kept with the account; §10 that requests go with the account, and the
+  under-16 deletion. `test_privacy_names_the_apps_own_labels` now reads the
+  row's label too (`dobCorrectionTitle`). No ToS bump. See
+  [dob-correction.md](dob-correction.md).
 - **The email change in the app (Privacy 2.8, 2026-12-13).** §11 says the
   address is changed in the app — Security, Email address: both addresses
   confirm, or a 7-day wait anyone can cancel — and privacy@ keeps only the
@@ -260,7 +270,7 @@ New error codes: `tos_required`, `underage`, `dob_required`.
 - **`legalDocumentsProvider`** — `FutureProvider`
   (`features/auth/providers/legal_provider.dart`), subscribed from inside the
   sheet's own route.
-- `DateOfBirthField` — mirrors `is_old_enough`, including the leap-year rule.
+- `DateOfBirthField` — mirrors `is_old_enough`, including the leap-year rule. Four places collect a date through it: register, the Google consent sheet, the terms gate and the date-of-birth correction, the only one that passes `refuseUnderMinimumAge: false` (it warns instead; [dob-correction.md](dob-correction.md)). `formatBirthDate` beside it is the one way a date of birth is written on screen.
 - l10n keys: `registerDob`, `registerDobHelp`, `registerDobHint`,
   `registerDobRequired`, `registerDobTooYoung`, `dobPickerHelp`, `dobFromGoogle`,
   `acceptTermsDobPrompt`, `googleConsentDobLabel`, plus `errorUnderage` /

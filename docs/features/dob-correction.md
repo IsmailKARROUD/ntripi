@@ -1,6 +1,6 @@
 # Correcting the date of birth
 
-**Status:** backend and moderator page shipped (2026-12-14); the app's screen, Privacy 2.9 and the help centre come next (D2, [backlog.md](../backlog.md))
+**Status:** shipped (2026-12-14): the backend and moderator page, then the app's screen, Privacy 2.9 and the help centre
 **Tables:** `dob_correction_requests`; `users.dob_source` gains the value `corrected`
 **Config:** none — a sweep driver (`SWEEP_IN_PROCESS` or the scheduler) runs the deletion 30 days after an under-age suspension
 
@@ -115,12 +115,44 @@ Suspend and Decline for a date under 16 today.
 
 ## Flutter surface
 
-None yet: D2 adds `/settings/date-of-birth`.
+- **Where:** the profile editor's **Security** section gains a **Date of birth**
+  row (`EditorialRow`, between Email address and Change password) on every
+  account that has a date: the date, or "Correction asked for: …" while one
+  waits. An account from before the age gate has none, and no row.
+- **`DateOfBirthScreen`** (`/settings/date-of-birth`, classified as landable):
+  - the date on the account and where it came from (`User.dobSource`: you
+    entered it, from your Google account, corrected by a moderator);
+  - with nothing waiting: the last decision, if any ("approved on …" /
+    "declined on …"), what a correction is (a person checks it, no proof of
+    age), `DateOfBirthField` with `refuseUnderMinimumAge: false`, and Ask for
+    the correction. The same date is refused on the spot. **A date under 16
+    opens a warning first** (`confirmDestructiveAction`: the account is
+    suspended, and deleted 30 days later unless the person appeals); Send
+    anyway posts `confirm_under_minimum_age: true`;
+  - with a request waiting: the date asked for, the under-16 note if it is one,
+    and Withdraw the request behind a confirm dialog.
+- **State:** `dobCorrectionProvider` (autoDispose, `ReloadKeepsContent`). A
+  request or a withdrawal adopts the answer; the screen reads it again on
+  opening and on the app's resume, since a moderator decides on the dashboard.
+- **Words:** 25 strings in six `.arb` files, the four codes among them
+  (`localizedApiError`). `kUnderageErasureDays` (30) and `kMinimumAge` (16) are
+  held equal to the server's by `test_dob_correction.py`.
+- **Shared on the way:** `formatBirthDate` (beside `DateOfBirthField`, the one
+  way a date of birth is written) and `FormErrorBox` (`editorial_widgets.dart`,
+  the change-email screen's error box, which had been copied).
+- Tests: `test/widgets/date_of_birth_screen_test.dart`, the two Security-row
+  cases in `my_profile_screen_test.dart`, `api_error_codes_test.dart`.
 
 ## Help centre
 
-Not yet: D2 changes the age answer ("asked once") and adds What's New, with
-Privacy 2.9.
+`sign-in-and-account-security#age` no longer says the date is "asked once and
+not asked again": it says how to ask for a correction, that a person checks it
+with no proof of age, and what a date under 16 leads to.
+`your-data-and-privacy#requests` sends the correction to the app, and
+`#what-is-stored` mentions the requests. What's New 0.4.0 has the entry. Six
+languages; `your-data-and-privacy`'s `updated` is 2026-12-14. None of the eight
+in-app FAQ answers mentions the date of birth. Privacy 2.9 §2, §10 and §11 say
+it ([legal-and-age-gate.md](legal-and-age-gate.md)).
 
 ## Known gaps / TODOs
 

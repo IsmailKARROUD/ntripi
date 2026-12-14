@@ -3499,6 +3499,98 @@ class AppLocalizationsZh extends AppLocalizations {
       '你的 Google 登录与当前地址绑定，会随这次更改一同失效。之后如果新地址是 Google 账号，请用 Google 登录；如果不是，请在登录页点按“忘记密码？”设置密码。';
 
   @override
+  String get dobCorrectionTitle => '出生日期';
+
+  @override
+  String dobCorrectionRowPending(String date) {
+    return '已申请更正：$date';
+  }
+
+  @override
+  String get dobCorrectionCurrentLabel => '账号中的日期';
+
+  @override
+  String get dobSourceSelf => '由你填写';
+
+  @override
+  String get dobSourceGoogle => '来自你的 Google 账号';
+
+  @override
+  String get dobSourceCorrected => '由审核员更正';
+
+  @override
+  String get dobCorrectionIntro =>
+      '如果这个日期有误，请申请更正。每份申请都由专人审核，我们从不要求年龄证明。如果无法确认更正，你的账号将保留此日期。';
+
+  @override
+  String get dobCorrectionNewLabel => '正确日期';
+
+  @override
+  String get dobCorrectionSubmit => '申请更正';
+
+  @override
+  String dobCorrectionUnderageTitle(int age) {
+    return '未满 $age 岁？';
+  }
+
+  @override
+  String dobCorrectionUnderageBody(int age, int days) {
+    return '按这个日期，你未满 Ntripi 的最低年龄 $age 岁。如果你提交，审核员会封停你的账号；除非你提出申诉，否则账号将在 $days 天后连同其内容一起删除。';
+  }
+
+  @override
+  String get dobCorrectionUnderageSend => '仍然提交';
+
+  @override
+  String get dobCorrectionPendingTitle => '已申请更正';
+
+  @override
+  String dobCorrectionPendingBody(String date) {
+    return '审核员会核查你申请的日期：$date。我们会通过邮件告知你结果。';
+  }
+
+  @override
+  String dobCorrectionPendingUnderage(int age) {
+    return '你已确认按这个日期你未满 $age 岁：审核员会封停你的账号。';
+  }
+
+  @override
+  String get dobCorrectionWithdraw => '撤回申请';
+
+  @override
+  String dobCorrectionWithdrawConfirm(String date) {
+    return '撤回将出生日期改为 $date 的申请？';
+  }
+
+  @override
+  String get dobCorrectionKeep => '保留';
+
+  @override
+  String get dobCorrectionWithdrawn => '申请已撤回';
+
+  @override
+  String dobCorrectionLastApproved(String date) {
+    return '你上次的更正已于 $date 获批。';
+  }
+
+  @override
+  String dobCorrectionLastDeclined(String date) {
+    return '你上次的申请已于 $date 被拒绝，账号保留了原日期。';
+  }
+
+  @override
+  String get apiErrorDobNotDeclared => '此账号还没有可更正的出生日期。';
+
+  @override
+  String get apiErrorDobSameAsCurrent => '这已经是你账号中的出生日期。';
+
+  @override
+  String get apiErrorUnderageConfirmationRequired => '这个日期低于最低年龄：请先确认警告。';
+
+  @override
+  String get apiErrorDobCorrectionLimited => '出生日期更正每天最多可申请两次。请明天再试。';
+
+  @override
   String get changeEmailNewLabel => '新邮箱地址';
 
   @override

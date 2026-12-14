@@ -139,7 +139,7 @@ class TestDocumentBodies:
     # name what the screen says (2.7 still put Delete account under Security,
     # which the app had moved to Danger zone).
     APP_LABELS = ("securitySection", "dangerZoneSection", "settingsDeleteAccount",
-                  "changeEmailTitle")
+                  "changeEmailTitle", "dobCorrectionTitle")
 
     @pytest.mark.parametrize("lang", SUPPORTED)
     def test_privacy_names_the_apps_own_labels(self, lang):

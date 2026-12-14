@@ -3765,6 +3765,102 @@ class AppLocalizationsAr extends AppLocalizations {
       'تسجيل دخولك باستخدام Google مرتبط بعنوانك الحالي وينتهي مع التغيير. بعدها سجّل الدخول باستخدام Google إن كان العنوان الجديد حساب Google؛ وإلا فاختر كلمة مرور عبر «هل نسيت كلمة المرور؟» في شاشة تسجيل الدخول.';
 
   @override
+  String get dobCorrectionTitle => 'تاريخ الميلاد';
+
+  @override
+  String dobCorrectionRowPending(String date) {
+    return 'طُلب تصحيح: $date';
+  }
+
+  @override
+  String get dobCorrectionCurrentLabel => 'في حسابك';
+
+  @override
+  String get dobSourceSelf => 'أدخلته بنفسك';
+
+  @override
+  String get dobSourceGoogle => 'من حسابك على Google';
+
+  @override
+  String get dobSourceCorrected => 'صحّحه مشرف';
+
+  @override
+  String get dobCorrectionIntro =>
+      'إن كان هذا التاريخ خاطئًا، فاطلب تصحيحه. يراجع شخصٌ كل طلب، ولا نطلب أبدًا إثباتًا للسن. وإن تعذّر تأكيد التصحيح، يحتفظ حسابك بهذا التاريخ.';
+
+  @override
+  String get dobCorrectionNewLabel => 'التاريخ الصحيح';
+
+  @override
+  String get dobCorrectionSubmit => 'طلب التصحيح';
+
+  @override
+  String dobCorrectionUnderageTitle(int age) {
+    return 'أصغر من $age عامًا؟';
+  }
+
+  @override
+  String dobCorrectionUnderageBody(int age, int days) {
+    return 'يجعلك هذا التاريخ أصغر من $age عامًا، وهو الحد الأدنى للعمر على Ntripi. إن أرسلته، سيعلّق أحد المشرفين حسابك، وسيُحذف مع محتواه بعد $days يومًا ما لم تعترض على القرار.';
+  }
+
+  @override
+  String get dobCorrectionUnderageSend => 'إرسال على أي حال';
+
+  @override
+  String get dobCorrectionPendingTitle => 'طُلب التصحيح';
+
+  @override
+  String dobCorrectionPendingBody(String date) {
+    return 'سيراجع أحد المشرفين التاريخ الذي طلبته: $date. وسنرسل إليك القرار بالبريد الإلكتروني.';
+  }
+
+  @override
+  String dobCorrectionPendingUnderage(int age) {
+    return 'أكّدت أن هذا التاريخ يجعلك أصغر من $age عامًا: سيعلّق أحد المشرفين حسابك.';
+  }
+
+  @override
+  String get dobCorrectionWithdraw => 'سحب الطلب';
+
+  @override
+  String dobCorrectionWithdrawConfirm(String date) {
+    return 'أتسحب طلب تغيير تاريخ ميلادك إلى $date؟';
+  }
+
+  @override
+  String get dobCorrectionKeep => 'الإبقاء عليه';
+
+  @override
+  String get dobCorrectionWithdrawn => 'سُحب الطلب';
+
+  @override
+  String dobCorrectionLastApproved(String date) {
+    return 'قُبل آخر تصحيح لك في $date.';
+  }
+
+  @override
+  String dobCorrectionLastDeclined(String date) {
+    return 'رُفض آخر طلب لك في $date، فاحتفظ حسابك بتاريخه.';
+  }
+
+  @override
+  String get apiErrorDobNotDeclared =>
+      'لا يملك هذا الحساب بعدُ تاريخ ميلاد لتصحيحه.';
+
+  @override
+  String get apiErrorDobSameAsCurrent =>
+      'هذا هو تاريخ الميلاد الموجود في حسابك أصلًا.';
+
+  @override
+  String get apiErrorUnderageConfirmationRequired =>
+      'هذا التاريخ دون الحد الأدنى للعمر: أكّد التحذير أولًا.';
+
+  @override
+  String get apiErrorDobCorrectionLimited =>
+      'يمكن طلب تصحيح تاريخ الميلاد مرتين في اليوم. حاول مجددًا غدًا.';
+
+  @override
   String get changeEmailNewLabel => 'البريد الإلكتروني الجديد';
 
   @override

@@ -50,11 +50,11 @@ variable with the `NtripiColors.light` field of the same name, as
 
 ## Half-built features
 
-### in-progress — correcting the date of birth: the app's screen (D2)
+### ~~in-progress — correcting the date of birth: the app's screen (D2)~~ — done 2026-12-14
 
-The backend and the moderator page shipped on 2026-12-14
-([dob-correction.md](features/dob-correction.md)); no app screen asks for a
-correction yet. D2 adds `/settings/date-of-birth`: the current date and where it
+Done 2026-12-14: the screen, the four codes mapped, Privacy 2.9 and the help
+centre ([dob-correction.md](features/dob-correction.md)). The plan was: the
+backend and the moderator page shipped on 2026-12-14; D2 adds `/settings/date-of-birth`: the current date and where it
 came from (`UserPrivateProfile.dob_source`), "Ask to correct it" through
 `DateOfBirthField`, a warning to confirm for a date under 16 (it sends
 `confirm_under_minimum_age`), and the request's state with Cancel; the four new

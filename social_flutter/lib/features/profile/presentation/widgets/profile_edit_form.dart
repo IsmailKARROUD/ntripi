@@ -15,11 +15,13 @@ import 'package:ntripi/features/itineraries/presentation/widgets/cover_image_fie
 import 'package:ntripi/features/itineraries/presentation/widgets/markdown_notes_editor.dart';
 import 'package:ntripi/features/profile/presentation/country_picker_screen.dart';
 import 'package:ntripi/features/profile/presentation/language_picker_sheet.dart';
+import 'package:ntripi/features/profile/providers/dob_correction_provider.dart';
 import 'package:ntripi/features/profile/providers/email_change_provider.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 import 'package:ntripi/shared/data/countries.dart';
 import 'package:ntripi/shared/models/user.dart';
+import 'package:ntripi/shared/widgets/date_of_birth_field.dart';
 import 'package:ntripi/shared/widgets/editorial_widgets.dart';
 import 'package:ntripi/shared/widgets/markdown_edit_screen.dart';
 import 'package:ntripi/shared/widgets/moderation_hint.dart';
@@ -247,6 +249,15 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
     return pending == null
         ? (user.email ?? '')
         : l10n.changeEmailRowPending(pending.newEmail);
+  }
+
+  /// The Date of birth row's second line: the date, or the correction a
+  /// moderator has yet to decide. Read when the editor opens.
+  String _dobRowSubtitle(AppLocalizations l10n, DateTime dateOfBirth) {
+    final latest = ref.watch(dobCorrectionProvider).value;
+    return latest != null && latest.isPending
+        ? l10n.dobCorrectionRowPending(formatBirthDate(context, latest.requestedDate))
+        : formatBirthDate(context, dateOfBirth);
   }
 
   @override
@@ -631,8 +642,9 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                     },
                   ),
                 ]),
-                // Every account has an address to change; only password accounts
-                // have a password to change (Google-only: has_password false).
+                // Every account has an address to change and, past the terms
+                // gate, a date of birth to correct; only password accounts have
+                // a password to change (Google-only: has_password false).
                 SectionLabel(
                   icon: Icons.lock_outline_rounded,
                   label: l10n.securitySection,
@@ -644,11 +656,23 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                     iconColor: nt.forest,
                     label: l10n.changeEmailTitle,
                     subtitle: _emailRowSubtitle(l10n, user),
-                    isLast: !user.hasPassword,
+                    isLast: user.dateOfBirth == null && !user.hasPassword,
                     onTap: _saving
                         ? null
                         : () => context.push('/settings/change-email'),
                   ),
+                  if (user.dateOfBirth case final dateOfBirth?)
+                    EditorialRow(
+                      icon: Icons.cake_outlined,
+                      iconBg: nt.mist,
+                      iconColor: nt.forest,
+                      label: l10n.dobCorrectionTitle,
+                      subtitle: _dobRowSubtitle(l10n, dateOfBirth),
+                      isLast: !user.hasPassword,
+                      onTap: _saving
+                          ? null
+                          : () => context.push('/settings/date-of-birth'),
+                    ),
                   if (user.hasPassword)
                     EditorialRow(
                       icon: Icons.password_rounded,

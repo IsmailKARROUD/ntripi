@@ -30,6 +30,7 @@ const _landable = {
   '/search/profile/:userId/following',
   '/profile/me',
   '/settings/change-email',
+  '/settings/date-of-birth',
   '/settings/change-password',
   '/settings/delete-account',
   '/settings/account-status',

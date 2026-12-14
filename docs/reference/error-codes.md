@@ -126,10 +126,10 @@ see [account-deletion.md](../features/account-deletion.md).
 
 | Code | Status | Raised at | Client |
 |---|---|---|---|
-| `dob_not_declared` | 409 | `dob_correction_service.request_correction` | unmapped until the app's screen (D2) |
-| `dob_same_as_current` | 400 | `dob_correction_service.request_correction` | unmapped until the app's screen (D2) |
-| `underage_confirmation_required` | 400 | `dob_correction_service.request_correction` | unmapped until the app's screen (D2) |
-| `dob_correction_limited` | 429 | `dob_correction_service.request_correction` | unmapped until the app's screen (D2) |
+| `dob_not_declared` | 409 | `dob_correction_service.request_correction` | localized |
+| `dob_same_as_current` | 400 | `dob_correction_service.request_correction` | localized |
+| `underage_confirmation_required` | 400 | `dob_correction_service.request_correction` | localized |
+| `dob_correction_limited` | 429 | `dob_correction_service.request_correction` | localized |
 
 A date in the future or over 120 years ago is a 422 (`validators/date_of_birth.py`).
 `underage_confirmation_required` is the server half of the app's warning: a date
@@ -319,7 +319,7 @@ non-200, or an answer that is not JSON — after the request was counted. With
 
 ## Unmapped codes
 
-These **17** have no `localizedApiError` case. None of them can reach an app
+These **13** have no `localizedApiError` case. None of them can reach an app
 user, which is why they stay unmapped — a string in six languages for a message
 nobody can see is dead weight:
 
@@ -335,7 +335,6 @@ nobody can see is dead weight:
 | `reauth_required` | fail-closed branch for an account with neither a password nor a provider |
 | `unauthorized`, `not_found` | raised only by `/internal/moderation-sweep`, which has no app client |
 | `image_url_not_allowed` | the app never PATCHes an image URL — it uploads through `/users/me/avatar` and `/users/me/cover` |
-| `dob_not_declared`, `dob_same_as_current`, `underage_confirmation_required`, `dob_correction_limited` | no app screen asks for a correction yet; D2 adds `/settings/date-of-birth` and maps all four |
 
 If a client change makes one of these reachable, it moves out of this table in
 the same commit. `underage`, `dob_required` and `google_account_mismatch` were

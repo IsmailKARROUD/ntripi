@@ -372,7 +372,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
       ),
       if (_error != null) ...[
         const SizedBox(height: 16),
-        _errorBox(context, _error!),
+        FormErrorBox(_error!),
       ],
       const SizedBox(height: 24),
       if (user.hasPassword)
@@ -489,7 +489,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
       ],
       if (_error != null) ...[
         const SizedBox(height: 16),
-        _errorBox(context, _error!),
+        FormErrorBox(_error!),
       ],
       const SizedBox(height: 28),
       OfflineGate(
@@ -516,27 +516,6 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
           child: Text(label, style: TextStyle(fontSize: 14, color: nt.bark)),
         ),
       ],
-    );
-  }
-
-  Widget _errorBox(BuildContext context, String message) {
-    final nt = context.nt;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: nt.sand,
-        borderRadius: BorderRadius.circular(NtripiRadius.tile),
-        border: Border.all(color: nt.border),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.error_outline_rounded, color: nt.danger, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(message, style: TextStyle(color: nt.danger, fontSize: 13)),
-          ),
-        ],
-      ),
     );
   }
 }

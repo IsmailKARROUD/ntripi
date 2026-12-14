@@ -1875,6 +1875,158 @@
   "@changeEmailGoogleEndsNoPassword": {
     "description": "Change-email screen, under the intro, account linked to Google with no password: the Google sign-in ends with the change, so Google with the new address signs in, or the login screen's Forgot password? sets a first password. Quote loginForgotPassword exactly."
   },
+  "dobCorrectionTitle": "Date of birth",
+  "@dobCorrectionTitle": {
+    "description": "Profile editor's Security row and the date-of-birth screen's title. Privacy §11 names it, word for word."
+  },
+  "dobCorrectionRowPending": "Correction asked for: {date}",
+  "@dobCorrectionRowPending": {
+    "description": "Security row's second line while a correction waits for a moderator. {date} is the date asked for.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 March 2001"
+      }
+    }
+  },
+  "dobCorrectionCurrentLabel": "On your account",
+  "@dobCorrectionCurrentLabel": {
+    "description": "Date-of-birth screen: label above the account's date."
+  },
+  "dobSourceSelf": "You entered it",
+  "@dobSourceSelf": {
+    "description": "Where the date came from: typed at sign-up or at the terms screen."
+  },
+  "dobSourceGoogle": "From your Google account",
+  "@dobSourceGoogle": {
+    "description": "Where the date came from: Google's People API at sign-up."
+  },
+  "dobSourceCorrected": "Corrected by a moderator",
+  "@dobSourceCorrected": {
+    "description": "Where the date came from: a moderator approved a correction."
+  },
+  "dobCorrectionIntro": "If this date is wrong, ask for a correction. A person checks each request, and we never ask for proof of age. If the correction can't be confirmed, your account keeps this date.",
+  "@dobCorrectionIntro": {
+    "description": "Date-of-birth screen: what a correction is. No proof of age is ever asked (the owner's choice)."
+  },
+  "dobCorrectionNewLabel": "Correct date",
+  "@dobCorrectionNewLabel": {
+    "description": "Date-of-birth screen: label above the date picker."
+  },
+  "dobCorrectionSubmit": "Ask for the correction",
+  "@dobCorrectionSubmit": {
+    "description": "Date-of-birth screen: send the request to a moderator."
+  },
+  "dobCorrectionUnderageTitle": "Younger than {age}?",
+  "@dobCorrectionUnderageTitle": {
+    "description": "Warning dialog's title before sending a date under the minimum age.",
+    "placeholders": {
+      "age": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "dobCorrectionUnderageBody": "This date makes you younger than {age}, the minimum age for Ntripi. If you send it, a moderator will suspend your account, and it will be deleted with its content {days} days later unless you appeal.",
+  "@dobCorrectionUnderageBody": {
+    "description": "Warning dialog: what a date under the minimum age leads to. The server suspends the account, and deletes it {days} days later unless an appeal is waiting.",
+    "placeholders": {
+      "age": {
+        "type": "int",
+        "example": "16"
+      },
+      "days": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "dobCorrectionUnderageSend": "Send anyway",
+  "@dobCorrectionUnderageSend": {
+    "description": "Warning dialog: send the date under the minimum age all the same."
+  },
+  "dobCorrectionPendingTitle": "Correction asked for",
+  "@dobCorrectionPendingTitle": {
+    "description": "Date-of-birth screen: a correction waits for a moderator."
+  },
+  "dobCorrectionPendingBody": "A moderator will check the date you asked for: {date}. We'll email you the decision.",
+  "@dobCorrectionPendingBody": {
+    "description": "Date-of-birth screen while a correction waits. {date} is the date asked for.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 March 2001"
+      }
+    }
+  },
+  "dobCorrectionPendingUnderage": "You confirmed that this date makes you younger than {age}: a moderator will suspend your account.",
+  "@dobCorrectionPendingUnderage": {
+    "description": "Date-of-birth screen while a correction under the minimum age waits: what the person confirmed.",
+    "placeholders": {
+      "age": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "dobCorrectionWithdraw": "Withdraw the request",
+  "@dobCorrectionWithdraw": {
+    "description": "Date-of-birth screen: withdraw the waiting request (and its dialog's title and button)."
+  },
+  "dobCorrectionWithdrawConfirm": "Withdraw your request to change your date of birth to {date}?",
+  "@dobCorrectionWithdrawConfirm": {
+    "description": "Withdraw dialog's question. {date} is the date asked for.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 March 2001"
+      }
+    }
+  },
+  "dobCorrectionKeep": "Keep it",
+  "@dobCorrectionKeep": {
+    "description": "Withdraw dialog: keep the request."
+  },
+  "dobCorrectionWithdrawn": "Request withdrawn",
+  "@dobCorrectionWithdrawn": {
+    "description": "Snackbar after withdrawing the request."
+  },
+  "dobCorrectionLastApproved": "Your last correction was approved on {date}.",
+  "@dobCorrectionLastApproved": {
+    "description": "Date-of-birth screen, above the form: the last request was approved. {date} is when.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "14 December 2026"
+      }
+    }
+  },
+  "dobCorrectionLastDeclined": "Your last request was declined on {date}, so your account kept its date.",
+  "@dobCorrectionLastDeclined": {
+    "description": "Date-of-birth screen, above the form: the last request was declined. {date} is when.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "14 December 2026"
+      }
+    }
+  },
+  "apiErrorDobNotDeclared": "This account has no date of birth to correct yet.",
+  "@apiErrorDobNotDeclared": {
+    "description": "Server 409 dob_not_declared: the account has no date yet (it declares one at the terms screen)."
+  },
+  "apiErrorDobSameAsCurrent": "This is already the date of birth on your account.",
+  "@apiErrorDobSameAsCurrent": {
+    "description": "Server 400 dob_same_as_current, and the field's own check."
+  },
+  "apiErrorUnderageConfirmationRequired": "This date is under the minimum age: confirm the warning first.",
+  "@apiErrorUnderageConfirmationRequired": {
+    "description": "Server 400 underage_confirmation_required: a date under the minimum age sent without the warning confirmed."
+  },
+  "apiErrorDobCorrectionLimited": "A date-of-birth correction can be asked for twice a day. Try again tomorrow.",
+  "@apiErrorDobCorrectionLimited": {
+    "description": "Server 429 dob_correction_limited: at most 2 requests in 24 hours."
+  },
   "changeEmailNewLabel": "New email address",
   "@changeEmailNewLabel": {
     "description": "Change-email screen: the new address field."

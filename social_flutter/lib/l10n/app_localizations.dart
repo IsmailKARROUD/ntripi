@@ -6358,6 +6358,156 @@ abstract class AppLocalizations {
   /// **'Your Google sign-in is tied to your current address and ends with the change. Then sign in with Google if the new address is a Google account; if it isn\'t, choose a password with “Forgot password?” on the sign-in screen.'**
   String get changeEmailGoogleEndsNoPassword;
 
+  /// Profile editor's Security row and the date-of-birth screen's title. Privacy §11 names it, word for word.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get dobCorrectionTitle;
+
+  /// Security row's second line while a correction waits for a moderator. {date} is the date asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction asked for: {date}'**
+  String dobCorrectionRowPending(String date);
+
+  /// Date-of-birth screen: label above the account's date.
+  ///
+  /// In en, this message translates to:
+  /// **'On your account'**
+  String get dobCorrectionCurrentLabel;
+
+  /// Where the date came from: typed at sign-up or at the terms screen.
+  ///
+  /// In en, this message translates to:
+  /// **'You entered it'**
+  String get dobSourceSelf;
+
+  /// Where the date came from: Google's People API at sign-up.
+  ///
+  /// In en, this message translates to:
+  /// **'From your Google account'**
+  String get dobSourceGoogle;
+
+  /// Where the date came from: a moderator approved a correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected by a moderator'**
+  String get dobSourceCorrected;
+
+  /// Date-of-birth screen: what a correction is. No proof of age is ever asked (the owner's choice).
+  ///
+  /// In en, this message translates to:
+  /// **'If this date is wrong, ask for a correction. A person checks each request, and we never ask for proof of age. If the correction can\'t be confirmed, your account keeps this date.'**
+  String get dobCorrectionIntro;
+
+  /// Date-of-birth screen: label above the date picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct date'**
+  String get dobCorrectionNewLabel;
+
+  /// Date-of-birth screen: send the request to a moderator.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for the correction'**
+  String get dobCorrectionSubmit;
+
+  /// Warning dialog's title before sending a date under the minimum age.
+  ///
+  /// In en, this message translates to:
+  /// **'Younger than {age}?'**
+  String dobCorrectionUnderageTitle(int age);
+
+  /// Warning dialog: what a date under the minimum age leads to. The server suspends the account, and deletes it {days} days later unless an appeal is waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'This date makes you younger than {age}, the minimum age for Ntripi. If you send it, a moderator will suspend your account, and it will be deleted with its content {days} days later unless you appeal.'**
+  String dobCorrectionUnderageBody(int age, int days);
+
+  /// Warning dialog: send the date under the minimum age all the same.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get dobCorrectionUnderageSend;
+
+  /// Date-of-birth screen: a correction waits for a moderator.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction asked for'**
+  String get dobCorrectionPendingTitle;
+
+  /// Date-of-birth screen while a correction waits. {date} is the date asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator will check the date you asked for: {date}. We\'ll email you the decision.'**
+  String dobCorrectionPendingBody(String date);
+
+  /// Date-of-birth screen while a correction under the minimum age waits: what the person confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirmed that this date makes you younger than {age}: a moderator will suspend your account.'**
+  String dobCorrectionPendingUnderage(int age);
+
+  /// Date-of-birth screen: withdraw the waiting request (and its dialog's title and button).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw the request'**
+  String get dobCorrectionWithdraw;
+
+  /// Withdraw dialog's question. {date} is the date asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw your request to change your date of birth to {date}?'**
+  String dobCorrectionWithdrawConfirm(String date);
+
+  /// Withdraw dialog: keep the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get dobCorrectionKeep;
+
+  /// Snackbar after withdrawing the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request withdrawn'**
+  String get dobCorrectionWithdrawn;
+
+  /// Date-of-birth screen, above the form: the last request was approved. {date} is when.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last correction was approved on {date}.'**
+  String dobCorrectionLastApproved(String date);
+
+  /// Date-of-birth screen, above the form: the last request was declined. {date} is when.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last request was declined on {date}, so your account kept its date.'**
+  String dobCorrectionLastDeclined(String date);
+
+  /// Server 409 dob_not_declared: the account has no date yet (it declares one at the terms screen).
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no date of birth to correct yet.'**
+  String get apiErrorDobNotDeclared;
+
+  /// Server 400 dob_same_as_current, and the field's own check.
+  ///
+  /// In en, this message translates to:
+  /// **'This is already the date of birth on your account.'**
+  String get apiErrorDobSameAsCurrent;
+
+  /// Server 400 underage_confirmation_required: a date under the minimum age sent without the warning confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is under the minimum age: confirm the warning first.'**
+  String get apiErrorUnderageConfirmationRequired;
+
+  /// Server 429 dob_correction_limited: at most 2 requests in 24 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'A date-of-birth correction can be asked for twice a day. Try again tomorrow.'**
+  String get apiErrorDobCorrectionLimited;
+
   /// Change-email screen: the new address field.
   ///
   /// In en, this message translates to:

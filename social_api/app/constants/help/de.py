@@ -141,6 +141,9 @@ RELEASES: tuple[Release, ...] = (
             "und kann bis dahin abgebrochen werden. Nach der Änderung "
             "werden alle Geräte abgemeldet, und mit der alten Adresse "
             "ist keine Anmeldung mehr möglich, auch nicht mit Google.",
+            "**Korrigieren Sie Ihr Geburtsdatum in der App.** Profil ▸ "
+            "bearbeiten ▸ Sicherheit ▸ Geburtsdatum: Jede Anfrage prüft "
+            "eine Person, und ein Altersnachweis wird nie verlangt.",
         ),
     ),
     Release(
@@ -1623,7 +1626,8 @@ Am wichtigsten ist das bei Benachrichtigungen, für die iOS nicht erneut fragt: 
                 heading="Was speichert Ntripi über mich?",
                 kind=KIND_FAQ,
                 body="- **Ihr Konto** — Anzeigename, Benutzername, E-Mail-Adresse "
-                "und Geburtsdatum (wird niemandem gezeigt).\n"
+                "und Geburtsdatum (wird niemandem gezeigt), mit jeder "
+                "Korrektur, die Sie angefragt haben.\n"
                 "- **Was Sie erstellen** — Reisen, Stopps, Notizen, "
                 "Bewertungen und alle hochgeladenen Bilder.\n"
                 "- **Ein in Google Maps gefundener Ort** — nur die Kennung, "
@@ -1695,9 +1699,11 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
                 "genannten Datenschutzkontakt; dort steht auch, wer Ntripi "
                 "betreibt.\n\n"
                 "Ihre E-Mail-Adresse ändern Sie selbst in der App "
-                "([wie](/help/sign-in-and-account-security#changing-email)). "
+                "([wie](/help/sign-in-and-account-security#changing-email)), "
+                "und dort fragen Sie auch eine Korrektur Ihres Geburtsdatums "
+                "an ([wie](/help/sign-in-and-account-security#age)). "
                 "Dieselbe Adresse bearbeitet Berichtigungen Ihres "
-                "Benutzernamens oder Ihres Geburtsdatums sowie Anträge auf "
+                "Benutzernamens sowie Anträge auf "
                 "Einschränkung und Widerspruch. Jeder Antrag ist kostenlos "
                 "und wird innerhalb "
                 "eines Monats beantwortet; ein komplexer kann bis zu zwei "
@@ -1729,7 +1735,7 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-13",
+        updated="2026-12-14",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1800,7 +1806,7 @@ Die Änderung meldet alle **anderen** Sitzungen ab und behält die, die Sie gera
                 kind=KIND_FAQ,
                 body="""Ntripi hat ein Mindestalter von **16 Jahren**, und die [Nutzungsbedingungen](/terms) sagen das — also muss danach gefragt und darf es nicht angenommen werden.
 
-Es erscheint nie in Ihrem Profil und ist für andere Nutzer nie sichtbar. Es wird einmal gefragt und danach nicht wieder.""",
+Es erscheint nie in Ihrem Profil und ist für andere Nutzer nie sichtbar. Es wird einmal gefragt. Ist Ihres falsch, bitten Sie um eine Korrektur: Profil ▸ bearbeiten ▸ **Sicherheit ▸ Geburtsdatum**. Jede Anfrage prüft eine Person, und ein Altersnachweis wird nie verlangt: Lässt sich die Korrektur nicht bestätigen, behält Ihr Konto das Datum, das Sie angegeben haben. Ein Datum unter 16 führt zur Sperrung des Kontos und 30 Tage später zu seiner Löschung mit allen Inhalten, sofern Sie keinen Einspruch einlegen.""",
             ),
             Block(
                 anchor="suspended",
@@ -1840,6 +1846,7 @@ Es ist endgültig und nimmt Ihre Reisen mit. Wollen Sie nur aus der Sichtbarkeit
             "16",
             "konto löschen ohne app",
             "e-mail-adresse ändern", "neue e-mail-adresse",
+            "geburtsdatum", "geburtstag", "geburtsdatum korrigieren",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
         updated="2026-12-14",

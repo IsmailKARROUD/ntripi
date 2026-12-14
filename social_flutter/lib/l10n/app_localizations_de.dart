@@ -3758,6 +3758,102 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ihre Anmeldung mit Google ist an Ihre aktuelle Adresse gebunden und endet mit der Änderung. Melden Sie sich danach mit Google an, wenn die neue Adresse ein Google-Konto ist; andernfalls wählen Sie auf dem Anmeldebildschirm über „Passwort vergessen?“ ein Passwort.';
 
   @override
+  String get dobCorrectionTitle => 'Geburtsdatum';
+
+  @override
+  String dobCorrectionRowPending(String date) {
+    return 'Korrektur angefragt: $date';
+  }
+
+  @override
+  String get dobCorrectionCurrentLabel => 'In deinem Konto';
+
+  @override
+  String get dobSourceSelf => 'Von dir eingegeben';
+
+  @override
+  String get dobSourceGoogle => 'Aus deinem Google-Konto';
+
+  @override
+  String get dobSourceCorrected => 'Von einem Moderator korrigiert';
+
+  @override
+  String get dobCorrectionIntro =>
+      'Wenn dieses Datum falsch ist, bitte um eine Korrektur. Jede Anfrage prüft eine Person, und wir verlangen nie einen Altersnachweis. Lässt sich die Korrektur nicht bestätigen, behält dein Konto dieses Datum.';
+
+  @override
+  String get dobCorrectionNewLabel => 'Richtiges Datum';
+
+  @override
+  String get dobCorrectionSubmit => 'Korrektur anfragen';
+
+  @override
+  String dobCorrectionUnderageTitle(int age) {
+    return 'Jünger als $age?';
+  }
+
+  @override
+  String dobCorrectionUnderageBody(int age, int days) {
+    return 'Mit diesem Datum bist du jünger als $age, das Mindestalter für Ntripi. Wenn du es sendest, sperrt ein Moderator dein Konto, und es wird $days Tage später mit seinen Inhalten gelöscht, sofern du keinen Einspruch einlegst.';
+  }
+
+  @override
+  String get dobCorrectionUnderageSend => 'Trotzdem senden';
+
+  @override
+  String get dobCorrectionPendingTitle => 'Korrektur angefragt';
+
+  @override
+  String dobCorrectionPendingBody(String date) {
+    return 'Ein Moderator prüft das angefragte Datum: $date. Die Entscheidung schicken wir dir per E-Mail.';
+  }
+
+  @override
+  String dobCorrectionPendingUnderage(int age) {
+    return 'Du hast bestätigt, dass du mit diesem Datum jünger als $age bist: Ein Moderator wird dein Konto sperren.';
+  }
+
+  @override
+  String get dobCorrectionWithdraw => 'Anfrage zurückziehen';
+
+  @override
+  String dobCorrectionWithdrawConfirm(String date) {
+    return 'Deine Anfrage zurückziehen, dein Geburtsdatum in $date zu ändern?';
+  }
+
+  @override
+  String get dobCorrectionKeep => 'Behalten';
+
+  @override
+  String get dobCorrectionWithdrawn => 'Anfrage zurückgezogen';
+
+  @override
+  String dobCorrectionLastApproved(String date) {
+    return 'Deine letzte Korrektur wurde am $date angenommen.';
+  }
+
+  @override
+  String dobCorrectionLastDeclined(String date) {
+    return 'Deine letzte Anfrage wurde am $date abgelehnt, dein Konto hat sein Datum behalten.';
+  }
+
+  @override
+  String get apiErrorDobNotDeclared =>
+      'Dieses Konto hat noch kein Geburtsdatum, das sich korrigieren ließe.';
+
+  @override
+  String get apiErrorDobSameAsCurrent =>
+      'Das ist bereits das Geburtsdatum deines Kontos.';
+
+  @override
+  String get apiErrorUnderageConfirmationRequired =>
+      'Dieses Datum liegt unter dem Mindestalter: Bestätige zuerst den Hinweis.';
+
+  @override
+  String get apiErrorDobCorrectionLimited =>
+      'Eine Korrektur des Geburtsdatums kann zweimal am Tag angefragt werden. Versuch es morgen wieder.';
+
+  @override
   String get changeEmailNewLabel => 'Neue E-Mail-Adresse';
 
   @override

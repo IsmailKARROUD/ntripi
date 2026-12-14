@@ -141,6 +141,9 @@ RELEASES: tuple[Release, ...] = (
             "momento. Cuando cambia, se cierra la sesión en todos los "
             "dispositivos y la dirección anterior ya no inicia sesión, ni "
             "siquiera con Google.",
+            "**Corrige tu fecha de nacimiento en la aplicación.** Perfil "
+            "▸ editar ▸ Seguridad ▸ Fecha de nacimiento: una persona "
+            "revisa cada solicitud y nunca se piden pruebas de edad.",
         ),
     ),
     Release(
@@ -1627,7 +1630,7 @@ Esto importa sobre todo para las notificaciones, que iOS no volverá a pedir: un
                 kind=KIND_FAQ,
                 body="- **Tu cuenta** — nombre visible, nombre de usuario, correo "
                 "electrónico y fecha de nacimiento (que no se le muestra a "
-                "nadie).\n"
+                "nadie), con cualquier corrección que hayas pedido.\n"
                 "- **Lo que creas** — viajes, paradas, notas, valoraciones y "
                 "cualquier imagen que subas.\n"
                 "- **Un lugar encontrado en Google Maps** — solo el "
@@ -1700,9 +1703,11 @@ Si parte de tu cuenta está **bajo revisión legal**, la eliminación espera a q
                 "[política de privacidad](/privacy), que también indica "
                 "quién gestiona Ntripi.\n\n"
                 "Tu correo lo cambias tú en la aplicación "
-                "([cómo](/help/sign-in-and-account-security#changing-email))."
+                "([cómo](/help/sign-in-and-account-security#changing-email)),"
+                " y allí también pides la corrección de tu fecha de nacimiento "
+                "([cómo](/help/sign-in-and-account-security#age))."
                 " La misma dirección atiende las rectificaciones de tu "
-                "nombre de usuario o tu fecha de nacimiento, y las "
+                "nombre de usuario, y las "
                 "solicitudes de limitación u oposición. Cada solicitud "
                 "es gratuita y se responde en el plazo de un mes; una "
                 "compleja puede tardar hasta dos meses más, y se te avisa "
@@ -1732,7 +1737,7 @@ Si parte de tu cuenta está **bajo revisión legal**, la eliminación espera a q
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-13",
+        updated="2026-12-14",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1801,7 +1806,7 @@ Cambiarla cierra todas las **demás** sesiones y mantiene la que estás usando, 
                 kind=KIND_FAQ,
                 body="""Ntripi tiene una edad mínima de **16 años**, y las [condiciones](/terms) lo dicen, lo que obliga a preguntarla en vez de darla por supuesta.
 
-Nunca aparece en tu perfil ni es visible para otro usuario. Se pide una vez y no se vuelve a pedir.""",
+Nunca aparece en tu perfil ni es visible para otro usuario. Se pide una vez. Si la tuya es incorrecta, pide una corrección: Perfil ▸ editar ▸ **Seguridad ▸ Fecha de nacimiento**. Una persona revisa cada solicitud y nunca se piden pruebas de edad: si la corrección no se puede confirmar, tu cuenta conserva la fecha que diste. Una fecha que indique menos de 16 años supone la suspensión de la cuenta y, 30 días después, su eliminación con su contenido, salvo que apeles.""",
             ),
             Block(
                 anchor="suspended",
@@ -1842,6 +1847,7 @@ Es permanente, y se lleva tus viajes con ella. Si solo quieres desaparecer de la
             "16",
             "eliminar cuenta sin la app",
             "cambiar correo", "nueva dirección de correo",
+            "fecha de nacimiento", "cumpleaños", "corregir fecha de nacimiento",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
         updated="2026-12-14",

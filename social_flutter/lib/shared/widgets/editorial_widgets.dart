@@ -509,6 +509,39 @@ class SheetErrorRow extends StatelessWidget {
   }
 }
 
+// ── FormErrorBox ──────────────────────────────────────────────────────────────
+// A failed request on a full-screen form (the email change, the date-of-birth
+// correction): a boxed message between the fields and the buttons, which stays
+// until the next attempt.
+
+class FormErrorBox extends StatelessWidget {
+  final String message;
+
+  const FormErrorBox(this.message, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final nt = context.nt;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: nt.sand,
+        borderRadius: BorderRadius.circular(NtripiRadius.tile),
+        border: Border.all(color: nt.border),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.error_outline_rounded, color: nt.danger, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(message, style: TextStyle(color: nt.danger, fontSize: 13)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ── SheetActionBar ────────────────────────────────────────────────────────────
 // A sheet's buttons, pinned below its scroll view so neither a long body nor
 // the keyboard can scroll them out of sight. The sheet's failure message rides

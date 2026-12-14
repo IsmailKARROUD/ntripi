@@ -3699,6 +3699,102 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your Google sign-in is tied to your current address and ends with the change. Then sign in with Google if the new address is a Google account; if it isn\'t, choose a password with “Forgot password?” on the sign-in screen.';
 
   @override
+  String get dobCorrectionTitle => 'Date of birth';
+
+  @override
+  String dobCorrectionRowPending(String date) {
+    return 'Correction asked for: $date';
+  }
+
+  @override
+  String get dobCorrectionCurrentLabel => 'On your account';
+
+  @override
+  String get dobSourceSelf => 'You entered it';
+
+  @override
+  String get dobSourceGoogle => 'From your Google account';
+
+  @override
+  String get dobSourceCorrected => 'Corrected by a moderator';
+
+  @override
+  String get dobCorrectionIntro =>
+      'If this date is wrong, ask for a correction. A person checks each request, and we never ask for proof of age. If the correction can\'t be confirmed, your account keeps this date.';
+
+  @override
+  String get dobCorrectionNewLabel => 'Correct date';
+
+  @override
+  String get dobCorrectionSubmit => 'Ask for the correction';
+
+  @override
+  String dobCorrectionUnderageTitle(int age) {
+    return 'Younger than $age?';
+  }
+
+  @override
+  String dobCorrectionUnderageBody(int age, int days) {
+    return 'This date makes you younger than $age, the minimum age for Ntripi. If you send it, a moderator will suspend your account, and it will be deleted with its content $days days later unless you appeal.';
+  }
+
+  @override
+  String get dobCorrectionUnderageSend => 'Send anyway';
+
+  @override
+  String get dobCorrectionPendingTitle => 'Correction asked for';
+
+  @override
+  String dobCorrectionPendingBody(String date) {
+    return 'A moderator will check the date you asked for: $date. We\'ll email you the decision.';
+  }
+
+  @override
+  String dobCorrectionPendingUnderage(int age) {
+    return 'You confirmed that this date makes you younger than $age: a moderator will suspend your account.';
+  }
+
+  @override
+  String get dobCorrectionWithdraw => 'Withdraw the request';
+
+  @override
+  String dobCorrectionWithdrawConfirm(String date) {
+    return 'Withdraw your request to change your date of birth to $date?';
+  }
+
+  @override
+  String get dobCorrectionKeep => 'Keep it';
+
+  @override
+  String get dobCorrectionWithdrawn => 'Request withdrawn';
+
+  @override
+  String dobCorrectionLastApproved(String date) {
+    return 'Your last correction was approved on $date.';
+  }
+
+  @override
+  String dobCorrectionLastDeclined(String date) {
+    return 'Your last request was declined on $date, so your account kept its date.';
+  }
+
+  @override
+  String get apiErrorDobNotDeclared =>
+      'This account has no date of birth to correct yet.';
+
+  @override
+  String get apiErrorDobSameAsCurrent =>
+      'This is already the date of birth on your account.';
+
+  @override
+  String get apiErrorUnderageConfirmationRequired =>
+      'This date is under the minimum age: confirm the warning first.';
+
+  @override
+  String get apiErrorDobCorrectionLimited =>
+      'A date-of-birth correction can be asked for twice a day. Try again tomorrow.';
+
+  @override
   String get changeEmailNewLabel => 'New email address';
 
   @override

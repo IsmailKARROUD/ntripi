@@ -168,7 +168,7 @@ Ntripi está gestionado por Ismail KARROUD, responsable del tratamiento de los d
 
 Cuenta: tu dirección de correo electrónico, el nombre de usuario que elijas, tu nombre visible, tu fecha de nacimiento y, si estableces una contraseña, un hash bcrypt de esta. Nunca almacenamos tu contraseña en texto claro. Si inicias sesión con Google, guardamos el identificador que Google nos da para tu cuenta, además del nombre y la foto de perfil que Google facilita.
 
-Tu fecha de nacimiento: te la pedimos una sola vez, al crear la cuenta, para comprobar que cumples nuestra edad mínima. Si inicias sesión con Google y concedes el permiso, la leemos de tu perfil de Google; puedes denegar ese permiso e introducirla tú mismo. Nunca aparece en tu perfil ni es visible para otros usuarios. Registramos si procede de Google o de ti, para poder responder a preguntas sobre cómo se estableció la edad de una cuenta.
+Tu fecha de nacimiento: te la pedimos una sola vez, al crear la cuenta, para comprobar que cumples nuestra edad mínima. Si inicias sesión con Google y concedes el permiso, la leemos de tu perfil de Google; puedes denegar ese permiso e introducirla tú mismo. Nunca aparece en tu perfil ni es visible para otros usuarios. Registramos si procede de Google, de ti o de una corrección que aprobamos, para poder responder a preguntas sobre cómo se estableció la edad de una cuenta. Si nos pides corregirla (sección 11), conservamos con tu cuenta la fecha que pediste y nuestra decisión.
 
 Contenido que creas: itinerarios, nombres de paradas, direcciones, notas, anotaciones, datos de transporte, valoraciones y reseñas, y las fotos que subes.
 
@@ -292,7 +292,7 @@ Los datos de tu cuenta y tu contenido se conservan hasta que los elimines o hast
 
 Puedes eliminar tu cuenta en cualquier momento: en la aplicación, desde la pantalla de edición de tu perfil, en Zona de peligro, Eliminar cuenta; o sin la aplicación en ntripi.app/delete-account, que envía un enlace de un solo uso a la dirección de la cuenta. La eliminación borra de forma permanente tu perfil, tus itinerarios y tu información identificativa, salvo lo que esta sección indica que se conserva.
 
-Tu fecha de nacimiento se conserva mientras exista la cuenta y se elimina con ella. La conservamos en lugar de solo la respuesta que nos dio, porque la edad mínima cambia con el tiempo y un sí o un no guardados quedarían obsoletos sin que nadie lo notara.
+Tu fecha de nacimiento se conserva mientras exista la cuenta y se elimina con ella. La conservamos en lugar de solo la respuesta que nos dio, porque la edad mínima cambia con el tiempo y un sí o un no guardados quedarían obsoletos sin que nadie lo notara. Tus solicitudes para corregirla se conservan y se eliminan del mismo modo. Una cuenta cuya fecha de nacimiento corregida indica menos de 16 años se suspende y se elimina 30 días después, salvo que apeles.
 
 Las valoraciones y reseñas que hayas escrito se conservan tras eliminar tu cuenta, sin ningún vínculo contigo: las puntuaciones y el texto se quedan con el itinerario, para preservar la integridad de las puntuaciones de la comunidad. Lo consientes al crear tu cuenta, según lo descrito en nuestras Condiciones de uso.
 
@@ -321,7 +321,9 @@ Puedes consultar, corregir y eliminar la mayor parte de tus datos directamente e
 
 También puedes cambiar tu correo en la aplicación, en la pantalla de edición de tu perfil, dentro de Seguridad, Dirección de correo. Enviamos un enlace a la nueva dirección y otro a la actual, y la dirección cambia cuando se abren los dos. Si ya no puedes abrir tu dirección actual, el cambio se hace después de 7 días y, hasta entonces, se puede cancelar desde tu dirección actual o en la aplicación.
 
-Para todo lo demás, escribe a privacy@ntripi.app: para recibir una copia de tus datos, que se corrijan tu nombre de usuario o tu fecha de nacimiento, o limitar el uso de tus datos u oponerte a él. Es gratuito, y respondemos en el plazo de un mes. Si una solicitud es compleja, podemos necesitar hasta dos meses más; en ese caso te lo comunicamos dentro del primer mes y te explicamos por qué.
+También puedes pedirnos que corrijamos tu fecha de nacimiento en la aplicación, en la pantalla de edición de tu perfil, dentro de Seguridad, Fecha de nacimiento. Una persona revisa cada solicitud. Nunca pedimos pruebas de edad: si no podemos confirmar la corrección, tu cuenta conserva la fecha que declaraste. Una fecha que indique menos de 16 años supone la suspensión de tu cuenta y, salvo que apeles en un plazo de 30 días, su eliminación con su contenido.
+
+Para todo lo demás, escribe a privacy@ntripi.app: para recibir una copia de tus datos, que se corrija tu nombre de usuario, o limitar el uso de tus datos u oponerte a él. Es gratuito, y respondemos en el plazo de un mes. Si una solicitud es compleja, podemos necesitar hasta dos meses más; en ese caso te lo comunicamos dentro del primer mes y te explicamos por qué.
 
 También puedes presentar una reclamación ante una autoridad de protección de datos: la Autoridad de Protección de Datos de Bélgica (www.dataprotectionauthority.be), país desde el que se gestiona Ntripi, o la autoridad del país donde vives o trabajas.
 
