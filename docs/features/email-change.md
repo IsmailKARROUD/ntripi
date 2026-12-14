@@ -38,8 +38,30 @@ inaccurate address corrected. Until this feature, only an email to privacy@ did.
     (`users.session_version`, the `sv` claim), an admin's open dashboard ends
     (its cookie carries `sv` too), and the push registrations go.
     The person signs in again with the new address; the old one no longer
-    signs in (login matches the email exactly). Until both ends agree,
-    nothing is signed out.
+    signs in, with a password (login matches the email exactly) or with Google
+    (next point). Until both ends agree, nothing is signed out.
+  - **The Google sign-in ends with it** (since 2026-12-14): `_apply` clears
+    `google_sub`. Google sign-in finds an account by the Google account's ID,
+    never by its address (`auth_service.login_or_register_google`, step 1).
+    Until then the old address's Google account went on opening the account
+    after the change. It stopped only when Google with the new address signed
+    in and step 2 replaced the link.
+    - The old Google account now finds no account. The app offers it a new
+      one ("You're creating a new Ntripi account"), and Cancel creates nothing.
+      Nothing about it is kept.
+    - Google with the new address links itself at its first sign-in (step 2:
+      the address matches, and both Google and the change have verified it).
+      A password stays.
+    - An account that signed in with Google alone is left with neither a
+      password nor Google. "Forgot password?" reaches it
+      (`auth_service.send_password_reset`; the owner's choice), and the password
+      it sets is its way back in. An account still linked to Google gets no
+      reset link, as before.
+    - The person is told how to sign in, only when the account had Google:
+      before, under the form's intro (`changeEmailGoogleEndsWithPassword` /
+      `changeEmailGoogleEndsNoPassword`); after, on the last link's page and in
+      the new address's email (`email_change_google_ended_password` /
+      `_no_password`, `Outcome.note`).
 - **Re-authentication first**, through `user_service.reauthenticate`, the one
   re-authentication shared with `DELETE /users/me`: the password, or a fresh
   Google ID token whose `sub` is the account's.
@@ -129,7 +151,7 @@ in `main.py`).
 - **State:** `emailChangeProvider` (autoDispose, `ReloadKeepsContent`). A request
   or a cancel adopts the server's answer; the screen reads the change again on
   opening and on the app's resume, since it completes in a browser.
-- **Words:** 30 strings in six `.arb` files; `email_same_as_current` and
+- **Words:** 32 strings in six `.arb` files; `email_same_as_current` and
   `email_change_limited` are localized; `email_unavailable` gets the screen's
   own `changeEmailUnavailable`, since the shared string speaks of creating an
   account.
@@ -138,9 +160,12 @@ in `main.py`).
 
 `sign-in-and-account-security#changing-email` ("How do I change my email
 address?"), and `your-data-and-privacy#requests` sends the address change
-there instead of to privacy@ — six languages, `updated` 2026-12-13. What's New
-0.4.0 has the entry. None of the eight in-app FAQ answers covers it. Privacy
-2.8 §11 says it.
+there instead of to privacy@ — six languages. What's New 0.4.0 has the entry.
+None of the eight in-app FAQ answers covers it. Privacy 2.8 §11 says it.
+Since 2026-12-14 (`updated`, six languages) `changing-email` and the 0.4.0
+entry say the Google sign-in ends with the change, and the article's intro and
+`#forgot-password` say an account created with Google can then choose a
+password.
 
 ## Known gaps / TODOs
 
@@ -150,8 +175,8 @@ there instead of to privacy@ — six languages, `updated` 2026-12-13. What's New
 ## Related
 
 - [passwords-and-email.md](passwords-and-email.md) — the email links and their limits
-- [authentication.md](authentication.md) — sessions, which a change keeps
-- [google-sign-in.md](google-sign-in.md) — a returning Google sign-in matches the account's Google ID, not its email
+- [authentication.md](authentication.md) — sessions, which a change ends
+- [google-sign-in.md](google-sign-in.md) — a returning Google sign-in matches the account's Google ID, not its email, which is why a change ends the link
 - [account-deletion.md](account-deletion.md) — the other route behind `reauthenticate`, and the sign-up block
 - [accounts-and-profiles.md](accounts-and-profiles.md) — the profile the address belongs to
 - [reference/data-model.md](../reference/data-model.md#email_change_requests)

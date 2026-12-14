@@ -74,7 +74,7 @@ Conventions that hold everywhere:
 | `username_lower` | VARCHAR(30) | NOT NULL, **UNIQUE** — the only lookup key |
 | `email` | VARCHAR(255) | NOT NULL, UNIQUE — always stored lowercased |
 | `password_hash` | VARCHAR(255) | nullable — null on a Google-only account |
-| `google_sub` | VARCHAR(255) | UNIQUE, nullable — Google's stable subject id |
+| `google_sub` | VARCHAR(255) | UNIQUE, nullable — Google's stable subject id; cleared by a completed email change (the Google account was the old address's) |
 | `email_verified` | BOOLEAN | NOT NULL, default `false` |
 | `session_version` | INTEGER | NOT NULL, default `0` — written into every access token as `sv`; raised by `user_service.sign_out_everywhere` to end every session at once. Migration `e7603efc783c` |
 | `display_name` | VARCHAR(50) | nullable — free Unicode, falls back to `@username` |

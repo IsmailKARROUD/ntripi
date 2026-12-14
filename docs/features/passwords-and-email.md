@@ -36,8 +36,12 @@ single-use opaque tokens; none of them ever stores a raw token.
 ### Forgotten password
 
 - **`POST /auth/forgot-password` always answers 200** with
-  `"If an account exists…"` — enumeration-safe. It is a silent no-op for a
-  Google-only account (no password to reset) and for an inactive one.
+  `"If an account exists…"` — enumeration-safe. It is a silent no-op for an
+  account that has Google and no password (it signs in with Google) and for an
+  inactive one. An account with neither a password nor Google — one that signed
+  in with Google alone until its email address changed, which ends the Google
+  sign-in — gets the link and chooses its first password (since 2026-12-14,
+  [email-change.md](email-change.md)).
 - **The route takes no database session** (since 2026-12-09): it schedules
   `auth_service.send_password_reset` as a `BackgroundTasks` job, which opens its
   own session (`_session_factory`) and never raises or logs the address — the

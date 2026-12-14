@@ -138,7 +138,9 @@ RELEASES: tuple[Release, ...] = (
             "die neue Adresse und einer an die aktuelle, und die Adresse "
             "ändert sich, sobald beide geöffnet wurden. Kein Zugriff "
             "mehr auf das alte Postfach? Dann wartet die Änderung 7 Tage "
-            "und kann bis dahin abgebrochen werden.",
+            "und kann bis dahin abgebrochen werden. Nach der Änderung "
+            "werden alle Geräte abgemeldet, und mit der alten Adresse "
+            "ist keine Anmeldung mehr möglich, auch nicht mit Google.",
         ),
     ),
     Release(
@@ -1735,7 +1737,7 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
         summary="Anmeldung per E-Mail oder Google, Passwort zurücksetzen, wozu eine bestätigte Adresse nötig ist und wie Sie gehen.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Sie können sich mit E-Mail-Adresse und Passwort oder mit Google anmelden. Beide führen zum selben Konto. Haben Sie Ihr Konto mit Google erstellt, hat es kein Passwort: Sie melden sich immer mit Google an.",
+        intro="Sie können sich mit E-Mail-Adresse und Passwort oder mit Google anmelden. Beide führen zum selben Konto. Haben Sie Ihr Konto mit Google erstellt, hat es kein Passwort: Sie melden sich mit Google an und können nach einer Änderung der E-Mail-Adresse eines wählen.",
         blocks=(
             Block(
                 anchor="forgot-password",
@@ -1743,7 +1745,7 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
                 kind=KIND_FAQ,
                 body="""Nutzen Sie **Passwort vergessen** im Anmeldebildschirm. Ein Link zum Zurücksetzen kommt per E-Mail und gilt für kurze Zeit.
 
-Kommt nichts an, prüfen Sie den Spam-Ordner und ob Sie die Adresse verwenden, mit der Sie sich registriert haben. Haben Sie sich mit Google registriert, haben Sie womöglich gar kein Passwort — melden Sie sich dann mit Google an.
+Kommt nichts an, prüfen Sie den Spam-Ordner und ob Sie die aktuelle Adresse Ihres Kontos verwenden. Haben Sie sich mit Google registriert, haben Sie womöglich gar kein Passwort — melden Sie sich dann mit Google an. Haben Sie Ihre E-Mail-Adresse geändert und sich seitdem nicht wieder mit Google angemeldet, können Sie hier eines wählen.
 
 Jede Anfrage schickt einen neuen Link, höchstens zwei pro Stunde und fünf pro Tag. Sobald Sie ein neues Passwort gesetzt haben, funktionieren alle älteren Links nicht mehr.""",
             ),
@@ -1782,7 +1784,12 @@ Die Änderung meldet alle **anderen** Sitzungen ab und behält die, die Sie gera
                     "aktuelle Adresse oder im selben Bildschirm abgebrochen "
                     "werden.\n\n"
                     "Sobald sich die Adresse ändert, werden alle Geräte "
-                    "abgemeldet: Melden Sie sich mit der neuen Adresse erneut an.\n\n"
+                    "abgemeldet: Melden Sie sich mit der neuen Adresse erneut an. "
+                    "Die Anmeldung mit Google gehörte zur alten Adresse und "
+                    "endet mit ihr: Melden Sie sich mit Ihrem Passwort an oder "
+                    "mit Google, wenn die neue Adresse ein Google-Konto ist. Kein "
+                    "Passwort? Wählen Sie eines über **Passwort vergessen** im "
+                    "Anmeldebildschirm.\n\n"
                     "Sie können eine Änderung zweimal am Tag anfordern und Ihre "
                     "Adresse einmal am Tag ändern."
                 ),
@@ -1835,7 +1842,7 @@ Es ist endgültig und nimmt Ihre Reisen mit. Wollen Sie nur aus der Sichtbarkeit
             "e-mail-adresse ändern", "neue e-mail-adresse",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-13",
+        updated="2026-12-14",
     ),
     Article(
         slug="report-and-block",

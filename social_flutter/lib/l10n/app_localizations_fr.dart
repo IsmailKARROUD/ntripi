@@ -3759,6 +3759,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nous enverrons un lien à votre nouvelle adresse et un autre à votre adresse actuelle. Votre adresse change une fois les deux ouverts, dans les 24 heures. Tous les appareils sont alors déconnectés, et vous vous reconnectez avec la nouvelle adresse.';
 
   @override
+  String get changeEmailGoogleEndsWithPassword =>
+      'Votre connexion avec Google est liée à votre adresse actuelle et prend fin avec le changement. Connectez-vous ensuite avec votre mot de passe, ou avec Google si la nouvelle adresse est un compte Google.';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      'Votre connexion avec Google est liée à votre adresse actuelle et prend fin avec le changement. Connectez-vous ensuite avec Google si la nouvelle adresse est un compte Google ; sinon, choisissez un mot de passe avec « Mot de passe oublié ? » sur l\'écran de connexion.';
+
+  @override
   String get changeEmailNewLabel => 'Nouvelle adresse e-mail';
 
   @override

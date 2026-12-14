@@ -1,9 +1,10 @@
 // test/widgets/change_email_screen_test.dart
 //
 // ChangeEmailScreen (/settings/change-email): the form for a password account
-// and for a Google-only one, the request it sends, the change in progress it
-// then shows — both addresses waiting, or the 7-day wait — and Cancel. The
-// repository is a fake that records every call; nothing reaches a network.
+// and for a Google-only one, what it says about Google sign-in ending with the
+// change, the request it sends, the change in progress it then shows — both
+// addresses waiting, or the 7-day wait — and Cancel. The repository is a fake
+// that records every call; nothing reaches a network.
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -302,6 +303,29 @@ void main() {
     expect(repo.requests, isEmpty);
     expect(find.textContaining('/app'), findsOneWidget);
   });
+
+  // The server ends the Google sign-in with the change: the form says so before
+  // the request, with the way back in this account will have.
+  for (final (label, hasPassword, hasGoogle) in [
+    ('a password account', true, false),
+    ('an account with a password and Google', true, true),
+    ('a Google-only account', false, true),
+  ]) {
+    testWidgets(
+        'Given $label, Then the form says how Google sign-in ends with the change',
+        (tester) async {
+      final user = _user(hasPassword: hasPassword, hasGoogle: hasGoogle);
+      await tester.pumpWidget(
+          _screen(user, _FakeRepo(user), google: FakeGoogleSignIn()));
+      await tester.pumpAndSettle();
+      final l10n = _l10n(tester);
+
+      expect(find.text(l10n.changeEmailGoogleEndsWithPassword),
+          hasGoogle && hasPassword ? findsOneWidget : findsNothing);
+      expect(find.text(l10n.changeEmailGoogleEndsNoPassword),
+          hasGoogle && !hasPassword ? findsOneWidget : findsNothing);
+    });
+  }
 
   testWidgets(
       'When the server says the daily limit is reached, '

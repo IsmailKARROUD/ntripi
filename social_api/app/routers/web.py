@@ -524,13 +524,16 @@ def _deletion_form(request: Request, error_message: str | None = None) -> HTMLRe
 
 
 def _message_page(
-    request: Request, heading: str, body: str, **response_kwargs,
+    request: Request, heading: str, body: str, note: str | None = None,
+    **response_kwargs,
 ) -> HTMLResponse:
-    """Every answer that is only words, in the deletion and email-change flows."""
+    """Every answer that is only words, in the deletion and email-change flows.
+    `note` is a second paragraph, under the message."""
     return templates.TemplateResponse(request, "message.html", {
         "page_title": f"{heading} — Ntripi",
         "heading": heading,
         "body": body,
+        "note": note,
     }, **response_kwargs)
 
 
@@ -684,7 +687,10 @@ def _email_change_outcome(request: Request, outcome) -> HTMLResponse:
         return _email_change_invalid(request)
     t = _t(request)
     heading, body = _OUTCOME_MESSAGES[outcome.kind]
-    return _message_page(request, t(heading), t(body, new=outcome.new_email or ""))
+    return _message_page(
+        request, t(heading), t(body, new=outcome.new_email or ""),
+        note=t(outcome.note) if outcome.note else None,
+    )
 
 
 @router.get("/email-change/review", response_class=HTMLResponse)

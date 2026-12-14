@@ -138,7 +138,9 @@ RELEASES: tuple[Release, ...] = (
             "nueva dirección y otro a la actual, y la dirección cambia "
             "cuando se abren los dos. ¿Ya no puedes abrir la antigua? El "
             "cambio espera entonces 7 días y se puede cancelar hasta ese "
-            "momento.",
+            "momento. Cuando cambia, se cierra la sesión en todos los "
+            "dispositivos y la dirección anterior ya no inicia sesión, ni "
+            "siquiera con Google.",
         ),
     ),
     Release(
@@ -1738,15 +1740,15 @@ Si parte de tu cuenta está **bajo revisión legal**, la eliminación espera a q
         summary="Acceso con correo o Google, restablecer una contraseña, por qué algunas acciones exigen correo verificado y cómo marcharse.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Puedes iniciar sesión con un correo electrónico y una contraseña, o con Google. Las dos llegan a la misma cuenta. Si creaste la cuenta con Google, no tiene contraseña: siempre inicias sesión con Google.",
+        intro="Puedes iniciar sesión con un correo electrónico y una contraseña, o con Google. Las dos llegan a la misma cuenta. Si creaste la cuenta con Google, no tiene contraseña: inicias sesión con Google y, después de cambiar tu dirección de correo, puedes elegir una.",
         blocks=(
             Block(
                 anchor="forgot-password",
                 heading="He olvidado mi contraseña",
                 kind=KIND_FAQ,
-                body="""Usa **He olvidado mi contraseña** en la pantalla de acceso. Llega un enlace de restablecimiento por correo y es válido durante un rato corto.
+                body="""Usa **¿Olvidaste tu contraseña?** en la pantalla de acceso. Llega un enlace de restablecimiento por correo y es válido durante un rato corto.
 
-Si no llega nada, mira en la carpeta de spam y confirma que usas la dirección con la que te registraste. Si te registraste con Google, puede que no tengas contraseña: inicia sesión con Google.
+Si no llega nada, mira en la carpeta de spam y confirma que usas la dirección actual de tu cuenta. Si te registraste con Google, puede que no tengas contraseña: inicia sesión con Google. Si cambiaste tu dirección de correo y no has vuelto a iniciar sesión con Google desde entonces, puedes elegir una aquí.
 
 Cada solicitud envía un enlace nuevo, hasta dos por hora y cinco al día. En cuanto eliges una contraseña nueva, todos los enlaces anteriores dejan de funcionar.""",
             ),
@@ -1783,7 +1785,12 @@ Cambiarla cierra todas las **demás** sesiones y mantiene la que estás usando, 
                     "hace entonces después de 7 días y, hasta entonces, se puede "
                     "cancelar desde tu dirección actual o en la misma pantalla.\n\n"
                     "Cuando la dirección cambia, se cierra la sesión en todos "
-                    "los dispositivos: vuelve a iniciarla con la nueva dirección.\n\n"
+                    "los dispositivos: vuelve a iniciarla con la nueva dirección. "
+                    "El inicio de sesión con Google estaba ligado a la dirección "
+                    "anterior y termina con ella: inicia sesión con tu "
+                    "contraseña, o con Google si la nueva dirección es una cuenta "
+                    "de Google. ¿Sin contraseña? Elige una con **¿Olvidaste tu "
+                    "contraseña?** en la pantalla de acceso.\n\n"
                     "Puedes pedir un cambio dos veces al día y cambiar tu "
                     "dirección una vez al día."
                 ),
@@ -1837,7 +1844,7 @@ Es permanente, y se lleva tus viajes con ella. Si solo quieres desaparecer de la
             "cambiar correo", "nueva dirección de correo",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-13",
+        updated="2026-12-14",
     ),
     Article(
         slug="report-and-block",

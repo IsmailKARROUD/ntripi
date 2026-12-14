@@ -3491,6 +3491,14 @@ class AppLocalizationsZh extends AppLocalizations {
       '我们会向你的新地址发送一个链接，并向当前地址发送另一个。两个链接都打开后，你的地址就会更改，须在 24 小时内完成。之后所有设备都会退出登录，你需要用新地址重新登录。';
 
   @override
+  String get changeEmailGoogleEndsWithPassword =>
+      '你的 Google 登录与当前地址绑定，会随这次更改一同失效。之后请用密码登录；如果新地址是 Google 账号，也可以用 Google 登录。';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      '你的 Google 登录与当前地址绑定，会随这次更改一同失效。之后如果新地址是 Google 账号，请用 Google 登录；如果不是，请在登录页点按“忘记密码？”设置密码。';
+
+  @override
   String get changeEmailNewLabel => '新邮箱地址';
 
   @override

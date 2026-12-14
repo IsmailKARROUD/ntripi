@@ -7,6 +7,8 @@ a 7-day wait the old address or the app can cancel ("wait").
 
   TestRequest — re-authentication, the refusals, the limits, the emails sent.
   TestBoth    — either order of approve and confirm; the change and its effects.
+  TestSignOut — every session ends; only the new address signs in.
+  TestGoogle  — the old address's Google sign-in ends with it; how to get back in.
   TestCancel  — from the old address, from the app, by a newer request.
   TestWait    — only Cancel for the old address; the sweep's link after 7 days.
   TestPages   — a GET never spends a link; a bad link says so.
@@ -344,6 +346,137 @@ class TestSignOut:
 
         assert client.get("/users/me", headers=alice["headers"]).status_code == 200
         assert self._login(client, "alice@example.com").status_code == 200
+
+
+OLD_SUB, NEW_SUB = "google-sub-old", "google-sub-new"
+
+
+def _with_google(client, *, password: bool) -> dict:
+    """gina, linked to the Google account of her current address (OLD_SUB), with
+    or without a password."""
+    body = register_user(client, "gina", "gina@x.com")
+    db = TestingSessionLocal()
+    try:
+        user = db.get(User, uuid.UUID(body["user_id"]))
+        user.google_sub = OLD_SUB
+        if not password:
+            user.password_hash = None
+        db.commit()
+    finally:
+        db.close()
+    return {"id": uuid.UUID(body["user_id"]), "headers": auth_headers(body["access_token"])}
+
+
+def _change_gina(client, monkeypatch, account, outbox, *, password: bool):
+    """Both addresses agree; answers the last link's page."""
+    if password:
+        payload = {"new_email": NEW, "password": PASSWORD}
+    else:
+        patch_google_verifier(monkeypatch, sub=OLD_SUB, email="gina@x.com")
+        payload = {"new_email": NEW, "google_id_token": "t"}
+    assert client.post(API, json=payload, headers=account["headers"]).status_code == 201
+    _approve(client, _token(_mail_to(outbox, "gina@x.com")[2], "/email-change/review"))
+    page = _confirm(client, _token(_mail_to(outbox, NEW)[2], "/email-change/confirm"))
+    assert _shown("email_changed_heading") in page.text
+    return page
+
+
+def _google_sign_in(client, monkeypatch, sub, email):
+    """The app's first post for a Google account: no tos_accepted, which only a
+    new account needs (tos_required)."""
+    patch_google_verifier(monkeypatch, sub=sub, email=email)
+    return client.post("/auth/google", json={"id_token": "t"})
+
+
+def _user_count() -> int:
+    db = TestingSessionLocal()
+    try:
+        return db.query(User).count()
+    finally:
+        db.close()
+
+
+class TestGoogle:
+    """The Google sign-in belonged to the old address: it ends with the change,
+    and Google with the new address links itself at its first sign-in."""
+
+    def test_the_old_google_account_no_longer_signs_in(self, client, monkeypatch, outbox):
+        gina = _with_google(client, password=True)
+        accounts = _user_count()
+        _change_gina(client, monkeypatch, gina, outbox, password=True)
+        assert _user_count() == accounts
+
+        # Before the new address has signed in, the old Google account finds no
+        # account: it is offered a new one (tos_required) and creates none.
+        before = _google_sign_in(client, monkeypatch, OLD_SUB, "gina@x.com")
+        assert (before.status_code, before.json()["code"]) == (400, "tos_required")
+        assert _user_count() == accounts
+
+        # Google with the new address signs in to gina's account and is its link now.
+        signed_in = _google_sign_in(client, monkeypatch, NEW_SUB, NEW)
+        assert signed_in.status_code == 200
+        assert uuid.UUID(signed_in.json()["user_id"]) == gina["id"]
+        assert _user(gina["id"]).google_sub == NEW_SUB
+        # Her password still signs in, with the new address.
+        login = client.post("/auth/login", json={"identifier": NEW, "password": PASSWORD})
+        assert login.status_code == 200
+
+        # And after, the old Google account still finds nothing.
+        after = _google_sign_in(client, monkeypatch, OLD_SUB, "gina@x.com")
+        assert (after.status_code, after.json()["code"]) == (400, "tos_required")
+        assert _user_count() == accounts
+
+    def test_a_google_only_account_chooses_a_password_with_forgot_password(
+        self, client, monkeypatch, outbox,
+    ):
+        gina = _with_google(client, password=False)
+
+        # Today's rule while Google is linked: no password, so nothing to reset.
+        client.post("/auth/forgot-password", json={"email": "gina@x.com"})
+        assert not [m for m in outbox if "reset-password?token=" in m[2]]
+
+        _change_gina(client, monkeypatch, gina, outbox, password=False)
+        assert _user(gina["id"]).google_sub is None
+
+        # Without Google, a password is the way back in: the new address gets
+        # the link, and the password chosen there signs in with it.
+        client.post("/auth/forgot-password", json={"email": NEW})
+        html = _mail_to(outbox, NEW)[2]
+        assert "reset-password?token=" in html
+        reset_token = re.search(r"token=([A-Za-z0-9_\-]+)", html).group(1)
+        done = client.post("/web/reset-password", data={
+            "token": reset_token, "password": "chosen-at-last-9", "password_confirm": "chosen-at-last-9",
+        })
+        assert done.status_code == 200
+        login = client.post("/auth/login", json={"identifier": NEW, "password": "chosen-at-last-9"})
+        assert login.status_code == 200
+        assert uuid.UUID(login.json()["user_id"]) == gina["id"]
+
+    @pytest.mark.parametrize("password", [True, False])
+    def test_the_last_page_and_the_new_address_say_how_to_sign_in(
+        self, client, monkeypatch, outbox, password,
+    ):
+        gina = _with_google(client, password=password)
+        page = _change_gina(client, monkeypatch, gina, outbox, password=password)
+
+        said = "email_change_google_ended_password" if password else "email_change_google_ended_no_password"
+        unsaid = "email_change_google_ended_no_password" if password else "email_change_google_ended_password"
+        assert _shown(said) in page.text
+        assert _shown(unsaid) not in page.text
+        changed = [m for m in outbox if m[0] == NEW and m[1] == TRANSLATIONS["email_changed_new_subject"]["en"]]
+        assert len(changed) == 1
+        assert TRANSLATIONS[said]["en"] in changed[0][2]
+        assert TRANSLATIONS[unsaid]["en"] not in changed[0][2]
+
+    def test_an_account_without_google_is_told_nothing_about_it(self, client, alice, outbox):
+        _ask(client, alice)
+        _approve(client, _token(_mail_to(outbox, "alice@example.com")[2], "/email-change/review"))
+        page = _confirm(client, _token(_mail_to(outbox, NEW)[2], "/email-change/confirm"))
+
+        assert _shown("email_changed_heading") in page.text
+        for key in ("email_change_google_ended_password", "email_change_google_ended_no_password"):
+            assert _shown(key) not in page.text
+            assert all(TRANSLATIONS[key]["en"] not in m[2] for m in outbox)
 
 
 class TestCancel:

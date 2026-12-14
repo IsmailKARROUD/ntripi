@@ -7,6 +7,7 @@
 <section class="card" style="max-width:460px;margin:0 auto;text-align:center">
   <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:12px">{{ heading }}</h2>
   <p style="color:var(--text2)">{{ body }}</p>
+  {% if note %}<p style="color:var(--text2);margin-top:12px">{{ note }}</p>{% endif %}
 </section>
 
 {% endblock %}

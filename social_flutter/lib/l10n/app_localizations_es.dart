@@ -3725,6 +3725,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Enviaremos un enlace a tu nueva dirección y otro a la actual. Tu dirección cambia cuando abras los dos, antes de 24 horas. Entonces se cierra la sesión en todos los dispositivos y vuelves a iniciarla con la nueva dirección.';
 
   @override
+  String get changeEmailGoogleEndsWithPassword =>
+      'Tu inicio de sesión con Google está ligado a tu dirección actual y termina con el cambio. Después, inicia sesión con tu contraseña, o con Google si la nueva dirección es una cuenta de Google.';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      'Tu inicio de sesión con Google está ligado a tu dirección actual y termina con el cambio. Después, inicia sesión con Google si la nueva dirección es una cuenta de Google; si no lo es, elige una contraseña con «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión.';
+
+  @override
   String get changeEmailNewLabel => 'Nueva dirección de correo';
 
   @override

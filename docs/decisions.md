@@ -5058,3 +5058,59 @@ expires: 15 minutes by default, 24 hours in the Railway list `CLAUDE.md` gives.
 - **Checking the refresh-token family on every request**: one more query on
   every authenticated request, where the version needs none; the account row is
   already read.
+
+### 2026-12-14 — A completed email change ends the Google sign-in too
+
+**Context.** The owner found that after a completed email change, "Continue
+with Google" with the old address's Google account still opened the account.
+It stopped only once Google with the new address had signed in. Google sign-in
+finds an account by the Google account's ID (`users.google_sub`,
+`auth_service.login_or_register_google` step 1), never by its address.
+`email_change_service._apply` changed the address and kept the ID. Step 2,
+which links by address, then replaced the ID at the new Google account's first
+sign-in. The
+[sign-out entry](#2026-12-13--a-completed-email-change-signs-every-session-out-at-once)
+said the old address no longer signs in, but its test checked email and
+password only, and `google-sign-in.md` described the old Google account working
+after a change as normal. The owner called it a bug.
+
+**Decision.** This completes "the old address no longer signs in" in that entry.
+- **`_apply` clears `google_sub`** in the same commit as the address. From the
+  change on, the old Google account finds no account: the app offers it a new
+  one ("You're creating a new Ntripi account"), and Cancel creates nothing.
+- **Google with the new address links itself** at its first sign-in, through
+  step 2 as before: the address matches, and both Google and the change have
+  verified it. A password stays.
+- **An account that signed in with Google alone** is then left with neither a
+  password nor Google. `auth_service.send_password_reset` now sends it the
+  reset link, and the password it sets is its way back in (the owner's
+  choice). An account linked to Google with no password still gets nothing.
+- **The person is told**, only when the account had Google: before, under the
+  change-email form's intro; after, on the last link's page and in the new
+  address's email. Each says one of two things: sign in with your password, or,
+  without one, choose a password with "Forgot password?".
+
+**Consequences.**
+- Nothing about the old Google account is kept. It can sign up like any
+  unknown Google account, with the old address, which is now free.
+- No production account needs a fix: the email change has not reached `main`.
+  On staging, an account changed before this fix keeps the link it has now.
+- Tests: `TestGoogle` in `test_email_change.py` (the old Google account before
+  and after the new one signs in; a Google-only account's password through
+  forgot-password; the words) and `change_email_screen_test.dart`. Each fails
+  without its fix.
+- Help centre: `sign-in-and-account-security` (the intro, `forgot-password`,
+  `changing-email`) and the 0.4.0 entry, in six languages.
+
+**Alternatives rejected.**
+- **Checking the token's address in step 1** instead of clearing the link: the
+  old Google account would still match by its ID and need a refusal of its
+  own, and a Google account whose address changes at Google would stop signing
+  in.
+- **Refusing the old Google account with a message of its own**: Ntripi would
+  have to keep the old Google ID to recognise it.
+- **A password on the new address's confirmation page**, for an account without
+  one: the password would have to wait on the request until both addresses
+  agree, and it would be asked even when the new address is a Google account.
+- **Keeping the Google link for accounts without a password**: the old address
+  would go on signing in for exactly the accounts that use Google.

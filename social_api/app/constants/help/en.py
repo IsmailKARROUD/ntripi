@@ -286,7 +286,9 @@ RELEASES: tuple[Release, ...] = (
             "Security ▸ Email address: a link goes to the new address "
             "and another to your current one, and the address changes "
             "once both are opened. Lost your old inbox? The change then "
-            "waits 7 days, and can be cancelled until then.",
+            "waits 7 days, and can be cancelled until then. Once it "
+            "changes, every device is signed out, and the old address "
+            "no longer signs in, not even with Google.",
         ),
     ),
     Release(
@@ -2492,7 +2494,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-12-13",
+        updated="2026-12-14",
         keywords=(
             "login", "log in", "sign in", "password", "forgot password", "reset",
             "google", "apple", "verify", "verification", "email", "locked out",
@@ -2503,7 +2505,8 @@ ARTICLES: tuple[Article, ...] = (
         intro=(
             "You can sign in with an email address and password, or with Google. "
             "Both reach the same account. If you created your account with "
-            "Google, it has no password: you always sign in with Google."
+            "Google, it has no password: you sign in with Google, and after "
+            "an email change you can choose a password."
         ),
         blocks=(
             Block(
@@ -2514,9 +2517,11 @@ ARTICLES: tuple[Article, ...] = (
                     "Use **Forgot password** on the sign-in screen. A reset link "
                     "arrives by email and is valid for a short window.\n\n"
                     "If no mail arrives, check the spam folder and confirm you are "
-                    "using the address you signed up with. If you signed up with "
+                    "using your account's current address. If you signed up with "
                     "Google, you may have no password at all — sign in with Google "
-                    "instead.\n\n"
+                    "instead. If you have changed your email address and not "
+                    "signed in with Google since, you can choose a password "
+                    "here.\n\n"
                     "Each request sends a fresh link, up to two an hour and five a "
                     "day. Once you have set a new "
                     "password, every older link stops working."
@@ -2568,7 +2573,11 @@ ARTICLES: tuple[Article, ...] = (
                     "then it can be cancelled from your current address or on "
                     "the same screen.\n\n"
                     "Once the address changes, every device is signed out: sign "
-                    "in again with the new address.\n\n"
+                    "in again with the new address. Signing in with Google "
+                    "belonged to the old address and ends with it: sign in with "
+                    "your password, or with Google if the new address is a "
+                    "Google account. No password? Choose one with **Forgot "
+                    "password** on the sign-in screen.\n\n"
                     "You can ask for a change twice a day, and change your "
                     "address once a day."
                 ),

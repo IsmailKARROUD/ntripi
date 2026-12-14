@@ -454,14 +454,18 @@ _PASSWORD_HISTORY_KEEP = 5
 
 def send_password_reset(email: str) -> None:
     """
-    Email a password-reset link if a password account exists for `email`.
+    Email a password-reset link if an account exists for `email`.
 
     A background task, run after POST /auth/forgot-password has answered — so
     that answer cannot vary with whether the address has an account, in content
     or in time (sending inline made a known account wait on the mail provider).
-    No-op (silently) for an unknown address, a Google-only or suspended account,
-    and an account past PASSWORD_RESET_EMAIL_LIMITS. Opens its own session, as
-    the request's is gone by then. Never raises, and never logs the address.
+    No-op (silently) for an unknown address, a suspended account, an account
+    that signs in with Google and has no password, and an account past
+    PASSWORD_RESET_EMAIL_LIMITS. An account with neither a password nor Google
+    — one that signed in with Google alone until its address changed
+    (email_change_service ends the Google sign-in) — gets the link, to choose
+    its first password. Opens its own session, as the request's is gone by
+    then. Never raises, and never logs the address.
     """
     email = (email or "").strip().lower()
     db = _session_factory()
@@ -470,8 +474,11 @@ def send_password_reset(email: str) -> None:
         user = db.execute(
             select(User).where(User.email == email).with_for_update()
         ).scalar_one_or_none()
-        # Only password accounts can reset a password; Google-only accounts have none.
-        if user is None or not user.password_hash or not user.is_active:
+        if user is None or not user.is_active:
+            return
+        # A Google-only account signs in with Google. Without Google too, a
+        # password is its only way back in, so the link goes out.
+        if not user.has_password and user.has_google:
             return
         if not email_token_service.within_limits(
             db, user.id, email_token_service.PURPOSE_PASSWORD_RESET,

@@ -633,6 +633,24 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "es": "Esta cuenta usa ahora {new}. Se ha cerrado la sesión en todos los dispositivos: vuelve a iniciar sesión con la nueva dirección.",
         "zh": "此账号现在使用 {new}。所有设备都已退出登录：请用新地址重新登录。",
     },
+    # Under the change's last page and in the new address's email, when the
+    # account signed in with Google (email_change_service._google_ended_note).
+    "email_change_google_ended_password": {
+        "en": "Your Google sign-in was tied to the old address and ended with the change. Sign in with your password, or with Google if the new address is a Google account.",
+        "fr": "Votre connexion avec Google était liée à l’ancienne adresse et a pris fin avec le changement. Connectez-vous avec votre mot de passe, ou avec Google si la nouvelle adresse est un compte Google.",
+        "ar": "كان تسجيل دخولك باستخدام Google مرتبطًا بالعنوان القديم وانتهى مع التغيير. سجّل الدخول بكلمة المرور، أو باستخدام Google إن كان العنوان الجديد حساب Google.",
+        "de": "Ihre Anmeldung mit Google war an die alte Adresse gebunden und endete mit der Änderung. Melden Sie sich mit Ihrem Passwort an oder mit Google, wenn die neue Adresse ein Google-Konto ist.",
+        "es": "Tu inicio de sesión con Google estaba ligado a la dirección anterior y terminó con el cambio. Inicia sesión con tu contraseña, o con Google si la nueva dirección es una cuenta de Google.",
+        "zh": "你的 Google 登录与旧地址绑定，已随这次更改一同失效。请用密码登录；如果新地址是 Google 账号，也可以用 Google 登录。",
+    },
+    "email_change_google_ended_no_password": {
+        "en": "Your Google sign-in was tied to the old address and ended with the change. Sign in with Google if the new address is a Google account; if it isn't, choose a password with “Forgot password?” on the sign-in screen.",
+        "fr": "Votre connexion avec Google était liée à l’ancienne adresse et a pris fin avec le changement. Connectez-vous avec Google si la nouvelle adresse est un compte Google ; sinon, choisissez un mot de passe avec « Mot de passe oublié ? » sur l’écran de connexion.",
+        "ar": "كان تسجيل دخولك باستخدام Google مرتبطًا بالعنوان القديم وانتهى مع التغيير. سجّل الدخول باستخدام Google إن كان العنوان الجديد حساب Google؛ وإلا فاختر كلمة مرور عبر «هل نسيت كلمة المرور؟» في شاشة تسجيل الدخول.",
+        "de": "Ihre Anmeldung mit Google war an die alte Adresse gebunden und endete mit der Änderung. Melden Sie sich mit Google an, wenn die neue Adresse ein Google-Konto ist; andernfalls wählen Sie auf dem Anmeldebildschirm über „Passwort vergessen?“ ein Passwort.",
+        "es": "Tu inicio de sesión con Google estaba ligado a la dirección anterior y terminó con el cambio. Inicia sesión con Google si la nueva dirección es una cuenta de Google; si no lo es, elige una contraseña con «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión.",
+        "zh": "你的 Google 登录与旧地址绑定，已随这次更改一同失效。如果新地址是 Google 账号，请用 Google 登录；如果不是，请在登录页点按“忘记密码？”设置密码。",
+    },
     "email_change_cancelled_heading": {
         "en": "Change cancelled",
         "fr": "Changement annulé",

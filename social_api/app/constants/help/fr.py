@@ -139,7 +139,9 @@ RELEASES: tuple[Release, ...] = (
             "la nouvelle adresse et un autre vers l’actuelle, et "
             "l’adresse change une fois les deux ouverts. Vous n’avez "
             "plus accès à l’ancienne boîte ? Le changement attend alors "
-            "7 jours, et peut être annulé d’ici là.",
+            "7 jours, et peut être annulé d’ici là. Une fois l’adresse "
+            "changée, tous les appareils sont déconnectés, et l’ancienne "
+            "adresse ne permet plus de se connecter, même avec Google.",
         ),
     ),
     Release(
@@ -1745,7 +1747,7 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
         summary="Connexion par e-mail ou Google, réinitialisation d’un mot de passe, pourquoi certaines actions exigent un e-mail vérifié, et comment partir.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Vous pouvez vous connecter avec une adresse e-mail et un mot de passe, ou avec Google. Les deux mènent au même compte. Si vous avez créé votre compte avec Google, il n’a pas de mot de passe : vous vous connectez toujours avec Google.",
+        intro="Vous pouvez vous connecter avec une adresse e-mail et un mot de passe, ou avec Google. Les deux mènent au même compte. Si vous avez créé votre compte avec Google, il n’a pas de mot de passe : vous vous connectez avec Google, et après un changement d’adresse e-mail vous pouvez en choisir un.",
         blocks=(
             Block(
                 anchor="forgot-password",
@@ -1753,7 +1755,7 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
                 kind=KIND_FAQ,
                 body="""Utilisez **Mot de passe oublié** sur l’écran de connexion. Un lien de réinitialisation arrive par e-mail et reste valable un court moment.
 
-Si aucun message n’arrive, regardez dans les indésirables et vérifiez que vous utilisez bien l’adresse avec laquelle vous vous êtes inscrit. Si vous vous êtes inscrit avec Google, vous n’avez peut-être aucun mot de passe — connectez-vous avec Google.
+Si aucun message n’arrive, regardez dans les indésirables et vérifiez que vous utilisez bien l’adresse actuelle de votre compte. Si vous vous êtes inscrit avec Google, vous n’avez peut-être aucun mot de passe — connectez-vous avec Google. Si vous avez changé d’adresse e-mail sans vous reconnecter avec Google depuis, vous pouvez en choisir un ici.
 
 Chaque demande envoie un nouveau lien, dans la limite de deux par heure et cinq par jour. Dès que vous avez choisi un nouveau mot de passe, tous les liens plus anciens cessent de fonctionner.""",
             ),
@@ -1791,7 +1793,12 @@ Le changer déconnecte toutes les **autres** sessions et conserve celle que vous
                     "jours, et d’ici là il peut être annulé depuis votre adresse "
                     "actuelle ou sur le même écran.\n\n"
                     "Une fois l’adresse changée, tous les appareils sont "
-                    "déconnectés : reconnectez-vous avec la nouvelle adresse.\n\n"
+                    "déconnectés : reconnectez-vous avec la nouvelle adresse. "
+                    "La connexion avec Google était liée à l’ancienne adresse "
+                    "et prend fin avec elle : connectez-vous avec votre mot de "
+                    "passe, ou avec Google si la nouvelle adresse est un compte "
+                    "Google. Pas de mot de passe ? Choisissez-en un avec **Mot "
+                    "de passe oublié** sur l’écran de connexion.\n\n"
                     "Vous pouvez demander un changement deux fois par jour, et "
                     "changer d’adresse une fois par jour."
                 ),
@@ -1845,7 +1852,7 @@ C’est définitif, et cela emporte vos voyages. Si vous voulez seulement dispar
             "changer d’adresse e-mail", "nouvelle adresse e-mail",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-13",
+        updated="2026-12-14",
     ),
     Article(
         slug="report-and-block",

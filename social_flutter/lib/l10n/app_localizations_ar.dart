@@ -3757,6 +3757,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'سنرسل رابطًا إلى عنوانك الجديد وآخر إلى عنوانك الحالي. يتغيّر عنوانك بعد فتح الرابطين، خلال 24 ساعة. ثم يُسجَّل الخروج من كل الأجهزة، وتسجّل الدخول مجددًا بالعنوان الجديد.';
 
   @override
+  String get changeEmailGoogleEndsWithPassword =>
+      'تسجيل دخولك باستخدام Google مرتبط بعنوانك الحالي وينتهي مع التغيير. بعدها سجّل الدخول بكلمة المرور، أو باستخدام Google إن كان العنوان الجديد حساب Google.';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      'تسجيل دخولك باستخدام Google مرتبط بعنوانك الحالي وينتهي مع التغيير. بعدها سجّل الدخول باستخدام Google إن كان العنوان الجديد حساب Google؛ وإلا فاختر كلمة مرور عبر «هل نسيت كلمة المرور؟» في شاشة تسجيل الدخول.';
+
+  @override
   String get changeEmailNewLabel => 'البريد الإلكتروني الجديد';
 
   @override

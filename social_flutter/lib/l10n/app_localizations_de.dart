@@ -3750,6 +3750,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wir senden einen Link an Ihre neue Adresse und einen an Ihre aktuelle. Ihre Adresse ändert sich, sobald beide geöffnet wurden, innerhalb von 24 Stunden. Danach werden alle Geräte abgemeldet, und Sie melden sich mit der neuen Adresse erneut an.';
 
   @override
+  String get changeEmailGoogleEndsWithPassword =>
+      'Ihre Anmeldung mit Google ist an Ihre aktuelle Adresse gebunden und endet mit der Änderung. Melden Sie sich danach mit Ihrem Passwort an oder mit Google, wenn die neue Adresse ein Google-Konto ist.';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      'Ihre Anmeldung mit Google ist an Ihre aktuelle Adresse gebunden und endet mit der Änderung. Melden Sie sich danach mit Google an, wenn die neue Adresse ein Google-Konto ist; andernfalls wählen Sie auf dem Anmeldebildschirm über „Passwort vergessen?“ ein Passwort.';
+
+  @override
   String get changeEmailNewLabel => 'Neue E-Mail-Adresse';
 
   @override

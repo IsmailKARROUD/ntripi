@@ -1223,6 +1223,8 @@
   "changeEmailRowPending": "Wird geändert in {email}",
   "changeEmailCurrentLabel": "Aktuelle Adresse",
   "changeEmailIntro": "Wir senden einen Link an Ihre neue Adresse und einen an Ihre aktuelle. Ihre Adresse ändert sich, sobald beide geöffnet wurden, innerhalb von 24 Stunden. Danach werden alle Geräte abgemeldet, und Sie melden sich mit der neuen Adresse erneut an.",
+  "changeEmailGoogleEndsWithPassword": "Ihre Anmeldung mit Google ist an Ihre aktuelle Adresse gebunden und endet mit der Änderung. Melden Sie sich danach mit Ihrem Passwort an oder mit Google, wenn die neue Adresse ein Google-Konto ist.",
+  "changeEmailGoogleEndsNoPassword": "Ihre Anmeldung mit Google ist an Ihre aktuelle Adresse gebunden und endet mit der Änderung. Melden Sie sich danach mit Google an, wenn die neue Adresse ein Google-Konto ist; andernfalls wählen Sie auf dem Anmeldebildschirm über „Passwort vergessen?“ ein Passwort.",
   "changeEmailNewLabel": "Neue E-Mail-Adresse",
   "changeEmailLostOld": "Ich kann meine aktuelle Adresse nicht mehr öffnen",
   "changeEmailLostOldHelp": "Dann erfolgt die Änderung nach 7 Tagen. Wir informieren Ihre aktuelle Adresse, und bis dahin kann die Änderung dort oder hier abgebrochen werden.",

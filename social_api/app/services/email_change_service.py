@@ -13,6 +13,10 @@ user_service.reauthenticate). The address changes only once both ends agree:
 The old address's email shows the new address masked: if that inbox is no
 longer only the owner's, it must not learn where the account is going.
 
+A completed change signs every session out (user_service.sign_out_everywhere)
+and ends the Google sign-in, which was the old address's: from then on only the
+new address signs in.
+
 Limits: two requests a day, counted from the old-address links (one per
 request, email_token_service.within_limits), and one completed change a day.
 One open request per account; a new one cancels the last.
@@ -93,6 +97,8 @@ class Outcome:
     kind: str
     new_email: str | None = None
     mails: tuple[Mail, ...] = field(default_factory=tuple)
+    # An i18n key the page adds under its message: how to sign in once Google ended.
+    note: str | None = None
 
 
 @dataclass(frozen=True)
@@ -368,6 +374,11 @@ def _apply(
     # The new address just proved itself by its own link.
     user.email_verified = True
     req.completed_at = now
+    note = _google_ended_note(user)
+    # The Google account was the old address's, and Google sign-in finds an
+    # account by its ID, never by the address: kept, the old address would go on
+    # signing in. Google with the new address links itself at its first sign-in.
+    user.google_sub = None
     # Every session ends: the account signs in again with its new address.
     user_service.sign_out_everywhere(db, user)
     db.execute(
@@ -395,8 +406,20 @@ def _apply(
         CHANGED,
         new_email=address,
         mails=(_changed_old_mail(old_address, address, lang),
-               _changed_new_mail(address, lang)),
+               _changed_new_mail(address, lang, note)),
+        note=note,
     )
+
+
+def _google_ended_note(user: User) -> str | None:
+    """How an account that signed in with Google signs in once that ends: with its
+    password, or — with none — "Forgot password?", which reaches an account left
+    with no way in (auth_service.send_password_reset). None without Google."""
+    if not user.has_google:
+        return None
+    if user.has_password:
+        return "email_change_google_ended_password"
+    return "email_change_google_ended_no_password"
 
 
 def send_due_links(db: Session) -> list[Mail]:
@@ -498,13 +521,16 @@ def _changed_old_mail(old_address: str, new_address: str, lang: str) -> Mail:
     )
 
 
-def _changed_new_mail(address: str, lang: str) -> Mail:
+def _changed_new_mail(address: str, lang: str, note: str | None) -> Mail:
     t = translator(lang)
+    body = t("email_changed_new_body")
+    if note:
+        body = f"{body}<br><br>{t(note)}"
     return Mail(
         to=address,
         subject=t("email_changed_new_subject"),
         html=email_service.branded_email_html(
-            t("email_changed_heading"), t("email_changed_new_body"),
+            t("email_changed_heading"), body,
             t("open_ntripi"), _open_app_link(), lang=lang,
         ),
     )

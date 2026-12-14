@@ -1389,6 +1389,8 @@
   "changeEmailRowPending": "Changement vers {email}",
   "changeEmailCurrentLabel": "Adresse actuelle",
   "changeEmailIntro": "Nous enverrons un lien à votre nouvelle adresse et un autre à votre adresse actuelle. Votre adresse change une fois les deux ouverts, dans les 24 heures. Tous les appareils sont alors déconnectés, et vous vous reconnectez avec la nouvelle adresse.",
+  "changeEmailGoogleEndsWithPassword": "Votre connexion avec Google est liée à votre adresse actuelle et prend fin avec le changement. Connectez-vous ensuite avec votre mot de passe, ou avec Google si la nouvelle adresse est un compte Google.",
+  "changeEmailGoogleEndsNoPassword": "Votre connexion avec Google est liée à votre adresse actuelle et prend fin avec le changement. Connectez-vous ensuite avec Google si la nouvelle adresse est un compte Google ; sinon, choisissez un mot de passe avec « Mot de passe oublié ? » sur l'écran de connexion.",
   "changeEmailNewLabel": "Nouvelle adresse e-mail",
   "changeEmailLostOld": "Je ne peux plus ouvrir mon adresse actuelle",
   "changeEmailLostOldHelp": "Le changement aura alors lieu après 7 jours. Nous prévenons votre adresse actuelle, et d'ici là le changement peut être annulé depuis celle-ci ou ici.",

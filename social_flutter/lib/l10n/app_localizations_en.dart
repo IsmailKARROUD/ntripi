@@ -3691,6 +3691,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'We\'ll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours. Every device is then signed out, and you sign in again with the new address.';
 
   @override
+  String get changeEmailGoogleEndsWithPassword =>
+      'Your Google sign-in is tied to your current address and ends with the change. Then sign in with your password, or with Google if the new address is a Google account.';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      'Your Google sign-in is tied to your current address and ends with the change. Then sign in with Google if the new address is a Google account; if it isn\'t, choose a password with “Forgot password?” on the sign-in screen.';
+
+  @override
   String get changeEmailNewLabel => 'New email address';
 
   @override

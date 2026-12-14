@@ -284,6 +284,17 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen> {
     final dualMethod = user.hasPassword && user.hasGoogle;
     return [
       Text(l10n.changeEmailIntro, style: TextStyle(color: nt.text2, fontSize: 14)),
+      // The server ends the Google sign-in with the change (it was the current
+      // address's), so say before they start how they will sign in afterwards.
+      if (user.hasGoogle) ...[
+        const SizedBox(height: 12),
+        Text(
+          user.hasPassword
+              ? l10n.changeEmailGoogleEndsWithPassword
+              : l10n.changeEmailGoogleEndsNoPassword,
+          style: TextStyle(color: nt.text2, fontSize: 14),
+        ),
+      ],
       const SizedBox(height: 20),
       Form(
         key: _formKey,

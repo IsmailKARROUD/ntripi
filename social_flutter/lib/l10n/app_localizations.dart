@@ -6346,6 +6346,18 @@ abstract class AppLocalizations {
   /// **'We\'ll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours. Every device is then signed out, and you sign in again with the new address.'**
   String get changeEmailIntro;
 
+  /// Change-email screen, under the intro, account linked to Google that has a password: the Google sign-in belongs to the current address and ends with the change (the server clears it), so the password signs in, or Google with the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google sign-in is tied to your current address and ends with the change. Then sign in with your password, or with Google if the new address is a Google account.'**
+  String get changeEmailGoogleEndsWithPassword;
+
+  /// Change-email screen, under the intro, account linked to Google with no password: the Google sign-in ends with the change, so Google with the new address signs in, or the login screen's Forgot password? sets a first password. Quote loginForgotPassword exactly.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google sign-in is tied to your current address and ends with the change. Then sign in with Google if the new address is a Google account; if it isn\'t, choose a password with “Forgot password?” on the sign-in screen.'**
+  String get changeEmailGoogleEndsNoPassword;
+
   /// Change-email screen: the new address field.
   ///
   /// In en, this message translates to:
