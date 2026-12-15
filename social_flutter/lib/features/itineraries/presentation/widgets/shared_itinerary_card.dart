@@ -29,6 +29,7 @@ class SharedItineraryCard extends StatelessWidget {
           displayName: owner.displayName,
           username: owner.username,
           avatarUrl: owner.avatarUrl,
+          userId: owner.userId,
           trailing: const _EditorBadge(),
         ),
         ItinerarySummaryCard(itinerary: item.itinerary),

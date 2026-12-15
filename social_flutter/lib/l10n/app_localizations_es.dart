@@ -450,6 +450,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get editProfileTooltip => 'Editar perfil';
 
   @override
+  String get openProfileTooltip => 'Ver perfil';
+
+  @override
   String get settingsTooltip => 'Ajustes';
 
   @override

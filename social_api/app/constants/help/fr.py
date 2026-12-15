@@ -142,6 +142,13 @@ RELEASES: tuple[Release, ...] = (
             "7 jours, et peut être annulé d’ici là. Une fois l’adresse "
             "changée, tous les appareils sont déconnectés, et l’ancienne "
             "adresse ne permet plus de se connecter, même avec Google.",
+            "**Touchez une photo pour ouvrir le profil.** La photo d’une "
+            "personne — sur un voyage, dans une notification, à côté d’une "
+            "demande d’abonnement, sous **Qui peut modifier** — ouvre "
+            "désormais son profil. Votre propre photo ouvre votre onglet "
+            "**Profil**.",
+            "**Le Fil s’ouvre sur Top.** Les voyages les mieux évalués "
+            "d’abord ; **Récents** est juste à côté.",
         ),
     ),
     Release(
@@ -1088,7 +1095,7 @@ Ce que vous ne pouvez pas défaire, c’est une capture d’écran : traitez don
                 anchor="how-to-follow",
                 heading="Comment suivre quelqu’un ?",
                 kind=KIND_FAQ,
-                body="""Trouvez la personne dans l’onglet **Recherche** — il cherche parmi les noms d’utilisateur — et utilisez Suivre sur son profil.
+                body="""Trouvez la personne dans l’onglet **Recherche** — il cherche parmi les noms d’utilisateur — et utilisez Suivre sur son profil. Toucher la **photo** de quelqu’un ouvre aussi son profil : sur un voyage, dans une notification, à côté d’une demande d’abonnement.
 
 Si son compte est public, vous la suivez immédiatement. S’il est privé, le bouton devient **Demandé** jusqu’à sa décision.""",
             ),
@@ -1104,7 +1111,7 @@ Les voyages que vous réglez sur **public** restent publics — privé concerne 
                 anchor="handling-requests",
                 heading="Où approuver les demandes ?",
                 kind=KIND_FAQ,
-                body="""Une bannière sur votre profil affiche le compte, et **Paramètres ▸ Demandes d’abonnement** les liste. Acceptez ou refusez chacune.
+                body="""Une bannière sur votre profil affiche le compte, et **Paramètres ▸ Demandes d’abonnement** les liste. Touchez une photo pour voir le profil de la personne avant de décider, puis acceptez ou refusez chacune.
 
 Le refus n’est pas annoncé. La demande cesse simplement d’être en attente et la personne peut redemander.""",
             ),
@@ -1148,9 +1155,11 @@ Dans l’autre sens, de public à privé, vos abonnés existants ne sont pas ret
             "retirer un abonné",
             "supprimer un abonné",
             "retirer",
+            "photo",
+            "photo de profil",
         ),
         related=("share-an-itinerary-privately", "report-and-block"),
-        updated="2026-10-18",
+        updated="2026-12-14",
         cta="Trouvez les gens dont vous voulez piquer les voyages.",
     ),
     Article(
@@ -1259,9 +1268,9 @@ Si l’auteur en restreint la visibilité ou le supprime, il quitte votre onglet
                 anchor="top-vs-recent",
                 heading="Quelle différence entre Top et Récents ?",
                 kind=KIND_FAQ,
-                body="""**Récents**, c’est tout ce qui est public, du plus récent au plus ancien. **Top** est trié par évaluation, et un voyage a besoin de quelques évaluations avant de pouvoir y apparaître.
+                body="""Le **Fil** s’ouvre sur **Top** : les voyages publics triés par évaluation, et un voyage a besoin de quelques évaluations avant de pouvoir y apparaître. **Récents**, juste à côté, c’est tout ce qui est public, du plus récent au plus ancien.
 
-Récents, c’est là qu’on trouve du nouveau ; Top, c’est là qu’on trouve ce que d’autres ont approuvé.""",
+Récents, c’est là qu’on trouve du nouveau ; Top, c’est là qu’on trouve ce que d’autres ont approuvé. Si Top est vide, trop peu de voyages ont encore été évalués — passez à Récents.""",
             ),
             Block(
                 anchor="not-in-top",
@@ -1299,12 +1308,14 @@ Un voyage privé n’est dans aucun fil ni aucune recherche, par conception ; le
             "récents",
             "tendances",
             "parcourir",
+            "mieux notés",
+            "par défaut",
         ),
         related=(
             "rate-a-trip", "share-an-itinerary-privately",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-14",
         cta="Trouvez un voyage qui mérite d’être piqué.",
     ),
     Article(

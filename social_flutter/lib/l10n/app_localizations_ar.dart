@@ -447,6 +447,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editProfileTooltip => 'تعديل الملف الشخصي';
 
   @override
+  String get openProfileTooltip => 'عرض الملف الشخصي';
+
+  @override
   String get settingsTooltip => 'الإعدادات';
 
   @override

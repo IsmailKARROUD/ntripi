@@ -59,6 +59,8 @@ final List<ProviderOrFamily> _userScopedProviders = [
   notificationsProvider,
   notificationBadgeProvider,
   feedProvider,
+  // So the next account on the device opens the feed on Top too.
+  feedSortProvider,
   followRequestsProvider,
   followersProvider,
   followingProvider,

@@ -137,6 +137,7 @@
   "followRequestsBannerTitle": "Solicitudes de seguimiento ({count})",
   "tapToReview": "Toca para revisar",
   "editProfileTooltip": "Editar perfil",
+  "openProfileTooltip": "Ver perfil",
   "settingsTooltip": "Ajustes",
   "shareProfileTooltip": "Compartir perfil",
   "couldNotLoadItineraries": "No se pudieron cargar los itinerarios.",

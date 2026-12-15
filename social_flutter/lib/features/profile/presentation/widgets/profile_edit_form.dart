@@ -334,12 +334,16 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                                           fit: BoxFit.cover,
                                         ),
                                       )
+                                    // A tap here changes your photo.
                                     : (_avatarRemoved
                                         ? const UserAvatar(
-                                            avatarUrl: null, radius: 46)
+                                            avatarUrl: null,
+                                            radius: 46,
+                                            userId: null)
                                         : UserAvatar(
                                             avatarUrl: user.avatarUrl,
                                             radius: 46,
+                                            userId: null,
                                           )),
                               ),
                               // X badge — top-start. Removes the avatar (clears

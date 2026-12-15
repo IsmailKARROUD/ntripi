@@ -139,7 +139,11 @@ class _BlockedRowState extends ConsumerState<_BlockedRow> {
     final nt = context.nt;
 
     return ListTile(
-      leading: UserAvatar(avatarUrl: widget.avatarUrl, radius: 22),
+      leading: UserAvatar(
+        avatarUrl: widget.avatarUrl,
+        radius: 22,
+        userId: null, // a blocked profile cannot be opened, either way
+      ),
       title: Text(
         widget.displayName?.isNotEmpty == true
             ? widget.displayName!

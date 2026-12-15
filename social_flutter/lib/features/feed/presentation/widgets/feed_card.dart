@@ -34,6 +34,7 @@ class FeedCard extends ConsumerWidget {
           displayName: owner.displayName,
           username: owner.username,
           avatarUrl: owner.avatarUrl,
+          userId: owner.userId,
           // The Builder's context is the button itself, which the share
           // popup points at (an iPad, the web's menu).
           trailing: Builder(

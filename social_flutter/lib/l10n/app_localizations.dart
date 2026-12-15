@@ -886,6 +886,12 @@ abstract class AppLocalizations {
   /// **'Edit profile'**
   String get editProfileTooltip;
 
+  /// No description provided for @openProfileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get openProfileTooltip;
+
   /// No description provided for @settingsTooltip.
   ///
   /// In en, this message translates to:

@@ -137,6 +137,7 @@
   "followRequestsBannerTitle": "Follower-Anfragen ({count})",
   "tapToReview": "Tippen zum Prüfen",
   "editProfileTooltip": "Profil bearbeiten",
+  "openProfileTooltip": "Profil ansehen",
   "settingsTooltip": "Einstellungen",
   "shareProfileTooltip": "Profil teilen",
   "couldNotLoadItineraries": "Reiserouten konnten nicht geladen werden.",

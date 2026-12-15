@@ -632,7 +632,8 @@ class AvatarWithBadge extends StatelessWidget {
             color: NtripiBrand.chrome,
           ),
           child: ClipOval(
-            child: UserAvatar(avatarUrl: avatarUrl, radius: 44),
+            // The profile's own photo: a tap shows it full screen.
+            child: UserAvatar(avatarUrl: avatarUrl, radius: 44, userId: null),
           ),
         ),
         Positioned(

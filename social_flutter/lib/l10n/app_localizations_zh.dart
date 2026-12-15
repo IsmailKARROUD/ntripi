@@ -418,6 +418,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editProfileTooltip => '编辑个人资料';
 
   @override
+  String get openProfileTooltip => '查看个人资料';
+
+  @override
   String get settingsTooltip => '设置';
 
   @override

@@ -10,9 +10,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:ntripi/core/api/api_client.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
+import 'package:ntripi/features/profile/presentation/open_profile.dart';
 import 'package:ntripi/features/search/providers/search_provider.dart';
 import 'package:ntripi/shared/models/user.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
@@ -113,8 +113,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                               _SearchResultRow(
                                 user: users[i],
                                 isLast: i == users.length - 1,
-                                onTap: () =>
-                                    context.push('/search/profile/${users[i].id}'),
+                                // In the Search tab, so the bar stays.
+                                onTap: () => openProfile(context, users[i].id,
+                                    base: '/search/profile'),
                               ),
                           ],
                         ),
@@ -222,6 +223,7 @@ class _SearchResultRow extends StatelessWidget {
                 AvatarInitials(
                   name: user.nameForDisplay,
                   avatarUrl: user.avatarUrl,
+                  userId: null, // the row opens the profile
                 ),
                 const SizedBox(width: 12),
                 Expanded(

@@ -6,48 +6,73 @@
 
 import 'package:flutter/material.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
+import 'package:ntripi/features/profile/presentation/open_profile.dart';
 import 'package:ntripi/shared/widgets/user_avatar.dart';
 
 // ── AvatarInitials ────────────────────────────────────────────────────────────
-// 44 px circle — shows the real avatar when available, otherwise the first
-// letter(s) of `name` on a deterministic color-coded background.
+// A circle, 44 px unless told otherwise — shows the real avatar when available,
+// otherwise the first letter(s) of `name` on a deterministic color-coded
+// background. Either way, a tap opens [userId]'s profile.
 
 class AvatarInitials extends StatelessWidget {
   final String name;
   final String? avatarUrl;
-  static const _size = 44.0;
 
-  const AvatarInitials({super.key, required this.name, this.avatarUrl});
+  /// Whose photo this is: a tap opens their profile ([openProfile]). Null
+  /// where a tap means something else or nothing — the call site says why.
+  final String? userId;
+
+  /// The circle's diameter.
+  final double size;
+
+  const AvatarInitials({
+    super.key,
+    required this.name,
+    this.avatarUrl,
+    required this.userId,
+    this.size = 44,
+  });
 
   @override
   Widget build(BuildContext context) {
     final nt = context.nt;
     if (avatarUrl != null && avatarUrl!.isNotEmpty) {
-      return UserAvatar(avatarUrl: avatarUrl, radius: _size / 2);
+      return UserAvatar(avatarUrl: avatarUrl, radius: size / 2, userId: userId);
     }
     final initials = _initials(name);
     final palette = _palette(nt, name);
-    return Container(
-      width: _size,
-      height: _size,
-      decoration: BoxDecoration(color: palette.$1, shape: BoxShape.circle),
-      alignment: Alignment.center,
-      child: Text(
-        initials,
-        style: TextStyle(
-          fontSize: _size * 0.38,
-          fontWeight: FontWeight.w700,
-          color: palette.$2,
-          letterSpacing: -0.4,
+    return OpensProfile(
+      userId: userId,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(color: palette.$1, shape: BoxShape.circle),
+        alignment: Alignment.center,
+        child: Text(
+          initials,
+          style: TextStyle(
+            fontSize: size * 0.38,
+            fontWeight: FontWeight.w700,
+            color: palette.$2,
+            letterSpacing: -0.4,
+          ),
         ),
       ),
     );
   }
 
+  // A display name may hold two spaces in a row (the server trims only its
+  // ends), and an initial is a whole character, so an emoji is never halved.
   static String _initials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.length >= 2) return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    return name.isNotEmpty ? name[0].toUpperCase() : '?';
+    final words = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (words.isEmpty) return '?';
+    final first = words.first.characters.first;
+    if (words.length == 1) return first.toUpperCase();
+    return '$first${words[1].characters.first}'.toUpperCase();
   }
 
   static (Color, Color) _palette(NtripiColors nt, String name) {
@@ -63,7 +88,8 @@ class AvatarInitials extends StatelessWidget {
 // ── OwnerAttributionRow ───────────────────────────────────────────────────────
 // "Whose trip is this?" — avatar + display name over @handle, with an optional
 // trailing action. Sits above an ItinerarySummaryCard on both the discovery
-// feed and the Shared segment of the Itineraries tab.
+// feed and the Shared segment of the Itineraries tab. The photo and the names
+// are one tap target that opens the owner's profile.
 //
 // Takes plain strings rather than a model so shared/ never has to import a
 // feature's domain layer.
@@ -72,6 +98,10 @@ class OwnerAttributionRow extends StatelessWidget {
   final String? displayName;
   final String? username;
   final String? avatarUrl;
+
+  /// The owner's id: a tap on their photo or name opens their profile. Null
+  /// for an account that is gone.
+  final String? userId;
   final Widget? trailing;
 
   const OwnerAttributionRow({
@@ -79,6 +109,7 @@ class OwnerAttributionRow extends StatelessWidget {
     this.displayName,
     this.username,
     this.avatarUrl,
+    required this.userId,
     this.trailing,
   });
 
@@ -96,31 +127,51 @@ class OwnerAttributionRow extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: 2, top: 4, bottom: 8),
       child: Row(
         children: [
-          AvatarInitials(name: title, avatarUrl: avatarUrl),
-          const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: nt.bark,
-                  ),
+            // The target hugs the photo and the names, so the empty width
+            // beside them opens nothing.
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OpensProfile(
+                userId: userId,
+                circle: false,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AvatarInitials(
+                      name: title,
+                      avatarUrl: avatarUrl,
+                      userId: null, // the photo and the names open it as one
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: nt.bark,
+                            ),
+                          ),
+                          if (subtitle != null)
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12, color: nt.text2),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                if (subtitle != null)
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, color: nt.text2),
-                  ),
-              ],
+              ),
             ),
           ),
           if (trailing != null) trailing!,

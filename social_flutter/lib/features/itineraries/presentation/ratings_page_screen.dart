@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ntripi/core/router/navigation_ext.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/features/itineraries/domain/dimension_key.dart';
+import 'package:ntripi/features/profile/presentation/open_profile.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/features/reports/domain/report_target.dart';
 import 'package:ntripi/features/reports/presentation/ugc_actions.dart';
@@ -712,7 +713,11 @@ class RatingListTile extends ConsumerWidget {
                 child: Icon(Icons.person_off, color: nt.text3, size: 20),
               ),
             )
-          : UserAvatar(avatarUrl: user.avatarUrl, radius: 20),
+          : UserAvatar(
+              avatarUrl: user.avatarUrl,
+              radius: 20,
+              userId: null, // the tile opens the profile
+            ),
       title: user.isDeleted
           ? Text(l10n.deletedUser,
               style: TextStyle(fontStyle: FontStyle.italic, color: nt.text3))
@@ -747,9 +752,10 @@ class RatingListTile extends ConsumerWidget {
             ),
         ],
       ),
+      // Your own review opens your Profile tab, not a stranger's view of you.
       onTap: user.isDeleted
           ? null
-          : () => context.push('/profile/${user.userId}'),
+          : () => openProfile(context, user.userId!),
     );
 
     // A hidden review is filtered from every other viewer, so if one reaches

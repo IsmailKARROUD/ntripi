@@ -447,6 +447,11 @@ project that holds the Sign-In OAuth clients. FCM carries no per-message charge.
 - **Tap routing reuses `notificationRoute()`** (`app_notification.dart`), a free
   function precisely because a push arrives as a bare `data` map with no
   `AppNotification`. A tray tap and a feed tap must never disagree.
+- **The sender's photo opens the sender's profile** (since 2026-12-14) — its own
+  tap target inside the row (`AvatarInitials(userId: actorId)`); a tap anywhere
+  else on the row still opens `notificationRoute()`. Your own photo opens your
+  Profile tab, and a row with no actor (a moderation notice) has none to open
+  ([accounts-and-profiles.md](accounts-and-profiles.md#flutter-surface)).
 - **Foreground messages are deliberately unhandled** — Android suppresses the
   tray entry while the app is open, and the poller's badge plus
   `Sfx.newNotification` already announce the arrival.

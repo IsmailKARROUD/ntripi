@@ -565,7 +565,9 @@ class _CropScreenState extends State<_CropScreen> {
             child: Container(
               foregroundDecoration: BoxDecoration(
                 border: Border.all(
-                  color: nt.sand,
+                  // Brand, not theme: the backdrop is black in both themes,
+                  // and dark mode's sand is near-black on it.
+                  color: NtripiBrand.chrome,
                   width: 2,
                 ),
                 borderRadius: BorderRadius.circular(NtripiRadius.tile),
@@ -635,7 +637,8 @@ class _CropScreenState extends State<_CropScreen> {
           const SizedBox(height: 12),
           Text(
             AppLocalizations.of(context)!.pinchToZoomHint,
-            style: TextStyle(color: nt.sand, fontSize: 13),
+            // On the backdrop too — the frame's color, in both themes.
+            style: const TextStyle(color: NtripiBrand.chrome, fontSize: 13),
           ),
         ],
       ),
