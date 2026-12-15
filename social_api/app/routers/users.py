@@ -21,6 +21,7 @@ from sqlalchemy import case, select, or_, update
 from sqlalchemy.orm import Session, selectinload
 from starlette.requests import Request
 
+from app.storage.keys import avatar_key, profile_cover_key
 from app.config import get_settings
 from app.database import get_db
 from app.dependencies import get_current_user, wants_counts
@@ -501,7 +502,7 @@ async def upload_my_avatar(
     current_user: User = Depends(get_current_user),
 ) -> UserImageResponse:
     raw_bytes = await file.read()
-    key = f"avatars/{current_user.id}.jpg"
+    key = avatar_key(current_user.id)
     moderation = ModerationContext(
         db=db, settings=get_settings(), target_kind="avatar",
         uploader=current_user, storage_key=key,
@@ -535,7 +536,7 @@ async def delete_my_avatar(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
-    key = f"avatars/{current_user.id}.jpg"
+    key = avatar_key(current_user.id)
     await storage().delete(key)
     current_user.avatar_url = None
     db.commit()
@@ -554,7 +555,7 @@ async def upload_my_cover_image(
     current_user: User = Depends(get_current_user),
 ) -> UserImageResponse:
     raw_bytes = await file.read()
-    key = f"covers/{current_user.id}.jpg"
+    key = profile_cover_key(current_user.id)
     moderation = ModerationContext(
         db=db, settings=get_settings(), target_kind="user_cover",
         uploader=current_user, storage_key=key,
@@ -588,7 +589,7 @@ async def delete_my_cover_image(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
-    key = f"covers/{current_user.id}.jpg"
+    key = profile_cover_key(current_user.id)
     await storage().delete(key)
     current_user.cover_image_url = None
     db.commit()

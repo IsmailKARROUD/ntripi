@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.constants.tos import TOS_VERSION
 from app.database import SessionLocal
+from app.i18n import SUPPORTED, translator
 from app.models.user import User
 from app.models.password_history import PasswordHistory
 from app.models.security_audit_log import SecurityAuditLog
@@ -452,21 +453,22 @@ PASSWORD_RESET_EMAIL_LIMITS = ((2, timedelta(hours=1)), (5, timedelta(hours=24))
 _PASSWORD_HISTORY_KEEP = 5
 
 
-def send_password_reset(email: str) -> None:
+def send_password_reset(email: str, lang: str = "en") -> None:
     """
-    Email a password-reset link if an account exists for `email`.
+    Email a link to set a password if an account exists for `email`, in `lang`.
 
     A background task, run after POST /auth/forgot-password has answered — so
     that answer cannot vary with whether the address has an account, in content
     or in time (sending inline made a known account wait on the mail provider).
-    No-op (silently) for an unknown address, a suspended account, an account
-    that signs in with Google and has no password, and an account past
-    PASSWORD_RESET_EMAIL_LIMITS. An account with neither a password nor Google
-    — one that signed in with Google alone until its address changed
-    (email_change_service ends the Google sign-in) — gets the link, to choose
-    its first password. Opens its own session, as the request's is gone by
-    then. Never raises, and never logs the address.
+    No-op (silently) for an unknown address, a suspended account and an account
+    past PASSWORD_RESET_EMAIL_LIMITS. An account with a password gets the reset
+    email. One without gets the same link to choose a first password, worded for
+    its case: it signs in with Google and needs none, or it lost Google with an
+    email change (email_change_service ends the Google sign-in). Until 2026-12-15
+    a Google account was sent nothing and never told why. Opens its own session,
+    as the request's is gone by then. Never raises, and never logs the address.
     """
+    lang = lang if lang in SUPPORTED else "en"
     email = (email or "").strip().lower()
     db = _session_factory()
     try:
@@ -475,10 +477,6 @@ def send_password_reset(email: str) -> None:
             select(User).where(User.email == email).with_for_update()
         ).scalar_one_or_none()
         if user is None or not user.is_active:
-            return
-        # A Google-only account signs in with Google. Without Google too, a
-        # password is its only way back in, so the link goes out.
-        if not user.has_password and user.has_google:
             return
         if not email_token_service.within_limits(
             db, user.id, email_token_service.PURPOSE_PASSWORD_RESET,
@@ -490,17 +488,30 @@ def send_password_reset(email: str) -> None:
             db, user.id, email_token_service.PURPOSE_PASSWORD_RESET, _PASSWORD_RESET_TTL
         )
         to = user.email
+        if user.has_password:
+            subject, heading, body, button = (
+                "reset_email_subject", "reset_email_heading",
+                "reset_email_body", "reset_email_button",
+            )
+        else:
+            subject, heading, button = (
+                "choose_password_email_subject", "choose_password_email_heading",
+                "choose_password_email_button",
+            )
+            body = (
+                "choose_password_email_body_google" if user.has_google
+                else "choose_password_email_body"
+            )
         db.commit()
 
-        link = f"{get_settings().share_base_url}/reset-password?token={raw}"
+        t = translator(lang)
+        # &lang= opens the reset page in the email's language.
+        link = f"{get_settings().share_base_url}/reset-password?token={raw}&lang={lang}"
         email_service.send_email(
             to=to,
-            subject="Reset your Ntripi password",
+            subject=t(subject),
             html=email_service.branded_email_html(
-                "Reset your password",
-                "We received a request to reset your password. This link expires in 30 minutes.",
-                "Reset password",
-                link,
+                t(heading), t(body), t(button), link, lang=lang,
             ),
         )
     except Exception:

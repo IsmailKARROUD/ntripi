@@ -46,6 +46,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app.storage.keys import itinerary_cover_key
 from app.config import Settings, get_settings
 from app.database import get_db
 from app.dependencies import (
@@ -357,10 +358,6 @@ def _insert_new_itinerary(itinerary: Itinerary, ctx, db: Session) -> None:
 # Cover image helpers — shared by the /image pair and the form routes
 # ---------------------------------------------------------------------------
 
-def _cover_key(itinerary_id: uuid.UUID) -> str:
-    return f"itineraries/{itinerary_id}.jpg"
-
-
 def _cover_refusal(exc: Exception) -> Exception:
     """The HTTP answer for a cover the image pipeline refused."""
     if isinstance(exc, ModerationRejectedError):
@@ -404,7 +401,7 @@ def _store_cover(raw: bytes, itinerary_id: uuid.UUID, db: Session, current_user:
     dirty yet. The object is written under its stable key before the request's
     commit, exactly as POST /image writes it.
     """
-    key = _cover_key(itinerary_id)
+    key = itinerary_cover_key(itinerary_id)
     moderation = ModerationContext(
         db=db, settings=get_settings(), target_kind="itinerary_cover",
         uploader=current_user, storage_key=key, itinerary_id=itinerary_id,
@@ -426,7 +423,7 @@ def _store_cover(raw: bytes, itinerary_id: uuid.UUID, db: Session, current_user:
 def _delete_cover_object(itinerary_id: uuid.UUID) -> None:
     """Best-effort removal of a cover's object, from a sync endpoint, after the
     row that pointed at it is committed without it."""
-    key = _cover_key(itinerary_id)
+    key = itinerary_cover_key(itinerary_id)
     try:
         anyio.from_thread.run(storage().delete, key)
     except Exception:
@@ -1423,7 +1420,7 @@ async def delete_itinerary(
     # Purge the cover from storage after the row is gone — orphans a file at
     # worst if storage fails, rather than leaving a live itinerary imageless.
     if had_cover:
-        await storage().delete(_cover_key(itinerary_id))
+        await storage().delete(itinerary_cover_key(itinerary_id))
 
 
 # ---------------------------------------------------------------------------
@@ -2954,7 +2951,7 @@ async def upload_itinerary_image(
 
     raw_bytes = await file.read()
 
-    key = _cover_key(itinerary_id)
+    key = itinerary_cover_key(itinerary_id)
     moderation = ModerationContext(
         db=db, settings=get_settings(), target_kind="itinerary_cover",
         uploader=current_user, storage_key=key, itinerary_id=itinerary.id,
@@ -2984,7 +2981,7 @@ async def delete_itinerary_image(
     itinerary = _get_itinerary_or_404(itinerary_id, db)
     _require_owner(itinerary, current_user)
 
-    await storage().delete(_cover_key(itinerary_id))
+    await storage().delete(itinerary_cover_key(itinerary_id))
 
     # moderation_status is left alone: it also carries text flags and a
     # moderator's 'rejected', which removing the cover must not clear.

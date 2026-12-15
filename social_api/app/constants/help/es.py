@@ -144,6 +144,17 @@ RELEASES: tuple[Release, ...] = (
             "**Corrige tu fecha de nacimiento en la aplicación.** Perfil "
             "▸ editar ▸ Seguridad ▸ Fecha de nacimiento: una persona "
             "revisa cada solicitud y nunca se piden pruebas de edad.",
+            "**Restablecer la contraseña funciona con las cuentas creadas con "
+            "Google.** En lugar de no enviar nada, ¿Olvidaste tu contraseña? "
+            "envía un enlace para elegir una contraseña: una cuenta así no la "
+            "necesita, pero puede tenerla, por ejemplo para un teléfono que no "
+            "puede usar el inicio de sesión con Google. Todos los correos para "
+            "restablecer la contraseña llegan ahora en el idioma de la app.",
+            "**Los registros de moderación tienen fecha de fin.** Una vez "
+            "eliminada una cuenta, un viaje o una reseña, las decisiones de "
+            "moderación y las denuncias sobre ella, y las fotos conservadas "
+            "como prueba, se eliminan a más tardar cinco años después de la "
+            "última.",
         ),
     ),
     Release(
@@ -1686,9 +1697,11 @@ La eliminación es permanente y se lleva tus viajes, tu foto de perfil, tu porta
                 body="""La eliminación borra tu perfil, tu dirección de correo y tu fecha de nacimiento, tus viajes con sus fotos, tus conexiones, tus bloqueos y tus viajes guardados, tus avisos y cualquier recurso que tuvieras abierto. Algunas cosas se quedan, porque otras personas dependen de ellas o porque son pruebas:
 
 - **Tus valoraciones y reseñas** se quedan en los viajes que valoraste —la puntuación y el texto—, sin tu nombre ni ningún vínculo contigo, para que esos viajes conserven su valoración.
-- **Los registros de moderación** —las denuncias que hiciste o que se hicieron sobre tu contenido, y las decisiones tomadas sobre tu cuenta o tu contenido— se conservan sin límite de tiempo. Una decisión que tomó un moderador guarda una copia de aquello a lo que se refería, que en el caso de una cuenta es su dirección de correo y su nombre de usuario.
-- **Las fotos que retiró un moderador** se conservan como prueba.
+- **Los registros de moderación**: las denuncias que hiciste o que se hicieron sobre tu contenido, y las decisiones tomadas sobre tu cuenta o tu contenido. Una decisión que tomó un moderador guarda una copia de aquello a lo que se refería, que en el caso de una cuenta es su dirección de correo y su nombre de usuario.
+- **Las fotos que retiró un moderador**, que se conservan como prueba.
 - **Los informes de errores** que enviaste se quedan hasta que se cierran y vence su plazo, ya sin vínculo contigo.
+
+Los registros de moderación y esas fotos se eliminan a más tardar cinco años después de la última decisión o denuncia sobre tu cuenta o tu contenido, salvo lo que haya estado bajo revisión legal, que se conserva como prueba de un posible delito.
 
 Si tu cuenta está **suspendida** cuando se elimina, se conserva un código de un solo sentido obtenido de su dirección de correo, para que esa dirección no pueda usarse para registrarse de nuevo hasta que levantemos el bloqueo.
 
@@ -1737,7 +1750,7 @@ Si parte de tu cuenta está **bajo revisión legal**, la eliminación espera a q
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-14",
+        updated="2026-12-15",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1745,15 +1758,17 @@ Si parte de tu cuenta está **bajo revisión legal**, la eliminación espera a q
         summary="Acceso con correo o Google, restablecer una contraseña, por qué algunas acciones exigen correo verificado y cómo marcharse.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Puedes iniciar sesión con un correo electrónico y una contraseña, o con Google. Las dos llegan a la misma cuenta. Si creaste la cuenta con Google, no tiene contraseña: inicias sesión con Google y, después de cambiar tu dirección de correo, puedes elegir una.",
+        intro="Puedes iniciar sesión con un correo electrónico y una contraseña, o con Google. Las dos llegan a la misma cuenta. Si creaste la cuenta con Google, no tiene contraseña ni la necesita, pero puedes elegir una con ¿Olvidaste tu contraseña? en la pantalla de acceso.",
         blocks=(
             Block(
                 anchor="forgot-password",
                 heading="He olvidado mi contraseña",
                 kind=KIND_FAQ,
-                body="""Usa **¿Olvidaste tu contraseña?** en la pantalla de acceso. Llega un enlace de restablecimiento por correo y es válido durante un rato corto.
+                body="""Usa **¿Olvidaste tu contraseña?** en la pantalla de acceso. Llega un enlace por correo, en el idioma de la app, y es válido durante un rato corto.
 
-Si no llega nada, mira en la carpeta de spam y confirma que usas la dirección actual de tu cuenta. Si te registraste con Google, puede que no tengas contraseña: inicia sesión con Google. Si cambiaste tu dirección de correo y no has vuelto a iniciar sesión con Google desde entonces, puedes elegir una aquí.
+Si no llega nada, mira en la carpeta de spam y confirma que usas la dirección actual de tu cuenta.
+
+Una cuenta creada con Google no tiene contraseña ni la necesita: sigue iniciando sesión con Google. **¿Olvidaste tu contraseña?** le envía igualmente un enlace para elegir una, útil en un teléfono que no puede usar el inicio de sesión con Google. Si cambiaste tu dirección de correo y no has vuelto a iniciar sesión con Google desde entonces, esa contraseña es tu forma de volver a entrar.
 
 Cada solicitud envía un enlace nuevo, hasta dos por hora y cinco al día. En cuanto eliges una contraseña nueva, todos los enlaces anteriores dejan de funcionar.""",
             ),
@@ -1850,7 +1865,7 @@ Es permanente, y se lleva tus viajes con ella. Si solo quieres desaparecer de la
             "fecha de nacimiento", "cumpleaños", "corregir fecha de nacimiento",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-14",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-and-block",
@@ -2074,7 +2089,7 @@ Iniciar sesión con Google en la misma dirección también la verifica.""",
                 kind=KIND_FAQ,
                 body="""Tu teléfono no puede usar el inicio de sesión con Google en este momento. En Android casi siempre significa que los **servicios de Google Play** faltan, están desactivados o no están actualizados: actualízalos desde Play Store o vuelve a activarlos en los ajustes del teléfono, y vuelve a intentarlo. En un iPhone o iPad es menos frecuente, y se debe al llavero del dispositivo o a un perfil instalado por una empresa o un centro educativo.
 
-Mientras tanto, inicia sesión con tu correo y tu contraseña. Una cuenta creada con Google no tiene contraseña: inicia sesión desde un navegador, en [ntripi.app/app](/app/), donde el inicio de sesión con Google funciona sin los servicios de Google Play. Esa cuenta también se puede eliminar sin Google: [ntripi.app/delete-account](/delete-account) te envía un enlace por correo.""",
+Mientras tanto, inicia sesión con tu correo y tu contraseña. Una cuenta creada con Google no tiene contraseña: elige una con **¿Olvidaste tu contraseña?** en la pantalla de acceso, o inicia sesión desde un navegador, en [ntripi.app/app](/app/), donde el inicio de sesión con Google funciona sin los servicios de Google Play. Esa cuenta también se puede eliminar sin Google: [ntripi.app/delete-account](/delete-account) te envía un enlace por correo.""",
             ),
             Block(
                 anchor="google-email-in-use",
@@ -2133,7 +2148,7 @@ La barra desaparece sola cuando vuelve la conexión: no hay nada que tocar.""",
             "no verificado",
         ),
         related=("contact", "getting-started"),
-        updated="2026-12-08",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-a-bug",

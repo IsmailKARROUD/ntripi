@@ -367,7 +367,13 @@ class TestDeferral:
         finally:
             db.close()
         # Appended in the order the jobs were added: the answer's keys never move.
-        assert list(counters)[-2:] == ["deferred_erasures", "underage_erasures"]
+        assert list(counters)[-7:] == [
+            "deferred_erasures", "underage_erasures",
+            # 2026-12-15: the two purges that ran only on the next write, and
+            # the moderation records past MODERATION_RECORD_RETENTION_YEARS.
+            "image_logs_purged", "report_ip_hashes_cleared",
+            "moderation_records_purged", "reports_purged", "evidence_images_deleted",
+        ]
 
 
 # ---------------------------------------------------------------------------

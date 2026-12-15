@@ -18,7 +18,7 @@ for one.
 | Document | Version | Date |
 |---|---|---|
 | Terms of Service | **3.3** | 2026-11-03 |
-| Privacy Policy | **2.9** | 2026-12-14 |
+| Privacy Policy | **2.10** | 2026-12-15 |
 | Community Guidelines | **1.1** | 2026-08-06 |
 
 - **Bodies live in `app/constants/legal/<lang>.py`, one module per *language*
@@ -66,6 +66,18 @@ for one.
 
 ### Acceptance
 
+- **Moderation records have an end date (Privacy 2.10, 2026-12-15).** §10's
+  moderation paragraph: decisions, the reports behind them, a moderator's copy
+  and the photos kept as evidence stay while the account or content exists, and
+  are deleted at the latest five years after the last decision or report once it
+  is gone — except what has been under legal review, kept as evidence of a
+  possible offence. §8: a report outlives its content for at most five years. The
+  number is `privacy.MODERATION_RECORDS_MAX_YEARS`; `MODERATION_RECORD_RETENTION_YEARS`
+  may be lower, never higher (startup refuses), and
+  `test_moderation_record_retention.py` names the words each language uses for
+  it. Under Law 09-08 keeping data past the period a declaration states is an
+  offence (Art. 55). No ToS bump. See
+  [admin-and-appeals.md](admin-and-appeals.md).
 - **The date-of-birth correction in the app (Privacy 2.9, 2026-12-14).** §11
   says the date is corrected in the app — Security, Date of birth: a person
   checks each request, no proof of age is ever asked, a date that cannot be

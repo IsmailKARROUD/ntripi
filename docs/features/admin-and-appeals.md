@@ -73,6 +73,18 @@ is reversible.
 **Automated rows carry `content_snapshot=None`** and no raw text, email or
 display name. Operator rows keep their snapshot.
 
+**How long a row lives** (since 2026-12-15, Privacy 2.10 §10). While the
+account, trip or review it concerns exists, it stays — Account status, appeals
+and repeat offences read it. Once that is gone (`target_type` + `target_id` no
+longer names a row in `users`, `itineraries` or `itinerary_ratings`), the sweep
+deletes it, with the reports about the same target and a trip's cover kept as
+evidence at the erasure, **`MODERATION_RECORD_RETENTION_YEARS` after the newest
+decision or report about it** (`sweep_service._purge_moderation_records`).
+Anything a legal escalation names, open or closed, stays: how long that evidence
+is kept is a lawyer's question ([backlog.md](../backlog.md)). Until then every
+row was kept "without a time limit", a deleted account's email and username
+included.
+
 **One action, one row.** An operator hide of a rating, a profile or a queued text
 flag goes through `moderation_actions.auto_hide(admin=…)`, which writes the single
 operator row. Until 2026-09-28 it wrote a system `hide` and then an operator
@@ -158,7 +170,16 @@ loop re-raises `CancelledError`; swallowing it would break Starlette's lifespan.
 3. **Housekeeping** — expired `text_moderation_cache`; **reviewed**
    `text_moderation_decisions` past retention (**unreviewed rows are the queue
    and are never purged**); expired bug reports; notifications; idle device
-   tokens; dead edit locks.
+   tokens; dead edit locks; image-check records past 90 days and reporters' IP
+   hashes past a day (`moderation_service.purge_expired_logs`,
+   `report_service.scrub_expired_ip_hashes` — each scan and anonymous report
+   still runs its own, but until 2026-12-15 nothing else did, so a quiet week
+   kept them past the policy's periods); and the moderation records and reports
+   about what no longer exists, past `MODERATION_RECORD_RETENTION_YEARS` (above).
+   That purge flushes first: the SLA step may just have closed a report, and a
+   bulk delete under the session's pending write failed the whole commit. The
+   covers it frees are deleted after the commit, best-effort
+   (`storage.factory.delete_from_sync`).
 
 After the commit, two more, each in its own try/rollback so neither can cost the
 moderation work: the yearly Google place-ID refresh
@@ -268,14 +289,17 @@ notifications_purged, device_tokens_purged, security_log_purged,
 refresh_tokens_purged, email_tokens_purged, email_change_links_sent,
 email_change_requests_purged, edit_locks_purged,
 translations_purged, place_search_usage_purged, place_ids_checked,
-place_ids_changed, place_ids_missing, deferred_erasures, underage_erasures`. `translations_purged`
+place_ids_changed, place_ids_missing, deferred_erasures, underage_erasures,
+image_logs_purged, report_ip_hashes_cleared, moderation_records_purged,
+reports_purged, evidence_images_deleted`. `translations_purged`
 covers orphaned translations, translations of removed trips and stale
 translation usage counters ([translations.md](translations.md#housekeeping));
 `deferred_erasures` is the accounts the run erased
 ([account-deletion.md](account-deletion.md)); `underage_erasures` the accounts
 deleted 30 days after a suspension for a date of birth under 16
-([dob-correction.md](dob-correction.md)). New counters are appended, so the
-answer's keys never move.
+([dob-correction.md](dob-correction.md)); the last five are the 2026-12-15
+retention purges (above). New counters are appended, so the answer's keys never
+move — `test_the_sweep_counters_are_the_last_keys` pins the tail.
 
 ## Config
 
@@ -287,6 +311,7 @@ answer's keys never move.
 | `SWEEP_TOKEN` | unset | **unset ⇒ the endpoint 404s** |
 | `SWEEP_IN_PROCESS` | `False` | the in-app timer |
 | `SWEEP_INTERVAL_MINUTES` | 30 | in-process only; floored at 60 s |
+| `MODERATION_RECORD_RETENTION_YEARS` | 5 | how long moderation records, reports and evidence covers outlive what they concern, from the newest of them; **at least 1, at most `privacy.MODERATION_RECORDS_MAX_YEARS`** (5, what Privacy §10 promises) or startup refuses — lower it freely, raise the policy first |
 
 ## Flutter surface
 
@@ -340,7 +365,8 @@ There is no admin client — `/admin` is server-rendered. The user-facing half:
   a refactor candidate.
 - Tests: `test_admin_auth.py`, `test_admin_moderation.py`,
   `test_admin_text_queues.py`, `test_appeals.py`, `test_auto_hide_appeals.py`,
-  `test_moderation_sweep.py`, `test_csam_takedown.py` all run.
+  `test_moderation_sweep.py`, `test_csam_takedown.py`,
+  `test_moderation_record_retention.py` all run.
 
 ## Related
 

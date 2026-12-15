@@ -83,6 +83,13 @@ class Settings(BaseSettings):
     # "was that me?" months later. The privacy policy must state the same period.
     SECURITY_LOG_RETENTION_DAYS: int = Field(default=365, ge=1)
 
+    # How long the moderation decisions and reports about an account, a trip or
+    # a review — and the photos kept as evidence — outlive it once it is
+    # deleted, counted from the last decision or report about it (the sweep).
+    # Lower it freely; above privacy.MODERATION_RECORDS_MAX_YEARS, the period
+    # Privacy §10 promises, the app refuses to start.
+    MODERATION_RECORD_RETENTION_YEARS: int = Field(default=5, ge=1)
+
     # Debug mode: enables verbose errors and relaxed CORS in development.
     # ALWAYS set to False in production.
     DEBUG: bool = False
@@ -476,6 +483,20 @@ class Settings(BaseSettings):
         ):
             raise ValueError(
                 "MODERATION_SLA_HOURS plus SWEEP_INTERVAL_MINUTES must stay within 24h"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _validate_moderation_record_retention(self) -> "Settings":
+        # Data already kept was promised the policy's period: keeping it longer
+        # needs a new policy first, not a variable.
+        from app.constants.privacy import MODERATION_RECORDS_MAX_YEARS
+        if self.MODERATION_RECORD_RETENTION_YEARS > MODERATION_RECORDS_MAX_YEARS:
+            raise ValueError(
+                "MODERATION_RECORD_RETENTION_YEARS must be <= "
+                f"{MODERATION_RECORDS_MAX_YEARS}: Privacy §10 promises moderation "
+                f"records last at most {MODERATION_RECORDS_MAX_YEARS} years after what "
+                "they concern is deleted. Raise it there first."
             )
         return self
 

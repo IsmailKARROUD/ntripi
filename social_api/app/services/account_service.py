@@ -32,6 +32,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import and_, case, delete, exists, or_, select, update
 from sqlalchemy.orm import Session
 
+from app.storage.keys import avatar_key, itinerary_cover_key, profile_cover_key
 from app.config import get_settings
 from app.database import SessionLocal, upsert_insert
 from app.i18n import SUPPORTED, translator
@@ -177,9 +178,9 @@ def _erasable_image_keys(db: Session, user: User) -> list[str]:
         return []
     keys = []
     if user.avatar_url:
-        keys.append(f"avatars/{user.id}.jpg")
+        keys.append(avatar_key(user.id))
     if user.cover_image_url:
-        keys.append(f"covers/{user.id}.jpg")
+        keys.append(profile_cover_key(user.id))
     for itinerary in db.execute(
         select(Itinerary).where(
             Itinerary.user_id == user.id, Itinerary.cover_image_url.is_not(None),
@@ -194,7 +195,7 @@ def _erasable_image_keys(db: Session, user: User) -> list[str]:
             db, "itinerary", itinerary.id
         ):
             continue
-        keys.append(f"itineraries/{itinerary.id}.jpg")
+        keys.append(itinerary_cover_key(itinerary.id))
     return keys
 
 

@@ -37,11 +37,21 @@ single-use opaque tokens; none of them ever stores a raw token.
 
 - **`POST /auth/forgot-password` always answers 200** with
   `"If an account exists…"` — enumeration-safe. It is a silent no-op for an
-  account that has Google and no password (it signs in with Google) and for an
-  inactive one. An account with neither a password nor Google — one that signed
-  in with Google alone until its email address changed, which ends the Google
-  sign-in — gets the link and chooses its first password (since 2026-12-14,
-  [email-change.md](email-change.md)).
+  unknown address, an inactive account and an account past the limit below.
+  **Every other account gets a link** (since 2026-12-15): an account with a
+  password resets it; one without chooses its first password, in an email worded
+  for its case. Either it signs in with Google and needs none — until then
+  forgot-password sent it nothing while the screen said a link was on its way,
+  which the owner took for a bug — or it signed in with Google alone until its
+  email address changed, which ends the Google sign-in
+  ([email-change.md](email-change.md)). The password it chooses sits beside
+  Google: both sign in.
+- **The email is in the app's language** (since 2026-12-15). The body takes an
+  optional `lang` (missing or unknown → English, which installed builds get);
+  the texts are `reset_email_*` and `choose_password_email_*` in `app/i18n.py`
+  (the Google one quotes the sign-in screen's own "Continue with Google" label);
+  the link carries `&lang=`, so the reset page opens in the same language. The
+  app sends `localeProvider`'s language (`AuthRepository.forgotPassword`).
 - **The route takes no database session** (since 2026-12-09): it schedules
   `auth_service.send_password_reset` as a `BackgroundTasks` job, which opens its
   own session (`_session_factory`) and never raises or logs the address — the

@@ -1,7 +1,7 @@
 # Data model — all tables
 
 Every table in the schema, extracted from `social_api/app/models/` via SQLAlchemy
-metadata. **35 tables.** Each row links to the feature doc that owns it.
+metadata. **36 tables.** Each row links to the feature doc that owns it.
 
 Conventions that hold everywhere:
 

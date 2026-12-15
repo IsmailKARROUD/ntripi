@@ -266,7 +266,7 @@ Usamos esto únicamente para reproducir y corregir el problema que has comunicad
 
 8. DENUNCIAS, BLOQUEOS Y AVISOS
 
-Cuando denuncias contenido, guardamos la denuncia, el motivo que elegiste, cualquier nota que escribieras y un hash unidireccional con clave de tu dirección IP, empleado para evitar que una misma persona presente repetidamente la misma denuncia y no reversible a la dirección. La denuncia se conserva aunque el contenido al que se refiere se elimine después, porque es la prueba de la decisión que tomamos. A la persona denunciada nunca se le dice quién la denunció.
+Cuando denuncias contenido, guardamos la denuncia, el motivo que elegiste, cualquier nota que escribieras y un hash unidireccional con clave de tu dirección IP, empleado para evitar que una misma persona presente repetidamente la misma denuncia y no reversible a la dirección. La denuncia se conserva aunque el contenido al que se refiere se elimine después, porque es la prueba de la decisión que tomamos, durante cinco años como máximo, como explica la sección 10. A la persona denunciada nunca se le dice quién la denunció.
 
 Cuando bloqueas a alguien, guardamos el bloqueo para poder aplicarlo en ambos sentidos. Desbloquear lo elimina.
 
@@ -302,7 +302,7 @@ Si una cuenta está suspendida cuando se elimina, conservamos un código de un s
 
 Los registros de nuestras comprobaciones automáticas de textos e imágenes se eliminan a los 90 días de crearse —más tarde si alguno aún espera la revisión de una persona—, con una excepción: cuando una imagen ha coincidido con una base de datos de imágenes ilegales conocidas, el registro de la coincidencia y el hash de la imagen se conservan indefinidamente. La imagen se elimina; el registro es la única prueba de que la retirada se produjo, y conservarlo es un deber legal al que no podemos renunciar a petición tuya.
 
-Las decisiones de moderación —qué se decidió sobre una cuenta o un contenido, y por qué— se conservan sin límite de tiempo, también después de eliminar la cuenta, junto con las denuncias que las motivaron y, cuando decidió un moderador, una copia de aquello a lo que se refería la decisión: el texto del contenido, o la dirección de correo y el nombre de usuario de la cuenta. Son la prueba de decisiones que pueden recurrirse o revisarse. Cuando se elimina una cuenta, también se conservan como prueba las fotos de los contenidos que retiró un moderador y todas sus fotos mientras la cuenta esté bajo revisión legal.
+Las decisiones de moderación —qué se decidió sobre una cuenta o un contenido, y por qué— se conservan mientras exista esa cuenta o ese contenido, junto con las denuncias que las motivaron y, cuando decidió un moderador, una copia de aquello a lo que se refería la decisión: el texto del contenido, o la dirección de correo y el nombre de usuario de la cuenta. Son la prueba de decisiones que pueden recurrirse o revisarse. Cuando se elimina una cuenta, también se conservan como prueba las fotos de los contenidos que retiró un moderador y todas sus fotos mientras la cuenta esté bajo revisión legal. Una vez eliminada la cuenta o el contenido, todo ello se elimina a más tardar cinco años después de la última decisión o denuncia sobre él, salvo lo que se refiera a una cuenta o un contenido que haya estado bajo revisión legal, que se conserva como prueba de un posible delito.
 
 Los avisos dentro de la aplicación se eliminan 90 días después de que los hayas leído, y al cabo de un año aunque no los hayas leído.
 

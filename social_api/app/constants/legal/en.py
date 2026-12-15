@@ -266,7 +266,7 @@ We use this only to reproduce and fix the problem you reported, and we may forwa
 
 8. REPORTS, BLOCKING, AND NOTIFICATIONS
 
-When you report content, we store the report, the reason you chose, any note you wrote, and a keyed one-way hash of your IP address — used to stop one person filing the same report repeatedly, and not reversible back to an address. The report is retained even if the content it concerns is later deleted, because it is the evidence for the decision we took. The person you reported is never told who reported them.
+When you report content, we store the report, the reason you chose, any note you wrote, and a keyed one-way hash of your IP address — used to stop one person filing the same report repeatedly, and not reversible back to an address. The report is retained even if the content it concerns is later deleted, because it is the evidence for the decision we took — for at most five years, as section 10 explains. The person you reported is never told who reported them.
 
 When you block someone, we store the fact of the block so it can be enforced in both directions. Unblocking deletes it.
 
@@ -302,7 +302,7 @@ If an account is suspended when it is deleted, we keep a one-way code made from 
 
 The records of our automated checks on text and images are deleted 90 days after they were made — later if one is still waiting for a person to review it — with one exception: where an image matched a known-illegal-image database, the record of the match and the hash of the image are retained indefinitely. The image itself is deleted; the record is the only evidence that the removal happened, and keeping it is a legal duty we cannot waive at your request.
 
-Moderation decisions — what was decided about an account or a piece of content, and why — are kept without a time limit, also after the account is deleted, together with the reports behind them and, where a moderator decided, a copy of what the decision concerned: the content's text, or the account's email address and username. They are the evidence for decisions that can be appealed or reviewed. When an account is deleted, the photos of content a moderator removed, and all of its photos while the account is under legal review, are kept as evidence too.
+Moderation decisions — what was decided about an account or a piece of content, and why — are kept as long as that account or content exists, together with the reports behind them and, where a moderator decided, a copy of what the decision concerned: the content's text, or the account's email address and username. They are the evidence for decisions that can be appealed or reviewed. When an account is deleted, the photos of content a moderator removed, and all of its photos while the account is under legal review, are kept as evidence too. Once the account or the content is deleted, all of this is deleted at the latest five years after the last decision or report about it — except what concerns an account or content that has been under legal review, which is kept as evidence of a possible offence.
 
 In-app notifications are deleted 90 days after you have read them, and after a year even if you have not.
 

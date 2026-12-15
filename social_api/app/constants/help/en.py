@@ -292,6 +292,15 @@ RELEASES: tuple[Release, ...] = (
             "**Correct your date of birth in the app.** Profile ▸ edit ▸ "
             "Security ▸ Date of birth: a person checks each request, and "
             "no proof of age is ever asked.",
+            "**Forgot password answers accounts made with Google.** Instead "
+            "of sending nothing, it emails a link to choose a password — such "
+            "an account needs none, but can have one, for a phone that can't "
+            "sign in with Google, for example. Every reset email now arrives "
+            "in your app's language.",
+            "**Moderation records have an end date.** Once an account, a "
+            "trip or a review is deleted, the moderation decisions and reports "
+            "about it, and the photos kept as evidence, are deleted at the "
+            "latest five years after the last of them.",
         ),
     ),
     Release(
@@ -2341,7 +2350,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-12-14",
+        updated="2026-12-15",
         keywords=(
             "privacy", "data", "gdpr", "delete account",
             "delete account without app", "request deletion", "erase my data",
@@ -2451,12 +2460,17 @@ ARTICLES: tuple[Article, ...] = (
                     "you, so those trips keep their ratings.\n"
                     "- **Moderation records** — reports you filed or that were "
                     "filed about your content, and decisions taken about your "
-                    "account or content — are kept without a time limit. A "
-                    "decision a moderator took keeps a copy of what it was about, "
-                    "which for an account is its email address and username.\n"
-                    "- **Photos a moderator removed** are kept as evidence.\n"
+                    "account or content. A decision a moderator took keeps a copy "
+                    "of what it was about, which for an account is its email "
+                    "address and username.\n"
+                    "- **Photos a moderator removed**, kept as evidence.\n"
                     "- **Bug reports** you sent stay until they are closed and "
                     "have aged out, no longer linked to you.\n\n"
+                    "Moderation records and those photos are deleted at the latest "
+                    "five years after the last decision or report about your "
+                    "account or content — except anything that has been under "
+                    "legal review, which is kept as evidence of a possible "
+                    "offence.\n\n"
                     "If your account is **suspended** when it is deleted, a "
                     "one-way code made from its email address is kept, so that "
                     "address cannot be used to sign up again until we lift the "
@@ -2500,7 +2514,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-12-14",
+        updated="2026-12-15",
         keywords=(
             "login", "log in", "sign in", "password", "forgot password", "reset",
             "google", "apple", "verify", "verification", "email", "locked out",
@@ -2512,8 +2526,8 @@ ARTICLES: tuple[Article, ...] = (
         intro=(
             "You can sign in with an email address and password, or with Google. "
             "Both reach the same account. If you created your account with "
-            "Google, it has no password: you sign in with Google, and after "
-            "an email change you can choose a password."
+            "Google, it has no password and needs none, but you can choose one "
+            "with Forgot password on the sign-in screen."
         ),
         blocks=(
             Block(
@@ -2521,14 +2535,17 @@ ARTICLES: tuple[Article, ...] = (
                 heading="I've forgotten my password",
                 kind=KIND_FAQ,
                 body=(
-                    "Use **Forgot password** on the sign-in screen. A reset link "
-                    "arrives by email and is valid for a short window.\n\n"
+                    "Use **Forgot password** on the sign-in screen. A link "
+                    "arrives by email, in your app's language, and is valid for a "
+                    "short window.\n\n"
                     "If no mail arrives, check the spam folder and confirm you are "
-                    "using your account's current address. If you signed up with "
-                    "Google, you may have no password at all — sign in with Google "
-                    "instead. If you have changed your email address and not "
-                    "signed in with Google since, you can choose a password "
-                    "here.\n\n"
+                    "using your account's current address.\n\n"
+                    "An account created with Google has no password and needs "
+                    "none: keep signing in with Google. **Forgot password** still "
+                    "emails it a link, to choose a password as well — useful on a "
+                    "phone that can't sign in with Google. If you have changed "
+                    "your email address and not signed in with Google since, that "
+                    "password is your way back in.\n\n"
                     "Each request sends a fresh link, up to two an hour and five a "
                     "day. Once you have set a new "
                     "password, every older link stops working."
@@ -2846,7 +2863,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="troubleshooting",
         schema=SCHEMA_FAQ,
-        updated="2026-12-08",
+        updated="2026-12-15",
         keywords=(
             "error", "problem", "problems", "broken", "not working", "failed",
             "failing", "stuck", "cannot save", "can not save", "reload",
@@ -2988,7 +3005,8 @@ ARTICLES: tuple[Article, ...] = (
                     "iPhone or iPad it is rarer, and comes from the device's keychain "
                     "or from a profile installed by an employer or school.\n\n"
                     "Meanwhile, sign in with your email and password. An account "
-                    "created with Google has no password: sign in from a browser "
+                    "created with Google has no password: choose one with **Forgot "
+                    "password** on the sign-in screen, or sign in from a browser "
                     "instead, at [ntripi.app/app](/app/), where Google sign-in works "
                     "without Play services. Deleting such an account works without "
                     "Google too: [ntripi.app/delete-account](/delete-account) emails "

@@ -278,6 +278,13 @@ external scheduler) **or SLA auto-hide and post-outage re-checks never run.**
   `test_privacy_names_every_translation_engine`, every `MODERATION_PROVIDER`
   value by `test_privacy_names_every_image_moderation_provider`, and Google
   Maps Platform by `test_privacy_names_google_maps_platform`.
+- **The record of processing is [reference/processing-register.md](reference/processing-register.md)**
+  — every activity, processor, transfer and retention period (GDPR Art. 30; the
+  CNDP declaration's content under Law 09-08 Art. 15 once Ntripi is run from
+  Morocco). A change that adds a table or a processor updates it in the same
+  change (`test_processing_register.py` holds both), and after the CNDP filing
+  any change to what the declaration says is reported to the CNDP without delay
+  (Art. 15). Law 09-08 in full: the `moroccan-law-09-08` skill.
 - **Google's maps and place search bind users to Google's terms**: ToS §12
   names the Google Maps/Google Earth Additional Terms of Service and the Google
   Privacy Policy by URL, in every language

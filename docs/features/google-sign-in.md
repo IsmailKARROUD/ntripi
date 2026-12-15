@@ -54,8 +54,10 @@ credential. **An unverified one loses its password and every session**
 registration needs no verification, so the password may belong to someone who
 squatted the owner's address first, and linking used to hand that person the
 account the moment the owner signed in. From then on the owner signs in with
-Google: forgot-password sends nothing to an account that has Google and no
-password. See [decisions.md](../decisions.md).
+Google, and can choose a new password through forgot-password, which emails
+the address Google verified (since 2026-12-15,
+[passwords-and-email.md](passwords-and-email.md)). See
+[decisions.md](../decisions.md).
 
 **3 — New account** (`auth_service.py:298`):
 - Refuses the address of an erased suspended account → **400
@@ -231,12 +233,13 @@ sign-in: `DELETE /users/me` (account deletion) answers 401
 - **The iOS unavailable case has not been seen on a device.** The plugin maps a
   keychain or device-management (EMM) error to `providerConfigurationError`; the
   message reads correctly for it, but no iPhone has shown it.
-- **A Google-only account on a device that cannot run Google sign-in cannot sign
-  in to the app there**: it has no password, and forgot-password sends nothing to
-  an account without one. A browser is its way in (the web app's Google button
-  needs no Play services): the login message names the web app's address beside
-  email and password, and the help centre's troubleshooting article says the
-  same.
+- **A Google-only account on a device that cannot run Google sign-in** has two
+  ways in since 2026-12-15: a password it chooses through forgot-password, or a
+  browser (the web app's Google button needs no Play services). The login
+  message names the web app's address beside email and password, and the help
+  centre's troubleshooting article (`#google-unavailable`) names both. Until
+  then forgot-password sent such an account nothing, and the browser was its
+  only way in.
 - `require_verified_email`'s error message says verification happens **only** by
   signing in with Google, which is no longer true — see OPEN QUESTIONS in
   [passwords-and-email.md](passwords-and-email.md).

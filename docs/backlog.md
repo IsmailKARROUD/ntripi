@@ -849,24 +849,40 @@ its push registration cannot be told from the others'. The owner's call. →
 The owner will soon run Ntripi from Morocco, and Moroccan Law 09-08 then
 applies in full (Art. 2.2.a); the GDPR keeps applying to EU users (Art. 3(2)).
 Before processing starts there:
-- a register of processing activities (GDPR Art. 30), which is also what the
-  CNDP declaration asks for (Art. 15);
-- the CNDP declaration, filed so its receipt exists on the first day, and the
-  transfers: EU destinations notified, the US processors authorised or covered
-  by explicit consent at sign-up (Arts. 43–44);
+- ~~a register of processing activities (GDPR Art. 30), which is also what the
+  CNDP declaration asks for (Art. 15)~~ — done 2026-12-15:
+  [reference/processing-register.md](reference/processing-register.md), with
+  the filing kit; its OPEN QUESTIONS are the owner's to answer;
+- the CNDP declaration (form F-211), filed so its receipt exists on the first
+  day, and the transfers (form F-118): EU destinations notified, the US
+  processors authorised or covered by explicit consent at sign-up (Arts.
+  43–44) — the owner's, with the kit;
 - a Moroccan lawyer on offence data (Art. 49: legal escalations, illegal-image
   match records, the sign-up block list), on the GDPR representative in the EU
-  (Art. 27) and on the governing-law clause (Terms §16);
+  (Art. 27), on the governing-law clause (Terms §16) and on the five years
+  moderation records now last;
 - each processor's data-processing agreement (Art. 23);
 - then the policy: §1 the Moroccan details and the receipt numbers (also under
   the sign-up form), §11 the 10-day correction deadline and the CNDP in place of
   the Belgian authority, §13 the transfer basis, §14 the warning that data sent
   over open networks can travel without security guarantees.
 
+Law 09-08 in full, the CNDP's forms and a checklist for changes are the
+`moroccan-law-09-08` skill (`.claude/skills/moroccan-law-09-08/`, 2026-12-15).
+
 → [features/legal-and-age-gate.md](features/legal-and-age-gate.md),
+[reference/processing-register.md](reference/processing-register.md),
 [decisions.md](decisions.md)
 
-### planned — how long moderation records and reports are kept
+### ~~planned — how long moderation records and reports are kept~~ — done 2026-12-15
+
+Done 2026-12-15 (Privacy 2.10): the owner chose a variable,
+`MODERATION_RECORD_RETENTION_YEARS`, at most the five years §10 now promises.
+While an account, trip or review exists its records stay; once it is gone the
+sweep deletes its moderation-log rows, the reports about it and a trip's cover
+kept as evidence, five years after the newest of them. Whatever a legal
+escalation names stays — still a lawyer's question, in the Morocco entry
+([admin-and-appeals.md](features/admin-and-appeals.md)). The plan was:
 
 Three tables keep personal data with no end date: `moderation_log` (an
 operator's row keeps a copy of what it decided about — a text, or a deleted
@@ -881,7 +897,11 @@ rows stay, and a known-illegal-image match stays as it is.
 [features/admin-and-appeals.md](features/admin-and-appeals.md),
 [features/content-reports.md](features/content-reports.md)
 
-### idea — two purges run only when the next row is written
+### ~~idea — two purges run only when the next row is written~~ — done 2026-12-15
+
+Done 2026-12-15: the sweep runs both too (`moderation_service.purge_expired_logs`,
+`report_service.scrub_expired_ip_hashes`), with step 4 of the Morocco plan. The
+idea was:
 
 `image_moderation_logs` loses its rows past `moderation_service.LOG_RETENTION`
 (90 days) when the next image is scanned, and an anonymous reporter's IP hash is

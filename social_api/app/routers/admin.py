@@ -188,6 +188,11 @@ def _page(request: Request, name: str, context: dict, status_code: int = 200) ->
         db = getattr(request.state, "db", None)
         if db is not None:
             context = {**context, "nav_counts": admin_service.nav_counts(db)}
+        # How long the log outlives what it decided about (the sweep, Privacy §10).
+        context = {
+            **context,
+            "record_years": get_settings().MODERATION_RECORD_RETENTION_YEARS,
+        }
     return templates.TemplateResponse(
         request, f"admin/{name}", context, status_code=status_code
     )

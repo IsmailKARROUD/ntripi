@@ -431,9 +431,12 @@ class TestGoogle:
     ):
         gina = _with_google(client, password=False)
 
-        # Today's rule while Google is linked: no password, so nothing to reset.
+        # While Google is linked the account needs no password; the email says
+        # so and offers one anyway (since 2026-12-15 — it used to send nothing).
         client.post("/auth/forgot-password", json={"email": "gina@x.com"})
-        assert not [m for m in outbox if "reset-password?token=" in m[2]]
+        offered = [m for m in outbox if m[0] == "gina@x.com" and "reset-password?token=" in m[2]]
+        assert len(offered) == 1
+        assert TRANSLATIONS["choose_password_email_body_google"]["en"] in offered[0][2]
 
         _change_gina(client, monkeypatch, gina, outbox, password=False)
         assert _user(gina["id"]).google_sub is None
@@ -443,6 +446,7 @@ class TestGoogle:
         client.post("/auth/forgot-password", json={"email": NEW})
         html = _mail_to(outbox, NEW)[2]
         assert "reset-password?token=" in html
+        assert TRANSLATIONS["choose_password_email_body"]["en"] in html
         reset_token = re.search(r"token=([A-Za-z0-9_\-]+)", html).group(1)
         done = client.post("/web/reset-password", data={
             "token": reset_token, "password": "chosen-at-last-9", "password_confirm": "chosen-at-last-9",

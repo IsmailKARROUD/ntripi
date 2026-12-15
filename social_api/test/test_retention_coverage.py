@@ -92,12 +92,31 @@ PURGED = {
         ("test_moderation_sweep.py::test_purge_never_removes_an_unreviewed_queue_item",),
     ),
     "image_moderation_logs": (
-        "moderation_service.LOG_RETENTION after the scan, when the next image is "
-        "scanned; an unreviewed one waits for review, and a known-illegal-image "
+        "moderation_service.LOG_RETENTION after the scan — the sweep, and each "
+        "scan; an unreviewed one waits for review, and a known-illegal-image "
         "match is kept as evidence (a legal duty)",
         ("test_image_moderation.py::TestModerationRetentionAndDelete::test_old_logs_purged_on_next_scan",
+         "test_moderation_record_retention.py::test_old_image_checks_and_ip_hashes_go_without_new_traffic",
          "test_admin_moderation.py::TestFlaggedQueue::test_retention_keeps_unreviewed_queue_rows",
          "test_csam_takedown.py::TestCsamRetention::test_csam_rows_survive_a_purge_that_removes_ordinary_ones"),
+    ),
+    # Since 2026-12-15 (Privacy 2.10 §10): kept while what they concern exists,
+    # then MODERATION_RECORD_RETENTION_YEARS after the newest of them.
+    "moderation_log": (
+        "MODERATION_RECORD_RETENTION_YEARS after the newest decision or report "
+        "about an account, trip or review that no longer exists — the sweep; kept "
+        "while it exists, and whatever a legal escalation names stays",
+        ("test_moderation_record_retention.py::test_a_deleted_accounts_records_go_five_years_after_the_last_one",
+         "test_moderation_record_retention.py::test_while_the_account_exists_its_records_stay",
+         "test_moderation_record_retention.py::test_whatever_a_legal_escalation_names_stays"),
+    ),
+    "content_reports": (
+        "With the moderation records about the same target (above); an anonymous "
+        "reporter's IP hash after report_service.RATE_WINDOW — the sweep, and each "
+        "anonymous report; a report an escalation points at stays",
+        ("test_moderation_record_retention.py::test_a_deleted_accounts_records_go_five_years_after_the_last_one",
+         "test_moderation_record_retention.py::test_old_image_checks_and_ip_hashes_go_without_new_traffic",
+         "test_moderation_record_retention.py::test_a_report_an_escalation_points_at_keeps_its_link"),
     ),
 }
 
@@ -136,18 +155,6 @@ KEPT = {
     "signup_blocks": (
         "A keyed hash of an erased suspended account's address, never the address, "
         "so the person cannot sign up again — until an operator lifts the block."
-    ),
-    "content_reports": (
-        "Evidence about content someone published: outlives the content (no FK on "
-        "target_id) and the reporter (SET NULL). An anonymous reporter's IP hash is "
-        "cleared by the next anonymous report once its rate window has passed. How "
-        "long the rest stays is open — docs/backlog.md."
-    ),
-    "moderation_log": (
-        "The record of every moderation decision, the evidence behind an appeal or "
-        "a review; an operator's row keeps a copy of what it decided about. Kept "
-        "without a time limit, as Privacy §10 says; how long it should be is open "
-        "— docs/backlog.md."
     ),
     "legal_escalations": (
         "A possible offence under legal review, such as a known-illegal-image "

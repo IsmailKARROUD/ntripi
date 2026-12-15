@@ -25,6 +25,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.orm.attributes import flag_modified
 
+from app.storage.keys import avatar_key, itinerary_cover_key, profile_cover_key
 from app.models.appeal import Appeal
 from app.models.bug_report import BugReport
 from app.models.content_report import ContentReport
@@ -548,11 +549,11 @@ def has_queued_image(db: Session, itinerary_id, *, except_log=None) -> bool:
 
 def _flagged_image_key(log_row: ImageModerationLog) -> str | None:
     if log_row.target_kind == "itinerary_cover":
-        return f"itineraries/{log_row.target_itinerary_id}.jpg" if log_row.target_itinerary_id else None
+        return itinerary_cover_key(log_row.target_itinerary_id) if log_row.target_itinerary_id else None
     if log_row.uploader_user_id is None:
         return None
-    folder = "avatars" if log_row.target_kind == "avatar" else "covers"
-    return f"{folder}/{log_row.uploader_user_id}.jpg"
+    key_of = avatar_key if log_row.target_kind == "avatar" else profile_cover_key
+    return key_of(log_row.uploader_user_id)
 
 
 async def remove_flagged_image(
@@ -594,7 +595,7 @@ async def remove_flagged_image(
         )
         if itinerary is not None:
             snapshot["cover_image_url"] = itinerary.cover_image_url
-            key = f"itineraries/{itinerary.id}.jpg"
+            key = itinerary_cover_key(itinerary.id)
             set_preserving_etag(
                 itinerary, cover_image_url=None, moderation_status="rejected"
             )
@@ -605,11 +606,11 @@ async def remove_flagged_image(
             if log_row.target_kind == "avatar":
                 snapshot["avatar_url"] = user.avatar_url
                 user.avatar_url = None
-                key = f"avatars/{user.id}.jpg"
+                key = avatar_key(user.id)
             else:  # user_cover
                 snapshot["cover_image_url"] = user.cover_image_url
                 user.cover_image_url = None
-                key = f"covers/{user.id}.jpg"
+                key = profile_cover_key(user.id)
 
     log_action(db, admin, target_type, target_id, "delete", reason, snapshot)
     db.commit()

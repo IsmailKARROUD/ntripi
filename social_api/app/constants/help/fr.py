@@ -146,6 +146,17 @@ RELEASES: tuple[Release, ...] = (
             "Profil ▸ modifier ▸ Sécurité ▸ Date de naissance : une "
             "personne examine chaque demande, et aucune preuve d’âge "
             "n’est jamais demandée.",
+            "**Mot de passe oublié répond aux comptes créés avec Google.** "
+            "Au lieu de ne rien envoyer, il envoie un lien pour choisir un "
+            "mot de passe — un tel compte n’en a pas besoin, mais peut en "
+            "avoir un, par exemple pour un téléphone qui ne peut pas utiliser "
+            "la connexion avec Google. Chaque e-mail de réinitialisation "
+            "arrive désormais dans la langue de l’application.",
+            "**Les dossiers de modération ont une fin.** Une fois un compte, "
+            "un voyage ou un avis supprimé, les décisions de modération et les "
+            "signalements le concernant, ainsi que les photos conservées comme "
+            "preuves, sont supprimés au plus tard cinq ans après le dernier "
+            "d’entre eux.",
         ),
     ),
     Release(
@@ -1693,9 +1704,11 @@ La suppression est définitive et emporte vos voyages, votre photo de profil, vo
                 body="""La suppression efface votre profil, votre adresse e-mail et votre date de naissance, vos voyages et leurs photos, vos abonnements, vos blocages et vos voyages enregistrés, vos notifications et tout recours en cours. Quelques éléments restent, parce que d’autres personnes en dépendent ou parce qu’ils servent de preuve :
 
 - **Vos évaluations et vos avis** restent sur les voyages évalués — la note et le texte —, sans votre nom ni aucun lien avec vous, pour que ces voyages gardent leur évaluation.
-- **Les dossiers de modération** — les signalements que vous avez faits ou qui visaient vos contenus, et les décisions prises au sujet de votre compte ou de vos contenus — sont conservés sans limite de durée. Une décision prise par un modérateur garde une copie de ce qu’elle visait, c’est-à-dire, pour un compte, son adresse e-mail et son nom d’utilisateur.
-- **Les photos retirées par un modérateur** sont conservées comme preuves.
+- **Les dossiers de modération** — les signalements que vous avez faits ou qui visaient vos contenus, et les décisions prises au sujet de votre compte ou de vos contenus. Une décision prise par un modérateur garde une copie de ce qu’elle visait, c’est-à-dire, pour un compte, son adresse e-mail et son nom d’utilisateur.
+- **Les photos retirées par un modérateur**, conservées comme preuves.
 - **Les rapports de bogue** que vous avez envoyés restent jusqu’à leur clôture et leur expiration, sans plus être liés à vous.
+
+Les dossiers de modération et ces photos sont supprimés au plus tard cinq ans après la dernière décision ou le dernier signalement concernant votre compte ou vos contenus — sauf ce qui a fait l’objet d’un examen juridique, conservé comme preuve d’une possible infraction.
 
 Si votre compte est **suspendu** au moment de sa suppression, un code à sens unique tiré de son adresse e-mail est conservé, pour que cette adresse ne puisse pas servir à une nouvelle inscription tant que nous ne levons pas ce blocage.
 
@@ -1745,7 +1758,7 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-14",
+        updated="2026-12-15",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1753,15 +1766,17 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
         summary="Connexion par e-mail ou Google, réinitialisation d’un mot de passe, pourquoi certaines actions exigent un e-mail vérifié, et comment partir.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Vous pouvez vous connecter avec une adresse e-mail et un mot de passe, ou avec Google. Les deux mènent au même compte. Si vous avez créé votre compte avec Google, il n’a pas de mot de passe : vous vous connectez avec Google, et après un changement d’adresse e-mail vous pouvez en choisir un.",
+        intro="Vous pouvez vous connecter avec une adresse e-mail et un mot de passe, ou avec Google. Les deux mènent au même compte. Si vous avez créé votre compte avec Google, il n’a pas de mot de passe et n’en a pas besoin, mais vous pouvez en choisir un avec Mot de passe oublié sur l’écran de connexion.",
         blocks=(
             Block(
                 anchor="forgot-password",
                 heading="J’ai oublié mon mot de passe",
                 kind=KIND_FAQ,
-                body="""Utilisez **Mot de passe oublié** sur l’écran de connexion. Un lien de réinitialisation arrive par e-mail et reste valable un court moment.
+                body="""Utilisez **Mot de passe oublié** sur l’écran de connexion. Un lien arrive par e-mail, dans la langue de l’application, et reste valable un court moment.
 
-Si aucun message n’arrive, regardez dans les indésirables et vérifiez que vous utilisez bien l’adresse actuelle de votre compte. Si vous vous êtes inscrit avec Google, vous n’avez peut-être aucun mot de passe — connectez-vous avec Google. Si vous avez changé d’adresse e-mail sans vous reconnecter avec Google depuis, vous pouvez en choisir un ici.
+Si aucun message n’arrive, regardez dans les indésirables et vérifiez que vous utilisez bien l’adresse actuelle de votre compte.
+
+Un compte créé avec Google n’a pas de mot de passe et n’en a pas besoin : continuez à vous connecter avec Google. **Mot de passe oublié** lui envoie tout de même un lien pour en choisir un — utile sur un téléphone qui ne peut pas utiliser la connexion avec Google. Si vous avez changé d’adresse e-mail sans vous reconnecter avec Google depuis, ce mot de passe est votre moyen de revenir.
 
 Chaque demande envoie un nouveau lien, dans la limite de deux par heure et cinq par jour. Dès que vous avez choisi un nouveau mot de passe, tous les liens plus anciens cessent de fonctionner.""",
             ),
@@ -1859,7 +1874,7 @@ C’est définitif, et cela emporte vos voyages. Si vous voulez seulement dispar
             "date de naissance", "anniversaire", "corriger la date de naissance",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-14",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-and-block",
@@ -2083,7 +2098,7 @@ Se connecter avec Google sur la même adresse la vérifie aussi.""",
                 kind=KIND_FAQ,
                 body="""Votre téléphone ne peut pas utiliser la connexion avec Google pour le moment. Sur Android, cela veut presque toujours dire que les **services Google Play** sont absents, désactivés ou pas à jour : mettez-les à jour depuis le Play Store, ou réactivez-les dans les réglages du téléphone, puis réessayez. Sur iPhone ou iPad, c’est plus rare, et cela vient du trousseau de l’appareil ou d’un profil installé par un employeur ou un établissement scolaire.
 
-En attendant, connectez-vous avec votre e-mail et votre mot de passe. Un compte créé avec Google n’a pas de mot de passe : connectez-vous plutôt depuis un navigateur, sur [ntripi.app/app](/app/), où la connexion avec Google fonctionne sans les services Google Play. Un tel compte se supprime aussi sans Google : [ntripi.app/delete-account](/delete-account) vous envoie un lien par e-mail.""",
+En attendant, connectez-vous avec votre e-mail et votre mot de passe. Un compte créé avec Google n’a pas de mot de passe : choisissez-en un avec **Mot de passe oublié** sur l’écran de connexion, ou connectez-vous plutôt depuis un navigateur, sur [ntripi.app/app](/app/), où la connexion avec Google fonctionne sans les services Google Play. Un tel compte se supprime aussi sans Google : [ntripi.app/delete-account](/delete-account) vous envoie un lien par e-mail.""",
             ),
             Block(
                 anchor="google-email-in-use",
@@ -2142,7 +2157,7 @@ La barre disparaît d’elle-même au retour de la connexion — il n’y a rien
             "non vérifiée",
         ),
         related=("contact", "getting-started"),
-        updated="2026-12-08",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-a-bug",

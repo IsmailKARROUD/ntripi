@@ -5224,3 +5224,164 @@ and said nothing of an under-16 account's deletion.
   account over a mistyped year.
 - **Keeping the correction at privacy@**: an email per typo, answered by hand,
   where the app can say what happens next.
+
+### 2026-12-15 — "Forgot password?" answers an account without a password, in the app's language
+
+**Context.** The owner reported that "Forgot password?" never reached their
+Gmail and asked whether that was a feature or a bug. Their account was made
+with Google: `send_password_reset` sent nothing to an account linked to Google
+with no password, by a rule as old as the feature ("Google-only accounts have
+none"), while the screen said a link was on its way. The silence read as a
+bug. It also left a documented gap: a Google-only account on a phone that
+cannot run Google sign-in had no way in but a browser. And every reset email
+was English: the request carried the address alone.
+
+**Decision.**
+- **Every active account gets a link** (the owner's choice over an email that
+  only says "sign in with Google"). With a password, the reset email; without,
+  "Choose a password", worded for the case — the account signs in with Google
+  and needs none (the email quotes the sign-in screen's own "Continue with
+  Google"), or it lost Google with an email change. The password sits beside
+  Google; both sign in. Unknown, suspended and over-the-limit addresses stay
+  silent, as before.
+- **In the app's language.** `ForgotPasswordRequest.lang` (optional; missing or
+  unknown → English, so installed builds get today's email), six languages in
+  `app/i18n.py`, `&lang=` on the link so the reset page follows.
+
+**Consequences.**
+- Reverses "an account linked to Google without a password gets nothing"
+  ([the 2026-12-14 entry](#2026-12-14--a-completed-email-change-ends-the-google-sign-in-too)).
+  The gap in `google-sign-in.md` is closed: a phone without Google sign-in
+  takes the password.
+- The three emails share the reset limits (2 an hour, 5 a day) and the
+  30-minute single-use link.
+- Help centre, six languages: `sign-in-and-account-security` (intro,
+  `#forgot-password`), `troubleshooting#google-unavailable`, What's New 0.4.0.
+- Tests: `test_password_reset.py` (the Google account's link and the password
+  it sets, the language, English for no or an unknown language, the shared
+  limit), `TestGoogle` in `test_email_change.py`, and
+  `test/widgets/forgot_password_screen_test.dart`; the old rule and an ignored
+  language each fail them.
+
+**Alternatives rejected.**
+- **An email that only says the account signs in with Google**: it ends the
+  silence but leaves a phone without Google sign-in with no way in.
+- **Telling the screen which case applied**: the answer must not say whether an
+  address has an account, or how it signs in.
+
+### 2026-12-15 — Moderation records end five years after what they concern is gone; Privacy 2.10
+
+**Context.** Privacy §10 kept moderation decisions "without a time limit", with
+the reports behind them, a moderator's copy of what they were about — a
+deleted account's email address and username — and the photos kept as evidence
+at an erasure. The GDPR (Art. 5(1)(e)) and Moroccan Law 09-08 (Art. 3.1.e;
+keeping data past its period is an offence, Art. 55) ask for a period. Asked how
+many years, the owner chose a variable they can change like a request limit
+(step 4 of the Morocco plan). Two smaller purges — image-check records after 90
+days, a reporter's IP hash after a day — ran only on the next scan or report,
+so a quiet week kept them past the periods the policy states.
+
+**Decision.**
+- **While an account, trip or review exists, its records stay with it**
+  (Account status, appeals, repeat offences). **Once it is gone**, the sweep
+  deletes its `moderation_log` rows, the `content_reports` about it and a trip's
+  cover kept as evidence, **`MODERATION_RECORD_RETENTION_YEARS` after the newest
+  decision or report about it** (`_purge_moderation_records`). "Gone" is
+  `target_type` + `target_id` naming no row; the clock is the newest of a row's
+  `created_at` and a report's `resolved_at`.
+- **Whatever a legal escalation names stays**, open or closed, and so does a
+  report an escalation points at (`report_id` is SET NULL on delete): every
+  escalation is a possible child-safety offence, and how long that evidence
+  lives is the lawyer's question in the Morocco entry. The known-illegal-image
+  match records stay as before.
+- **The variable is bounded by the policy.** Privacy 2.10 promises "at the
+  latest five years" (`privacy.MODERATION_RECORDS_MAX_YEARS`); the variable
+  (default 5, at least 1) may be lower and the policy stays true, and a higher
+  one refuses startup — data already kept was promised the shorter period, so
+  raising it is a new policy version first.
+- **The sweep runs the two next-write purges too**
+  (`moderation_service.purge_expired_logs`,
+  `report_service.scrub_expired_ip_hashes`).
+- **The storage keys have one builder each** (`app/storage/keys.py`): the purge
+  would have been the fifth copy of the trip-cover key, so all thirteen inline
+  copies of the three key shapes went.
+
+**Consequences.**
+- Privacy 2.10, six languages: §10's moderation paragraph and §8's report
+  sentence. Help: `your-data-and-privacy#what-deletion-keeps` (also on
+  `/delete-account`) and What's New 0.4.0, six languages. `/admin/log` and the
+  admin itinerary page say how long a snapshot lasts.
+- `test_retention_coverage.py`: `moderation_log` and `content_reports` move from
+  KEPT to PURGED; five sweep counters are appended.
+- The purge flushes first and its bulk statements skip in-session
+  reconciliation: a test found that a report the SLA step had just closed was
+  deleted under the session's pending write and the whole sweep failed on
+  commit, and SQLAlchemy's in-Python date comparison raised on SQLite's naive
+  datetimes.
+- Production: nothing is old enough to go yet; the first deletions come five
+  years after the first erasures.
+- Tests: `test_moderation_record_retention.py` (the rule, the clock, the
+  escalation holds, the variable and its bound, the six policy texts, the
+  admin page, the two purges); eight rules each proven to fail its test when
+  removed.
+
+**Alternatives rejected.**
+- **A number typed into the policy only**: the owner wants to change it without
+  a release; a variable the policy could silently contradict would be worse.
+- **Rendering the configured number into the policy**: the policy's version and
+  date would not move when the period did, and a longer period is a change
+  people must be told about.
+- **Clearing only the copy (`content_snapshot`) and keeping the rows**: the
+  `reason` keeps personal data too (an appeal's own words, an operator's note),
+  and a row about something gone serves nothing after the period.
+- **Counting from the decision regardless of whether the target exists**: an
+  account's own history (warnings, appeals) would vanish while it is still in
+  use.
+
+### 2026-12-15 — Law 09-08 as a project skill; the record of processing and the CNDP filing kit
+
+**Context.** Steps 5 and 6 of the Morocco plan: Ntripi needs a record of its
+processing (GDPR Art. 30, required now) whose content is also what the CNDP
+declaration asks for (Law 09-08 Art. 15), and a way to file it before the move.
+The owner asked that the law itself be in the `.claude` folder, so that Claude
+reads it before a change and Ntripi stays legal.
+
+**Decision.**
+- **The law is a project skill**, `.claude/skills/moroccan-law-09-08/`: the
+  French text of Articles 1–67 word for word (extracted from the PDF the owner
+  supplied: 9,273 words, every one checked against the PDF, and Articles 31–67
+  against the owner's pasted copy), the CNDP's two forms decoded once
+  (`cndp-forms.md`), and `SKILL.md` — when the law applies, where Ntripi's
+  compliance lives, an English map of the articles, a checklist for a change
+  that touches personal data, and the questions for a Moroccan lawyer. A skill,
+  not a plain file, because Claude Code offers a skill by its description: a
+  personal-data change brings the law up without anyone remembering it exists.
+  `CLAUDE.md`'s "before any feature work" list points to it.
+- **One register serves both laws**: `docs/reference/processing-register.md`,
+  in the order of the CNDP's standard declaration (F-211) with its French labels
+  — the controller, twelve processing activities, the processors (named exactly
+  as Privacy §5 names them) and transfers, every table's retention, the security
+  measures in F-211 §IX's rows, and the filing kit (F-211, F-118 per recipient
+  abroad, the attachments, the numbers, the lawyer, and the policy edits after
+  the receipt).
+- **Held to the code** by `test_processing_register.py`: every table in the
+  models and every processor Privacy §5 names must appear in it.
+
+**Consequences.**
+- A new table or processor fails the suite until the register says what it
+  holds and who receives it; `docs/README.md`, `CLAUDE.md` and
+  `constraints.md` say a new purpose, data category or retention period goes
+  there in the same change.
+- What only the owner knows (regions, DPAs, two-factor sign-in, disk
+  encryption, mailbox retention) is under the register's OPEN QUESTIONS, not
+  guessed.
+- The filing itself, the lawyer and the DPAs stay the owner's; the policy edits
+  after the receipt stay in the backlog's Morocco entry.
+
+**Alternatives rejected.**
+- **The law as a plain file in `.claude/`**: read only by someone who already
+  knows it is there.
+- **A translated law**: the French text is the one the CNDP and a lawyer read;
+  an English map points into it instead of replacing it.
+- **Separate documents for the GDPR record and the CNDP declaration**: the same
+  facts in two places drift apart; the F-211 order serves both.

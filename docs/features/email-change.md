@@ -163,9 +163,10 @@ address?"), and `your-data-and-privacy#requests` sends the address change
 there instead of to privacy@ — six languages. What's New 0.4.0 has the entry.
 None of the eight in-app FAQ answers covers it. Privacy 2.8 §11 says it.
 Since 2026-12-14 (`updated`, six languages) `changing-email` and the 0.4.0
-entry say the Google sign-in ends with the change, and the article's intro and
-`#forgot-password` say an account created with Google can then choose a
-password.
+entry say the Google sign-in ends with the change. Since 2026-12-15 the
+article's intro and `#forgot-password` say any account created with Google can
+choose a password through Forgot password, an email change or not
+([passwords-and-email.md](passwords-and-email.md)).
 
 ## Known gaps / TODOs
 

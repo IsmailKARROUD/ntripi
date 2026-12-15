@@ -144,6 +144,17 @@ RELEASES: tuple[Release, ...] = (
             "**Korrigieren Sie Ihr Geburtsdatum in der App.** Profil ▸ "
             "bearbeiten ▸ Sicherheit ▸ Geburtsdatum: Jede Anfrage prüft "
             "eine Person, und ein Altersnachweis wird nie verlangt.",
+            "**Passwort vergessen hilft auch Konten, die mit Google erstellt "
+            "wurden.** Statt nichts zu schicken, kommt ein Link, um ein "
+            "Passwort zu wählen – ein solches Konto braucht keines, kann aber "
+            "eines haben, etwa für ein Telefon, das die Anmeldung mit Google "
+            "nicht ausführen kann. Jede E-Mail zum Zurücksetzen kommt jetzt in "
+            "der Sprache der App.",
+            "**Moderationsunterlagen haben ein Ende.** Ist ein Konto, eine "
+            "Reise oder eine Bewertung gelöscht, werden die "
+            "Moderationsentscheidungen und Meldungen dazu sowie die als Beleg "
+            "aufbewahrten Fotos spätestens fünf Jahre nach der letzten davon "
+            "gelöscht.",
         ),
     ),
     Release(
@@ -1682,9 +1693,11 @@ Die Löschung ist endgültig und nimmt Ihre Reisen, Ihr Profilbild, Ihr Titelbil
                 body="""Die Löschung entfernt Ihr Profil, Ihre E-Mail-Adresse und Ihr Geburtsdatum, Ihre Reisen samt Fotos, Ihre Verbindungen, Blockierungen und gespeicherten Reisen, Ihre Benachrichtigungen und jeden offenen Einspruch. Einiges bleibt, weil andere darauf angewiesen sind oder weil es als Beleg dient:
 
 - **Ihre Bewertungen und Rezensionen** bleiben bei den bewerteten Reisen — die Punktzahl und der Text —, ohne Ihren Namen und ohne Verbindung zu Ihnen, damit diese Reisen ihre Bewertung behalten.
-- **Moderationsunterlagen** — Meldungen, die Sie gemacht haben oder die Ihre Inhalte betrafen, und Entscheidungen über Ihr Konto oder Ihre Inhalte — werden ohne zeitliche Begrenzung aufbewahrt. Eine Entscheidung, die ein Moderator getroffen hat, behält eine Kopie dessen, worum es ging; bei einem Konto sind das seine E-Mail-Adresse und sein Benutzername.
-- **Fotos, die ein Moderator entfernt hat,** bleiben als Beleg erhalten.
+- **Moderationsunterlagen** — Meldungen, die Sie gemacht haben oder die Ihre Inhalte betrafen, und Entscheidungen über Ihr Konto oder Ihre Inhalte. Eine Entscheidung, die ein Moderator getroffen hat, behält eine Kopie dessen, worum es ging; bei einem Konto sind das seine E-Mail-Adresse und sein Benutzername.
+- **Fotos, die ein Moderator entfernt hat,** als Beleg.
 - **Fehlerberichte,** die Sie gesendet haben, bleiben, bis sie geschlossen und ausgelaufen sind, ohne Verbindung zu Ihnen.
+
+Moderationsunterlagen und diese Fotos werden spätestens fünf Jahre nach der letzten Entscheidung oder Meldung zu Ihrem Konto oder Ihren Inhalten gelöscht — außer was Gegenstand einer rechtlichen Prüfung war: Das bleibt als Beleg einer möglichen Straftat erhalten.
 
 Ist Ihr Konto bei der Löschung **gesperrt**, wird ein Einweg-Code aus seiner E-Mail-Adresse aufbewahrt, damit sich mit dieser Adresse niemand erneut registrieren kann, bis wir die Sperre aufheben.
 
@@ -1735,7 +1748,7 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-14",
+        updated="2026-12-15",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1743,15 +1756,17 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
         summary="Anmeldung per E-Mail oder Google, Passwort zurücksetzen, wozu eine bestätigte Adresse nötig ist und wie Sie gehen.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Sie können sich mit E-Mail-Adresse und Passwort oder mit Google anmelden. Beide führen zum selben Konto. Haben Sie Ihr Konto mit Google erstellt, hat es kein Passwort: Sie melden sich mit Google an und können nach einer Änderung der E-Mail-Adresse eines wählen.",
+        intro="Sie können sich mit E-Mail-Adresse und Passwort oder mit Google anmelden. Beide führen zum selben Konto. Haben Sie Ihr Konto mit Google erstellt, hat es kein Passwort und braucht keines; über Passwort vergessen im Anmeldebildschirm können Sie trotzdem eines wählen.",
         blocks=(
             Block(
                 anchor="forgot-password",
                 heading="Ich habe mein Passwort vergessen",
                 kind=KIND_FAQ,
-                body="""Nutzen Sie **Passwort vergessen** im Anmeldebildschirm. Ein Link zum Zurücksetzen kommt per E-Mail und gilt für kurze Zeit.
+                body="""Nutzen Sie **Passwort vergessen** im Anmeldebildschirm. Ein Link kommt per E-Mail, in der Sprache der App, und gilt für kurze Zeit.
 
-Kommt nichts an, prüfen Sie den Spam-Ordner und ob Sie die aktuelle Adresse Ihres Kontos verwenden. Haben Sie sich mit Google registriert, haben Sie womöglich gar kein Passwort — melden Sie sich dann mit Google an. Haben Sie Ihre E-Mail-Adresse geändert und sich seitdem nicht wieder mit Google angemeldet, können Sie hier eines wählen.
+Kommt nichts an, prüfen Sie den Spam-Ordner und ob Sie die aktuelle Adresse Ihres Kontos verwenden.
+
+Ein mit Google erstelltes Konto hat kein Passwort und braucht keines: Melden Sie sich weiter mit Google an. **Passwort vergessen** schickt ihm trotzdem einen Link, um zusätzlich ein Passwort zu wählen – nützlich auf einem Telefon, das die Anmeldung mit Google nicht ausführen kann. Haben Sie Ihre E-Mail-Adresse geändert und sich seitdem nicht wieder mit Google angemeldet, ist dieses Passwort Ihr Weg zurück ins Konto.
 
 Jede Anfrage schickt einen neuen Link, höchstens zwei pro Stunde und fünf pro Tag. Sobald Sie ein neues Passwort gesetzt haben, funktionieren alle älteren Links nicht mehr.""",
             ),
@@ -1849,7 +1864,7 @@ Es ist endgültig und nimmt Ihre Reisen mit. Wollen Sie nur aus der Sichtbarkeit
             "geburtsdatum", "geburtstag", "geburtsdatum korrigieren",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-14",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-and-block",
@@ -2072,7 +2087,7 @@ Die Anmeldung mit Google unter derselben Adresse bestätigt sie ebenfalls.""",
                 kind=KIND_FAQ,
                 body="""Ihr Telefon kann die Anmeldung mit Google gerade nicht ausführen. Auf Android heißt das fast immer, dass die **Google Play-Dienste** fehlen, deaktiviert oder veraltet sind: Aktualisieren Sie sie im Play Store oder schalten Sie sie in den Einstellungen des Telefons wieder ein, und versuchen Sie es dann erneut. Auf einem iPhone oder iPad ist das seltener und kommt vom Schlüsselbund des Geräts oder von einem Profil, das ein Arbeitgeber oder eine Schule installiert hat.
 
-Melden Sie sich bis dahin mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Ein mit Google erstelltes Konto hat kein Passwort: Melden Sie sich stattdessen in einem Browser an, unter [ntripi.app/app](/app/), wo die Anmeldung mit Google ohne die Google Play-Dienste funktioniert. Löschen lässt sich ein solches Konto auch ohne Google: [ntripi.app/delete-account](/delete-account) schickt Ihnen einen Link per E-Mail.""",
+Melden Sie sich bis dahin mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Ein mit Google erstelltes Konto hat kein Passwort: Wählen Sie eines über **Passwort vergessen** im Anmeldebildschirm, oder melden Sie sich stattdessen in einem Browser an, unter [ntripi.app/app](/app/), wo die Anmeldung mit Google ohne die Google Play-Dienste funktioniert. Löschen lässt sich ein solches Konto auch ohne Google: [ntripi.app/delete-account](/delete-account) schickt Ihnen einen Link per E-Mail.""",
             ),
             Block(
                 anchor="google-email-in-use",
@@ -2131,7 +2146,7 @@ Der Balken verschwindet von selbst, sobald die Verbindung zurück ist — es gib
             "nicht bestätigt",
         ),
         related=("contact", "getting-started"),
-        updated="2026-12-08",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-a-bug",

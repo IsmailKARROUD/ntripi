@@ -311,7 +311,8 @@ def forgot_password(
     background_tasks: BackgroundTasks,
 ) -> dict:
     """
-    Email a reset link if a password account exists for this address.
+    Email a link to set a password if an account exists for this address — a
+    reset with a password, a first password without one — in the app's language.
     Always returns the same 200 response regardless — never reveals whether
     the email is registered (enumeration-safe).
 
@@ -319,7 +320,7 @@ def forgot_password(
     token and the email all happen in auth_service.send_password_reset after
     this response is sent, so the answer takes the same time for every address.
     """
-    background_tasks.add_task(auth_service.send_password_reset, payload.email)
+    background_tasks.add_task(auth_service.send_password_reset, payload.email, payload.lang)
     return {"detail": "If an account exists for that email, a reset link has been sent."}
 
 

@@ -15,7 +15,12 @@ separate legal lane that cannot be closed without a written note.
 ### The report row
 
 - **`content_reports` is polymorphic**: `target_type` + `target_id`, **with no FK
-  on the id**. Evidence must survive a hard delete of the thing it describes.
+  on the id**. Evidence must survive a hard delete of the thing it describes —
+  for `MODERATION_RECORD_RETENTION_YEARS` (5) after the newest decision or report
+  about it, when the sweep deletes it with the moderation log's rows on the same
+  target (since 2026-12-15, Privacy 2.10 §8 and §10;
+  [admin-and-appeals.md](admin-and-appeals.md)). A report a legal escalation
+  points at (`legal_escalations.report_id`, SET NULL) is never deleted this way.
 - **Canonical reasons**: `csam, sexual_content, violence_threat, hate_speech,
   harassment, other, spam`. **Legacy wire values (`nsfw`, `violence`,
   `copyright`) are accepted and normalised** by
@@ -23,7 +28,9 @@ separate legal lane that cannot be closed without a written note.
 - **`notes` is deliberately not text-moderated** — a 422 there would block
   someone reporting hate speech who quotes it.
 - **Auth is optional.** Anonymous reports are rate-limited by
-  `reporter_ip_hash`, an **HMAC** of the IP, not the IP itself.
+  `reporter_ip_hash`, an **HMAC** of the IP, not the IP itself. It is cleared
+  after `report_service.RATE_WINDOW` (a day) by the next anonymous report and,
+  since 2026-12-15, by the sweep too — a quiet day no longer keeps it longer.
 - **`has_pending_report` idempotency is what makes reporters *distinct*** — one
   user reporting repeatedly counts once.
 - Reporting your own content answers 400 `report_own_content`; exceeding the

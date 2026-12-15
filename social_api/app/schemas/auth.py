@@ -113,8 +113,10 @@ class AcceptTosRequest(BaseModel):
 
 
 class ForgotPasswordRequest(BaseModel):
-    """Body for POST /auth/forgot-password."""
+    """Body for POST /auth/forgot-password. `lang` is the language of the email
+    it sends; a build that sends none gets English, as before 2026-12-15."""
     email: EmailStr
+    lang: str = "en"
 
     @field_validator("email")
     @classmethod
