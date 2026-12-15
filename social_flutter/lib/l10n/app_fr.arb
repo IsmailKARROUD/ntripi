@@ -137,6 +137,7 @@
   "followRequestsBannerTitle": "Demandes d'abonnement ({count})",
   "tapToReview": "Appuyer pour consulter",
   "editProfileTooltip": "Modifier le profil",
+  "openProfileTooltip": "Voir le profil",
   "settingsTooltip": "Paramètres",
   "shareProfileTooltip": "Partager le profil",
   "couldNotLoadItineraries": "Impossible de charger les itinéraires.",

@@ -179,6 +179,10 @@ ratings: [RatingWithUser]}`.
   Copy, and neither the toolbar nor the handles fold it. A tap anywhere else on
   the page folds it, a scroll does not, and **See translation** leaves it open.
   Regression tests: `expandable_text_test.dart`, `translation_toggle_test.dart`.
+- **A review opens its author's profile through `openProfile`** — your own
+  review opens your Profile tab (since 2026-12-14). It used to push
+  `/profile/<your id>`: a stranger's view of you, with a Follow button the
+  server refuses ([accounts-and-profiles.md](accounts-and-profiles.md#flutter-surface)).
 - **`DimensionKey`** (`features/itineraries/domain/dimension_key.dart:9`) —
   `overall, safety, experience, accessibility, familyFriendly, crowdedness`, with
   `fromPath()` mapping the route segment (`family_friendly` → `familyFriendly`).

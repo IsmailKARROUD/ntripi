@@ -12,12 +12,17 @@
 //
 // The third guards an image the editor cannot decode (a HEIC photo in a web
 // browser): its loader used to spin forever with Done disabled.
+//
+// The last guards the editor's ink in both themes: its backdrop is black in
+// light and dark alike, and a theme token drawn on it (dark mode's sand) left
+// the "Pinch to zoom" hint and the frame's outline near-black on black.
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:feedback/feedback.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/cover_image_field.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
 
@@ -230,4 +235,71 @@ void main() {
     expect(find.text('form'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  // The theme extension alone, not buildNtripiTheme(): the decode below runs
+  // real async, where the full theme's Google Fonts fetch fails the test.
+  for (final (mode, colors) in [
+    ('light', NtripiColors.light),
+    ('dark', NtripiColors.dark),
+  ]) {
+    testWidgets(
+        'in $mode mode the hint and the frame are the brand white on the '
+        'black backdrop', (tester) async {
+      final bytes = await _pngBytes(tester);
+
+      late BuildContext ctx;
+      await tester.pumpWidget(
+        BetterFeedback(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          child: MaterialApp(
+            theme: ThemeData(
+              brightness: colors.brightness,
+              extensions: [colors],
+            ),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Builder(builder: (c) {
+                ctx = c;
+                return const Text('form');
+              }),
+            ),
+          ),
+        ),
+      );
+
+      var settled = false;
+      openImageCropOverlay(ctx,
+              sourceBytes: bytes, targetWidth: 1200, targetHeight: 630)
+          .then((_) => settled = true);
+      await tester.pump();
+      // Let the source image decode so the frame holds the photo.
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      await tester.pump();
+
+      final scaffold = tester.widget<Scaffold>(find
+          .ancestor(
+              of: find.text('Adjust cover photo'),
+              matching: find.byType(Scaffold))
+          .first);
+      expect(scaffold.backgroundColor, NtripiBrand.backdrop);
+
+      final hint =
+          tester.widget<Text>(find.text('Pinch to zoom · Drag to reposition'));
+      expect(hint.style?.color, NtripiBrand.chrome,
+          reason: 'the hint must not take a theme color on a fixed backdrop');
+
+      final frame = tester.widget<Container>(find.byWidgetPredicate((w) =>
+          w is Container && w.foregroundDecoration is BoxDecoration));
+      final border =
+          (frame.foregroundDecoration! as BoxDecoration).border! as Border;
+      expect(border.top.color, NtripiBrand.chrome,
+          reason: "the crop frame's outline must show on the backdrop too");
+
+      await tester.tap(find.byIcon(Icons.close));
+      await _settle(tester, () => settled);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

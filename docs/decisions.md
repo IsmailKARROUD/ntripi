@@ -5225,6 +5225,107 @@ and said nothing of an under-16 account's deletion.
 - **Keeping the correction at privacy@**: an email per typo, answered by hand,
   where the app can say what happens next.
 
+### 2026-12-14 — A person's photo opens their profile; yours opens your Profile tab
+
+**Context.** The owner asked that wherever a profile photo is shown, a tap on it
+opens that person's profile. Most photos opened nothing: a trip's owner on a
+feed card, a Shared card and the trip page, a notification's sender, a follow
+request, the editors list and the "is editing" banner. The rows that did open a
+profile — a review, a follow list — pushed `/profile/<id>` whatever the id, so
+your own row showed a stranger's view of you, with a Follow button the server
+refuses (`cannot_follow_self`). Each surface drew its photo its own way: the
+trip page by hand, the rest through `UserAvatar` or `AvatarInitials`, which did
+not know whose photo they drew.
+
+**Decision.**
+- **One way to open a profile from a person**: `openProfile(context, userId,
+  {base})` (`features/profile/presentation/open_profile.dart`). Someone else's
+  is pushed at `/profile/<id>` — at `/search/profile/<id>` from the Search tab,
+  which keeps the bar. **Your own opens your Profile tab** (`go('/profile/me')`,
+  the owner's choice); from a full-screen page such as a trip, that page is
+  left behind. It knows who you are from `myProfileProvider` only when that is
+  already loaded, so a tap sends no request.
+- **The photo is the tap target.** `UserAvatar`, `AvatarInitials` and
+  `OwnerAttributionRow` take a **required, nullable** `userId`; `OpensProfile`
+  turns it into a tap target read out as a "View profile" button — a ripple
+  over a photo alone, or photo and name as one target in an owner's row.
+  Required, so the compiler makes every call site decide; a null carries its
+  reason on its line.
+- **Where a photo opens nothing**: the profile's own photo (it opens full
+  screen), the edit form's (a tap changes it), the add-editor dialog (a tap adds
+  the person), Blocked accounts (a blocked profile cannot be opened), a deleted
+  account, and a photo inside a row that opens the profile itself.
+- **In a notification the photo opens the sender**; the rest of the row still
+  opens what the notification is about.
+- `test/profile_photo_guard_test.dart` fails on a `CircleAvatar` with a picture
+  anywhere but `UserAvatar`, so a new photo cannot skip the rule.
+
+**Consequences.**
+- Your own review, your row in someone else's follow list and your account
+  found by a search open your Profile tab, no longer the stranger's view.
+- The trip page's owner row is drawn with `AvatarInitials` (`size: 36`): with no
+  photo it shows the name's initials on the colours the feed already uses,
+  where it showed one letter on `nt.mist`.
+- `AvatarInitials` split a name on single spaces, and a display name may hold
+  two in a row (the server trims only its ends): the empty word between them
+  threw a RangeError and the feed card failed to build. It now splits on any
+  run of spaces and takes whole characters (`avatar_initials_test.dart`).
+- New string `openProfileTooltip` ("View profile") in the six languages.
+- Tests: `profile_photo_opens_profile_test.dart` — the self-branch tests fail
+  without the self check, the tap tests without the tap target — and the guard,
+  which fails on the trip page's former hand-drawn photo.
+- Help centre: `follow-and-private-accounts` and the 0.4.0 entry, in six
+  languages.
+
+**Alternatives rejected.**
+- **Pushing your own profile like anyone else's** (`/profile/me` over the
+  current page): from a root-level page such as a trip, its settings rows push
+  routes inside the tab shell, and go_router appends a second shell whose
+  navigator keys collide (`navigation_ext.dart`).
+- **Your own photo opening nothing**: the same photo would answer for everyone
+  but you, with nothing on screen to say why.
+- **An optional `userId`, null by default**: a call site that forgets it still
+  compiles and opens nothing, which is where seven surfaces stood.
+- **The whole notification row opening the sender**: the row opens what
+  happened (the rating, the request); only the photo is the person.
+
+### 2026-12-14 — The feed opens on Top
+
+**Context.** The owner asked that the feed open on the top trips rather than
+the most recent. `FeedSortNotifier` started on Recent, and the sort was not
+among the providers reset between accounts, so a choice of Recent outlived a
+sign-out.
+
+**Decision.**
+- **The app opens the feed on Top** (`FeedSortNotifier.build`): best-rated
+  first, Recent one tap away. Only the app's start changes: `GET
+  /itineraries/feed` keeps `recent` as its own default, and the app always
+  sends `sort`, so installed builds open as before until they update.
+- **Always Top, with no fallback** (the owner's choice). While no trip has
+  `FEED_TOP_MIN_RATINGS` ratings (3 by default), Top is empty and says so
+  ("Not enough rated trips yet — check Recent.").
+- **`feedSortProvider` is reset with every account's data**
+  (`_userScopedProviders`), so whoever signs in next opens on Top too.
+
+**Consequences.**
+- A young catalogue can open on an empty feed. Lowering
+  `FEED_TOP_MIN_RATINGS` on Railway is the lever, with no release.
+- Tests: `feed_default_sort_test.dart` — the first request asks for Top, Recent
+  is one tap away, an empty Top stays on Top, and a new sign-in starts on Top.
+  Each fails without its change.
+- Help centre: `save-trips-and-find-new-ones` (`top-vs-recent`) and the 0.4.0
+  entry, in six languages.
+
+**Alternatives rejected.**
+- **Falling back to Recent when Top is empty**: the reader would be told the
+  feed opens on Top and see something else, with nothing on screen saying why.
+- **Changing the endpoint's default instead**: installed builds always send
+  `sort`, so it would change nothing for them, and it would change the API's
+  answer for any caller relying on the default.
+- **Remembering the reader's last choice across launches**: the owner asked
+  for Top as what the feed opens on; a remembered Recent would undo that from
+  the second launch on.
+
 ### 2026-12-15 — "Forgot password?" answers an account without a password, in the app's language
 
 **Context.** The owner reported that "Forgot password?" never reached their

@@ -144,6 +144,12 @@ RELEASES: tuple[Release, ...] = (
             "**Corrige tu fecha de nacimiento en la aplicación.** Perfil "
             "▸ editar ▸ Seguridad ▸ Fecha de nacimiento: una persona "
             "revisa cada solicitud y nunca se piden pruebas de edad.",
+            "**Toca una foto para abrir el perfil.** La foto de una persona "
+            "— en un viaje, en una notificación, junto a una solicitud de "
+            "seguimiento, en **Quién puede editar** — ahora abre su perfil. "
+            "Tu propia foto abre tu pestaña **Perfil**.",
+            "**El Feed se abre en Destacados.** Primero, los viajes mejor "
+            "valorados; **Recientes** está justo al lado.",
             "**Restablecer la contraseña funciona con las cuentas creadas con "
             "Google.** En lugar de no enviar nada, ¿Olvidaste tu contraseña? "
             "envía un enlace para elegir una contraseña: una cuenta así no la "
@@ -1098,7 +1104,7 @@ Lo que no puedes deshacer es una captura de pantalla, así que trata publicar co
                 anchor="how-to-follow",
                 heading="¿Cómo sigo a alguien?",
                 kind=KIND_FAQ,
-                body="""Búscalo en la pestaña **Buscar** — busca por nombre de usuario — y usa Seguir en su perfil.
+                body="""Búscalo en la pestaña **Buscar** — busca por nombre de usuario — y usa Seguir en su perfil. Tocar la **foto** de alguien también abre su perfil: en un viaje, en una notificación o junto a una solicitud de seguimiento.
 
 Si su cuenta es pública, ya lo estás siguiendo. Si es privada, el botón pasa a **Solicitado** hasta que decida.""",
             ),
@@ -1114,7 +1120,7 @@ Los viajes que pongas en **público** siguen siendo públicos: privada se refier
                 anchor="handling-requests",
                 heading="¿Dónde apruebo las solicitudes?",
                 kind=KIND_FAQ,
-                body="""Un aviso en tu perfil muestra el número, y **Ajustes ▸ Solicitudes de seguimiento** las lista. Acepta o rechaza cada una.
+                body="""Un aviso en tu perfil muestra el número, y **Ajustes ▸ Solicitudes de seguimiento** las lista. Toca una foto para ver el perfil de esa persona antes de decidir y luego acepta o rechaza cada una.
 
 Rechazar no se le comunica a nadie. Simplemente dejan de estar pendientes y la persona puede volver a pedirlo.""",
             ),
@@ -1158,9 +1164,11 @@ En el otro sentido, de pública a privada, tus seguidores actuales no se elimina
             "quitar seguidor",
             "eliminar seguidor",
             "quitar",
+            "foto",
+            "foto de perfil",
         ),
         related=("share-an-itinerary-privately", "report-and-block"),
-        updated="2026-10-18",
+        updated="2026-12-14",
         cta="Encuentra a la gente cuyos viajes quieres copiar.",
     ),
     Article(
@@ -1244,7 +1252,7 @@ Si una valoración incumple las normas en vez de limitarse a no gustarte, [denú
     Article(
         slug="save-trips-and-find-new-ones",
         title="Cómo guardar viajes y descubrir otros nuevos",
-        summary="Marca todo lo que merezca la pena conservar, y entiende la diferencia entre los feeds Top y Recientes.",
+        summary="Marca todo lo que merezca la pena conservar, y entiende la diferencia entre los feeds Destacados y Recientes.",
         category="community",
         schema=SCHEMA_FAQ,
         intro="La pestaña **Feed** muestra viajes públicos de todo el mundo. Todo lo que merezca la pena conservar se marca en la pestaña **Guardados**, que es solo tuya: a nadie se le dice que has guardado su viaje.",
@@ -1267,11 +1275,11 @@ Si el autor estrecha su visibilidad o lo borra, sale de tu pestaña Guardados. U
             ),
             Block(
                 anchor="top-vs-recent",
-                heading="¿Qué diferencia hay entre Top y Recientes?",
+                heading="¿Qué diferencia hay entre Destacados y Recientes?",
                 kind=KIND_FAQ,
-                body="""**Recientes** es todo lo público, de más nuevo a más antiguo. **Top** se ordena por valoración, y un viaje necesita unas cuantas valoraciones antes de poder aparecer siquiera.
+                body="""El **Feed** se abre en **Destacados**: los viajes públicos ordenados por valoración, y un viaje necesita unas cuantas valoraciones antes de poder aparecer siquiera. **Recientes**, justo al lado, es todo lo público, de más nuevo a más antiguo.
 
-En Recientes se encuentra trabajo nuevo; en Top, trabajo que otros han avalado.""",
+En Recientes se encuentra trabajo nuevo; en Destacados, trabajo que otros han avalado. Si Destacados está vacío, todavía hay pocos viajes valorados: cambia a Recientes.""",
             ),
             Block(
                 anchor="not-in-top",
@@ -1309,12 +1317,14 @@ Un viaje privado no está en ningún feed ni en ninguna búsqueda, por diseño; 
             "recientes",
             "tendencias",
             "navegar",
+            "destacados",
+            "mejor valorados",
         ),
         related=(
             "rate-a-trip", "share-an-itinerary-privately",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-14",
         cta="Encuentra un viaje que merezca la pena copiar.",
     ),
     Article(

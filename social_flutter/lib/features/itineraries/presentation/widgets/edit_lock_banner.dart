@@ -128,7 +128,11 @@ class _EditLockBannerState extends State<EditLockBanner> {
       ),
       child: Row(
         children: [
-          UserAvatar(avatarUrl: lock.holderAvatarUrl, radius: 16),
+          UserAvatar(
+            avatarUrl: lock.holderAvatarUrl,
+            radius: 16,
+            userId: lock.holderId,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

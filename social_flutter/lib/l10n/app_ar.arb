@@ -151,6 +151,7 @@
   },
   "tapToReview": "اضغط للمراجعة",
   "editProfileTooltip": "تعديل الملف الشخصي",
+  "openProfileTooltip": "عرض الملف الشخصي",
   "settingsTooltip": "الإعدادات",
   "shareProfileTooltip": "مشاركة الملف الشخصي",
   "couldNotLoadItineraries": "تعذّر تحميل المسارات.",

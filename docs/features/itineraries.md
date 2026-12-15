@@ -307,6 +307,11 @@ registered from the same router under the `/users` prefix.
   claim, a 422 on the text or the image — leaves the form open with every field
   and the picked image intact; on create that now includes a refused cover,
   which used to create the trip without it.
+- **The owner's photo and name open the owner's profile** (since 2026-12-14) —
+  the trip page's owner row (`_OwnerRow`, drawn with `AvatarInitials` since)
+  is one tap target beside the ratings, through `openProfile`; on your own
+  trip it opens your Profile tab
+  ([accounts-and-profiles.md](accounts-and-profiles.md#flutter-surface)).
 - **A tap on the cover opens it full screen** (since 2026-11-07) — `_CoverHero`
   hands a tap on the cover to `showFullscreenImage`
   (`shared/widgets/fullscreen_image_viewer.dart`), the viewer a profile's cover

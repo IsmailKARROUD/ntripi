@@ -350,6 +350,11 @@ showed as editing.
   signal than `currentUser?.id == itinerary.userId` and needs no profile load.
   Shared rows get `SharedItineraryCard` (attribution + an Editor badge, no share
   action) and never the long-press delete.
+- **Photos open profiles here too** (since 2026-12-14): the Shared card's owner
+  (photo and name), each photo in the editors list, and the photo on the "is
+  editing" banner, which opens whoever holds the claim. The add-editor dialog's
+  photos do not — a tap there adds the person
+  ([accounts-and-profiles.md](accounts-and-profiles.md#flutter-surface)).
 - `mayEdit = isOwner || itinerary.canEdit`. Ownership is OR-ed in because it is
   the one case the client can derive itself, and a summary payload (no `can_edit`
   key) must not take the owner's own pencil away.

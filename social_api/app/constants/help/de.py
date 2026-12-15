@@ -144,6 +144,12 @@ RELEASES: tuple[Release, ...] = (
             "**Korrigieren Sie Ihr Geburtsdatum in der App.** Profil ▸ "
             "bearbeiten ▸ Sicherheit ▸ Geburtsdatum: Jede Anfrage prüft "
             "eine Person, und ein Altersnachweis wird nie verlangt.",
+            "**Ein Tipp auf ein Foto öffnet das Profil.** Das Foto einer "
+            "Person — auf einer Reise, in einer Benachrichtigung, neben einer "
+            "Follow-Anfrage, unter **Wer bearbeiten kann** — öffnet jetzt ihr "
+            "Profil. Ihr eigenes Foto öffnet Ihren Tab **Profil**.",
+            "**Der Feed öffnet sich auf Top.** Die bestbewerteten Reisen "
+            "zuerst; **Neu** ist gleich daneben.",
             "**Passwort vergessen hilft auch Konten, die mit Google erstellt "
             "wurden.** Statt nichts zu schicken, kommt ein Link, um ein "
             "Passwort zu wählen – ein solches Konto braucht keines, kann aber "
@@ -1098,7 +1104,7 @@ Was Sie nicht rückgängig machen können, ist ein Screenshot — behandeln Sie 
                 anchor="how-to-follow",
                 heading="Wie folge ich jemandem?",
                 kind=KIND_FAQ,
-                body="""Suchen Sie die Person im Tab **Suche** — dort wird nach Benutzernamen gesucht — und nutzen Sie Folgen in ihrem Profil.
+                body="""Suchen Sie die Person im Tab **Suche** — dort wird nach Benutzernamen gesucht — und nutzen Sie Folgen in ihrem Profil. Ein Tipp auf das **Foto** einer Person öffnet ebenfalls ihr Profil: auf einer Reise, in einer Benachrichtigung, neben einer Follow-Anfrage.
 
 Ist das Konto öffentlich, folgen Sie sofort. Ist es privat, wird die Schaltfläche zu **Angefragt**, bis die Person entscheidet.""",
             ),
@@ -1114,7 +1120,7 @@ Reisen, die Sie auf **öffentlich** stellen, bleiben öffentlich — privat rege
                 anchor="handling-requests",
                 heading="Wo nehme ich Anfragen an?",
                 kind=KIND_FAQ,
-                body="""Ein Hinweis in Ihrem Profil zeigt die Anzahl, und **Einstellungen ▸ Follow-Anfragen** listet sie auf. Nehmen Sie jede an oder lehnen Sie sie ab.
+                body="""Ein Hinweis in Ihrem Profil zeigt die Anzahl, und **Einstellungen ▸ Follow-Anfragen** listet sie auf. Tippen Sie auf ein Foto, um sich das Profil der Person vor Ihrer Entscheidung anzusehen, und nehmen Sie dann jede an oder lehnen Sie sie ab.
 
 Eine Ablehnung wird nicht mitgeteilt. Die Anfrage ist einfach nicht mehr offen, und die Person kann erneut fragen.""",
             ),
@@ -1157,9 +1163,11 @@ In die andere Richtung, von öffentlich auf privat, werden Ihre bestehenden Foll
             "follower entfernen",
             "follower löschen",
             "entfernen",
+            "foto",
+            "profilbild",
         ),
         related=("share-an-itinerary-privately", "report-and-block"),
-        updated="2026-10-18",
+        updated="2026-12-14",
         cta="Finden Sie die Leute, deren Reisen Sie klauen wollen.",
     ),
     Article(
@@ -1242,7 +1250,7 @@ Verstößt eine Bewertung gegen die Richtlinien, statt Ihnen nur zu missfallen, 
     Article(
         slug="save-trips-and-find-new-ones",
         title="So speichern Sie Reisen und entdecken neue",
-        summary="Alles Bewahrenswerte mit einem Lesezeichen versehen — und den Unterschied zwischen Top und Neueste verstehen.",
+        summary="Alles Bewahrenswerte mit einem Lesezeichen versehen — und den Unterschied zwischen Top und Neu verstehen.",
         category="community",
         schema=SCHEMA_FAQ,
         intro="Der Tab **Feed** zeigt öffentliche Reisen von allen. Alles Bewahrenswerte wandert per Lesezeichen in den Tab **Gespeichert**, der nur Ihnen gehört — niemand erfährt, dass Sie seine Reise gespeichert haben.",
@@ -1265,11 +1273,11 @@ Schränkt der Autor die Sichtbarkeit ein oder löscht die Reise, verschwindet si
             ),
             Block(
                 anchor="top-vs-recent",
-                heading="Was ist der Unterschied zwischen Top und Neueste?",
+                heading="Was ist der Unterschied zwischen Top und Neu?",
                 kind=KIND_FAQ,
-                body="""**Neueste** ist alles Öffentliche, das Neueste zuerst. **Top** ist nach Bewertung sortiert, und eine Reise braucht einige Bewertungen, bevor sie dort überhaupt erscheinen kann.
+                body="""Der **Feed** öffnet sich auf **Top**: öffentliche Reisen nach Bewertung sortiert, und eine Reise braucht einige Bewertungen, bevor sie dort überhaupt erscheinen kann. **Neu**, gleich daneben, ist alles Öffentliche, das Neueste zuerst.
 
-In Neueste finden Sie neue Arbeit; in Top finden Sie Arbeit, für die andere sich verbürgt haben.""",
+In Neu finden Sie neue Arbeit; in Top finden Sie Arbeit, für die andere sich verbürgt haben. Ist Top leer, sind noch zu wenige Reisen bewertet — wechseln Sie zu Neu.""",
             ),
             Block(
                 anchor="not-in-top",
@@ -1307,12 +1315,14 @@ Eine private Reise steht bewusst in keinem Feed und in keiner Suche; der einzige
             "neueste",
             "trend",
             "stöbern",
+            "neu",
+            "bestbewertet",
         ),
         related=(
             "rate-a-trip", "share-an-itinerary-privately",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-14",
         cta="Finden Sie eine Reise, die es zu klauen lohnt.",
     ),
     Article(

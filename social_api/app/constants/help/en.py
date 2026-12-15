@@ -292,6 +292,12 @@ RELEASES: tuple[Release, ...] = (
             "**Correct your date of birth in the app.** Profile ▸ edit ▸ "
             "Security ▸ Date of birth: a person checks each request, and "
             "no proof of age is ever asked.",
+            "**Tap a photo to open the profile.** A person's photo — on a "
+            "trip, in a notification, beside a follow request, under **Who "
+            "can edit** — now opens their profile. Your own photo opens your "
+            "**Profile** tab.",
+            "**The Feed opens on Top.** The best-rated trips come first; "
+            "**Recent** is right beside it.",
             "**Forgot password answers accounts made with Google.** Instead "
             "of sending nothing, it emails a link to choose a password — such "
             "an account needs none, but can have one, for a phone that can't "
@@ -1621,11 +1627,12 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="community",
         schema=SCHEMA_FAQ,
-        updated="2026-10-18",
+        updated="2026-12-14",
         keywords=(
             "follow", "follower", "followers", "following", "request", "private",
             "public account", "approve", "accept", "unfollow", "block",
-            "remove follower", "remove followers", "remove",
+            "remove follower", "remove followers", "remove", "photo",
+            "profile picture",
         ),
         related=("share-an-itinerary-privately", "report-and-block"),
         cta="Find the people whose trips you want to steal.",
@@ -1641,7 +1648,9 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body=(
                     "Find them in the **Search** tab — it searches usernames — and "
-                    "use Follow on their profile.\n\n"
+                    "use Follow on their profile. A tap on someone's **photo** opens "
+                    "their profile too: on a trip, in a notification, beside a "
+                    "follow request.\n\n"
                     "If their account is public you are following straight away. If "
                     "it is private the button becomes **Requested** until they "
                     "decide."
@@ -1667,7 +1676,9 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body=(
                     "A banner on your profile shows the count, and **Settings ▸ "
-                    "Follow requests** lists them. Accept or refuse each one.\n\n"
+                    "Follow requests** lists them. Tap someone's photo to look at "
+                    "their profile before you decide, then accept or refuse each "
+                    "one.\n\n"
                     "Refusing does not tell them. They simply stop being requested "
                     "and can ask again."
                 ),
@@ -1821,10 +1832,11 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="community",
         schema=SCHEMA_FAQ,
-        updated="2026-10-07",
+        updated="2026-12-14",
         keywords=(
             "save", "saved", "bookmark", "favourite", "favorite", "feed",
             "discover", "explore", "top", "recent", "trending", "browse",
+            "top rated", "default",
         ),
         related=(
             "rate-a-trip", "share-an-itinerary-privately",
@@ -1865,11 +1877,13 @@ ARTICLES: tuple[Article, ...] = (
                 heading="What's the difference between Top and Recent?",
                 kind=KIND_FAQ,
                 body=(
-                    "**Recent** is everything public, newest first. **Top** is "
-                    "sorted by rating, and a trip needs a few ratings before it can "
-                    "appear there at all.\n\n"
+                    "The **Feed** opens on **Top**: public trips sorted by rating, "
+                    "and a trip needs a few ratings before it can appear there at "
+                    "all. **Recent**, right beside it, is everything public, newest "
+                    "first.\n\n"
                     "Recent is where you find new work; Top is where you find work "
-                    "other people have vouched for."
+                    "other people have vouched for. If Top is empty, not enough "
+                    "trips have been rated yet — switch to Recent."
                 ),
             ),
             Block(

@@ -187,6 +187,7 @@
   },
   "tapToReview": "Tap to review",
   "editProfileTooltip": "Edit profile",
+  "openProfileTooltip": "View profile",
   "settingsTooltip": "Settings",
   "shareProfileTooltip": "Share profile",
   "couldNotLoadItineraries": "Could not load itineraries.",

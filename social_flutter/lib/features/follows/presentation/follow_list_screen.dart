@@ -18,12 +18,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:ntripi/core/api/api_client.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/core/ui/destructive_actions.dart';
 import 'package:ntripi/features/follows/presentation/follow_actions.dart';
 import 'package:ntripi/features/follows/providers/follow_provider.dart';
+import 'package:ntripi/features/profile/presentation/open_profile.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/shared/models/follow.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
@@ -168,8 +168,8 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen>
                               .hasMore,
                           pendingRequests: pendingRequests,
                           isOwnProfile: isOwnProfile,
-                          onUserTap: (id) =>
-                              context.push('${widget.profileBaseRoute}/$id'),
+                          onUserTap: (id) => openProfile(context, id,
+                              base: widget.profileBaseRoute),
                         ),
                       ),
                     ),
@@ -190,8 +190,8 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen>
                               .read(followingProvider(widget.userId).notifier)
                               .hasMore,
                           isOwnProfile: isOwnProfile,
-                          onUserTap: (id) =>
-                              context.push('${widget.profileBaseRoute}/$id'),
+                          onUserTap: (id) => openProfile(context, id,
+                              base: widget.profileBaseRoute),
                         ),
                       ),
                     ),
@@ -490,7 +490,9 @@ class _UserRow extends StatelessWidget {
             child: Row(
               children: [
                 AvatarInitials(
-                    name: displayName, avatarUrl: user.avatarUrl),
+                    name: displayName,
+                    avatarUrl: user.avatarUrl,
+                    userId: null), // the row opens the profile
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -673,14 +675,18 @@ class _PendingRequestRowState
               horizontal: 14, vertical: 12),
           child: Row(
             children: [
+              // A look at the requester before answering.
               AvatarInitials(
-                  name: displayName, avatarUrl: r.avatarUrl),
+                  name: displayName,
+                  avatarUrl: r.avatarUrl,
+                  userId: r.followerId),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Wraps: this row opens no profile where the rest could be read.
+                    // Wraps: only the photo opens the profile, so the whole
+                    // name is read here.
                     Text(
                       displayName,
                       style: TextStyle(

@@ -137,6 +137,7 @@
   "followRequestsBannerTitle": "关注请求（{count}）",
   "tapToReview": "点按查看",
   "editProfileTooltip": "编辑个人资料",
+  "openProfileTooltip": "查看个人资料",
   "settingsTooltip": "设置",
   "shareProfileTooltip": "分享个人资料",
   "couldNotLoadItineraries": "无法加载行程。",
