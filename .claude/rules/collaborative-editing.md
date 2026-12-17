@@ -81,7 +81,7 @@ server-side; the client renders state and may be stale or hostile.
 - **Reuses `ItineraryFeedItem` and `_to_feed_item`**, not a new schema: summary
   + `owner: RaterInfo` is exactly this payload, and `_to_feed_item` already
   routes the display name through `public_profile_text`. `ItinerarySummary`
-  gains **no** `can_edit` — that would churn the key order of `/me`, `/saved`
+  gains **no** `can_edit` — that would churn the JSON key order of `/me`, `/saved`
   and `/feed` for a flag only this list needs.
 - Two filters, like `/saved`: `public_listing_criteria` in SQL (deleted /
   hidden / banned owner / blocked, and it needs the `join(User)` the attribution
@@ -94,17 +94,20 @@ server-side; the client renders state and may be stale or hostile.
 - A read, so `test_edit_guard_coverage.py` neither covers nor wants it —
   adding it to any of those four sets fails the suite on `classified - live`.
 - Frontend: `sharedWithMeProvider` stays a **separate provider** from
-  `myItinerariesProvider` — two endpoints that fail independently, and the
-  active segment decides which must be settled, so a dead `shared-with-me` can
-  never blank the Mine segment. The scope selector, the loader and the error
-  therefore all live **inside** the list: replacing the screen wholesale would
-  take the control away with it and strand the user on a scope they cannot
-  leave. Client-side filter only — flipping segments must not refetch.
+  `myItinerariesProvider`, never one combined `AsyncValue` — two endpoints that
+  fail independently, and the active segment decides which must be settled, so
+  a dead `shared-with-me` can never blank the Mine segment. The scope selector,
+  the loader and the error therefore all live **inside** the list: replacing
+  the screen wholesale would take the control away with it and strand the user
+  on a scope they cannot leave. Client-side filter only — flipping segments
+  must not refetch.
 - **A row's provenance, not an id comparison, gates the owner-only chrome.**
   `/itineraries/me` is owner-only by construction, so a null `owner` is a
   stronger signal than `currentUser?.id == itinerary.userId` and needs no
   profile load. Shared rows get `SharedItineraryCard` (attribution + an Editor
-  badge, no share action) and never the long-press delete.
+  badge, no share action) and never the long-press delete — an editor cannot
+  delete, so its confirm dialog could only earn a 403 after they typed the
+  trip's title into it.
 - `OwnerAttributionRow` (`shared/widgets/editorial_widgets.dart`) is the row
   `FeedCard` and `SharedItineraryCard` share. It takes plain nullable strings
   rather than a `FeedOwner` so `shared/` never imports a feature's domain layer.
@@ -120,7 +123,8 @@ server-side; the client renders state and may be stale or hostile.
   mechanism* behind "the displaced device cannot save": it still holds the old
   token, still believes it is editing, and fails closed on its next write. A
   `user_id` comparison could not express this (the same person on a second device
-  looks identical) and a check at acquire time could not express it at all.
+  looks identical) and a check at acquire time could not express it at all:
+  every mutating request re-checks the claim.
 - **No `expires_at` column.** Staleness is derived from `last_heartbeat_at`
   against the config windows at read time, so raising the TTL takes effect on
   claims that already exist.
@@ -164,9 +168,10 @@ already use it. Order is load-bearing:
   moved too, and 412 would send the user to reload into a screen they still
   cannot save from. "You lost the claim" is the more specific truth and the only
   actionable one.
-- **409, not 423, on the write path.** 423 means "you asked to claim and cannot"
-  (answerable by waiting or taking over); 409 means "you believed you held it and
-  do not" (protect the unsaved input). The client reacts differently to each.
+- **409, not 423, on the write path.** 423 `itinerary_locked` means "you asked
+  to claim and cannot" (answerable by waiting or taking over); 409
+  `edit_lock_lost` means "you believed you held it and do not" (protect the
+  unsaved input). The client reacts differently to each.
 - **A matching token past its TTL is honoured** and its heartbeat refreshed —
   nobody took the claim, so refusing would discard real work to enforce a
   deadline that was not holding anyone up.
@@ -181,7 +186,10 @@ already use it. Order is load-bearing:
   through `POST`/`DELETE /image` (`OWNER_ONLY`, outside the guard) and then
   PATCH the fields with the `If-Match` read before — every cover write that
   changed the row 412'd the PATCH. Never split a save into a lock-free write
-  and a guarded one again; the `/image` pair stays only for installed builds.
+  and a guarded one again — the first moves `updated_at` and the second's
+  `If-Match` is stale; carry both in one request, as
+  `PATCH /itineraries/{id}/form` does. The `/image` pair stays only for
+  installed builds.
 - `X-Edit-Lock` must stay in `main.py`'s CORS `allow_headers` or the browser
   preflight fails before the request is sent.
 
@@ -193,7 +201,9 @@ Introspects `app.main.app.routes` and asserts every mutating route under
 depends on `require_edit_access`, and that none of the others do. A new endpoint
 fails the suite until somebody classifies it — that is what keeps "no exceptions"
 true for code nobody has written yet. `VIEWER_WRITE` (ratings, saves) is exempt
-because those write sibling tables, never itinerary content.
+because those write sibling tables, never itinerary content. A read route goes in
+none of the sets: `classified - live` is asserted empty, so a GET listed there
+fails the suite.
 
 ### Frontend
 
@@ -203,10 +213,11 @@ because those write sibling tables, never itinerary content.
   stop form. Saves and heartbeats use **only the token in memory**. It is also
   written to `EditClaimJournal` (`data/edit_claim_journal.dart`) until its
   release lands — secure storage on a device, the tab's `sessionStorage` on the
-  web — and `peek()`/`acquire()` first hand back any journalled claim that is
-  not the live one. Memory dies with the app: before the journal, a claim the
-  app was closed holding read as "you're editing this on another device" from
-  the very device that left it.
+  web, never `localStorage`, which every tab shares, so a second tab would hand
+  back the first one's live claim — and `peek()`/`acquire()` first hand back any
+  journalled claim that is not the live one. Memory dies with the app: before
+  the journal, a claim the app was closed holding read as "you're editing this
+  on another device" from the very device that left it.
 - **The claim follows the screens editing under it.** The detail screen and the
   stop page `attach()` in `initState` and `detach()` in `dispose` (notifier held
   in a field); when the last screen detaches the claim is released after
@@ -223,7 +234,8 @@ because those write sibling tables, never itinerary content.
   carries it goes through `ItineraryDetailNotifier._write`, which hands it the
   token (readable nowhere else) and counts it until its answer is adopted — a
   save answers with the whole trip, so no refresh follows it.
-  ✓ and Back call `_requestExitEditMode`: nothing running → leave at once;
+  ✓ and Back call `_requestExitEditMode`, never `_exitEditMode()` straight from
+  a user action: nothing running → leave at once;
   otherwise `SavingOverlay` with `editModeLeaveAfterSave`, no new edit, and leave
   once `writesSettled()` answers — a failed write keeps edit mode and the claim,
   under its own error, then `editModeStayedAfterFailedSave` (the only word on it
@@ -262,12 +274,14 @@ because those write sibling tables, never itinerary content.
   **Editing from the stop page enters the trip's edit mode.** Its pencil and
   long-presses gate on `mayEdit` (not ownership) in both modes and run through
   `_inEditMode`: acquire when this device holds no claim, never with `takeover`,
-  and **keep** it — the user leaves edit mode with ✓ on the trip page. A refused
-  claim is a pop-up in the banner's words (`editLockCopy`) offering the takeover
-  the banner would (owner always, own other device always, an editor only when
-  `takeable`); confirming takes over and opens nothing, and a disallowed takeover
-  is `ConfirmDialog.inform`. While the claim is held the page shows originals.
-  Regression test: `test/widgets/stop_detail_edit_lock_test.dart`.
+  and **keep** it after the edit — the user leaves edit mode with ✓ on the trip
+  page; claim-per-edit is how a stop got edited while the trip sat in read
+  mode. A refused claim is a pop-up in the banner's words (`editLockCopy`)
+  offering the takeover the banner would (owner always, own other device
+  always, an editor only when `takeable`); confirming takes over and opens
+  nothing, and a disallowed takeover is `ConfirmDialog.inform`. While the claim
+  is held the page shows originals. Regression test:
+  `test/widgets/stop_detail_edit_lock_test.dart`.
   Self-removal (`EditorsNotifier.leave`) sets `can_edit` false on the
   loaded trip and drops its Shared row; the form pops `true` so the detail
   screen leaves edit mode, and nothing is downloaded.
@@ -289,34 +303,6 @@ Optional (collaborative editing): `EDIT_LOCK_HEARTBEAT_SECONDS=30` / `EDIT_LOCK_
 
 ## What NOT To Do
 
-- Do NOT split one save into a lock-free write and a guarded one — the first moves `updated_at` and the second's `If-Match` is stale; the itinerary form's cover went through `POST`/`DELETE /image` first and 412'd every PATCH behind it. Carry both in one request, as `PATCH /itineraries/{id}/form` does
-- Do NOT create a second access ladder for editing — `can_edit_itinerary` must keep delegating to `can_view_itinerary`, or edit rights outlive view rights
-- Do NOT identify an edit claim by `user_id` — the rotating token is the only thing that can tell a displaced device from the same person on a new one
-- Do NOT check the claim only at acquire time — every mutating request re-checks it, which is the whole point
-- Do NOT put the lock check after the If-Match check — a taken-over client would be told to reload into a screen it still cannot save from
-- Do NOT collapse 409 `edit_lock_lost` and 423 `itinerary_locked` — one says protect unsaved input, the other says offer to wait
 - Do NOT let a heartbeat or a takeover touch `itinerary.updated_at` — that column IS the concurrency ETag and would 412 every open client once a minute
 - Do NOT put lock state on `ItineraryDetail` — it changes every heartbeat while that response's ETag does not
-- Do NOT put a remaining-seconds field in the lock GET body — it would change on every poll and defeat the 304
-- Do NOT let `grant_view` change `visibility` — it may only add an allowlist row, and only for `restricted`
-- Do NOT let an editor grant edit rights, change visibility, delete the itinerary, or replace the cover
-- Do NOT gate the whole "Edit Itinerary" form on `isOwner` — it opens on `mayEdit` and hides the owner-only controls individually; refusing the screen would also refuse the title, currency and period an editor may already change
-- Do NOT send `visibility` from a non-owner — the server rejects the key's presence, so an explicit null 403s just like a real value
-- Do NOT push an itinerary editing route without claiming the edit lock first — no form claims one for itself, and the owner needs it as much as an editor does, so the screen looks editable and 428s on Save
-- Do NOT release a claim the stop page took after its edit — a claim is the trip's edit mode, and claim-per-edit is how a stop got edited while the trip sat in read mode
-- Do NOT take over from the stop page without its pop-up's confirmation, or offer the takeover to an editor before the server says `takeable` — the same rule as the trip page's banner, worded by the same `editLockCopy`
-- Do NOT leave a revoked editor's claim standing — it blocks everyone until the TTL for someone who can no longer use it
-- Do NOT add a mutating itinerary endpoint without classifying it in `test_edit_guard_coverage.py` — the test fails until you do, deliberately
-- Do NOT add a READ route to any `test_edit_guard_coverage.py` set — `classified - live` is asserted empty, so a GET listed there fails the suite
-- Do NOT add `can_edit` to `ItinerarySummary` — it would reorder the JSON keys of `/me`, `/saved` and `/feed` for a flag only the shared list needs; reuse `ItineraryFeedItem`
-- Do NOT filter `shared-with-me` with `public_listing_criteria` alone — it does not cover the visibility ladder, and a granted editor's access is usually `restricted` or `followers`
-- Do NOT merge `sharedWithMeProvider` into `myItinerariesProvider` — two endpoints that fail independently, and one combined AsyncValue lets a dead shared call blank the Mine segment
-- Do NOT put the scope selector, the loader, or the error outside the list — replacing the screen wholesale removes the control and strands the user on a scope they cannot leave
-- Do NOT decide a list row's owner-only chrome by comparing ids — provenance is the stronger signal, since `/itineraries/me` is owner-only by construction and needs no profile load
-- Do NOT offer the long-press delete on a shared row — an editor cannot delete, so the confirm dialog could only earn a 403 after they typed the trip's title into it
-- Do NOT make `DELETE /lock` 404 — it is called from teardown, same rule as the notification DELETE
-- Do NOT pop a route or clear a field when a save returns `edit_lock_lost` — the user's unsaved text is the only copy of it at that moment
-- Do NOT leave edit mode with `_exitEditMode()` from a user action — ✓ and Back go through `_requestExitEditMode`, which waits for `writesSettled()`; releasing the claim under a running write loses that write without a word
-- Do NOT read the edit-lock token outside `ItineraryDetailNotifier._write` — the wrapper is what counts a write as running, and leaving edit mode waits on that count
 - Do NOT attach `X-Edit-Lock` from a Dio interceptor — a blanket one would send a dead token onto requests that must not carry one
-- Do NOT adopt a journalled claim token for a save or a heartbeat — `EditClaimJournal` keeps it only so `DELETE /lock` can hand back a claim the app was closed holding; and do NOT journal it in web `localStorage`, which every tab shares, so a second tab would hand back the first one's live claim
