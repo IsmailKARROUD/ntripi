@@ -111,19 +111,77 @@ def test_reset_with_bad_token_shows_invalid_page(client):
     assert "no longer valid" in r.text.lower()
 
 
-def test_google_only_account_gets_no_reset_email(client, monkeypatch):
-    # A Google-only account has no password — forgot-password must not email a link.
+def _google_only_account(client, monkeypatch, email="gonly@gmail.com"):
+    """An account made with Google: Google linked, no password."""
     import app.routers.auth as auth_router
     monkeypatch.setattr(
         auth_router, "verify_google_id_token",
-        lambda t: {"sub": "g-noreset", "email": "gonly@gmail.com",
+        lambda t: {"sub": "g-noreset", "email": email,
                    "email_verified": True, "name": "G", "picture": None},
     )
-    client.post("/auth/google", json={"id_token": "fake", "tos_accepted": True, "date_of_birth": "2000-01-01"})
-    sent = _capture_emails(monkeypatch)
-    r = client.post("/auth/forgot-password", json={"email": "gonly@gmail.com"})
+    r = client.post("/auth/google", json={
+        "id_token": "fake", "tos_accepted": True, "date_of_birth": "2000-01-01"})
     assert r.status_code == 200
-    assert sent == []
+
+
+def test_a_google_account_without_a_password_gets_a_link_to_choose_one(client, monkeypatch):
+    # Until 2026-12-15 forgot-password sent such an account nothing, and the
+    # screen still said a link was on its way: it looked broken.
+    _google_only_account(client, monkeypatch)
+    sent = _capture_emails(monkeypatch)
+
+    r = client.post("/auth/forgot-password", json={"email": "gonly@gmail.com"})
+
+    assert r.status_code == 200
+    assert len(sent) == 1
+    assert sent[0]["subject"] == "Choose a password for your Ntripi account"
+    assert "signs in with Google, so it has no password and needs none" in sent[0]["html"]
+    done = client.post("/web/reset-password", data={
+        "token": _token_from(sent[0]["html"]),
+        "password": "chosen456", "password_confirm": "chosen456",
+    })
+    assert "Password updated" in done.text
+    # The password it chose signs in, and Google still does too.
+    assert client.post("/auth/login", json={
+        "identifier": "gonly@gmail.com", "password": "chosen456"}).status_code == 200
+    assert client.post("/auth/google", json={"id_token": "fake"}).status_code == 200
+
+
+def test_the_email_is_in_the_language_the_app_sent(client, monkeypatch):
+    register_user(client, "polyglot", "polyglot@example.com")
+    sent = _capture_emails(monkeypatch)
+
+    client.post("/auth/forgot-password", json={"email": "polyglot@example.com", "lang": "fr"})
+
+    assert sent[0]["subject"] == "Réinitialisez votre mot de passe Ntripi"
+    assert "Ce lien expire dans 30 minutes." in sent[0]["html"]
+    # The link opens the reset page in the same language. branded_email_html
+    # escapes it, so the separator arrives as an entity.
+    assert "&amp;lang=fr" in sent[0]["html"]
+
+
+def test_a_build_that_sends_no_language_or_an_unknown_one_gets_english(client, monkeypatch):
+    from app.limiter import limiter
+
+    register_user(client, "unspoken", "unspoken@example.com")
+    sent = _capture_emails(monkeypatch)
+
+    client.post("/auth/forgot-password", json={"email": "unspoken@example.com"})
+    limiter._storage.reset()
+    client.post("/auth/forgot-password", json={"email": "unspoken@example.com", "lang": "xx"})
+
+    assert [m["subject"] for m in sent] == ["Reset your Ntripi password"] * 2
+    assert "&amp;lang=en" in sent[1]["html"]
+
+
+def test_a_google_accounts_emails_count_toward_the_same_limit(client, monkeypatch):
+    _google_only_account(client, monkeypatch, email="gcapped@gmail.com")
+    sent = _capture_emails(monkeypatch)
+
+    for _ in range(3):
+        client.post("/auth/forgot-password", json={"email": "gcapped@gmail.com"})
+
+    assert len(sent) == 2  # two an hour, whichever email it is
 
 
 def _reset_token(client, monkeypatch, email: str) -> str:

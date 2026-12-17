@@ -152,7 +152,11 @@ class _EditorList extends ConsumerWidget {
           for (var i = 0; i < editors.length; i++) ...[
             if (i > 0) const Divider(height: 1, indent: 60),
             ListTile(
-              leading: UserAvatar(avatarUrl: editors[i].avatarUrl, radius: 18),
+              leading: UserAvatar(
+                avatarUrl: editors[i].avatarUrl,
+                radius: 18,
+                userId: editors[i].userId,
+              ),
               title: Text(editors[i].label),
               subtitle: Text('@${editors[i].username}'),
               trailing: IconButton(
@@ -351,8 +355,11 @@ class _AddEditorDialogState extends ConsumerState<_AddEditorDialog> {
                       final user = _results[index];
                       return ListTile(
                         enabled: online && !_submitting,
-                        leading:
-                            UserAvatar(avatarUrl: user.avatarUrl, radius: 16),
+                        leading: UserAvatar(
+                          avatarUrl: user.avatarUrl,
+                          radius: 16,
+                          userId: null, // a tap on the row adds the editor
+                        ),
                         title: Text(user.displayName ?? '@${user.username}'),
                         subtitle: Text('@${user.username}',
                             style: TextStyle(color: nt.text3)),

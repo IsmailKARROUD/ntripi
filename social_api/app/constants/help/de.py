@@ -127,7 +127,40 @@ RELEASES: tuple[Release, ...] = (
             "**Tippen Sie auf die Karte einer Reise, um sie in Google Maps zu öffnen.** In der **Karten**-Ansicht einer Reise tut ein Tippen auf die Karte jetzt dasselbe wie der Pfeil über den Stopps: Es fragt, wo es losgehen soll, und öffnet dann die Route in Google Maps. Eine Karte mit nur einem Ort öffnet diesen Ort.",
             "**Räder, die man spürt.** Auf Android geben die Räder für die Aufenthaltsdauer eines Stopps, die Dauer eines Transports und die empfohlene Aufenthaltsdauer einer Reise jetzt bei jedem Schritt einen leichten Impuls, wie auf dem iPhone – außer die **Vibration** ist ausgeschaltet.",
             "**Probleme bei der Anmeldung mit Google sagen, was zu tun ist.** Kann ein Telefon die Anmeldung mit Google nicht ausführen, nennt die Meldung einen anderen Weg hinein – Ihr Passwort, die Bestätigungs-E-Mail oder einen Browser – statt „versuchen Sie es erneut“; eine von der Verbindung abgebrochene Anmeldung sagt das, und eine E-Mail-Adresse, die Google nicht bestätigt hat, wird in Ihrer Sprache erklärt.",
-            "**Ntripi jetzt bei Google Play.** Auf einem Android-Telefon öffnet jede Schaltfläche zum Herunterladen auf ntripi.app – auch in der Web-App – jetzt Ntripi bei Google Play. Auf einem Computer führt sie zu den Schaltflächen für Google Play und den App Store auf der Startseite. Auf einem iPhone fragt sie weiterhin nach Ihrer E-Mail-Adresse oder WhatsApp-Nummer, damit wir Ihnen Bescheid geben können, sobald Ntripi im App Store ist.",
+            "**Ntripi jetzt bei Google Play.** Auf einem Android-Telefon öffnet jede Schaltfläche zum Herunterladen auf ntripi.app – auch in der Web-App – jetzt Ntripi bei Google Play. Auf einem Computer führt sie zu den Schaltflächen für Google Play und den App Store auf der Startseite. Auf einem iPhone sagt sie, dass Ntripi bald in den App Store kommt, und fragt nicht mehr nach Ihrer E-Mail-Adresse oder WhatsApp-Nummer.",
+            "**Aktualisierte Datenschutzerklärung.** Sie nennt jetzt, "
+            "wer Ntripi betreibt, wie lange das Sicherheitsprotokoll und "
+            "die Anmeldedaten aufbewahrt werden und wie Sie eine Kopie "
+            "Ihrer Daten oder eine Berichtigung anfordern: kostenlos, "
+            "mit Antwort innerhalb eines Monats.",
+            "**Ändern Sie Ihre E-Mail-Adresse in der App.** Profil ▸ "
+            "bearbeiten ▸ Sicherheit ▸ E-Mail-Adresse: Ein Link geht an "
+            "die neue Adresse und einer an die aktuelle, und die Adresse "
+            "ändert sich, sobald beide geöffnet wurden. Kein Zugriff "
+            "mehr auf das alte Postfach? Dann wartet die Änderung 7 Tage "
+            "und kann bis dahin abgebrochen werden. Nach der Änderung "
+            "werden alle Geräte abgemeldet, und mit der alten Adresse "
+            "ist keine Anmeldung mehr möglich, auch nicht mit Google.",
+            "**Korrigieren Sie Ihr Geburtsdatum in der App.** Profil ▸ "
+            "bearbeiten ▸ Sicherheit ▸ Geburtsdatum: Jede Anfrage prüft "
+            "eine Person, und ein Altersnachweis wird nie verlangt.",
+            "**Ein Tipp auf ein Foto öffnet das Profil.** Das Foto einer "
+            "Person — auf einer Reise, in einer Benachrichtigung, neben einer "
+            "Follow-Anfrage, unter **Wer bearbeiten kann** — öffnet jetzt ihr "
+            "Profil. Ihr eigenes Foto öffnet Ihren Tab **Profil**.",
+            "**Der Feed öffnet sich auf Top.** Die bestbewerteten Reisen "
+            "zuerst; **Neu** ist gleich daneben.",
+            "**Passwort vergessen hilft auch Konten, die mit Google erstellt "
+            "wurden.** Statt nichts zu schicken, kommt ein Link, um ein "
+            "Passwort zu wählen – ein solches Konto braucht keines, kann aber "
+            "eines haben, etwa für ein Telefon, das die Anmeldung mit Google "
+            "nicht ausführen kann. Jede E-Mail zum Zurücksetzen kommt jetzt in "
+            "der Sprache der App.",
+            "**Moderationsunterlagen haben ein Ende.** Ist ein Konto, eine "
+            "Reise oder eine Bewertung gelöscht, werden die "
+            "Moderationsentscheidungen und Meldungen dazu sowie die als Beleg "
+            "aufbewahrten Fotos spätestens fünf Jahre nach der letzten davon "
+            "gelöscht.",
         ),
     ),
     Release(
@@ -1071,7 +1104,7 @@ Was Sie nicht rückgängig machen können, ist ein Screenshot — behandeln Sie 
                 anchor="how-to-follow",
                 heading="Wie folge ich jemandem?",
                 kind=KIND_FAQ,
-                body="""Suchen Sie die Person im Tab **Suche** — dort wird nach Benutzernamen gesucht — und nutzen Sie Folgen in ihrem Profil.
+                body="""Suchen Sie die Person im Tab **Suche** — dort wird nach Benutzernamen gesucht — und nutzen Sie Folgen in ihrem Profil. Ein Tipp auf das **Foto** einer Person öffnet ebenfalls ihr Profil: auf einer Reise, in einer Benachrichtigung, neben einer Follow-Anfrage.
 
 Ist das Konto öffentlich, folgen Sie sofort. Ist es privat, wird die Schaltfläche zu **Angefragt**, bis die Person entscheidet.""",
             ),
@@ -1087,7 +1120,7 @@ Reisen, die Sie auf **öffentlich** stellen, bleiben öffentlich — privat rege
                 anchor="handling-requests",
                 heading="Wo nehme ich Anfragen an?",
                 kind=KIND_FAQ,
-                body="""Ein Hinweis in Ihrem Profil zeigt die Anzahl, und **Einstellungen ▸ Follow-Anfragen** listet sie auf. Nehmen Sie jede an oder lehnen Sie sie ab.
+                body="""Ein Hinweis in Ihrem Profil zeigt die Anzahl, und **Einstellungen ▸ Follow-Anfragen** listet sie auf. Tippen Sie auf ein Foto, um sich das Profil der Person vor Ihrer Entscheidung anzusehen, und nehmen Sie dann jede an oder lehnen Sie sie ab.
 
 Eine Ablehnung wird nicht mitgeteilt. Die Anfrage ist einfach nicht mehr offen, und die Person kann erneut fragen.""",
             ),
@@ -1130,9 +1163,11 @@ In die andere Richtung, von öffentlich auf privat, werden Ihre bestehenden Foll
             "follower entfernen",
             "follower löschen",
             "entfernen",
+            "foto",
+            "profilbild",
         ),
         related=("share-an-itinerary-privately", "report-and-block"),
-        updated="2026-10-18",
+        updated="2026-12-14",
         cta="Finden Sie die Leute, deren Reisen Sie klauen wollen.",
     ),
     Article(
@@ -1215,7 +1250,7 @@ Verstößt eine Bewertung gegen die Richtlinien, statt Ihnen nur zu missfallen, 
     Article(
         slug="save-trips-and-find-new-ones",
         title="So speichern Sie Reisen und entdecken neue",
-        summary="Alles Bewahrenswerte mit einem Lesezeichen versehen — und den Unterschied zwischen Top und Neueste verstehen.",
+        summary="Alles Bewahrenswerte mit einem Lesezeichen versehen — und den Unterschied zwischen Top und Neu verstehen.",
         category="community",
         schema=SCHEMA_FAQ,
         intro="Der Tab **Feed** zeigt öffentliche Reisen von allen. Alles Bewahrenswerte wandert per Lesezeichen in den Tab **Gespeichert**, der nur Ihnen gehört — niemand erfährt, dass Sie seine Reise gespeichert haben.",
@@ -1238,11 +1273,11 @@ Schränkt der Autor die Sichtbarkeit ein oder löscht die Reise, verschwindet si
             ),
             Block(
                 anchor="top-vs-recent",
-                heading="Was ist der Unterschied zwischen Top und Neueste?",
+                heading="Was ist der Unterschied zwischen Top und Neu?",
                 kind=KIND_FAQ,
-                body="""**Neueste** ist alles Öffentliche, das Neueste zuerst. **Top** ist nach Bewertung sortiert, und eine Reise braucht einige Bewertungen, bevor sie dort überhaupt erscheinen kann.
+                body="""Der **Feed** öffnet sich auf **Top**: öffentliche Reisen nach Bewertung sortiert, und eine Reise braucht einige Bewertungen, bevor sie dort überhaupt erscheinen kann. **Neu**, gleich daneben, ist alles Öffentliche, das Neueste zuerst.
 
-In Neueste finden Sie neue Arbeit; in Top finden Sie Arbeit, für die andere sich verbürgt haben.""",
+In Neu finden Sie neue Arbeit; in Top finden Sie Arbeit, für die andere sich verbürgt haben. Ist Top leer, sind noch zu wenige Reisen bewertet — wechseln Sie zu Neu.""",
             ),
             Block(
                 anchor="not-in-top",
@@ -1280,12 +1315,14 @@ Eine private Reise steht bewusst in keinem Feed und in keiner Suche; der einzige
             "neueste",
             "trend",
             "stöbern",
+            "neu",
+            "bestbewertet",
         ),
         related=(
             "rate-a-trip", "share-an-itinerary-privately",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-14",
         cta="Finden Sie eine Reise, die es zu klauen lohnt.",
     ),
     Article(
@@ -1609,13 +1646,27 @@ Am wichtigsten ist das bei Benachrichtigungen, für die iOS nicht erneut fragt: 
                 anchor="what-is-stored",
                 heading="Was speichert Ntripi über mich?",
                 kind=KIND_FAQ,
-                body="""- **Ihr Konto** — Anzeigename, Benutzername, E-Mail-Adresse und Geburtsdatum (wird niemandem gezeigt).
-- **Was Sie erstellen** — Reisen, Stopps, Notizen, Bewertungen und alle hochgeladenen Bilder.
-- **Ein in Google Maps gefundener Ort** — nur die Kennung, die Google ihm gibt, und die Wörter, nach denen Sie gesucht haben, nie der Name oder die Adresse von Google.
-- **Ihre Verbindungen** — wem Sie folgen, wer Ihnen folgt, wen Sie blockiert haben.
-- **Sitzungsdaten** — genug, um Sie angemeldet zu halten, und ein Gerätetoken, falls Sie Push aktiviert haben.
-
-Bei hochgeladenen Bildern werden die EXIF-Metadaten entfernt, einschließlich der GPS-Koordinaten des Aufnahmeortes.""",
+                body="- **Ihr Konto** — Anzeigename, Benutzername, E-Mail-Adresse "
+                "und Geburtsdatum (wird niemandem gezeigt), mit jeder "
+                "Korrektur, die Sie angefragt haben.\n"
+                "- **Was Sie erstellen** — Reisen, Stopps, Notizen, "
+                "Bewertungen und alle hochgeladenen Bilder.\n"
+                "- **Ein in Google Maps gefundener Ort** — nur die Kennung, "
+                "die Google ihm gibt, und die Wörter, nach denen Sie gesucht "
+                "haben, nie der Name oder die Adresse von Google.\n"
+                "- **Ihre Verbindungen** — wem Sie folgen, wer Ihnen folgt, "
+                "wen Sie blockiert haben.\n"
+                "- **Sitzungsdaten** — genug, um Sie angemeldet zu halten, "
+                "der Browser oder die App, mit dem oder der jede Sitzung "
+                "begonnen wurde, und ein Gerätetoken, falls Sie Push "
+                "aktiviert haben. Die Aufzeichnung einer Sitzung wird 30 "
+                "Tage nach ihrem Ablauf gelöscht.\n"
+                "- **Ein Sicherheitsprotokoll** — jede Änderung Ihres "
+                "Passworts und jeder fehlgeschlagene Versuch, mit IP-Adresse "
+                "und Browser. Jeder Eintrag wird nach einem Jahr gelöscht.\n\n"
+                "Bei hochgeladenen Bildern werden die EXIF-Metadaten "
+                "entfernt, einschließlich der GPS-Koordinaten des "
+                "Aufnahmeortes.",
             ),
             Block(
                 anchor="who-sees-it",
@@ -1652,9 +1703,11 @@ Die Löschung ist endgültig und nimmt Ihre Reisen, Ihr Profilbild, Ihr Titelbil
                 body="""Die Löschung entfernt Ihr Profil, Ihre E-Mail-Adresse und Ihr Geburtsdatum, Ihre Reisen samt Fotos, Ihre Verbindungen, Blockierungen und gespeicherten Reisen, Ihre Benachrichtigungen und jeden offenen Einspruch. Einiges bleibt, weil andere darauf angewiesen sind oder weil es als Beleg dient:
 
 - **Ihre Bewertungen und Rezensionen** bleiben bei den bewerteten Reisen — die Punktzahl und der Text —, ohne Ihren Namen und ohne Verbindung zu Ihnen, damit diese Reisen ihre Bewertung behalten.
-- **Moderationsunterlagen** — Meldungen, die Sie gemacht haben oder die Ihre Inhalte betrafen, und Entscheidungen über Ihr Konto oder Ihre Inhalte — werden ohne zeitliche Begrenzung aufbewahrt. Eine Entscheidung, die ein Moderator getroffen hat, behält eine Kopie dessen, worum es ging; bei einem Konto sind das seine E-Mail-Adresse und sein Benutzername.
-- **Fotos, die ein Moderator entfernt hat,** bleiben als Beleg erhalten.
+- **Moderationsunterlagen** — Meldungen, die Sie gemacht haben oder die Ihre Inhalte betrafen, und Entscheidungen über Ihr Konto oder Ihre Inhalte. Eine Entscheidung, die ein Moderator getroffen hat, behält eine Kopie dessen, worum es ging; bei einem Konto sind das seine E-Mail-Adresse und sein Benutzername.
+- **Fotos, die ein Moderator entfernt hat,** als Beleg.
 - **Fehlerberichte,** die Sie gesendet haben, bleiben, bis sie geschlossen und ausgelaufen sind, ohne Verbindung zu Ihnen.
+
+Moderationsunterlagen und diese Fotos werden spätestens fünf Jahre nach der letzten Entscheidung oder Meldung zu Ihrem Konto oder Ihren Inhalten gelöscht — außer was Gegenstand einer rechtlichen Prüfung war: Das bleibt als Beleg einer möglichen Straftat erhalten.
 
 Ist Ihr Konto bei der Löschung **gesperrt**, wird ein Einweg-Code aus seiner E-Mail-Adresse aufbewahrt, damit sich mit dieser Adresse niemand erneut registrieren kann, bis wir die Sperre aufheben.
 
@@ -1664,9 +1717,25 @@ Ist ein Teil Ihres Kontos Gegenstand einer **rechtlichen Prüfung**, wartet die 
                 anchor="requests",
                 heading="Wie fordere ich eine Kopie meiner Daten an?",
                 kind=KIND_FAQ,
-                body="""Schreiben Sie an **[privacy@ntripi.app](mailto:privacy@ntripi.app)**. Diese Adresse ist der in der [Datenschutzerklärung](/privacy) genannte Datenschutzkontakt und erreicht die Personen, die einen Antrag tatsächlich bearbeiten können.
-
-Dieselbe Adresse deckt Anträge auf Berichtigung, Einschränkung und Widerspruch ab.""",
+                body="Schreiben Sie an **[privacy@ntripi.app](mailto:privacy@ntrip"
+                "i.app)**, den in der [Datenschutzerklärung](/privacy) "
+                "genannten Datenschutzkontakt; dort steht auch, wer Ntripi "
+                "betreibt.\n\n"
+                "Ihre E-Mail-Adresse ändern Sie selbst in der App "
+                "([wie](/help/sign-in-and-account-security#changing-email)), "
+                "und dort fragen Sie auch eine Korrektur Ihres Geburtsdatums "
+                "an ([wie](/help/sign-in-and-account-security#age)). "
+                "Dieselbe Adresse bearbeitet Berichtigungen Ihres "
+                "Benutzernamens sowie Anträge auf "
+                "Einschränkung und Widerspruch. Jeder Antrag ist kostenlos "
+                "und wird innerhalb "
+                "eines Monats beantwortet; ein komplexer kann bis zu zwei "
+                "weitere Monate dauern, und Sie erfahren das innerhalb des "
+                "ersten.\n\n"
+                "Sie können sich außerdem bei einer Datenschutzbehörde "
+                "beschweren: bei der belgischen, da Ntripi von Belgien aus "
+                "betrieben wird, oder bei der des Landes, in dem Sie wohnen "
+                "oder arbeiten.",
             ),
         ),
         keywords=(
@@ -1683,12 +1752,13 @@ Dieselbe Adresse deckt Anträge auf Berichtigung, Einschränkung und Widerspruch
             "tracking",
             "werbung",
             "wer kann sehen",
+            "beschwerde", "datenschutzbehörde", "daten berichtigen",
         ),
         related=(
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-09",
+        updated="2026-12-15",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1696,15 +1766,17 @@ Dieselbe Adresse deckt Anträge auf Berichtigung, Einschränkung und Widerspruch
         summary="Anmeldung per E-Mail oder Google, Passwort zurücksetzen, wozu eine bestätigte Adresse nötig ist und wie Sie gehen.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Sie können sich mit E-Mail-Adresse und Passwort oder mit Google anmelden. Beide führen zum selben Konto. Haben Sie Ihr Konto mit Google erstellt, hat es kein Passwort: Sie melden sich immer mit Google an.",
+        intro="Sie können sich mit E-Mail-Adresse und Passwort oder mit Google anmelden. Beide führen zum selben Konto. Haben Sie Ihr Konto mit Google erstellt, hat es kein Passwort und braucht keines; über Passwort vergessen im Anmeldebildschirm können Sie trotzdem eines wählen.",
         blocks=(
             Block(
                 anchor="forgot-password",
                 heading="Ich habe mein Passwort vergessen",
                 kind=KIND_FAQ,
-                body="""Nutzen Sie **Passwort vergessen** im Anmeldebildschirm. Ein Link zum Zurücksetzen kommt per E-Mail und gilt für kurze Zeit.
+                body="""Nutzen Sie **Passwort vergessen** im Anmeldebildschirm. Ein Link kommt per E-Mail, in der Sprache der App, und gilt für kurze Zeit.
 
-Kommt nichts an, prüfen Sie den Spam-Ordner und ob Sie die Adresse verwenden, mit der Sie sich registriert haben. Haben Sie sich mit Google registriert, haben Sie womöglich gar kein Passwort — melden Sie sich dann mit Google an.
+Kommt nichts an, prüfen Sie den Spam-Ordner und ob Sie die aktuelle Adresse Ihres Kontos verwenden.
+
+Ein mit Google erstelltes Konto hat kein Passwort und braucht keines: Melden Sie sich weiter mit Google an. **Passwort vergessen** schickt ihm trotzdem einen Link, um zusätzlich ein Passwort zu wählen – nützlich auf einem Telefon, das die Anmeldung mit Google nicht ausführen kann. Haben Sie Ihre E-Mail-Adresse geändert und sich seitdem nicht wieder mit Google angemeldet, ist dieses Passwort Ihr Weg zurück ins Konto.
 
 Jede Anfrage schickt einen neuen Link, höchstens zwei pro Stunde und fünf pro Tag. Sobald Sie ein neues Passwort gesetzt haben, funktionieren alle älteren Links nicht mehr.""",
             ),
@@ -1727,12 +1799,39 @@ Haben Sie auf einem nie bestätigten Konto ein Passwort gesetzt und melden sich 
 Die Änderung meldet alle **anderen** Sitzungen ab und behält die, die Sie gerade nutzen — wenn Sie es also ändern, weil Sie einen Fremdzugriff vermuten, entfernt schon das allein den Zugriff.""",
             ),
             Block(
+                anchor="changing-email",
+                heading="Wie ändere ich meine E-Mail-Adresse?",
+                kind=KIND_FAQ,
+                body=(
+                    "Profil ▸ bearbeiten ▸ **Sicherheit ▸ E-Mail-Adresse**. Sie "
+                    "bestätigen mit Ihrem Passwort oder mit Google, wenn Sie "
+                    "sich so anmelden.\n\n"
+                    "Wir senden einen Link an die neue Adresse und einen an Ihre "
+                    "aktuelle; die Adresse ändert sich, sobald beide geöffnet "
+                    "wurden, innerhalb von 24 Stunden. Können Sie Ihre aktuelle "
+                    "Adresse nicht mehr öffnen, aktivieren Sie **Ich kann meine "
+                    "aktuelle Adresse nicht mehr öffnen**: Die Änderung erfolgt "
+                    "dann nach 7 Tagen, und bis dahin kann sie über Ihre "
+                    "aktuelle Adresse oder im selben Bildschirm abgebrochen "
+                    "werden.\n\n"
+                    "Sobald sich die Adresse ändert, werden alle Geräte "
+                    "abgemeldet: Melden Sie sich mit der neuen Adresse erneut an. "
+                    "Die Anmeldung mit Google gehörte zur alten Adresse und "
+                    "endet mit ihr: Melden Sie sich mit Ihrem Passwort an oder "
+                    "mit Google, wenn die neue Adresse ein Google-Konto ist. Kein "
+                    "Passwort? Wählen Sie eines über **Passwort vergessen** im "
+                    "Anmeldebildschirm.\n\n"
+                    "Sie können eine Änderung zweimal am Tag anfordern und Ihre "
+                    "Adresse einmal am Tag ändern."
+                ),
+            ),
+            Block(
                 anchor="age",
                 heading="Warum fragt Ntripi nach meinem Geburtsdatum?",
                 kind=KIND_FAQ,
                 body="""Ntripi hat ein Mindestalter von **16 Jahren**, und die [Nutzungsbedingungen](/terms) sagen das — also muss danach gefragt und darf es nicht angenommen werden.
 
-Es erscheint nie in Ihrem Profil und ist für andere Nutzer nie sichtbar. Es wird einmal gefragt und danach nicht wieder.""",
+Es erscheint nie in Ihrem Profil und ist für andere Nutzer nie sichtbar. Es wird einmal gefragt. Ist Ihres falsch, bitten Sie um eine Korrektur: Profil ▸ bearbeiten ▸ **Sicherheit ▸ Geburtsdatum**. Jede Anfrage prüft eine Person, und ein Altersnachweis wird nie verlangt: Lässt sich die Korrektur nicht bestätigen, behält Ihr Konto das Datum, das Sie angegeben haben. Ein Datum unter 16 führt zur Sperrung des Kontos und 30 Tage später zu seiner Löschung mit allen Inhalten, sofern Sie keinen Einspruch einlegen.""",
             ),
             Block(
                 anchor="suspended",
@@ -1771,9 +1870,11 @@ Es ist endgültig und nimmt Ihre Reisen mit. Wollen Sie nur aus der Sichtbarkeit
             "alter",
             "16",
             "konto löschen ohne app",
+            "e-mail-adresse ändern", "neue e-mail-adresse",
+            "geburtsdatum", "geburtstag", "geburtsdatum korrigieren",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-09",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-and-block",
@@ -1996,7 +2097,7 @@ Die Anmeldung mit Google unter derselben Adresse bestätigt sie ebenfalls.""",
                 kind=KIND_FAQ,
                 body="""Ihr Telefon kann die Anmeldung mit Google gerade nicht ausführen. Auf Android heißt das fast immer, dass die **Google Play-Dienste** fehlen, deaktiviert oder veraltet sind: Aktualisieren Sie sie im Play Store oder schalten Sie sie in den Einstellungen des Telefons wieder ein, und versuchen Sie es dann erneut. Auf einem iPhone oder iPad ist das seltener und kommt vom Schlüsselbund des Geräts oder von einem Profil, das ein Arbeitgeber oder eine Schule installiert hat.
 
-Melden Sie sich bis dahin mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Ein mit Google erstelltes Konto hat kein Passwort: Melden Sie sich stattdessen in einem Browser an, unter [ntripi.app/app](/app/), wo die Anmeldung mit Google ohne die Google Play-Dienste funktioniert. Löschen lässt sich ein solches Konto auch ohne Google: [ntripi.app/delete-account](/delete-account) schickt Ihnen einen Link per E-Mail.""",
+Melden Sie sich bis dahin mit Ihrer E-Mail-Adresse und Ihrem Passwort an. Ein mit Google erstelltes Konto hat kein Passwort: Wählen Sie eines über **Passwort vergessen** im Anmeldebildschirm, oder melden Sie sich stattdessen in einem Browser an, unter [ntripi.app/app](/app/), wo die Anmeldung mit Google ohne die Google Play-Dienste funktioniert. Löschen lässt sich ein solches Konto auch ohne Google: [ntripi.app/delete-account](/delete-account) schickt Ihnen einen Link per E-Mail.""",
             ),
             Block(
                 anchor="google-email-in-use",
@@ -2055,7 +2156,7 @@ Der Balken verschwindet von selbst, sobald die Verbindung zurück ist — es gib
             "nicht bestätigt",
         ),
         related=("contact", "getting-started"),
-        updated="2026-12-08",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-a-bug",

@@ -2,7 +2,7 @@
 
 **Status:** shipped
 **Tables:** `email_tokens`, `password_history`, `security_audit_log`
-**Config:** `EMAIL_BACKEND`, `RESEND_API_KEY`, `EMAIL_FROM`, `PWNED_CHECK_ENABLED`, `SHARE_BASE_URL`
+**Config:** `EMAIL_BACKEND`, `RESEND_API_KEY`, `EMAIL_FROM`, `PWNED_CHECK_ENABLED`, `SHARE_BASE_URL`, `SECURITY_LOG_RETENTION_DAYS`
 
 ## Purpose
 
@@ -18,7 +18,7 @@ single-use opaque tokens; none of them ever stores a raw token.
   the shared `token_util` helpers (`hash_token` / `as_aware_utc` /
   `new_raw_token`) that every opaque-token service in the project uses.
 - **Single-use** (`used_at`), **purpose-scoped** (`password_reset`,
-  `email_verify`, and since 2026-11-03 `account_delete` — the
+  `email_verify`, since 2026-11-03 `account_delete` — the
   [account-deletion.md](account-deletion.md) link), and expiry-checked. Presenting
   a reset token to the verify route is reported as an *unknown token*, not a
   wrong-purpose error.
@@ -27,12 +27,31 @@ single-use opaque tokens; none of them ever stores a raw token.
   link in an email; only the page's POST calls `consume`.
 - TTLs: **password reset 30 minutes**, **email verification 24 hours**,
   **account deletion 1 hour**.
+- **The sweep deletes a link 30 days after it expires** (since 2026-12-13;
+  `email_token_service.purge_expired`, `token_util.EXPIRED_TOKEN_KEPT`). That
+  is far past the longest limit window (24 hours), and `within_limits` raises
+  on a window longer than the 30 days, so a purge can never make a limit
+  count fewer links than were sent.
 
 ### Forgotten password
 
 - **`POST /auth/forgot-password` always answers 200** with
-  `"If an account exists…"` — enumeration-safe. It is a silent no-op for a
-  Google-only account (no password to reset) and for an inactive one.
+  `"If an account exists…"` — enumeration-safe. It is a silent no-op for an
+  unknown address, an inactive account and an account past the limit below.
+  **Every other account gets a link** (since 2026-12-15): an account with a
+  password resets it; one without chooses its first password, in an email worded
+  for its case. Either it signs in with Google and needs none — until then
+  forgot-password sent it nothing while the screen said a link was on its way,
+  which the owner took for a bug — or it signed in with Google alone until its
+  email address changed, which ends the Google sign-in
+  ([email-change.md](email-change.md)). The password it chooses sits beside
+  Google: both sign in.
+- **The email is in the app's language** (since 2026-12-15). The body takes an
+  optional `lang` (missing or unknown → English, which installed builds get);
+  the texts are `reset_email_*` and `choose_password_email_*` in `app/i18n.py`
+  (the Google one quotes the sign-in screen's own "Continue with Google" label);
+  the link carries `&lang=`, so the reset page opens in the same language. The
+  app sends `localeProvider`'s language (`AuthRepository.forgotPassword`).
 - **The route takes no database session** (since 2026-12-09): it schedules
   `auth_service.send_password_reset` as a `BackgroundTasks` job, which opens its
   own session (`_session_factory`) and never raises or logs the address — the
@@ -113,13 +132,16 @@ changing your password does not sign you out of the device you did it on.
 ## Data model
 
 `email_tokens` — `user_id` CASCADE, `token_hash` UNIQUE, `purpose` VARCHAR(20),
-`expires_at`, `used_at`. Migration `58de08fcefdf`.
+`expires_at`, `used_at`. Migration `58de08fcefdf`. The sweep deletes a row 30
+days after it expires.
 
 `password_history` — `user_id` CASCADE, `password_hash`, `created_at`. Only the
 last 5 matter.
 
 `security_audit_log` — `user_id` CASCADE, `event_type` VARCHAR(64) (free-form),
-`ip_address`, `user_agent`. Both from `1b3aeb06f54f`.
+`ip_address`, `user_agent`. Both from `1b3aeb06f54f`. Each row holds an IP
+address and a browser, so the sweep deletes it `SECURITY_LOG_RETENTION_DAYS`
+(default 365) after the event (since 2026-12-13).
 
 Full columns:
 [reference/data-model.md](../reference/data-model.md#email_tokens).
@@ -142,9 +164,10 @@ Change-password errors all arrive as 403/400 with the generic
 
 - **Screens** — `ForgotPasswordScreen` (`/forgot-password`),
   `ChangePasswordScreen` (`/settings/change-password`).
-- The change-password entry point lives in the profile edit **Security** section
-  and is **gated on `has_password`** — a Google-only account has nothing to
-  change.
+- The change-password entry point is the profile edit **Security** section's
+  Change password row, **gated on `has_password`** — a Google-only account has
+  nothing to change. Since 2026-12-13 the section itself shows on every account,
+  for its Email address row ([email-change.md](email-change.md)).
 - Reset and verification both complete **in the browser**, not in the app: the
   emailed link opens a server-rendered page.
 - `VerifyEmailBanner` (on the user's own profile) offers **Verify with Google**
@@ -169,9 +192,11 @@ Change-password errors all arrive as 403/400 with the generic
   set", "current password incorrect", "can't reuse a recent password" and
   "password appeared in a breach" all arrive as `auth_error`, and all four
   surface on the same screen needing different UI.
-- **`security_audit_log` is write-only.** It holds three `event_type` values
-  (the two password-change events and the Google-link password drop) and **nothing in `app/` reads the table** — no endpoint, no admin lane,
-  no query.
+- **`security_audit_log` is write-only.** It holds six `event_type` values
+  (the two password-change events, the Google-link password drop, and since
+  2026-12-13 the email change's `email_change_requested`, `email_changed` and
+  `email_change_cancelled`) and **nothing in `app/` reads the table** — no endpoint, no admin lane,
+  no query. Only the sweep deletes from it.
 - `PWNED_CHECK_ENABLED` is absent from `.env.example`.
 
 ## Related
@@ -181,6 +206,7 @@ Change-password errors all arrive as 403/400 with the generic
 - [accounts-and-profiles.md](accounts-and-profiles.md) — `has_password` / `has_google`
 - [admin-and-appeals.md](admin-and-appeals.md) — the public appeal form shares this email plumbing
 - [account-deletion.md](account-deletion.md) — the `account_delete` link and the translated deletion emails
+- [email-change.md](email-change.md) — the two email-change links, their limit, and the links a change retires
 - [web-and-platform.md](web-and-platform.md) — the server-rendered pages
 - [reference/data-model.md](../reference/data-model.md)
 

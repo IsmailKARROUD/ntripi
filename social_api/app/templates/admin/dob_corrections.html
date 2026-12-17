@@ -1,0 +1,75 @@
+{% extends "admin/_base.html" %}
+{% block content %}
+<h1>Date-of-birth corrections</h1>
+<p class="sub">
+  People asking to correct their date of birth. No proof of age is ever asked:
+  approve an obvious typo, and decline when unsure — the date they declared then
+  stays. A date under {{ minimum_age }} can't be approved: suspend the account (it
+  is deleted {{ erasure_days }} days later unless it is restored or an appeal is
+  waiting), or decline the request as a typo. The person is emailed the outcome
+  in their language.
+</p>
+
+{% if rows %}
+<div class="card table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Waiting</th>
+        <th>Account</th>
+        <th>Current date</th>
+        <th>Asked for</th>
+        <th>Earlier requests</th>
+        <th style="width:260px">Decision</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><span class="pill {{ r.sla }}">{{ r.age }}</span></td>
+        <td>
+          <div>{{ r.user.username }}</div>
+          <div class="muted">
+            joined {{ r.user.created_at.strftime('%Y-%m-%d') }}{% if not r.user.is_active %} · suspended{% endif %}
+          </div>
+        </td>
+        <td>
+          <div>{{ r.req.previous_date.isoformat() }}</div>
+          {# Where the date came from: typed, Google's People API, or an earlier correction. #}
+          <div class="muted">age {{ r.current_age }} · {{ r.req.previous_source or "source unknown" }}</div>
+        </td>
+        <td>
+          <div>{{ r.req.requested_date.isoformat() }}</div>
+          <div class="muted">age {{ r.requested_age }}</div>
+          {% if r.req.under_minimum_age %}
+            <div class="pill sla-late" style="margin-top:4px">
+              Under {{ minimum_age }} when asked — they confirmed the warning
+            </div>
+          {% endif %}
+        </td>
+        <td class="muted">
+          {% if r.history %}
+            {% for status, n in r.history|dictsort %}{{ n }} {{ status }}{% if not loop.last %}, {% endif %}{% endfor %}
+          {% else %}none{% endif %}
+        </td>
+        <td>
+          <form method="post" action="/admin/dob-corrections/{{ r.req.id }}/decide">
+            <div class="actions">
+              {% if r.under %}
+                <button type="submit" name="decision" value="suspend" class="danger">Suspend (under {{ minimum_age }})</button>
+              {% else %}
+                <button type="submit" name="decision" value="approve" class="primary">Approve</button>
+              {% endif %}
+              <button type="submit" name="decision" value="decline">Decline</button>
+            </div>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card"><p class="muted">No date-of-birth corrections awaiting a decision.</p></div>
+{% endif %}
+{% endblock %}

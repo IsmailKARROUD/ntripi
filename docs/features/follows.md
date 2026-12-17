@@ -197,6 +197,12 @@ Note the follows router has **no prefix** — its paths are literal `/users/…`
   several lines, beside Confirm and the ✕ that declines. Until then it was cut
   to one line with "…" and no way to the rest. Regression tests:
   `follow_requests_screen_test.dart`, `follow_list_screen_test.dart`.
+- **A requester's photo opens their profile** (since 2026-12-14) — on Follow
+  requests and on the requests above your followers, so you can look before
+  you Confirm; Confirm and ✕ keep their own taps. A row of a Followers or
+  Following list opens its profile through `openProfile`, so your own row in
+  someone else's list opens your Profile tab, not a stranger's view of you
+  ([accounts-and-profiles.md](accounts-and-profiles.md#flutter-surface)).
 - **Own lists carry a row action** in place of the chevron: **Remove** on each
   follower, **Following** on each followed account (which unfollows). Someone
   else's lists get none. The pill confirms, shows a spinner from confirmation

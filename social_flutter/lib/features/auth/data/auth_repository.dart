@@ -170,11 +170,19 @@ class AuthRepository {
       '${d.month.toString().padLeft(2, '0')}-'
       '${d.day.toString().padLeft(2, '0')}';
 
-  /// POST /auth/forgot-password — ask the server to email a reset link.
-  /// Enumeration-safe (always succeeds). Uses `_bareDio` since it's called
-  /// from the login screen while logged out (no token to attach).
-  Future<void> forgotPassword({required String email}) async {
-    await _bareDio.post(kForgotPasswordEndpoint, data: {'email': email});
+  /// POST /auth/forgot-password — ask the server to email a link to set a
+  /// password, in [lang]: a reset, or a first password for an account that
+  /// has none (it signs in with Google). Enumeration-safe (always succeeds).
+  /// Uses `_bareDio` since it's called from the login screen while logged out
+  /// (no token to attach).
+  Future<void> forgotPassword({
+    required String email,
+    required String lang,
+  }) async {
+    await _bareDio.post(
+      kForgotPasswordEndpoint,
+      data: {'email': email, 'lang': lang},
+    );
   }
 
   /// POST /auth/resend-verification — re-send the verify link to the signed-in

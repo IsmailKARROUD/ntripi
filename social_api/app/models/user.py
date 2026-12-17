@@ -59,6 +59,13 @@ class User(Base):
         Boolean, nullable=False, server_default=false(), default=False
     )
 
+    # Written into every access token as "sv"; get_current_user refuses a token
+    # carrying an older one. user_service.sign_out_everywhere raises it, which
+    # ends at once the sessions whose access tokens are still unexpired.
+    session_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default="0", default=0
+    )
+
     # Optional free-form display name (Unicode-friendly, up to 50 chars).
     display_name: Mapped[str | None] = mapped_column(String(50), nullable=True)
 

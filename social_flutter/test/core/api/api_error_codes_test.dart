@@ -20,6 +20,22 @@ void main() {
     expect(localizedApiError('dob_required', en), en.errorDobRequired);
   });
 
+  test('the email-change codes are localized', () {
+    expect(localizedApiError('email_same_as_current', en),
+        en.apiErrorEmailSameAsCurrent);
+    expect(localizedApiError('email_change_limited', en),
+        en.apiErrorEmailChangeLimited);
+  });
+
+  test('the date-of-birth correction codes are localized', () {
+    expect(localizedApiError('dob_not_declared', en), en.apiErrorDobNotDeclared);
+    expect(localizedApiError('dob_same_as_current', en), en.apiErrorDobSameAsCurrent);
+    expect(localizedApiError('underage_confirmation_required', en),
+        en.apiErrorUnderageConfirmationRequired);
+    expect(localizedApiError('dob_correction_limited', en),
+        en.apiErrorDobCorrectionLimited);
+  });
+
   test('a Google account mismatch on delete is localized', () {
     expect(localizedApiError('google_account_mismatch', en),
         en.apiErrorGoogleAccountMismatch);

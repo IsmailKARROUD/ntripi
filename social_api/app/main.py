@@ -47,7 +47,7 @@ from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.middleware import is_embed_path
 from app.routers import (
     admin, appeals, auth, bug_reports, devices, embed, users, follows, internal,
-    itineraries, notifications, places, share, translations, web, waitlist, reports,
+    itineraries, notifications, places, share, translations, web, reports,
 )
 # Aliased: `help` is a builtin, and shadowing it inside main is a trap for the
 # next person who reaches for it in a debugger.
@@ -259,15 +259,17 @@ app.state.limiter = limiter
 
 
 def _rate_limit_response(request: Request, exc: RateLimitExceeded) -> Response:
-    # The share pages and the account-deletion forms are read in browsers, where
-    # a JSON 429 is a screen of raw text; every other limited route keeps
-    # slowapi's JSON.
+    # The share pages and the account-deletion and email-change forms are read
+    # in browsers, where a JSON 429 is a screen of raw text; every other limited
+    # route keeps slowapi's JSON.
     if request.url.path.startswith("/share/"):
         return share.rate_limited_page(request, exc)
     if is_embed_path(request.url.path):
         return embed.rate_limited_page(request, exc)
     if request.url.path in web.DELETION_FORM_PATHS:
         return web.deletion_rate_limited_page(request, exc)
+    if request.url.path in web.EMAIL_CHANGE_FORM_PATHS:
+        return web.email_change_rate_limited_page(request, exc)
     return _rate_limit_exceeded_handler(request, exc)
 
 
@@ -346,7 +348,6 @@ app.include_router(follows.router) # /users/{id}/follow, /users/me/follow-reques
 app.include_router(itineraries.router, prefix="/itineraries")  # /itineraries/...
 app.include_router(itineraries.user_itineraries_router, prefix="/users", tags=["Itineraries"])  # /users/{id}/itineraries
 app.include_router(share.router)    # /share/i/{id} — public HTML landing pages
-app.include_router(waitlist.router) # /waitlist/join — pre-launch waitlist
 app.include_router(reports.router)  # POST /reports — content reporting
 app.include_router(bug_reports.router)  # POST /bug-reports — in-app bug reports
 app.include_router(notifications.router)  # /notifications — in-app notification feed

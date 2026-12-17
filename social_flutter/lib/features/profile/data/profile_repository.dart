@@ -6,6 +6,8 @@ import 'package:dio/dio.dart';
 import 'package:ntripi/core/api/api_client.dart';
 import 'package:ntripi/core/api/api_endpoints.dart';
 import 'package:ntripi/core/storage/secure_storage.dart';
+import 'package:ntripi/features/profile/domain/dob_correction.dart';
+import 'package:ntripi/features/profile/domain/email_change.dart';
 import 'package:ntripi/features/profile/domain/violation.dart';
 import 'package:ntripi/features/profile/domain/visited_location.dart';
 import 'package:ntripi/shared/models/user.dart';
@@ -58,6 +60,75 @@ class ProfileRepository {
       rethrow;
     }
     await deleteToken();
+  }
+
+  /// GET /users/me/email-change — the change in progress, or null. Never from
+  /// the HTTP cache: the change can complete in a browser, behind the app's back.
+  Future<EmailChange?> getEmailChange() async {
+    final response = await _dio.get(
+      kEmailChangeEndpoint,
+      options: forceRefreshOptions(),
+    );
+    final data = response.data;
+    return data is Map<String, dynamic> ? EmailChange.fromJson(data) : null;
+  }
+
+  /// POST /users/me/email-change — answers the change as the screen shows it
+  /// next. Re-authenticates like [deleteAccount]: [password], or a fresh
+  /// [googleIdToken]. [lang] is the language of the emails it sends.
+  Future<EmailChange> requestEmailChange({
+    required String newEmail,
+    required bool lostOldAddress,
+    required String lang,
+    String? password,
+    String? googleIdToken,
+  }) async {
+    final response = await _dio.post(kEmailChangeEndpoint, data: {
+      'new_email': newEmail,
+      'lost_old_address': lostOldAddress,
+      'lang': lang,
+      if (password != null) 'password': password,
+      if (googleIdToken != null) 'google_id_token': googleIdToken,
+    });
+    return EmailChange.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// DELETE /users/me/email-change — idempotent: nothing open answers the same.
+  Future<void> cancelEmailChange() async {
+    await _dio.delete(kEmailChangeEndpoint);
+  }
+
+  /// GET /users/me/dob-correction — the pending correction, else the latest
+  /// decision, or null. Never from the HTTP cache: a moderator decides it on
+  /// the dashboard, behind the app's back.
+  Future<DobCorrection?> getDobCorrection() async {
+    final response = await _dio.get(
+      kDobCorrectionEndpoint,
+      options: forceRefreshOptions(),
+    );
+    final data = response.data;
+    return data is Map<String, dynamic> ? DobCorrection.fromJson(data) : null;
+  }
+
+  /// POST /users/me/dob-correction — answers the request as the screen shows it
+  /// next. [confirmUnderMinimumAge] says the person read the warning a date
+  /// under 16 brings; [lang] is the language of the decision's email.
+  Future<DobCorrection> requestDobCorrection({
+    required DateTime dateOfBirth,
+    required bool confirmUnderMinimumAge,
+    required String lang,
+  }) async {
+    final response = await _dio.post(kDobCorrectionEndpoint, data: {
+      'date_of_birth': dateOfBirth.toIso8601String().split('T').first,
+      'confirm_under_minimum_age': confirmUnderMinimumAge,
+      'lang': lang,
+    });
+    return DobCorrection.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// DELETE /users/me/dob-correction — idempotent: nothing pending answers the same.
+  Future<void> cancelDobCorrection() async {
+    await _dio.delete(kDobCorrectionEndpoint);
   }
 
   /// PATCH /users/me — partial profile update.

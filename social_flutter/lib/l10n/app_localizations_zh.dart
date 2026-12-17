@@ -418,6 +418,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editProfileTooltip => '编辑个人资料';
 
   @override
+  String get openProfileTooltip => '查看个人资料';
+
+  @override
   String get settingsTooltip => '设置';
 
   @override
@@ -2533,9 +2536,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get apiErrorItineraryStale => '行程已被修改——请重新加载。';
 
   @override
-  String get apiErrorWaitlistContactRequired => '请至少提供一个邮箱或 WhatsApp 号码。';
-
-  @override
   String get apiErrorGoogleTokenInvalid => 'Google 令牌无效。';
 
   @override
@@ -3477,4 +3477,210 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get durationLongSeparator => ' ';
+
+  @override
+  String get changeEmailTitle => '邮箱地址';
+
+  @override
+  String changeEmailRowPending(String email) {
+    return '正在更改为 $email';
+  }
+
+  @override
+  String get changeEmailCurrentLabel => '当前地址';
+
+  @override
+  String get changeEmailIntro =>
+      '我们会向你的新地址发送一个链接，并向当前地址发送另一个。两个链接都打开后，你的地址就会更改，须在 24 小时内完成。之后所有设备都会退出登录，你需要用新地址重新登录。';
+
+  @override
+  String get changeEmailGoogleEndsWithPassword =>
+      '你的 Google 登录与当前地址绑定，会随这次更改一同失效。之后请用密码登录；如果新地址是 Google 账号，也可以用 Google 登录。';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      '你的 Google 登录与当前地址绑定，会随这次更改一同失效。之后如果新地址是 Google 账号，请用 Google 登录；如果不是，请在登录页点按“忘记密码？”设置密码。';
+
+  @override
+  String get dobCorrectionTitle => '出生日期';
+
+  @override
+  String dobCorrectionRowPending(String date) {
+    return '已申请更正：$date';
+  }
+
+  @override
+  String get dobCorrectionCurrentLabel => '账号中的日期';
+
+  @override
+  String get dobSourceSelf => '由你填写';
+
+  @override
+  String get dobSourceGoogle => '来自你的 Google 账号';
+
+  @override
+  String get dobSourceCorrected => '由审核员更正';
+
+  @override
+  String get dobCorrectionIntro =>
+      '如果这个日期有误，请申请更正。每份申请都由专人审核，我们从不要求年龄证明。如果无法确认更正，你的账号将保留此日期。';
+
+  @override
+  String get dobCorrectionNewLabel => '正确日期';
+
+  @override
+  String get dobCorrectionSubmit => '申请更正';
+
+  @override
+  String dobCorrectionUnderageTitle(int age) {
+    return '未满 $age 岁？';
+  }
+
+  @override
+  String dobCorrectionUnderageBody(int age, int days) {
+    return '按这个日期，你未满 Ntripi 的最低年龄 $age 岁。如果你提交，审核员会封停你的账号；除非你提出申诉，否则账号将在 $days 天后连同其内容一起删除。';
+  }
+
+  @override
+  String get dobCorrectionUnderageSend => '仍然提交';
+
+  @override
+  String get dobCorrectionPendingTitle => '已申请更正';
+
+  @override
+  String dobCorrectionPendingBody(String date) {
+    return '审核员会核查你申请的日期：$date。我们会通过邮件告知你结果。';
+  }
+
+  @override
+  String dobCorrectionPendingUnderage(int age) {
+    return '你已确认按这个日期你未满 $age 岁：审核员会封停你的账号。';
+  }
+
+  @override
+  String get dobCorrectionWithdraw => '撤回申请';
+
+  @override
+  String dobCorrectionWithdrawConfirm(String date) {
+    return '撤回将出生日期改为 $date 的申请？';
+  }
+
+  @override
+  String get dobCorrectionKeep => '保留';
+
+  @override
+  String get dobCorrectionWithdrawn => '申请已撤回';
+
+  @override
+  String dobCorrectionLastApproved(String date) {
+    return '你上次的更正已于 $date 获批。';
+  }
+
+  @override
+  String dobCorrectionLastDeclined(String date) {
+    return '你上次的申请已于 $date 被拒绝，账号保留了原日期。';
+  }
+
+  @override
+  String get apiErrorDobNotDeclared => '此账号还没有可更正的出生日期。';
+
+  @override
+  String get apiErrorDobSameAsCurrent => '这已经是你账号中的出生日期。';
+
+  @override
+  String get apiErrorUnderageConfirmationRequired => '这个日期低于最低年龄：请先确认警告。';
+
+  @override
+  String get apiErrorDobCorrectionLimited => '出生日期更正每天最多可申请两次。请明天再试。';
+
+  @override
+  String get changeEmailNewLabel => '新邮箱地址';
+
+  @override
+  String get changeEmailLostOld => '我已无法打开当前地址';
+
+  @override
+  String get changeEmailLostOldHelp =>
+      '这样更改将在 7 天后生效。我们会通知你的当前地址，在此之前，可以从那里或在这里取消更改。';
+
+  @override
+  String get changeEmailPasswordLabel => '你的密码';
+
+  @override
+  String get changeEmailSubmit => '发送链接';
+
+  @override
+  String get changeEmailGoogleExplain => '你使用 Google 登录，请用 Google 确认是你本人。';
+
+  @override
+  String get changeEmailGoogleButton => '用 Google 确认并发送';
+
+  @override
+  String get changeEmailGoogleAlternative => '或者用 Google 代替密码进行确认。';
+
+  @override
+  String get changeEmailPendingBothTitle => '正在等待两个地址';
+
+  @override
+  String changeEmailPendingBothBody(String email) {
+    return '打开我们发送到 $email 的链接，以及发送到你当前地址的链接。两个链接都在 24 小时内有效。';
+  }
+
+  @override
+  String get changeEmailOldApproved => '已通过当前地址批准';
+
+  @override
+  String get changeEmailOldWaiting => '尚未通过当前地址批准';
+
+  @override
+  String get changeEmailNewConfirmed => '已通过新地址确认';
+
+  @override
+  String get changeEmailNewWaiting => '尚未通过新地址确认';
+
+  @override
+  String changeEmailPendingWaitTitle(String date) {
+    return '你的地址将于 $date 更改';
+  }
+
+  @override
+  String changeEmailPendingWaitBody(String email) {
+    return '我们已通知你的当前地址。除非更改被取消，届时我们会向 $email 发送一个链接；打开它即可完成。';
+  }
+
+  @override
+  String get changeEmailPendingLinkSentTitle => '最后一步';
+
+  @override
+  String changeEmailPendingLinkSentBody(String email) {
+    return '我们已向 $email 发送了一个链接。请在 24 小时内打开以完成更改。';
+  }
+
+  @override
+  String get changeEmailCancel => '取消此更改';
+
+  @override
+  String changeEmailCancelConfirm(String email) {
+    return '取消更改为 $email？你可以再次申请，每天最多两次。';
+  }
+
+  @override
+  String get changeEmailKeep => '保留此更改';
+
+  @override
+  String get changeEmailCancelled => '已取消更改。';
+
+  @override
+  String get changeEmailUnavailable => '无法使用此邮箱地址。';
+
+  @override
+  String get apiErrorEmailSameAsCurrent => '这已经是你的邮箱地址。';
+
+  @override
+  String get apiErrorEmailChangeLimited => '你每天可以申请两次更改邮箱，每天可以更改一次。请明天再试。';
+
+  @override
+  String googleSignInUnavailableChangeEmailInBrowser(String address) {
+    return '此设备无法使用 Google 登录。你仍然可以在网页版中更改邮箱地址，网址为 $address。';
+  }
 }

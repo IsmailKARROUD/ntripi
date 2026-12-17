@@ -453,6 +453,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get editProfileTooltip => 'Modifier le profil';
 
   @override
+  String get openProfileTooltip => 'Voir le profil';
+
+  @override
   String get settingsTooltip => 'Paramètres';
 
   @override
@@ -2718,10 +2721,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'L\'itinéraire a été modifié — veuillez recharger.';
 
   @override
-  String get apiErrorWaitlistContactRequired =>
-      'Indiquez au moins un e-mail ou un numéro WhatsApp.';
-
-  @override
   String get apiErrorGoogleTokenInvalid => 'Jeton Google invalide.';
 
   @override
@@ -3746,4 +3745,221 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get durationLongSeparator => ', ';
+
+  @override
+  String get changeEmailTitle => 'Adresse e-mail';
+
+  @override
+  String changeEmailRowPending(String email) {
+    return 'Changement vers $email';
+  }
+
+  @override
+  String get changeEmailCurrentLabel => 'Adresse actuelle';
+
+  @override
+  String get changeEmailIntro =>
+      'Nous enverrons un lien à votre nouvelle adresse et un autre à votre adresse actuelle. Votre adresse change une fois les deux ouverts, dans les 24 heures. Tous les appareils sont alors déconnectés, et vous vous reconnectez avec la nouvelle adresse.';
+
+  @override
+  String get changeEmailGoogleEndsWithPassword =>
+      'Votre connexion avec Google est liée à votre adresse actuelle et prend fin avec le changement. Connectez-vous ensuite avec votre mot de passe, ou avec Google si la nouvelle adresse est un compte Google.';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      'Votre connexion avec Google est liée à votre adresse actuelle et prend fin avec le changement. Connectez-vous ensuite avec Google si la nouvelle adresse est un compte Google ; sinon, choisissez un mot de passe avec « Mot de passe oublié ? » sur l\'écran de connexion.';
+
+  @override
+  String get dobCorrectionTitle => 'Date de naissance';
+
+  @override
+  String dobCorrectionRowPending(String date) {
+    return 'Correction demandée : $date';
+  }
+
+  @override
+  String get dobCorrectionCurrentLabel => 'Sur votre compte';
+
+  @override
+  String get dobSourceSelf => 'Saisie par vous';
+
+  @override
+  String get dobSourceGoogle => 'Issue de votre compte Google';
+
+  @override
+  String get dobSourceCorrected => 'Corrigée par un modérateur';
+
+  @override
+  String get dobCorrectionIntro =>
+      'Si cette date est fausse, demandez une correction. Une personne examine chaque demande, et nous ne demandons jamais de preuve d\'âge. Si la correction ne peut pas être confirmée, votre compte garde cette date.';
+
+  @override
+  String get dobCorrectionNewLabel => 'Date correcte';
+
+  @override
+  String get dobCorrectionSubmit => 'Demander la correction';
+
+  @override
+  String dobCorrectionUnderageTitle(int age) {
+    return 'Moins de $age ans ?';
+  }
+
+  @override
+  String dobCorrectionUnderageBody(int age, int days) {
+    return 'Cette date vous donne moins de $age ans, l\'âge minimum sur Ntripi. Si vous l\'envoyez, un modérateur suspendra votre compte, et il sera supprimé avec son contenu $days jours plus tard, sauf si vous contestez la décision.';
+  }
+
+  @override
+  String get dobCorrectionUnderageSend => 'Envoyer quand même';
+
+  @override
+  String get dobCorrectionPendingTitle => 'Correction demandée';
+
+  @override
+  String dobCorrectionPendingBody(String date) {
+    return 'Un modérateur examinera la date que vous avez demandée : $date. Nous vous enverrons la décision par e-mail.';
+  }
+
+  @override
+  String dobCorrectionPendingUnderage(int age) {
+    return 'Vous avez confirmé que cette date vous donne moins de $age ans : un modérateur suspendra votre compte.';
+  }
+
+  @override
+  String get dobCorrectionWithdraw => 'Retirer la demande';
+
+  @override
+  String dobCorrectionWithdrawConfirm(String date) {
+    return 'Retirer votre demande de changer votre date de naissance en $date ?';
+  }
+
+  @override
+  String get dobCorrectionKeep => 'La garder';
+
+  @override
+  String get dobCorrectionWithdrawn => 'Demande retirée';
+
+  @override
+  String dobCorrectionLastApproved(String date) {
+    return 'Votre dernière correction a été acceptée le $date.';
+  }
+
+  @override
+  String dobCorrectionLastDeclined(String date) {
+    return 'Votre dernière demande a été refusée le $date : votre compte a gardé sa date.';
+  }
+
+  @override
+  String get apiErrorDobNotDeclared =>
+      'Ce compte n\'a pas encore de date de naissance à corriger.';
+
+  @override
+  String get apiErrorDobSameAsCurrent =>
+      'C\'est déjà la date de naissance de votre compte.';
+
+  @override
+  String get apiErrorUnderageConfirmationRequired =>
+      'Cette date est sous l\'âge minimum : confirmez d\'abord l\'avertissement.';
+
+  @override
+  String get apiErrorDobCorrectionLimited =>
+      'Une correction de la date de naissance peut être demandée deux fois par jour. Réessayez demain.';
+
+  @override
+  String get changeEmailNewLabel => 'Nouvelle adresse e-mail';
+
+  @override
+  String get changeEmailLostOld =>
+      'Je ne peux plus ouvrir mon adresse actuelle';
+
+  @override
+  String get changeEmailLostOldHelp =>
+      'Le changement aura alors lieu après 7 jours. Nous prévenons votre adresse actuelle, et d\'ici là le changement peut être annulé depuis celle-ci ou ici.';
+
+  @override
+  String get changeEmailPasswordLabel => 'Votre mot de passe';
+
+  @override
+  String get changeEmailSubmit => 'Envoyer les liens';
+
+  @override
+  String get changeEmailGoogleExplain =>
+      'Vous vous connectez avec Google : confirmez qu\'il s\'agit bien de vous avec Google.';
+
+  @override
+  String get changeEmailGoogleButton => 'Confirmer avec Google et envoyer';
+
+  @override
+  String get changeEmailGoogleAlternative =>
+      'Ou confirmez avec Google au lieu de votre mot de passe.';
+
+  @override
+  String get changeEmailPendingBothTitle => 'En attente des deux adresses';
+
+  @override
+  String changeEmailPendingBothBody(String email) {
+    return 'Ouvrez le lien envoyé à $email, ainsi que celui envoyé à votre adresse actuelle. Les deux liens sont valables 24 heures.';
+  }
+
+  @override
+  String get changeEmailOldApproved => 'Approuvé depuis votre adresse actuelle';
+
+  @override
+  String get changeEmailOldWaiting =>
+      'Pas encore approuvé depuis votre adresse actuelle';
+
+  @override
+  String get changeEmailNewConfirmed => 'Confirmé depuis la nouvelle adresse';
+
+  @override
+  String get changeEmailNewWaiting =>
+      'Pas encore confirmé depuis la nouvelle adresse';
+
+  @override
+  String changeEmailPendingWaitTitle(String date) {
+    return 'Votre adresse change le $date';
+  }
+
+  @override
+  String changeEmailPendingWaitBody(String email) {
+    return 'Nous avons prévenu votre adresse actuelle. Sauf annulation, nous enverrons alors un lien à $email ; ouvrez-le pour terminer.';
+  }
+
+  @override
+  String get changeEmailPendingLinkSentTitle => 'Une dernière étape';
+
+  @override
+  String changeEmailPendingLinkSentBody(String email) {
+    return 'Nous avons envoyé un lien à $email. Ouvrez-le dans les 24 heures pour terminer le changement.';
+  }
+
+  @override
+  String get changeEmailCancel => 'Annuler ce changement';
+
+  @override
+  String changeEmailCancelConfirm(String email) {
+    return 'Annuler le changement vers $email ? Vous pourrez le redemander, deux fois par jour au plus.';
+  }
+
+  @override
+  String get changeEmailKeep => 'Garder le changement';
+
+  @override
+  String get changeEmailCancelled => 'Le changement a été annulé.';
+
+  @override
+  String get changeEmailUnavailable =>
+      'Cette adresse e-mail ne peut pas être utilisée.';
+
+  @override
+  String get apiErrorEmailSameAsCurrent => 'C\'est déjà votre adresse e-mail.';
+
+  @override
+  String get apiErrorEmailChangeLimited =>
+      'Vous pouvez demander un changement d\'adresse e-mail deux fois par jour et la changer une fois par jour. Réessayez demain.';
+
+  @override
+  String googleSignInUnavailableChangeEmailInBrowser(String address) {
+    return 'La connexion avec Google n\'est pas disponible sur cet appareil. Vous pouvez tout de même changer votre adresse e-mail depuis l\'application web, à l\'adresse $address.';
+  }
 }

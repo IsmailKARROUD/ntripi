@@ -9,7 +9,8 @@
 GDPR erasure of an account, by two routes that end in one function:
 
 - **In the app** — `DELETE /users/me`, after re-authenticating with a password
-  or a fresh Google ID token.
+  or a fresh Google ID token (`user_service.reauthenticate`, since 2026-12-13
+  shared with the email change).
 - **Without the app** — `/delete-account`, a public web page. Google Play's
   Data safety form needs a URL where someone who no longer has the app can get
   their account deleted, and this is it: **`https://ntripi.app/delete-account`**.
@@ -23,8 +24,10 @@ GDPR erasure of an account, by two routes that end in one function:
 **`account_service.erase_account(db, user)` is the only code that deletes a
 User row** (`account_service.py:68`). Its callers do their own proof of who is
 asking — re-authentication in the app, an emailed single-use link on the web,
-and the sweep finishing an erasure that had to wait — and then hand over. Order
-is load-bearing:
+the sweep finishing an erasure that had to wait, and the sweep deleting an
+account 30 days after a suspension for a date of birth under 16
+([dob-correction.md](dob-correction.md)) — and then hand over. Order is
+load-bearing:
 
 1. **Lock the user row** (`SELECT … FOR UPDATE`, re-read). Two erasures of one
    account — the web link and the sweep, or two devices — would otherwise both
@@ -217,7 +220,8 @@ New error code: **`email_unavailable`** (400) — see
 
 - The in-app path is unchanged: `DeleteAccountScreen` (`/settings/delete-account`),
   opened from the profile edit form's Danger zone section (the Security section
-  above it holds only Change password, and only on an account with one); Tier-3
+  above it holds Email address on every account, and Change password on an
+  account with one); Tier-3
   `confirmTypedDestructiveAction()`.
 - `email_unavailable` is localized (`apiErrorEmailUnavailable`, six `.arb`
   files, `localizedApiError`), so the sign-up screens show it in the reader's
@@ -233,7 +237,7 @@ the web route — all six languages, `updated` 2026-11-03. What's New 0.4.0 has
 the entry. None of the eight in-app FAQ answers covers deletion. Since
 2026-12-09 these two articles and `app-settings` put the in-app button under
 **Danger zone**, where the edit screen shows it; until then they said
-"under Security", as the Privacy Policy still does (backlog).
+"under Security", as the Privacy Policy did until 2.8 (2026-12-13).
 
 ## Known gaps / TODOs
 
@@ -264,6 +268,8 @@ the entry. None of the eight in-app FAQ answers covers deletion. Since
 - [ratings.md](ratings.md) — a deleted account's reviews stay, anonymised
 - [help-centre.md](help-centre.md) — the block the page renders
 - [web-and-platform.md](web-and-platform.md) — the public surface and the rate limit
+- [email-change.md](email-change.md) — the other write behind `user_service.reauthenticate`, and the same pages that never spend a link on a GET
+- [dob-correction.md](dob-correction.md) — the sweep's other erasure: an account 30 days after its suspension for a date of birth under 16
 - [reference/data-model.md](../reference/data-model.md) · [reference/error-codes.md](../reference/error-codes.md)
 
 ## OPEN QUESTIONS

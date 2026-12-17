@@ -127,7 +127,40 @@ RELEASES: tuple[Release, ...] = (
             "**Toca el mapa de un viaje para abrirlo en Google Maps.** En la vista **Mapa** de un viaje, tocar el mapa hace ahora lo mismo que la flecha sobre las paradas: te pregunta desde dónde empezar y abre la ruta en Google Maps. Un mapa de un solo lugar abre ese lugar.",
             "**Ruedas que se notan al girar.** En Android, las ruedas del tiempo de estancia de una parada, la duración de un transporte y el tiempo recomendado de un viaje dan ahora un toque suave en cada paso, como en un iPhone, salvo que la **vibración** esté desactivada.",
             "**Los problemas al iniciar sesión con Google dicen qué hacer.** Cuando un teléfono no puede usar el inicio de sesión con Google, el mensaje propone otra forma de entrar —tu contraseña, el correo de verificación o un navegador— en lugar de «inténtalo de nuevo»; un inicio de sesión cortado por la conexión lo dice, y una dirección de correo que Google no ha verificado se explica en tu idioma.",
-            "**Descarga Ntripi en Google Play.** En un teléfono Android, todos los botones de descarga de ntripi.app —también en la aplicación web— abren ahora Ntripi en Google Play. En un ordenador llevan a los botones de Google Play y App Store de la página de inicio. En un iPhone siguen pidiendo tu correo o tu número de WhatsApp, para avisarte en cuanto Ntripi llegue al App Store.",
+            "**Descarga Ntripi en Google Play.** En un teléfono Android, todos los botones de descarga de ntripi.app —también en la aplicación web— abren ahora Ntripi en Google Play. En un ordenador llevan a los botones de Google Play y App Store de la página de inicio. En un iPhone dicen que Ntripi llegará pronto al App Store, y ya no piden tu correo ni tu número de WhatsApp.",
+            "**Política de privacidad actualizada.** Ahora indica quién "
+            "gestiona Ntripi, cuánto tiempo se conservan el registro de "
+            "seguridad y los registros de inicio de sesión, y cómo pedir "
+            "una copia de tus datos o una rectificación: es gratuito y "
+            "se responde en un mes.",
+            "**Cambia tu correo en la aplicación.** Perfil ▸ editar ▸ "
+            "Seguridad ▸ Dirección de correo: se envía un enlace a la "
+            "nueva dirección y otro a la actual, y la dirección cambia "
+            "cuando se abren los dos. ¿Ya no puedes abrir la antigua? El "
+            "cambio espera entonces 7 días y se puede cancelar hasta ese "
+            "momento. Cuando cambia, se cierra la sesión en todos los "
+            "dispositivos y la dirección anterior ya no inicia sesión, ni "
+            "siquiera con Google.",
+            "**Corrige tu fecha de nacimiento en la aplicación.** Perfil "
+            "▸ editar ▸ Seguridad ▸ Fecha de nacimiento: una persona "
+            "revisa cada solicitud y nunca se piden pruebas de edad.",
+            "**Toca una foto para abrir el perfil.** La foto de una persona "
+            "— en un viaje, en una notificación, junto a una solicitud de "
+            "seguimiento, en **Quién puede editar** — ahora abre su perfil. "
+            "Tu propia foto abre tu pestaña **Perfil**.",
+            "**El Feed se abre en Destacados.** Primero, los viajes mejor "
+            "valorados; **Recientes** está justo al lado.",
+            "**Restablecer la contraseña funciona con las cuentas creadas con "
+            "Google.** En lugar de no enviar nada, ¿Olvidaste tu contraseña? "
+            "envía un enlace para elegir una contraseña: una cuenta así no la "
+            "necesita, pero puede tenerla, por ejemplo para un teléfono que no "
+            "puede usar el inicio de sesión con Google. Todos los correos para "
+            "restablecer la contraseña llegan ahora en el idioma de la app.",
+            "**Los registros de moderación tienen fecha de fin.** Una vez "
+            "eliminada una cuenta, un viaje o una reseña, las decisiones de "
+            "moderación y las denuncias sobre ella, y las fotos conservadas "
+            "como prueba, se eliminan a más tardar cinco años después de la "
+            "última.",
         ),
     ),
     Release(
@@ -1071,7 +1104,7 @@ Lo que no puedes deshacer es una captura de pantalla, así que trata publicar co
                 anchor="how-to-follow",
                 heading="¿Cómo sigo a alguien?",
                 kind=KIND_FAQ,
-                body="""Búscalo en la pestaña **Buscar** — busca por nombre de usuario — y usa Seguir en su perfil.
+                body="""Búscalo en la pestaña **Buscar** — busca por nombre de usuario — y usa Seguir en su perfil. Tocar la **foto** de alguien también abre su perfil: en un viaje, en una notificación o junto a una solicitud de seguimiento.
 
 Si su cuenta es pública, ya lo estás siguiendo. Si es privada, el botón pasa a **Solicitado** hasta que decida.""",
             ),
@@ -1087,7 +1120,7 @@ Los viajes que pongas en **público** siguen siendo públicos: privada se refier
                 anchor="handling-requests",
                 heading="¿Dónde apruebo las solicitudes?",
                 kind=KIND_FAQ,
-                body="""Un aviso en tu perfil muestra el número, y **Ajustes ▸ Solicitudes de seguimiento** las lista. Acepta o rechaza cada una.
+                body="""Un aviso en tu perfil muestra el número, y **Ajustes ▸ Solicitudes de seguimiento** las lista. Toca una foto para ver el perfil de esa persona antes de decidir y luego acepta o rechaza cada una.
 
 Rechazar no se le comunica a nadie. Simplemente dejan de estar pendientes y la persona puede volver a pedirlo.""",
             ),
@@ -1131,9 +1164,11 @@ En el otro sentido, de pública a privada, tus seguidores actuales no se elimina
             "quitar seguidor",
             "eliminar seguidor",
             "quitar",
+            "foto",
+            "foto de perfil",
         ),
         related=("share-an-itinerary-privately", "report-and-block"),
-        updated="2026-10-18",
+        updated="2026-12-14",
         cta="Encuentra a la gente cuyos viajes quieres copiar.",
     ),
     Article(
@@ -1217,7 +1252,7 @@ Si una valoración incumple las normas en vez de limitarse a no gustarte, [denú
     Article(
         slug="save-trips-and-find-new-ones",
         title="Cómo guardar viajes y descubrir otros nuevos",
-        summary="Marca todo lo que merezca la pena conservar, y entiende la diferencia entre los feeds Top y Recientes.",
+        summary="Marca todo lo que merezca la pena conservar, y entiende la diferencia entre los feeds Destacados y Recientes.",
         category="community",
         schema=SCHEMA_FAQ,
         intro="La pestaña **Feed** muestra viajes públicos de todo el mundo. Todo lo que merezca la pena conservar se marca en la pestaña **Guardados**, que es solo tuya: a nadie se le dice que has guardado su viaje.",
@@ -1240,11 +1275,11 @@ Si el autor estrecha su visibilidad o lo borra, sale de tu pestaña Guardados. U
             ),
             Block(
                 anchor="top-vs-recent",
-                heading="¿Qué diferencia hay entre Top y Recientes?",
+                heading="¿Qué diferencia hay entre Destacados y Recientes?",
                 kind=KIND_FAQ,
-                body="""**Recientes** es todo lo público, de más nuevo a más antiguo. **Top** se ordena por valoración, y un viaje necesita unas cuantas valoraciones antes de poder aparecer siquiera.
+                body="""El **Feed** se abre en **Destacados**: los viajes públicos ordenados por valoración, y un viaje necesita unas cuantas valoraciones antes de poder aparecer siquiera. **Recientes**, justo al lado, es todo lo público, de más nuevo a más antiguo.
 
-En Recientes se encuentra trabajo nuevo; en Top, trabajo que otros han avalado.""",
+En Recientes se encuentra trabajo nuevo; en Destacados, trabajo que otros han avalado. Si Destacados está vacío, todavía hay pocos viajes valorados: cambia a Recientes.""",
             ),
             Block(
                 anchor="not-in-top",
@@ -1282,12 +1317,14 @@ Un viaje privado no está en ningún feed ni en ninguna búsqueda, por diseño; 
             "recientes",
             "tendencias",
             "navegar",
+            "destacados",
+            "mejor valorados",
         ),
         related=(
             "rate-a-trip", "share-an-itinerary-privately",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-14",
         cta="Encuentra un viaje que merezca la pena copiar.",
     ),
     Article(
@@ -1612,13 +1649,28 @@ Esto importa sobre todo para las notificaciones, que iOS no volverá a pedir: un
                 anchor="what-is-stored",
                 heading="¿Qué guarda Ntripi sobre mí?",
                 kind=KIND_FAQ,
-                body="""- **Tu cuenta** — nombre visible, nombre de usuario, correo electrónico y fecha de nacimiento (que no se le muestra a nadie).
-- **Lo que creas** — viajes, paradas, notas, valoraciones y cualquier imagen que subas.
-- **Un lugar encontrado en Google Maps** — solo el identificador que Google le da y las palabras que buscaste, nunca el nombre ni la dirección de Google.
-- **Tus conexiones** — a quién sigues, quién te sigue, a quién has bloqueado.
-- **Datos de sesión** — lo justo para mantenerte con la sesión iniciada, y un identificador de dispositivo si activaste las notificaciones push.
-
-A las imágenes subidas se les eliminan los metadatos EXIF, incluidas las coordenadas GPS del lugar donde se tomó una foto.""",
+                body="- **Tu cuenta** — nombre visible, nombre de usuario, correo "
+                "electrónico y fecha de nacimiento (que no se le muestra a "
+                "nadie), con cualquier corrección que hayas pedido.\n"
+                "- **Lo que creas** — viajes, paradas, notas, valoraciones y "
+                "cualquier imagen que subas.\n"
+                "- **Un lugar encontrado en Google Maps** — solo el "
+                "identificador que Google le da y las palabras que buscaste, "
+                "nunca el nombre ni la dirección de Google.\n"
+                "- **Tus conexiones** — a quién sigues, quién te sigue, a "
+                "quién has bloqueado.\n"
+                "- **Datos de sesión** — lo justo para mantenerte con la "
+                "sesión iniciada, el navegador o la aplicación desde el que "
+                "se abrió cada sesión, y un identificador de dispositivo si "
+                "activaste las notificaciones push. El registro de una "
+                "sesión se elimina 30 días después de caducar.\n"
+                "- **Un registro de seguridad** — cada cambio de tu "
+                "contraseña, y cada intento fallido, con la dirección IP y "
+                "el navegador de origen. Cada entrada se elimina al cabo de "
+                "un año.\n\n"
+                "A las imágenes subidas se les eliminan los metadatos EXIF, "
+                "incluidas las coordenadas GPS del lugar donde se tomó una "
+                "foto.",
             ),
             Block(
                 anchor="who-sees-it",
@@ -1655,9 +1707,11 @@ La eliminación es permanente y se lleva tus viajes, tu foto de perfil, tu porta
                 body="""La eliminación borra tu perfil, tu dirección de correo y tu fecha de nacimiento, tus viajes con sus fotos, tus conexiones, tus bloqueos y tus viajes guardados, tus avisos y cualquier recurso que tuvieras abierto. Algunas cosas se quedan, porque otras personas dependen de ellas o porque son pruebas:
 
 - **Tus valoraciones y reseñas** se quedan en los viajes que valoraste —la puntuación y el texto—, sin tu nombre ni ningún vínculo contigo, para que esos viajes conserven su valoración.
-- **Los registros de moderación** —las denuncias que hiciste o que se hicieron sobre tu contenido, y las decisiones tomadas sobre tu cuenta o tu contenido— se conservan sin límite de tiempo. Una decisión que tomó un moderador guarda una copia de aquello a lo que se refería, que en el caso de una cuenta es su dirección de correo y su nombre de usuario.
-- **Las fotos que retiró un moderador** se conservan como prueba.
+- **Los registros de moderación**: las denuncias que hiciste o que se hicieron sobre tu contenido, y las decisiones tomadas sobre tu cuenta o tu contenido. Una decisión que tomó un moderador guarda una copia de aquello a lo que se refería, que en el caso de una cuenta es su dirección de correo y su nombre de usuario.
+- **Las fotos que retiró un moderador**, que se conservan como prueba.
 - **Los informes de errores** que enviaste se quedan hasta que se cierran y vence su plazo, ya sin vínculo contigo.
+
+Los registros de moderación y esas fotos se eliminan a más tardar cinco años después de la última decisión o denuncia sobre tu cuenta o tu contenido, salvo lo que haya estado bajo revisión legal, que se conserva como prueba de un posible delito.
 
 Si tu cuenta está **suspendida** cuando se elimina, se conserva un código de un solo sentido obtenido de su dirección de correo, para que esa dirección no pueda usarse para registrarse de nuevo hasta que levantemos el bloqueo.
 
@@ -1667,9 +1721,23 @@ Si parte de tu cuenta está **bajo revisión legal**, la eliminación espera a q
                 anchor="requests",
                 heading="¿Cómo pido una copia de mis datos?",
                 kind=KIND_FAQ,
-                body="""Escribe a **[privacy@ntripi.app](mailto:privacy@ntripi.app)**. Esa dirección es el contacto de protección de datos que figura en la [política de privacidad](/privacy), y llega a las personas que pueden tramitar realmente una solicitud.
-
-La misma dirección cubre las solicitudes de rectificación, limitación y oposición.""",
+                body="Escribe a **[privacy@ntripi.app](mailto:privacy@ntripi.app)*"
+                "*, el contacto de protección de datos que figura en la "
+                "[política de privacidad](/privacy), que también indica "
+                "quién gestiona Ntripi.\n\n"
+                "Tu correo lo cambias tú en la aplicación "
+                "([cómo](/help/sign-in-and-account-security#changing-email)),"
+                " y allí también pides la corrección de tu fecha de nacimiento "
+                "([cómo](/help/sign-in-and-account-security#age))."
+                " La misma dirección atiende las rectificaciones de tu "
+                "nombre de usuario, y las "
+                "solicitudes de limitación u oposición. Cada solicitud "
+                "es gratuita y se responde en el plazo de un mes; una "
+                "compleja puede tardar hasta dos meses más, y se te avisa "
+                "dentro del primero.\n\n"
+                "También puedes reclamar ante una autoridad de protección de "
+                "datos: la de Bélgica, país desde el que se gestiona Ntripi, "
+                "o la del país donde vives o trabajas.",
             ),
         ),
         keywords=(
@@ -1686,12 +1754,13 @@ La misma dirección cubre las solicitudes de rectificación, limitación y oposi
             "anuncios",
             "publicidad",
             "quién puede ver",
+            "reclamación", "autoridad de protección de datos", "corregir mis datos",
         ),
         related=(
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-09",
+        updated="2026-12-15",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1699,15 +1768,17 @@ La misma dirección cubre las solicitudes de rectificación, limitación y oposi
         summary="Acceso con correo o Google, restablecer una contraseña, por qué algunas acciones exigen correo verificado y cómo marcharse.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Puedes iniciar sesión con un correo electrónico y una contraseña, o con Google. Las dos llegan a la misma cuenta. Si creaste la cuenta con Google, no tiene contraseña: siempre inicias sesión con Google.",
+        intro="Puedes iniciar sesión con un correo electrónico y una contraseña, o con Google. Las dos llegan a la misma cuenta. Si creaste la cuenta con Google, no tiene contraseña ni la necesita, pero puedes elegir una con ¿Olvidaste tu contraseña? en la pantalla de acceso.",
         blocks=(
             Block(
                 anchor="forgot-password",
                 heading="He olvidado mi contraseña",
                 kind=KIND_FAQ,
-                body="""Usa **He olvidado mi contraseña** en la pantalla de acceso. Llega un enlace de restablecimiento por correo y es válido durante un rato corto.
+                body="""Usa **¿Olvidaste tu contraseña?** en la pantalla de acceso. Llega un enlace por correo, en el idioma de la app, y es válido durante un rato corto.
 
-Si no llega nada, mira en la carpeta de spam y confirma que usas la dirección con la que te registraste. Si te registraste con Google, puede que no tengas contraseña: inicia sesión con Google.
+Si no llega nada, mira en la carpeta de spam y confirma que usas la dirección actual de tu cuenta.
+
+Una cuenta creada con Google no tiene contraseña ni la necesita: sigue iniciando sesión con Google. **¿Olvidaste tu contraseña?** le envía igualmente un enlace para elegir una, útil en un teléfono que no puede usar el inicio de sesión con Google. Si cambiaste tu dirección de correo y no has vuelto a iniciar sesión con Google desde entonces, esa contraseña es tu forma de volver a entrar.
 
 Cada solicitud envía un enlace nuevo, hasta dos por hora y cinco al día. En cuanto eliges una contraseña nueva, todos los enlaces anteriores dejan de funcionar.""",
             ),
@@ -1730,12 +1801,37 @@ Si habías puesto una contraseña en una cuenta que nunca verificaste y después
 Cambiarla cierra todas las **demás** sesiones y mantiene la que estás usando, así que si la cambias porque crees que alguien ha entrado, eso solo ya lo expulsa.""",
             ),
             Block(
+                anchor="changing-email",
+                heading="¿Cómo cambio mi dirección de correo?",
+                kind=KIND_FAQ,
+                body=(
+                    "Perfil ▸ editar ▸ **Seguridad ▸ Dirección de correo**. Lo "
+                    "confirmas con tu contraseña, o con Google si así es como "
+                    "inicias sesión.\n\n"
+                    "Enviamos un enlace a la nueva dirección y otro a la actual; "
+                    "la dirección cambia cuando se abren los dos, antes de 24 "
+                    "horas. Si ya no puedes abrir tu dirección actual, activa "
+                    "**Ya no puedo abrir mi dirección actual**: el cambio se "
+                    "hace entonces después de 7 días y, hasta entonces, se puede "
+                    "cancelar desde tu dirección actual o en la misma pantalla.\n\n"
+                    "Cuando la dirección cambia, se cierra la sesión en todos "
+                    "los dispositivos: vuelve a iniciarla con la nueva dirección. "
+                    "El inicio de sesión con Google estaba ligado a la dirección "
+                    "anterior y termina con ella: inicia sesión con tu "
+                    "contraseña, o con Google si la nueva dirección es una cuenta "
+                    "de Google. ¿Sin contraseña? Elige una con **¿Olvidaste tu "
+                    "contraseña?** en la pantalla de acceso.\n\n"
+                    "Puedes pedir un cambio dos veces al día y cambiar tu "
+                    "dirección una vez al día."
+                ),
+            ),
+            Block(
                 anchor="age",
                 heading="¿Por qué me pide Ntripi la fecha de nacimiento?",
                 kind=KIND_FAQ,
                 body="""Ntripi tiene una edad mínima de **16 años**, y las [condiciones](/terms) lo dicen, lo que obliga a preguntarla en vez de darla por supuesta.
 
-Nunca aparece en tu perfil ni es visible para otro usuario. Se pide una vez y no se vuelve a pedir.""",
+Nunca aparece en tu perfil ni es visible para otro usuario. Se pide una vez. Si la tuya es incorrecta, pide una corrección: Perfil ▸ editar ▸ **Seguridad ▸ Fecha de nacimiento**. Una persona revisa cada solicitud y nunca se piden pruebas de edad: si la corrección no se puede confirmar, tu cuenta conserva la fecha que diste. Una fecha que indique menos de 16 años supone la suspensión de la cuenta y, 30 días después, su eliminación con su contenido, salvo que apeles.""",
             ),
             Block(
                 anchor="suspended",
@@ -1775,9 +1871,11 @@ Es permanente, y se lleva tus viajes con ella. Si solo quieres desaparecer de la
             "edad",
             "16",
             "eliminar cuenta sin la app",
+            "cambiar correo", "nueva dirección de correo",
+            "fecha de nacimiento", "cumpleaños", "corregir fecha de nacimiento",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-09",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-and-block",
@@ -2001,7 +2099,7 @@ Iniciar sesión con Google en la misma dirección también la verifica.""",
                 kind=KIND_FAQ,
                 body="""Tu teléfono no puede usar el inicio de sesión con Google en este momento. En Android casi siempre significa que los **servicios de Google Play** faltan, están desactivados o no están actualizados: actualízalos desde Play Store o vuelve a activarlos en los ajustes del teléfono, y vuelve a intentarlo. En un iPhone o iPad es menos frecuente, y se debe al llavero del dispositivo o a un perfil instalado por una empresa o un centro educativo.
 
-Mientras tanto, inicia sesión con tu correo y tu contraseña. Una cuenta creada con Google no tiene contraseña: inicia sesión desde un navegador, en [ntripi.app/app](/app/), donde el inicio de sesión con Google funciona sin los servicios de Google Play. Esa cuenta también se puede eliminar sin Google: [ntripi.app/delete-account](/delete-account) te envía un enlace por correo.""",
+Mientras tanto, inicia sesión con tu correo y tu contraseña. Una cuenta creada con Google no tiene contraseña: elige una con **¿Olvidaste tu contraseña?** en la pantalla de acceso, o inicia sesión desde un navegador, en [ntripi.app/app](/app/), donde el inicio de sesión con Google funciona sin los servicios de Google Play. Esa cuenta también se puede eliminar sin Google: [ntripi.app/delete-account](/delete-account) te envía un enlace por correo.""",
             ),
             Block(
                 anchor="google-email-in-use",
@@ -2060,7 +2158,7 @@ La barra desaparece sola cuando vuelve la conexión: no hay nada que tocar.""",
             "no verificado",
         ),
         related=("contact", "getting-started"),
-        updated="2026-12-08",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-a-bug",

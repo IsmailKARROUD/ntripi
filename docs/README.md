@@ -40,6 +40,10 @@ A change is **not finished** until the docs match it:
 - A new table or column goes in
   **[reference/data-model.md](reference/data-model.md)**; a new error code in
   **[reference/error-codes.md](reference/error-codes.md)**.
+- A new processor, purpose, data category or retention period goes in
+  **[reference/processing-register.md](reference/processing-register.md)** (and
+  Privacy, in six languages): it is the record of processing, and once Ntripi is
+  run from Morocco, what the CNDP was told.
 - A cross-cutting rule goes in **[constraints.md](constraints.md)**.
 
 This is the same standard the help centre is held to: **documentation describing
@@ -73,8 +77,9 @@ last month's behaviour is worse than none, because the reader follows it.**
 
 | Document | What it is |
 |---|---|
-| [reference/data-model.md](reference/data-model.md) | All **35 tables**: columns, keys, FK on-delete behaviour, indexes, plus the **migration-only objects** the test suite cannot see |
-| [reference/error-codes.md](reference/error-codes.md) | All **68 error codes**: HTTP status, raise site, and whether the client localizes it |
+| [reference/data-model.md](reference/data-model.md) | All **36 tables**: columns, keys, FK on-delete behaviour, indexes, plus the **migration-only objects** the test suite cannot see |
+| [reference/error-codes.md](reference/error-codes.md) | All **72 error codes**: HTTP status, raise site, and whether the client localizes it |
+| [reference/processing-register.md](reference/processing-register.md) | The **record of processing activities** (GDPR Art. 30) and the content of the CNDP declaration (Law 09-08 Art. 15): every activity, processor, transfer, retention period and security measure, plus the filing kit. Held to the schema and to Privacy §5 by `test_processing_register.py` |
 
 ### Features
 
@@ -88,6 +93,8 @@ last month's behaviour is worse than none, because the reader follows it.**
 | [accounts-and-profiles.md](features/accounts-and-profiles.md) | Profile CRUD, avatar and cover, travel identity, visited locations, privacy toggle, the in-app delete screen |
 | [legal-and-age-gate.md](features/legal-and-age-gate.md) | ToS / Privacy / Guidelines in six languages, acceptance on both signup paths, the re-acceptance gate, the 16+ gate |
 | [account-deletion.md](features/account-deletion.md) | GDPR erasure in the app and without it (`/delete-account`, Play's deletion URL): one erase function, the emailed link, deferral under a legal escalation, the sign-up block for an erased suspended account |
+| [email-change.md](features/email-change.md) | Changing the email address: both addresses agree, or a 7-day wait the old address and the app can cancel; the links, the limits, the sweep |
+| [dob-correction.md](features/dob-correction.md) | Correcting the date of birth: a request in the app, a moderator decides, no proof of age; a date under 16 suspends the account and the sweep deletes it 30 days later |
 
 #### Social graph
 
@@ -143,7 +150,7 @@ last month's behaviour is worse than none, because the reader follows it.**
 
 | Document | What it covers |
 |---|---|
-| [web-and-platform.md](features/web-and-platform.md) | The middleware stack, rate limits, config invariants, static mounts, web i18n, the marketing homepage, the waitlist, hosting, **how a change reaches production** (staging, the pull request, the tests), and the Flutter app's widget wiring and route table |
+| [web-and-platform.md](features/web-and-platform.md) | The middleware stack, rate limits, config invariants, static mounts, web i18n, the marketing homepage and its store buttons, hosting, **how a change reaches production** (staging, the pull request, the tests), and the Flutter app's widget wiring and route table |
 
 ---
 

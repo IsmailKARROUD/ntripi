@@ -5,19 +5,23 @@ Google is stubbed at `requests` inside services/google_places (no network, no
 key). What is pinned here: the feature is invisible without its key, it costs a
 verified account one request from an hourly budget, exactly what crosses to
 Google (the text, the language, a bias rounded to 0.1° — nothing about the
-user), and that Google's answer is never logged or cached.
+user), that Google's answer is never logged or cached, and that the sweep drops
+the hourly counters once no budget can read them.
 """
 
 from __future__ import annotations
 
 import logging
+import uuid
+from datetime import datetime, timedelta, timezone
 
 import pytest
 import requests
 
-from conftest import auth_headers, register_user
+from conftest import TestingSessionLocal, auth_headers, register_user
 from app.config import get_settings
-from app.services import google_places
+from app.models.place_search_usage import PlaceSearchUsage
+from app.services import google_places, sweep_service
 
 SENTINEL_INPUT = "SENTINEL-SEARCH-TEXT"
 SENTINEL_NAME = "SENTINEL-GOOGLE-PLACE-NAME"
@@ -191,3 +195,25 @@ def test_neither_the_search_text_nor_googles_answer_is_ever_logged(
 
     assert SENTINEL_INPUT not in caplog.text
     assert SENTINEL_NAME not in caplog.text
+
+
+def test_the_sweep_purges_hours_no_budget_reads(client):
+    """The hourly counters go once no budget can read them (two days), so a
+    record of when someone searched is not kept."""
+    user_id = uuid.UUID(register_user(client, "counted", "counted@example.com")["user_id"])
+    this_hour = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    db = TestingSessionLocal()
+    try:
+        db.add_all([
+            PlaceSearchUsage(user_id=user_id, hour_start=this_hour - timedelta(days=3), requests=4),
+            PlaceSearchUsage(user_id=user_id, hour_start=this_hour, requests=1),
+        ])
+        db.commit()
+
+        counters: dict = {}
+        sweep_service._purge(db, get_settings(), counters)
+        db.commit()
+        assert counters["place_search_usage_purged"] == 1
+        assert [row.requests for row in db.query(PlaceSearchUsage).all()] == [1]
+    finally:
+        db.close()

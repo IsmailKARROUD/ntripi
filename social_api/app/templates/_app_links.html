@@ -4,8 +4,8 @@
 
       {% from "_app_links.html" import teaser_gate, store_badges with context %}
 
-    _share_layout.html already calls app_links_head and app_links_script;
-    home.html calls platform_head itself. -#}
+    _share_layout.html already calls app_links_head, app_links_script and the
+    coming_soon pair; home.html calls platform_head and the pair itself. -#}
 
 {#- In <head>, before the body is parsed: the visitor's platform, decided once
     onto <html data-platform> — android, ios (an iPad too: since iPadOS 13 its
@@ -122,27 +122,108 @@
 {%- endmacro %}
 
 {#- The two download buttons, of which a phone is shown its own only
-    (platform_head). Before launch both lead to the homepage waitlist — see
-    app_links.WAITLIST_PATH. -#}
+    (platform_head). A store not yet live keeps its button: a tap says it is
+    coming soon (coming_soon), and without JS its link is the homepage's
+    download section (app_links.GET_THE_APP_PATH). -#}
 {% macro store_badges(cta) -%}
 <div class="store-row">
-  <a href="{{ cta.app_store_url }}" class="store-badge" data-store="ios">
+  <a href="{{ cta.app_store_url }}" class="store-badge" data-store="ios"{% if not cta.app_store_live %} data-coming-soon="ios"{% endif %}>
     <svg width="18" height="18" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M16.2 11.7c0-2.7 2.2-4 2.3-4.1C17 5.8 15 5.5 14.3 5.5c-1.7-.2-3.4 1-4.3 1s-2.3-1-3.7-1c-1.9 0-3.7 1.1-4.7 2.8C-.5 11.5.8 17 3 20.1c1 1.5 2.3 3.1 3.9 3.1 1.5-.1 2.1-1 3.9-1s2.4 1 3.9 1c1.7 0 2.8-1.5 3.8-3 1.2-1.7 1.7-3.4 1.8-3.5-.1-.1-3.1-1.3-3.1-5zm-2.9-9.5c.9-1 1.5-2.5 1.3-3.9-1.3 0-2.8.8-3.7 1.8-.8.9-1.5 2.4-1.3 3.8 1.4.1 2.8-.7 3.7-1.7z"/></svg>
     {#- Two lines, not one string: "Télécharger sur l'" cannot be joined to a
         name by a space. #}
     <span class="store-badge-text"><span class="store-badge-sub">{{ _('share_download_on') }}</span><span class="store-badge-title">App Store</span></span>
   </a>
-  <a href="{{ cta.play_store_url }}" class="store-badge" data-store="android">
+  <a href="{{ cta.play_store_url }}" class="store-badge" data-store="android"{% if not cta.play_store_live %} data-coming-soon="android"{% endif %}>
     <svg width="16" height="16" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M3 1.5l15 9.5-15 9.5V1.5z"/></svg>
     <span class="store-badge-text"><span class="store-badge-sub">{{ _('share_get_it_on') }}</span><span class="store-badge-title">Google Play</span></span>
   </a>
 </div>
 {%- endmacro %}
 
+{#- What a tap on a store not yet live opens, where it was tapped: a message
+    that the app is coming soon there, and an OK — nothing to fill in, nothing
+    collected (the waitlist went on 2026-12-13). Every [data-coming-soon] link
+    opens it, its value the store it names: ios, android, or both. Without JS or
+    <dialog>, the link goes where its href says. A page renders the pair once,
+    the style in <head> (a <style> in <body> is invalid HTML), and only while a
+    store is not live; the dialog carries only the sentences true today. Both
+    layouts define the colours it reads. -#}
+{% macro coming_soon_style(stores) -%}
+{%- if not (stores.app_store_live and stores.play_store_live) %}
+  <style>
+    .coming-soon {
+      border: none; border-radius: var(--radius-modal); padding: 0; margin: auto;
+      width: min(92vw, 400px); background: var(--surface); color: var(--bark);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .18);
+    }
+    .coming-soon:not([open]) { display: none; }
+    .coming-soon::backdrop { background: rgba(0, 0, 0, .4); }
+    .coming-soon-body { padding: 28px 24px 22px; text-align: center; }
+    .coming-soon-icon {
+      width: 44px; height: 44px; margin: 0 auto 16px; border-radius: var(--radius-icon);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--mist); color: var(--forest);
+    }
+    .coming-soon-title { font-size: 20px; font-weight: 800; letter-spacing: -.3px; margin: 0 0 8px; }
+    .coming-soon-text { font-size: 15px; line-height: 1.55; color: var(--text2); margin: 0 0 22px; }
+    .coming-soon-ok {
+      min-width: 120px; min-height: 44px; padding: 10px 28px; border: none;
+      border-radius: var(--radius-button); background: var(--forest); color: var(--surface);
+      font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+{%- endif %}
+{%- endmacro %}
+
+{% macro coming_soon(stores) -%}
+{%- if not (stores.app_store_live and stores.play_store_live) %}
+<dialog id="coming-soon" class="coming-soon" aria-labelledby="coming-soon-title">
+  <div class="coming-soon-body">
+    <div class="coming-soon-icon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    </div>
+    <h2 id="coming-soon-title" class="coming-soon-title">{{ _('soon_title') }}</h2>
+    {%- if not stores.app_store_live %}
+    <p id="coming-soon-ios" class="coming-soon-text" hidden>{{ _('soon_ios') }}</p>
+    {%- endif %}
+    {%- if not stores.play_store_live %}
+    <p id="coming-soon-android" class="coming-soon-text" hidden>{{ _('soon_android') }}</p>
+    {%- endif %}
+    {%- if not stores.app_store_live and not stores.play_store_live %}
+    <p id="coming-soon-both" class="coming-soon-text" hidden>{{ _('soon_both') }}</p>
+    {%- endif %}
+    <button type="button" class="coming-soon-ok">{{ _('soon_ok') }}</button>
+  </div>
+</dialog>
+<script>
+  (function () {
+    var dialog = document.getElementById('coming-soon');
+    // False when there is no sentence for `store`, or no <dialog>: the caller
+    // then lets its link go where its href says.
+    window.ntripiComingSoon = function (store) {
+      var text = document.getElementById('coming-soon-' + store);
+      if (!text || typeof dialog.showModal !== 'function') return false;
+      dialog.querySelectorAll('.coming-soon-text').forEach(function (p) { p.hidden = p !== text; });
+      dialog.setAttribute('aria-describedby', text.id);
+      dialog.showModal();
+      return true;
+    };
+    document.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('[data-coming-soon]');
+      if (link && window.ntripiComingSoon(link.getAttribute('data-coming-soon'))) e.preventDefault();
+    });
+    dialog.querySelector('.coming-soon-ok').addEventListener('click', function () { dialog.close(); });
+    // A tap on the backdrop lands on the dialog itself, outside its body.
+    dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+  })();
+</script>
+{%- endif %}
+{%- endmacro %}
+
 {#- The gate under a teaser: one button into the web app, which signs the
     visitor in (or up) and lands on this same trip or profile — so a visitor
     already signed in on the web goes straight there, and nobody is asked to
-    install first while the stores still lead to a waitlist. `lead` is the line
+    install first while their store is not live yet. `lead` is the line
     that says what is behind it. On a phone whose own store is live,
     app_links_script puts the store first and reveals the reinstall hint. -#}
 {% macro teaser_gate(cta, kind, lead=None) -%}
@@ -176,11 +257,12 @@
     on Android (reader_head's CSS keeps it hidden while Chrome says the app is
     missing), the second-host link on an iPhone — or, back from that host with
     ?app=missing, the note that the app did not open. Points [data-get-app] at
-    the visitor's own store. And once that store is live (its URL set, not the
-    waitlist), a phone gets the store first; a laptop never does — it cannot
-    install from a store page. The platform is platform_head's, never re-read
-    from the UA. Without JS everything stays at its safe default: web first,
-    both stores, no app button. -#}
+    the visitor's own store, and while that store is not live has it say so in
+    place (coming_soon), as the store's own button does. And once that store
+    is live (its URL set), a phone gets the store first; a laptop never does —
+    it cannot install from a store page. The platform is platform_head's, never
+    re-read from the UA. Without JS everything stays at its safe default: web
+    first, both stores, no app button. -#}
 {% macro app_links_script(cta) -%}
 <script>
   (function () {
@@ -193,10 +275,13 @@
     if (android) reveal('[data-app-open="android"]');
     if (ios) reveal(/[?&]app=missing(&|$)/.test(location.search) ? '[data-app-missed]' : '[data-app-open="ios"]');
     var store = android ? {{ cta.play_store_url|tojson }} : ios ? {{ cta.app_store_url|tojson }} : null;
-    if (store) {
-      document.querySelectorAll('[data-get-app]').forEach(function (el) { el.href = store; });
-    }
     var live = android ? {{ cta.play_store_live|tojson }} : ios ? {{ cta.app_store_live|tojson }} : false;
+    if (store) {
+      document.querySelectorAll('[data-get-app]').forEach(function (el) {
+        el.href = store;
+        if (!live) el.setAttribute('data-coming-soon', platform);
+      });
+    }
     if (live) {
       document.querySelectorAll('[data-gate]').forEach(function (el) { el.classList.add('store-first'); });
       document.querySelectorAll('[data-store-hint]').forEach(function (el) { el.hidden = false; });

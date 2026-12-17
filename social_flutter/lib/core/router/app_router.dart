@@ -38,6 +38,8 @@ import 'package:ntripi/features/itineraries/presentation/dimension_ratings_scree
 import 'package:ntripi/features/itineraries/presentation/ratings_page_screen.dart';
 import 'package:ntripi/features/profile/presentation/account_status_screen.dart';
 import 'package:ntripi/features/reports/presentation/blocked_users_screen.dart';
+import 'package:ntripi/features/profile/presentation/change_email_screen.dart';
+import 'package:ntripi/features/profile/presentation/date_of_birth_screen.dart';
 import 'package:ntripi/features/profile/presentation/change_password_screen.dart';
 import 'package:ntripi/features/profile/presentation/delete_account_screen.dart';
 import 'package:ntripi/features/profile/presentation/profile_by_username_screen.dart';
@@ -210,6 +212,14 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: '/profile/me',
               builder: (_, __) => const ProfileScreen(),
+            ),
+            GoRoute(
+              path: '/settings/change-email',
+              builder: (_, _) => const ChangeEmailScreen(),
+            ),
+            GoRoute(
+              path: '/settings/date-of-birth',
+              builder: (_, _) => const DateOfBirthScreen(),
             ),
             GoRoute(
               path: '/settings/change-password',

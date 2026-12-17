@@ -73,12 +73,17 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 
 
 def create_access_token(
-    subject: str, expires_delta: Optional[timedelta] = None
+    subject: str,
+    session_version: int = 0,
+    expires_delta: Optional[timedelta] = None,
 ) -> str:
     """
     Creates a signed JWT token identifying a user by their UUID.
     The 'sub' (subject) claim holds the user's UUID string.
     The 'exp' (expiry) claim defaults to ACCESS_TOKEN_EXPIRE_MINUTES.
+    The 'sv' claim is the account's session_version when the token was made:
+    get_current_user refuses one older than the account's, which is how
+    user_service.sign_out_everywhere ends sessions whose tokens are unexpired.
 
     `expires_delta` overrides the default — used by the web cookie flow,
     which needs a longer lifetime than the mobile access token because
@@ -91,23 +96,29 @@ def create_access_token(
         "sub": subject,
         "exp": expire,
         "iat": datetime.utcnow(),
+        "sv": session_version,
     }
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
-def decode_access_token(token: str) -> Optional[str]:
+def decode_access_token(token: str) -> Optional[tuple[str, int]]:
     """
-    Decodes and validates a JWT, returning the user UUID string (subject).
-    Returns None if the token is expired, tampered with, or malformed.
+    Decodes and validates a JWT, returning (user UUID string, session version).
+    Returns None if the token is expired, tampered with, or malformed. A token
+    made before the "sv" claim existed reads as version 0, which every account
+    started at, so the deploy signed nobody out.
     """
     try:
         payload = jwt.decode(
             token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
         )
-        subject: str = payload.get("sub")
-        return subject if subject else None
     except JWTError:
         return None
+    subject = payload.get("sub")
+    version = payload.get("sv", 0)
+    if not subject or not isinstance(version, int):
+        return None
+    return subject, version
 
 
 # Valid `iss` values for a Google-issued ID token (both forms occur in the wild).

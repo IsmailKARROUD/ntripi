@@ -68,6 +68,13 @@ const kGoogleServerClientId =
 // User endpoints
 // ---------------------------------------------------------------------------
 const kMyProfileEndpoint = '/users/me';
+// The signed-in account's email change: GET the one in progress, POST to ask,
+// DELETE to cancel (email_change_service on the server).
+const kEmailChangeEndpoint = '/users/me/email-change';
+// The signed-in account's date-of-birth correction: GET the pending one or the
+// latest decision, POST to ask a moderator, DELETE to withdraw
+// (dob_correction_service on the server).
+const kDobCorrectionEndpoint = '/users/me/dob-correction';
 const kSearchUsersEndpoint = '/users/search';
 const kMyAvatarEndpoint = '/users/me/avatar';
 const kMyCoverImageEndpoint = '/users/me/cover-image';

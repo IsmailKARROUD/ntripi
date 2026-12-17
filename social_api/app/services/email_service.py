@@ -15,6 +15,7 @@ must not 500 a registration or password-reset request.
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from html import escape
 
 from app.config import get_settings
@@ -55,6 +56,26 @@ def branded_email_html(
     {fallback}<br>{link}
   </p>
 </div>"""
+
+
+@dataclass(frozen=True)
+class Mail:
+    """An email built inside a transaction and sent after its commit, so a mail
+    outage never rolls back the action it reports (send_mails)."""
+    to: str
+    subject: str
+    html: str
+
+
+def send_mails(mails) -> None:
+    """Send Mail values, best-effort, after the commit: send_email never raises."""
+    for mail in mails:
+        send_email(to=mail.to, subject=mail.subject, html=mail.html)
+
+
+def web_app_link() -> str:
+    """The web app's address, where an email's "Open Ntripi" button leads."""
+    return f"{get_settings().share_base_url}/app/"
 
 
 def send_email(to: str, subject: str, html: str) -> None:

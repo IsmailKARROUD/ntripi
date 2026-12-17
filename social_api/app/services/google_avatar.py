@@ -28,6 +28,7 @@ import anyio
 import requests
 from sqlalchemy.orm import Session
 
+from app.storage.keys import avatar_key
 from app.config import get_settings
 from app.models.user import User
 from app.services.image_service import (
@@ -97,7 +98,7 @@ async def copy_photo(db: Session, user: User, url: str | None) -> str | None:
     raw = await asyncio.to_thread(_fetch, source)
     if raw is None:
         return None
-    key = f"avatars/{user.id}.jpg"
+    key = avatar_key(user.id)
     moderation = ModerationContext(
         db=db, settings=get_settings(), target_kind="avatar",
         uploader=user, storage_key=key,

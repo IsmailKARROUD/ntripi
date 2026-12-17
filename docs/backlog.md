@@ -50,6 +50,20 @@ variable with the `NtripiColors.light` field of the same name, as
 
 ## Half-built features
 
+### ~~in-progress — correcting the date of birth: the app's screen (D2)~~ — done 2026-12-14
+
+Done 2026-12-14: the screen, the four codes mapped, Privacy 2.9 and the help
+centre ([dob-correction.md](features/dob-correction.md)). The plan was: the
+backend and the moderator page shipped on 2026-12-14; D2 adds `/settings/date-of-birth`: the current date and where it
+came from (`UserPrivateProfile.dob_source`), "Ask to correct it" through
+`DateOfBirthField`, a warning to confirm for a date under 16 (it sends
+`confirm_under_minimum_age`), and the request's state with Cancel; the four new
+codes mapped in `api_error_codes.dart`; Privacy 2.9 (§11: corrections in the
+app, decided by a person, no proof of age; §10: the requests are kept with the
+account; an under-16 account is deleted 30 days after its suspension); the help
+centre's age answer ("asked once") and What's New, in six languages. →
+[decisions.md](decisions.md)
+
 ### planned — Sign in with Apple (Guideline 4.8)
 
 Until 2026-12-09 an Apple device's login screen showed **Continue with Apple**,
@@ -498,10 +512,9 @@ as "for future API consumers" in `api_endpoints.dart:199` and
 
 | Thing | Note |
 |---|---|
-| `security_audit_log` | holds three `event_type` values; **no endpoint, admin lane or query in `app/` reads the table** |
+| `security_audit_log` | holds six `event_type` values; **no endpoint, admin lane or query in `app/` reads the table** |
 | `refresh_tokens.rotated_to` | written at rotation, documented "informational" |
 | `refresh_tokens.user_agent` | captured for a **"list active sessions" UI** its docstring anticipates, which does not exist |
-| `waitlist.platform` | written, read nowhere — no admin lane, no export |
 | `Storage.exists()` | on the ABC, implemented by both backends, **no caller anywhere** |
 | `ResetPasswordRequest` (`schemas/auth.py:141`) | defined, referenced by no router or test |
 | `MODERATION_LOG_SYSTEM_ACTIONS`'s `"recheck"` | permitted by the CHECK; nothing writes it |
@@ -629,7 +642,7 @@ restored for 48 hours only, and a delete may reach both environments at once —
 never with `railway volume delete`, whose request names no environment. →
 [decisions.md](decisions.md)
 
-### planned — four Google profile photos on production are still Google's addresses
+### ~~planned — four Google profile photos on production are still Google's addresses~~ — done 2026-12-13
 
 On 2026-12-12 four profile photos on production pointed to
 `lh3.googleusercontent.com`: accounts made with Google before 2026-11-09, when
@@ -637,6 +650,10 @@ sign-up started copying the photo. Until `scripts/copy_google_avatars.py` runs
 (dry run first, inside the production API), they skip our image scan and
 Cloudflare's CSAM scan, and Google can change them at any time. →
 [features/google-sign-in.md](features/google-sign-in.md)
+
+Done 2026-12-13: the script ran inside the production API (`railway ssh`), a dry
+run first. All four photos were copied and none removed, a second dry run found
+none left, and each copy answers from `images.ntripi.app` through Cloudflare.
 
 ### idea — the in-app deletion does not wait for a legal escalation
 
@@ -682,7 +699,7 @@ says deletion "permanently removes" the data, does not mention backups — a
 sentence in six languages and a `PRIVACY_VERSION` bump, for counsel. →
 [features/account-deletion.md](features/account-deletion.md#open-questions)
 
-### planned — the Privacy Policy puts Delete account "under Security"
+### ~~planned — the Privacy Policy puts Delete account "under Security"~~ — done 2026-12-13
 
 §10 and §11, in all six languages, send the reader to the profile's edit screen
 "under Security". The screen shows Delete account under **Danger zone**, and
@@ -690,6 +707,11 @@ shows Security only on an account with a password. The help centre was
 corrected on 2026-12-09. The policy waits for its next revision, with the
 backups sentence above, because each change means six languages and a
 `PRIVACY_VERSION` bump. → [features/account-deletion.md](features/account-deletion.md)
+
+Done 2026-12-13 in Privacy 2.8, with the email change, in six languages; the
+backups sentence stays with counsel (the item above).
+`test_privacy_names_the_apps_own_labels` now reads the app's labels from the
+.arb files, so the policy cannot point at a section the screen does not show.
 
 ### planned — legal translations need counsel review
 
@@ -745,10 +767,13 @@ stored.
 discoverable way to learn constraints that will refuse to boot. Full list in
 [constraints.md](constraints.md#envexample-does-not-list-every-setting).
 
-### idea — `POST /waitlist/join` has no rate limit
+### ~~idea — `POST /waitlist/join` has no rate limit~~ — done 2026-12-13
 
 Every other public POST does. Its body schema is also the only one defined inline
 in a router rather than in `schemas/`.
+
+Done 2026-12-13: the route is gone with the waitlist (`decisions.md`, "The
+homepage's waitlist is removed").
 
 ### idea — transitive dependencies resolve fresh on every build
 
@@ -805,6 +830,89 @@ The `temporal-wondering-walrus` plan (which shipped as `428088c`, 2026-08-30,
 wiring the four `@ntripi.app` mailboxes into the app) also flagged **incomplete
 SPF / DKIM / DMARC** on the sending domain. Whether that half shipped is not
 visible from the repository — it is DNS state. → [constraints.md](constraints.md#mailboxes)
+
+### idea — a password reset ends sessions only at their next renewal
+
+`auth_service.reset_password` revokes every refresh token, so each device signs
+out when it next renews its session; its access token keeps working until it
+expires (`ACCESS_TOKEN_EXPIRE_MINUTES`, 15 by default, 1440 in the Railway list
+`CLAUDE.md` gives), and its push registration stays. A reset after a break-in is
+the case where that matters. `user_service.sign_out_everywhere` (2026-12-13, the
+email change) ends them at once; the password change would need the same minus
+the current device, whose new tokens already carry the raised version, though
+its push registration cannot be told from the others'. The owner's call. →
+[features/authentication.md](features/authentication.md),
+[features/passwords-and-email.md](features/passwords-and-email.md)
+
+### planned — before Ntripi is run from Morocco: Law 09-08
+
+The owner will soon run Ntripi from Morocco, and Moroccan Law 09-08 then
+applies in full (Art. 2.2.a); the GDPR keeps applying to EU users (Art. 3(2)).
+Before processing starts there:
+- ~~a register of processing activities (GDPR Art. 30), which is also what the
+  CNDP declaration asks for (Art. 15)~~ — done 2026-12-15:
+  [reference/processing-register.md](reference/processing-register.md), with
+  the filing kit; its OPEN QUESTIONS are the owner's to answer;
+- the CNDP declaration (form F-211), filed so its receipt exists on the first
+  day, and the transfers (form F-118): EU destinations notified, the US
+  processors authorised or covered by explicit consent at sign-up (Arts.
+  43–44) — the owner's, with the kit;
+- a Moroccan lawyer on offence data (Art. 49: legal escalations, illegal-image
+  match records, the sign-up block list), on the GDPR representative in the EU
+  (Art. 27), on the governing-law clause (Terms §16) and on the five years
+  moderation records now last;
+- each processor's data-processing agreement (Art. 23);
+- then the policy: §1 the Moroccan details and the receipt numbers (also under
+  the sign-up form), §11 the 10-day correction deadline and the CNDP in place of
+  the Belgian authority, §13 the transfer basis, §14 the warning that data sent
+  over open networks can travel without security guarantees.
+
+Law 09-08 in full, the CNDP's forms and a checklist for changes are the
+`moroccan-law-09-08` skill (`.claude/skills/moroccan-law-09-08/`, 2026-12-15).
+
+→ [features/legal-and-age-gate.md](features/legal-and-age-gate.md),
+[reference/processing-register.md](reference/processing-register.md),
+[decisions.md](decisions.md)
+
+### ~~planned — how long moderation records and reports are kept~~ — done 2026-12-15
+
+Done 2026-12-15 (Privacy 2.10): the owner chose a variable,
+`MODERATION_RECORD_RETENTION_YEARS`, at most the five years §10 now promises.
+While an account, trip or review exists its records stay; once it is gone the
+sweep deletes its moderation-log rows, the reports about it and a trip's cover
+kept as evidence, five years after the newest of them. Whatever a legal
+escalation names stays — still a lawyer's question, in the Morocco entry
+([admin-and-appeals.md](features/admin-and-appeals.md)). The plan was:
+
+Three tables keep personal data with no end date: `moderation_log` (an
+operator's row keeps a copy of what it decided about — a text, or a deleted
+account's email address and username), `content_reports` (the reason and the
+reporter's note; the IP hash is cleared after a day) and `legal_escalations`.
+Privacy §10 says moderation decisions are kept "without a time limit". The GDPR
+(Art. 5(1)(e)) and Moroccan Law 09-08 (Art. 3.1.e) ask for a period. The owner
+decides it, ideally with a lawyer; `moderation_log.content_snapshot` is then
+cleared that long after the decision once the account is gone, the decision
+rows stay, and a known-illegal-image match stays as it is.
+`test_retention_coverage.py` lists the three as kept and points here. →
+[features/admin-and-appeals.md](features/admin-and-appeals.md),
+[features/content-reports.md](features/content-reports.md)
+
+### ~~idea — two purges run only when the next row is written~~ — done 2026-12-15
+
+Done 2026-12-15: the sweep runs both too (`moderation_service.purge_expired_logs`,
+`report_service.scrub_expired_ip_hashes`), with step 4 of the Morocco plan. The
+idea was:
+
+`image_moderation_logs` loses its rows past `moderation_service.LOG_RETENTION`
+(90 days) when the next image is scanned, and an anonymous reporter's IP hash is
+cleared by the next anonymous report once a day has passed
+(`report_service.scrub_expired_ip_hashes`). Without a next scan or report, a row
+stays past its window. Running both from the sweep as well would hold the
+window whatever the traffic; the image half touches the code that keeps a
+known-illegal-image match, so it is a change of its own. Found while writing
+`test_retention_coverage.py` (2026-12-13). →
+[features/image-moderation.md](features/image-moderation.md),
+[features/content-reports.md](features/content-reports.md)
 
 ---
 
@@ -928,7 +1036,7 @@ a screen reader hears "button" and not whose request it declines. Needs a
   the web follows `APP_STORE_URL` / `PLAY_STORE_URL` (the share pages since
   2026-10-18, the homepage, the help CTA and the web app's banner since
   2026-12-09), so the App Store's launch day is setting `APP_STORE_URL`; until
-  then an iPhone gets the waitlist.
+  then a tap on the App Store button says the app is coming soon there.
 
 ### idea — Order by distance through Google Routes (measures Google picks)
 

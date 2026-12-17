@@ -16,6 +16,9 @@ from pydantic import (
 )
 import re
 
+from app.validators.date_of_birth import dob_must_be_plausible
+from app.validators.email import email_must_be_ascii
+
 
 class UserBase(BaseModel):
     """Common fields shared between response schemas."""
@@ -93,6 +96,10 @@ class UserPrivateProfile(UserBase):
     # UserPrivateProfile only: someone's date of birth is not public, and it is
     # never echoed on a profile another user can read.
     date_of_birth: date | None = None
+    # Where that date came from: "self" (typed at sign-up or at the terms gate),
+    # "google" (the People API), "corrected" (a moderator approved a correction,
+    # dob_correction_service). Null with the date.
+    dob_source: str | None = None
 
 
 class UserUpdateRequest(BaseModel):
@@ -189,6 +196,63 @@ class DeleteAccountRequest(BaseModel):
     """
     password: str | None = None
     google_id_token: str | None = None
+
+
+class EmailChangeBody(BaseModel):
+    """Input for POST /users/me/email-change — the new address, whether the old
+    inbox can still be opened, and the re-authentication DELETE /users/me takes
+    (user_service.reauthenticate). `lang` is the language of the emails it
+    sends, days later too."""
+    new_email: EmailStr
+    lost_old_address: bool = False
+    password: str | None = None
+    google_id_token: str | None = None
+    lang: str = "en"
+
+    @field_validator("new_email")
+    @classmethod
+    def _check_email_ascii(cls, v: str) -> str:
+        return email_must_be_ascii(v)
+
+
+class EmailChangeState(BaseModel):
+    """An email change in progress — what the account screen shows. The owner's
+    own new address, in full; only the old address's email masks it."""
+    new_email: str
+    # "both": both addresses confirm. "wait": the old inbox is lost, so the new
+    # address gets its link at available_at unless someone cancels first.
+    mode: str
+    created_at: datetime
+    available_at: datetime | None
+    expires_at: datetime | None
+    old_confirmed: bool
+    new_confirmed: bool
+
+
+class DobCorrectionBody(BaseModel):
+    """Input for POST /users/me/dob-correction — the date the person asks for,
+    and, for a date under the minimum age, their confirmation that they read the
+    warning. `lang` is the language of the decision's email, days later."""
+    date_of_birth: date
+    confirm_under_minimum_age: bool = False
+    lang: str = "en"
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def _check_dob(cls, v: date) -> date:
+        return dob_must_be_plausible(v)
+
+
+class DobCorrectionState(BaseModel):
+    """A date-of-birth correction as the account screen shows it: the pending
+    request, else the latest decision (dob_correction_service.current)."""
+    requested_date: date
+    # Under the minimum age on the day it was asked: a moderator cannot approve it.
+    under_minimum_age: bool
+    # "pending" | "approved" | "declined" | "suspended" | "restored"
+    status: str
+    created_at: datetime
+    decided_at: datetime | None
 
 
 class UserSearchResult(BaseModel):

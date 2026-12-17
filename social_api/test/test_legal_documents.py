@@ -8,6 +8,9 @@ notice, which is the whole basis on which machine translations of a binding
 agreement are defensible.
 """
 
+import json
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -16,6 +19,8 @@ from app.constants.guidelines import GUIDELINES_VERSION, get_guidelines
 from app.constants.privacy import PRIVACY_VERSION, get_privacy
 from app.constants.tos import TOS_VERSION, get_tos
 from app.i18n import SUPPORTED, TRANSLATIONS
+
+FLUTTER_L10N = Path(__file__).resolve().parents[2] / "social_flutter" / "lib" / "l10n"
 
 ACCESSORS = {"tos": get_tos, "privacy": get_privacy, "guidelines": get_guidelines}
 NON_ENGLISH = [c for c in SUPPORTED if c != "en"]
@@ -129,6 +134,40 @@ class TestDocumentBodies:
         body = get_privacy(lang)
         assert "Resend" in body
         assert "Google (Google Workspace)" in body or "Google（Google Workspace）" in body
+
+    # The app's own labels: the policy tells people where to tap, so it must
+    # name what the screen says (2.7 still put Delete account under Security,
+    # which the app had moved to Danger zone).
+    APP_LABELS = ("securitySection", "dangerZoneSection", "settingsDeleteAccount",
+                  "changeEmailTitle", "dobCorrectionTitle")
+
+    @pytest.mark.parametrize("lang", SUPPORTED)
+    def test_privacy_names_the_apps_own_labels(self, lang):
+        arb = json.loads((FLUTTER_L10N / f"app_{lang}.arb").read_text(encoding="utf-8"))
+        body = get_privacy(lang)
+        missing = [arb[key] for key in self.APP_LABELS if arb[key] not in body]
+        assert not missing, f"{lang}: the policy does not name {missing}"
+
+    # Each language's word for "export". §11 once promised an in-app export that
+    # does not exist; a copy of the data is asked for at privacy@ instead.
+    EXPORT_WORD = {"en": "export", "fr": "export", "es": "export", "de": "export",
+                   "ar": "تصدير", "zh": "导出"}
+
+    @pytest.mark.parametrize("lang", SUPPORTED)
+    def test_privacy_promises_no_in_app_export(self, lang):
+        assert self.EXPORT_WORD[lang] not in get_privacy(lang).lower()
+
+    # The Belgian authority's own site in that language, where it has one.
+    BELGIAN_AUTHORITY_SITE = {"fr": "www.autoriteprotectiondonnees.be"}
+
+    @pytest.mark.parametrize("lang", SUPPORTED)
+    def test_privacy_names_who_runs_ntripi_and_where_to_complain(self, lang):
+        # GDPR Art. 13(1)(a) and 13(2)(d), Law 09-08 Art. 5.1.a: who is
+        # responsible, how to reach them, and an authority to complain to.
+        body = get_privacy(lang)
+        assert "Ismail KARROUD" in body
+        assert "privacy@ntripi.app" in body
+        assert self.BELGIAN_AUTHORITY_SITE.get(lang, "www.dataprotectionauthority.be") in body
 
 
 class TestPrevailingLanguageNotice:

@@ -30,14 +30,18 @@ gates the nine `require_verified_email` endpoints.
 
 ### The three branches
 
-**1 — Existing Google account** (`auth_service.py:224`): matched on `google_sub`.
+**1 — Existing Google account** (`auth_service.py:235`): matched on `google_sub`.
 Flips `email_verified = True` if Google says the address is verified. 403
-`account_deactivated` if banned.
+`account_deactivated` if banned. The match never looks at the address, so **a
+completed email change clears `google_sub`** (`email_change_service._apply`,
+since 2026-12-14): the Google account was the old address's, and kept, it went
+on signing in after the change. Google with the new address then links through
+branch 2; the old Google account reaches branch 3 like any unknown one.
 
-**2 — Link to an existing account** (`auth_service.py:243`): matched on email,
+**2 — Link to an existing account** (`auth_service.py:256`): matched on email,
 **and only if Google reports `email_verified`** — otherwise anyone could claim
 an address they do not control. Unverified, the answer is **409
-`google_email_unverified`** (`auth_service.py:261`), its English `detail`
+`google_email_unverified`** (`auth_service.py:275`), its English `detail`
 unchanged from before the code ("This email is already registered. Sign in with
 your password."), which installed builds still show. The app words it from the
 code: verify the address in the Google account and try again, or sign in with
@@ -49,10 +53,13 @@ credential. **An unverified one loses its password and every session**
 (`unverified_password_dropped_on_google_link` in `security_audit_log`):
 registration needs no verification, so the password may belong to someone who
 squatted the owner's address first, and linking used to hand that person the
-account the moment the owner signed in. The owner can set a new password through
-forgot-password. See [decisions.md](../decisions.md).
+account the moment the owner signed in. From then on the owner signs in with
+Google, and can choose a new password through forgot-password, which emails
+the address Google verified (since 2026-12-15,
+[passwords-and-email.md](passwords-and-email.md)). See
+[decisions.md](../decisions.md).
 
-**3 — New account** (`auth_service.py:280`):
+**3 — New account** (`auth_service.py:298`):
 - Refuses the address of an erased suspended account → **400
   `email_unavailable`** (`auth_service.py:286`), **first of all, ahead of the
   ToS gate**: the client's first post never carries `tos_accepted`, so a check
@@ -93,7 +100,8 @@ forgot-password. See [decisions.md](../decisions.md).
   unreachable, not an image, or storage down → the account starts without a
   photo; the sign-up never fails over it. It costs the sign-up the time of one
   fetch and one image scan. Accounts made before the change are copied by
-  `scripts/copy_google_avatars.py` (dry run first).
+  `scripts/copy_google_avatars.py` (dry run first); on production it ran on
+  2026-12-13 and copied all four such photos, none removed.
 
 ### Fields only branch 3 may read
 
@@ -131,8 +139,8 @@ sign-in. Only `tos_required` opens the sheet: any other refusal, such as
 
 ## Data model
 
-`users.google_sub` — VARCHAR(255), UNIQUE, nullable, indexed. `users.password_hash`
-nullable. `users.dob_source` VARCHAR(16). Migration `0a2c5b2f918e` added
+`users.google_sub` — VARCHAR(255), UNIQUE, nullable, indexed; cleared by a
+completed email change. `users.password_hash` nullable. `users.dob_source` VARCHAR(16). Migration `0a2c5b2f918e` added
 `google_sub` and made `password_hash` nullable; `2ddec1197cc9` added
 `date_of_birth` / `dob_source`.
 
@@ -225,12 +233,13 @@ sign-in: `DELETE /users/me` (account deletion) answers 401
 - **The iOS unavailable case has not been seen on a device.** The plugin maps a
   keychain or device-management (EMM) error to `providerConfigurationError`; the
   message reads correctly for it, but no iPhone has shown it.
-- **A Google-only account on a device that cannot run Google sign-in cannot sign
-  in to the app there**: it has no password, and forgot-password sends nothing to
-  an account without one. A browser is its way in (the web app's Google button
-  needs no Play services): the login message names the web app's address beside
-  email and password, and the help centre's troubleshooting article says the
-  same.
+- **A Google-only account on a device that cannot run Google sign-in** has two
+  ways in since 2026-12-15: a password it chooses through forgot-password, or a
+  browser (the web app's Google button needs no Play services). The login
+  message names the web app's address beside email and password, and the help
+  centre's troubleshooting article (`#google-unavailable`) names both. Until
+  then forgot-password sent such an account nothing, and the browser was its
+  only way in.
 - `require_verified_email`'s error message says verification happens **only** by
   signing in with Google, which is no longer true — see OPEN QUESTIONS in
   [passwords-and-email.md](passwords-and-email.md).
@@ -246,3 +255,4 @@ sign-in: `DELETE /users/me` (account deletion) answers 401
 - [web-and-platform.md](web-and-platform.md) — the SPA meta-tag injection
 - [reference/error-codes.md](../reference/error-codes.md#google-sign-in)
 - [account-deletion.md](account-deletion.md) — the sign-up block on the new-account branch
+- [email-change.md](email-change.md) — a completed change clears `google_sub`: the returning branch matches the Google ID, not the email, so the old address's Google account would otherwise go on signing in

@@ -2,26 +2,10 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
-from app.services.age_service import is_plausible
+from app.validators.date_of_birth import dob_must_be_plausible
+from app.validators.email import email_must_be_ascii
 from app.validators.password import validate_password_strength
 from app.validators.username import validate_username, validate_display_name
-
-
-def _email_must_be_ascii(v: str) -> str:
-    # Internationalized addresses pass EmailStr, but reset/verification mail
-    # delivery to them (SMTPUTF8) is unreliable — reject at the door.
-    if not v.isascii():
-        raise ValueError("Email must contain only Latin (ASCII) characters.")
-    return v
-
-
-def _dob_must_be_plausible(v: date | None) -> date | None:
-    # Shape only — a future or impossible date is a malformed request (422).
-    # Being under 16 is a real date about a real person and answers 400
-    # `underage` from the router, so the client can tell the two apart.
-    if v is not None and not is_plausible(v):
-        raise ValueError("Date of birth is not a valid date.")
-    return v
 
 
 class RegisterRequest(BaseModel):
@@ -35,7 +19,7 @@ class RegisterRequest(BaseModel):
     @field_validator("date_of_birth")
     @classmethod
     def _check_dob(cls, v: date) -> date:
-        return _dob_must_be_plausible(v)
+        return dob_must_be_plausible(v)
 
     @field_validator("username")
     @classmethod
@@ -50,7 +34,7 @@ class RegisterRequest(BaseModel):
     @field_validator("email")
     @classmethod
     def _check_email_ascii(cls, v: str) -> str:
-        return _email_must_be_ascii(v)
+        return email_must_be_ascii(v)
 
     @field_validator("password")
     @classmethod
@@ -108,7 +92,7 @@ class GoogleAuthRequest(BaseModel):
     @field_validator("date_of_birth")
     @classmethod
     def _check_dob(cls, v: date | None) -> date | None:
-        return _dob_must_be_plausible(v)
+        return dob_must_be_plausible(v)
 
 
 class AcceptTosRequest(BaseModel):
@@ -125,17 +109,19 @@ class AcceptTosRequest(BaseModel):
     @field_validator("date_of_birth")
     @classmethod
     def _check_dob(cls, v: date | None) -> date | None:
-        return _dob_must_be_plausible(v)
+        return dob_must_be_plausible(v)
 
 
 class ForgotPasswordRequest(BaseModel):
-    """Body for POST /auth/forgot-password."""
+    """Body for POST /auth/forgot-password. `lang` is the language of the email
+    it sends; a build that sends none gets English, as before 2026-12-15."""
     email: EmailStr
+    lang: str = "en"
 
     @field_validator("email")
     @classmethod
     def _check_email_ascii(cls, v: str) -> str:
-        return _email_must_be_ascii(v)
+        return email_must_be_ascii(v)
 
 
 class ResetPasswordRequest(BaseModel):

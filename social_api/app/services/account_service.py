@@ -32,6 +32,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import and_, case, delete, exists, or_, select, update
 from sqlalchemy.orm import Session
 
+from app.storage.keys import avatar_key, itinerary_cover_key, profile_cover_key
 from app.config import get_settings
 from app.database import SessionLocal, upsert_insert
 from app.i18n import SUPPORTED, translator
@@ -177,9 +178,9 @@ def _erasable_image_keys(db: Session, user: User) -> list[str]:
         return []
     keys = []
     if user.avatar_url:
-        keys.append(f"avatars/{user.id}.jpg")
+        keys.append(avatar_key(user.id))
     if user.cover_image_url:
-        keys.append(f"covers/{user.id}.jpg")
+        keys.append(profile_cover_key(user.id))
     for itinerary in db.execute(
         select(Itinerary).where(
             Itinerary.user_id == user.id, Itinerary.cover_image_url.is_not(None),
@@ -194,7 +195,7 @@ def _erasable_image_keys(db: Session, user: User) -> list[str]:
             db, "itinerary", itinerary.id
         ):
             continue
-        keys.append(f"itineraries/{itinerary.id}.jpg")
+        keys.append(itinerary_cover_key(itinerary.id))
     return keys
 
 
@@ -320,20 +321,25 @@ def erase_deferred(db: Session, settings) -> int:
     return erased
 
 
+def what_deletion_keeps_link(lang: str, settings) -> str:
+    """The help answer on what an erased account leaves behind, the button of
+    every "account deleted" email."""
+    return (
+        seo.canonical_url(seo.article_path("your-data-and-privacy"), lang, settings)
+        + "#what-deletion-keeps"
+    )
+
+
 def _send_erased_email(address: str, lang: str, settings) -> None:
     """The deferred deletion is done — the page that took the request said we
     would write. Best-effort: send_email swallows its own failures."""
     t = translator(lang)
-    keeps = (
-        seo.canonical_url(seo.article_path("your-data-and-privacy"), lang, settings)
-        + "#what-deletion-keeps"
-    )
     email_service.send_email(
         to=address,
         subject=t("deleted_email_subject"),
         html=email_service.branded_email_html(
             t("delete_done_heading"), t("deleted_email_body"),
-            t("delete_keeps_link"), keeps, lang=lang,
+            t("delete_keeps_link"), what_deletion_keeps_link(lang, settings), lang=lang,
         ),
     )
 

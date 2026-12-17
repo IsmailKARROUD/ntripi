@@ -83,6 +83,11 @@ class User {
   /// Its being null is what makes the re-acceptance screen ask for one.
   final DateTime? dateOfBirth;
 
+  /// Where [dateOfBirth] came from: "self" (typed at sign-up or at the terms
+  /// gate), "google" (the People API) or "corrected" (a moderator approved a
+  /// correction). Your own profile only, null with the date.
+  final String? dobSource;
+
   /// Returns displayName if set, else "@username".
   String get nameForDisplay => displayName ?? '@$username';
 
@@ -118,6 +123,7 @@ class User {
     // field, never trips the gate for somebody else's account.
     this.tosCurrent = true,
     this.dateOfBirth,
+    this.dobSource,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -160,6 +166,7 @@ class User {
       dateOfBirth: json['date_of_birth'] == null
           ? null
           : DateTime.tryParse(json['date_of_birth'] as String),
+      dobSource: json['dob_source'] as String?,
     );
   }
 
@@ -193,6 +200,7 @@ class User {
       if (dateOfBirth != null)
         'date_of_birth':
             dateOfBirth!.toIso8601String().split('T').first,
+      if (dobSource != null) 'dob_source': dobSource,
     };
   }
 
@@ -227,6 +235,7 @@ class User {
     bool? notifyFollowAccepted,
     bool? tosCurrent,
     DateTime? dateOfBirth,
+    String? dobSource,
   }) {
     return User(
       id: id ?? this.id,
@@ -256,6 +265,7 @@ class User {
       notifyFollowAccepted: notifyFollowAccepted ?? this.notifyFollowAccepted,
       tosCurrent: tosCurrent ?? this.tosCurrent,
       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      dobSource: dobSource ?? this.dobSource,
     );
   }
 }

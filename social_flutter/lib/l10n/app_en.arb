@@ -187,6 +187,7 @@
   },
   "tapToReview": "Tap to review",
   "editProfileTooltip": "Edit profile",
+  "openProfileTooltip": "View profile",
   "settingsTooltip": "Settings",
   "shareProfileTooltip": "Share profile",
   "couldNotLoadItineraries": "Could not load itineraries.",
@@ -1329,7 +1330,6 @@
   "apiErrorItineraryNotOwner": "You don't have permission to modify this itinerary.",
   "apiErrorIfMatchRequired": "This change could not be saved — please reload and try again.",
   "apiErrorItineraryStale": "The itinerary was modified — please reload.",
-  "apiErrorWaitlistContactRequired": "Provide at least an email or a WhatsApp number.",
   "apiErrorGoogleTokenInvalid": "Invalid Google token.",
   "apiErrorGoogleAccountMismatch": "That Google account doesn't match this one. Choose the account you signed up with.",
   "apiErrorGoogleEmailUnverified": "An Ntripi account already uses this email address, and Google hasn't verified that it's yours. Sign in with your password, or verify the address in your Google account and try again.",
@@ -1845,5 +1845,327 @@
   "durationLongSeparator": ", ",
   "@durationLongSeparator": {
     "description": "Between the parts of a spelled-out duration: 3 days, 4 hours. Leading and trailing spaces count."
+  },
+  "changeEmailTitle": "Email address",
+  "@changeEmailTitle": {
+    "description": "Profile editor's Security row and the change-email screen's title."
+  },
+  "changeEmailRowPending": "Changing to {email}",
+  "@changeEmailRowPending": {
+    "description": "Security row subtitle while a change is in progress. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailCurrentLabel": "Current address",
+  "@changeEmailCurrentLabel": {
+    "description": "Change-email screen: label above the account's current address."
+  },
+  "changeEmailIntro": "We'll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours. Every device is then signed out, and you sign in again with the new address.",
+  "@changeEmailIntro": {
+    "description": "Change-email screen: what happens when they ask."
+  },
+  "changeEmailGoogleEndsWithPassword": "Your Google sign-in is tied to your current address and ends with the change. Then sign in with your password, or with Google if the new address is a Google account.",
+  "@changeEmailGoogleEndsWithPassword": {
+    "description": "Change-email screen, under the intro, account linked to Google that has a password: the Google sign-in belongs to the current address and ends with the change (the server clears it), so the password signs in, or Google with the new address."
+  },
+  "changeEmailGoogleEndsNoPassword": "Your Google sign-in is tied to your current address and ends with the change. Then sign in with Google if the new address is a Google account; if it isn't, choose a password with “Forgot password?” on the sign-in screen.",
+  "@changeEmailGoogleEndsNoPassword": {
+    "description": "Change-email screen, under the intro, account linked to Google with no password: the Google sign-in ends with the change, so Google with the new address signs in, or the login screen's Forgot password? sets a first password. Quote loginForgotPassword exactly."
+  },
+  "dobCorrectionTitle": "Date of birth",
+  "@dobCorrectionTitle": {
+    "description": "Profile editor's Security row and the date-of-birth screen's title. Privacy §11 names it, word for word."
+  },
+  "dobCorrectionRowPending": "Correction asked for: {date}",
+  "@dobCorrectionRowPending": {
+    "description": "Security row's second line while a correction waits for a moderator. {date} is the date asked for.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 March 2001"
+      }
+    }
+  },
+  "dobCorrectionCurrentLabel": "On your account",
+  "@dobCorrectionCurrentLabel": {
+    "description": "Date-of-birth screen: label above the account's date."
+  },
+  "dobSourceSelf": "You entered it",
+  "@dobSourceSelf": {
+    "description": "Where the date came from: typed at sign-up or at the terms screen."
+  },
+  "dobSourceGoogle": "From your Google account",
+  "@dobSourceGoogle": {
+    "description": "Where the date came from: Google's People API at sign-up."
+  },
+  "dobSourceCorrected": "Corrected by a moderator",
+  "@dobSourceCorrected": {
+    "description": "Where the date came from: a moderator approved a correction."
+  },
+  "dobCorrectionIntro": "If this date is wrong, ask for a correction. A person checks each request, and we never ask for proof of age. If the correction can't be confirmed, your account keeps this date.",
+  "@dobCorrectionIntro": {
+    "description": "Date-of-birth screen: what a correction is. No proof of age is ever asked (the owner's choice)."
+  },
+  "dobCorrectionNewLabel": "Correct date",
+  "@dobCorrectionNewLabel": {
+    "description": "Date-of-birth screen: label above the date picker."
+  },
+  "dobCorrectionSubmit": "Ask for the correction",
+  "@dobCorrectionSubmit": {
+    "description": "Date-of-birth screen: send the request to a moderator."
+  },
+  "dobCorrectionUnderageTitle": "Younger than {age}?",
+  "@dobCorrectionUnderageTitle": {
+    "description": "Warning dialog's title before sending a date under the minimum age.",
+    "placeholders": {
+      "age": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "dobCorrectionUnderageBody": "This date makes you younger than {age}, the minimum age for Ntripi. If you send it, a moderator will suspend your account, and it will be deleted with its content {days} days later unless you appeal.",
+  "@dobCorrectionUnderageBody": {
+    "description": "Warning dialog: what a date under the minimum age leads to. The server suspends the account, and deletes it {days} days later unless an appeal is waiting.",
+    "placeholders": {
+      "age": {
+        "type": "int",
+        "example": "16"
+      },
+      "days": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "dobCorrectionUnderageSend": "Send anyway",
+  "@dobCorrectionUnderageSend": {
+    "description": "Warning dialog: send the date under the minimum age all the same."
+  },
+  "dobCorrectionPendingTitle": "Correction asked for",
+  "@dobCorrectionPendingTitle": {
+    "description": "Date-of-birth screen: a correction waits for a moderator."
+  },
+  "dobCorrectionPendingBody": "A moderator will check the date you asked for: {date}. We'll email you the decision.",
+  "@dobCorrectionPendingBody": {
+    "description": "Date-of-birth screen while a correction waits. {date} is the date asked for.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 March 2001"
+      }
+    }
+  },
+  "dobCorrectionPendingUnderage": "You confirmed that this date makes you younger than {age}: a moderator will suspend your account.",
+  "@dobCorrectionPendingUnderage": {
+    "description": "Date-of-birth screen while a correction under the minimum age waits: what the person confirmed.",
+    "placeholders": {
+      "age": {
+        "type": "int",
+        "example": "16"
+      }
+    }
+  },
+  "dobCorrectionWithdraw": "Withdraw the request",
+  "@dobCorrectionWithdraw": {
+    "description": "Date-of-birth screen: withdraw the waiting request (and its dialog's title and button)."
+  },
+  "dobCorrectionWithdrawConfirm": "Withdraw your request to change your date of birth to {date}?",
+  "@dobCorrectionWithdrawConfirm": {
+    "description": "Withdraw dialog's question. {date} is the date asked for.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "12 March 2001"
+      }
+    }
+  },
+  "dobCorrectionKeep": "Keep it",
+  "@dobCorrectionKeep": {
+    "description": "Withdraw dialog: keep the request."
+  },
+  "dobCorrectionWithdrawn": "Request withdrawn",
+  "@dobCorrectionWithdrawn": {
+    "description": "Snackbar after withdrawing the request."
+  },
+  "dobCorrectionLastApproved": "Your last correction was approved on {date}.",
+  "@dobCorrectionLastApproved": {
+    "description": "Date-of-birth screen, above the form: the last request was approved. {date} is when.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "14 December 2026"
+      }
+    }
+  },
+  "dobCorrectionLastDeclined": "Your last request was declined on {date}, so your account kept its date.",
+  "@dobCorrectionLastDeclined": {
+    "description": "Date-of-birth screen, above the form: the last request was declined. {date} is when.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "14 December 2026"
+      }
+    }
+  },
+  "apiErrorDobNotDeclared": "This account has no date of birth to correct yet.",
+  "@apiErrorDobNotDeclared": {
+    "description": "Server 409 dob_not_declared: the account has no date yet (it declares one at the terms screen)."
+  },
+  "apiErrorDobSameAsCurrent": "This is already the date of birth on your account.",
+  "@apiErrorDobSameAsCurrent": {
+    "description": "Server 400 dob_same_as_current, and the field's own check."
+  },
+  "apiErrorUnderageConfirmationRequired": "This date is under the minimum age: confirm the warning first.",
+  "@apiErrorUnderageConfirmationRequired": {
+    "description": "Server 400 underage_confirmation_required: a date under the minimum age sent without the warning confirmed."
+  },
+  "apiErrorDobCorrectionLimited": "A date-of-birth correction can be asked for twice a day. Try again tomorrow.",
+  "@apiErrorDobCorrectionLimited": {
+    "description": "Server 429 dob_correction_limited: at most 2 requests in 24 hours."
+  },
+  "changeEmailNewLabel": "New email address",
+  "@changeEmailNewLabel": {
+    "description": "Change-email screen: the new address field."
+  },
+  "changeEmailLostOld": "I can no longer open my current address",
+  "@changeEmailLostOld": {
+    "description": "Change-email screen: switch for someone who lost their old inbox."
+  },
+  "changeEmailLostOldHelp": "Then the change happens after 7 days. We tell your current address, and until then the change can be cancelled from there or here.",
+  "@changeEmailLostOldHelp": {
+    "description": "Under the switch above: the 7-day wait."
+  },
+  "changeEmailPasswordLabel": "Your password",
+  "@changeEmailPasswordLabel": {
+    "description": "Change-email screen: the password asked again."
+  },
+  "changeEmailSubmit": "Send the links",
+  "@changeEmailSubmit": {
+    "description": "Change-email screen: the button that asks for the change."
+  },
+  "changeEmailGoogleExplain": "You sign in with Google, so confirm it's you with Google.",
+  "@changeEmailGoogleExplain": {
+    "description": "Change-email screen, account without a password: confirm with Google."
+  },
+  "changeEmailGoogleButton": "Confirm with Google and send",
+  "@changeEmailGoogleButton": {
+    "description": "Change-email screen: the button that confirms with Google, then asks."
+  },
+  "changeEmailGoogleAlternative": "Or confirm with Google instead of your password.",
+  "@changeEmailGoogleAlternative": {
+    "description": "Change-email screen, password + Google account: the alternative."
+  },
+  "changeEmailPendingBothTitle": "Waiting for both addresses",
+  "@changeEmailPendingBothTitle": {
+    "description": "Change-email screen: both addresses must still open their link."
+  },
+  "changeEmailPendingBothBody": "Open the link we sent to {email}, and the one we sent to your current address. Both links work for 24 hours.",
+  "@changeEmailPendingBothBody": {
+    "description": "Under the title above. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailOldApproved": "Approved from your current address",
+  "@changeEmailOldApproved": {
+    "description": "Status line: the current address approved."
+  },
+  "changeEmailOldWaiting": "Not yet approved from your current address",
+  "@changeEmailOldWaiting": {
+    "description": "Status line: the current address has not approved yet."
+  },
+  "changeEmailNewConfirmed": "Confirmed from the new address",
+  "@changeEmailNewConfirmed": {
+    "description": "Status line: the new address confirmed."
+  },
+  "changeEmailNewWaiting": "Not yet confirmed from the new address",
+  "@changeEmailNewWaiting": {
+    "description": "Status line: the new address has not confirmed yet."
+  },
+  "changeEmailPendingWaitTitle": "Your address changes on {date}",
+  "@changeEmailPendingWaitTitle": {
+    "description": "The 7-day wait. {date} is when the new address gets its link.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "20 December 2026"
+      }
+    }
+  },
+  "changeEmailPendingWaitBody": "We told your current address. Unless the change is cancelled, we'll email a link to {email} then; open it to finish.",
+  "@changeEmailPendingWaitBody": {
+    "description": "Under the title above. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailPendingLinkSentTitle": "One last step",
+  "@changeEmailPendingLinkSentTitle": {
+    "description": "The wait is over and the new address has its link."
+  },
+  "changeEmailPendingLinkSentBody": "We emailed a link to {email}. Open it within 24 hours to finish the change.",
+  "@changeEmailPendingLinkSentBody": {
+    "description": "Under the title above. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailCancel": "Cancel this change",
+  "@changeEmailCancel": {
+    "description": "Button: cancel the change in progress."
+  },
+  "changeEmailCancelConfirm": "Cancel the change to {email}? You can ask again, twice a day at most.",
+  "@changeEmailCancelConfirm": {
+    "description": "Confirm dialog before cancelling. {email} is the new address.",
+    "placeholders": {
+      "email": {
+        "type": "String",
+        "example": "new@example.com"
+      }
+    }
+  },
+  "changeEmailKeep": "Keep the change",
+  "@changeEmailKeep": {
+    "description": "Confirm dialog's other button: keep the change going."
+  },
+  "changeEmailCancelled": "The change was cancelled.",
+  "@changeEmailCancelled": {
+    "description": "Snackbar after a cancel."
+  },
+  "changeEmailUnavailable": "This email address can't be used.",
+  "@changeEmailUnavailable": {
+    "description": "Change-email screen: the server answered email_unavailable (never says why)."
+  },
+  "apiErrorEmailSameAsCurrent": "This is already your email address.",
+  "@apiErrorEmailSameAsCurrent": {
+    "description": "API error email_same_as_current."
+  },
+  "apiErrorEmailChangeLimited": "You can ask for an email change twice a day and change it once a day. Please try again tomorrow.",
+  "@apiErrorEmailChangeLimited": {
+    "description": "API error email_change_limited."
+  },
+  "googleSignInUnavailableChangeEmailInBrowser": "Google sign-in isn't available on this device. You can still change your email address in the web app, at {address}.",
+  "@googleSignInUnavailableChangeEmailInBrowser": {
+    "description": "Change-email screen, account without a password: this device cannot run Google sign-in. The web app (Google's web button) still works. {address} is the web app's host and path, written as text.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "ntripi.app/app"
+      }
+    }
   }
 }

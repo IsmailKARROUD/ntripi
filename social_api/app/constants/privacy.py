@@ -17,8 +17,14 @@ The bodies live in app/constants/legal/<lang>.py; English is authoritative.
 
 from app.constants import legal
 
-PRIVACY_VERSION = "2.6"
-PRIVACY_DATE = "2026-11-03"
+PRIVACY_VERSION = "2.10"
+PRIVACY_DATE = "2026-12-15"
+
+# The longest §10 lets moderation records outlive what they concern ("at the
+# latest five years"). MODERATION_RECORD_RETENTION_YEARS may be lower, never
+# higher; raising this means a new policy version, in all six languages, and
+# test_moderation_record_retention.py names the words each language must use.
+MODERATION_RECORDS_MAX_YEARS = 5
 
 
 def get_privacy(lang: str = "en") -> str:

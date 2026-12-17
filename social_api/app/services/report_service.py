@@ -79,17 +79,22 @@ def count_recent_ip_reports(db: Session, ip_hash: str, cutoff: datetime) -> int:
     ).scalar_one()
 
 
-def scrub_expired_ip_hashes(db: Session, cutoff: datetime) -> None:
-    """NULL out IP hashes older than the rate window — keeps the "IP hash never
-    stored permanently" promise without a cron. Caller commits."""
-    db.execute(
+def scrub_expired_ip_hashes(db: Session, cutoff: datetime) -> int:
+    """NULL out IP hashes older than the rate window; the count cleared. Each
+    anonymous report calls it, and so does the sweep — without it a quiet day
+    kept a hash past the day Privacy §8 states. Caller commits."""
+    result = db.execute(
         update(ContentReport)
         .where(
             ContentReport.created_at < cutoff,
             ContentReport.reporter_ip_hash.is_not(None),
         )
         .values(reporter_ip_hash=None)
+        # No in-session reconciliation: it compares the dates in Python, and the
+        # sweep holds reports SQLite returned without a timezone.
+        .execution_options(synchronize_session=False)
     )
+    return result.rowcount or 0
 
 
 def has_pending_report(db: Session, user_id, target_type: str, target_id) -> bool:

@@ -181,13 +181,6 @@ class TestExplicitNulls:
                              json={key: None}, headers=edit_now(client, itin, hdrs))
             assert r.status_code == 422, (key, r.text)
 
-    def test_waitlist_whatsapp_is_bounded(self, client: TestClient):
-        # Past String(50) Postgres raises DataError — a 500 SQLite cannot show.
-        r = client.post("/waitlist/join", json={"whatsapp": "1" * 51})
-        assert r.status_code == 422
-        r = client.post("/waitlist/join", json={"whatsapp": "+33 6 12 34 56 78"})
-        assert r.status_code == 201
-
 
 class TestSearchUsers:
 

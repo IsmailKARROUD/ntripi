@@ -8,6 +8,9 @@ hashing and timezone-normalization rules can't drift between the two services.
 
 keyed_hash is the other half: an identifier that must be recognised again but
 never read back — a reporter's IP, a blocked sign-up address.
+
+EXPIRED_TOKEN_KEPT is how long both tables keep a row after it expires; the
+sweep deletes it then (each service's purge_expired).
 """
 
 from __future__ import annotations
@@ -15,7 +18,11 @@ from __future__ import annotations
 import hashlib
 import hmac
 import secrets
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+
+# Long enough for support to read a recent session or link; email_token_service
+# refuses any limit window longer than this, so a purge never undercounts one.
+EXPIRED_TOKEN_KEPT = timedelta(days=30)
 
 
 def hash_token(raw_token: str) -> str:

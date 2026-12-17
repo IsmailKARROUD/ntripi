@@ -13,7 +13,9 @@ Three jobs, in one pass so a single scheduler trigger is all the deployment need
      provider answered is scanned again. This is the other half of the
      never-silently-approve promise: 'pending' is not a resting state.
 
-  3. Housekeeping. Expired cache entries and old reviewed decisions are purged.
+  3. Housekeeping. Expired cache entries and old reviewed decisions are purged,
+     and so is every row past its retention period — test_retention_coverage.py
+     states each table's.
 
   4. Place IDs. Google place IDs a year old are refreshed with the free
      IDs-only call, after the commit and outside any transaction.
@@ -21,6 +23,10 @@ Three jobs, in one pass so a single scheduler trigger is all the deployment need
   5. Deferred account deletions. A deletion asked for on the web while a legal
      escalation held the account is done once every escalation on it is
      closed (account_service.erase_deferred) — each erasure its own commit.
+
+  6. Under-age deletions. An account suspended for a date of birth under the
+     minimum age is deleted 30 days later, unless it was restored or an appeal
+     is waiting (dob_correction_service.erase_underage).
 
 Every step is idempotent — running twice produces no additional effect — and a
 PostgreSQL advisory lock makes concurrent runs impossible, so the HTTP endpoint,
@@ -36,23 +42,31 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import Connection, delete, select, text, update
+from sqlalchemy import Connection, delete, func, select, text, update
 from sqlalchemy.orm import Session
 
 from app.models.content_report import ContentReport
 from app.models.device_token import DeviceToken
 from app.models.itinerary import Itinerary
 from app.models.itinerary_rating import ItineraryRating
+from app.models.legal_escalation import LegalEscalation
+from app.models.moderation_log import ModerationLog
+from app.models.security_audit_log import SecurityAuditLog
 from app.models.stop import Stop
 from app.models.text_moderation_cache import TextModerationCache
 from app.models.text_moderation_decision import TextModerationDecision
 from app.models.user import User
 from app.services import (
-    account_service, admin_service, bug_report_service, edit_lock_service,
+    account_service, admin_service, bug_report_service, dob_correction_service,
+    edit_lock_service, email_change_service, email_service, email_token_service,
     google_places,
-    moderation_actions, notification_service, text_moderation_service,
+    moderation_actions, moderation_service, notification_service,
+    refresh_token_service, report_service, text_moderation_service,
     translation_service,
 )
+from app.services.token_util import as_aware_utc
+from app.storage.factory import delete_from_sync
+from app.storage.keys import itinerary_cover_key
 from app.services.moderation_email_service import build_reason, send_auto_action_email
 from app.validators.map_link import map_link_words
 
@@ -90,6 +104,11 @@ def run_moderation_sweep(db: Session, settings) -> dict:
         "bug_reports_purged": 0,
         "notifications_purged": 0,
         "device_tokens_purged": 0,
+        "security_log_purged": 0,
+        "refresh_tokens_purged": 0,
+        "email_tokens_purged": 0,
+        "email_change_links_sent": 0,
+        "email_change_requests_purged": 0,
         "edit_locks_purged": 0,
         "translations_purged": 0,
         "place_search_usage_purged": 0,
@@ -97,13 +116,28 @@ def run_moderation_sweep(db: Session, settings) -> dict:
         "place_ids_changed": 0,
         "place_ids_missing": 0,
         "deferred_erasures": 0,
+        "underage_erasures": 0,
+        "image_logs_purged": 0,
+        "report_ip_hashes_cleared": 0,
+        "moderation_records_purged": 0,
+        "reports_purged": 0,
+        "evidence_images_deleted": 0,
     }
     try:
         notifications: list[dict] = []
         _enforce_sla(db, settings, counters, notifications)
         _recheck_pending(db, settings, counters, notifications)
+        # An email change whose 7-day wait is over: the new address's link.
+        change_mails = email_change_service.send_due_links(db)
+        counters["email_change_links_sent"] = len(change_mails)
         _purge(db, settings, counters)
+        evidence_keys = _purge_moderation_records(db, settings, counters)
         db.commit()
+
+        # After the commit: the records that kept these covers are gone for good.
+        counters["evidence_images_deleted"] = sum(
+            delete_from_sync(key) for key in evidence_keys
+        )
 
         # After the commit: a mail outage must never roll back an action.
         for note in notifications:
@@ -111,6 +145,7 @@ def run_moderation_sweep(db: Session, settings) -> dict:
                 send_auto_action_email(settings=settings, **note)
             except Exception:
                 logger.exception("sweep author notification failed")
+        email_service.send_mails(change_mails)
 
         # Its own commits, and it calls Google: after everything above has
         # landed, so a Google outage can never cost the moderation work.
@@ -127,6 +162,11 @@ def run_moderation_sweep(db: Session, settings) -> dict:
         except Exception:
             db.rollback()
             logger.exception("deferred account erasures failed")
+        try:
+            counters["underage_erasures"] = dob_correction_service.erase_underage(db, settings)
+        except Exception:
+            db.rollback()
+            logger.exception("under-age account erasures failed")
     except Exception:
         db.rollback()
         raise
@@ -391,6 +431,19 @@ def _purge(db: Session, settings, counters: dict) -> None:
     )
     counters["device_tokens_purged"] = result.rowcount or 0
 
+    # Each row holds an IP address and a browser; the privacy policy must state the period.
+    log_cutoff = now - timedelta(days=settings.SECURITY_LOG_RETENTION_DAYS)
+    result = db.execute(
+        delete(SecurityAuditLog).where(SecurityAuditLog.created_at < log_cutoff)
+    )
+    counters["security_log_purged"] = result.rowcount or 0
+
+    # Sessions and emailed links, a month after they expire (token_util.EXPIRED_TOKEN_KEPT).
+    counters["refresh_tokens_purged"] = refresh_token_service.purge_expired(db, now)
+    counters["email_tokens_purged"] = email_token_service.purge_expired(db, now)
+    # Email changes, 30 days after they complete, are cancelled or expire.
+    counters["email_change_requests_purged"] = email_change_service.purge(db, now)
+
     # Housekeeping only: a claim that survives this is still correctly reported
     # as takeable, since staleness is derived from last_heartbeat_at at read
     # time rather than stored.
@@ -401,6 +454,103 @@ def _purge(db: Session, settings, counters: dict) -> None:
     counters["translations_purged"] = translation_service.purge_for_sweep(db)
 
     counters["place_search_usage_purged"] = google_places.purge_usage(db, now)
+
+    # Both also run on the next scan or anonymous report; here, so a quiet week
+    # cannot keep a record past the period Privacy §10 and §8 state.
+    counters["image_logs_purged"] = moderation_service.purge_expired_logs(db, now)
+    counters["report_ip_hashes_cleared"] = report_service.scrub_expired_ip_hashes(
+        db, now - report_service.RATE_WINDOW
+    )
+
+
+# The table behind each target_type, for "does it still exist?".
+_TARGET_TABLES = {"user": User, "itinerary": Itinerary, "rating": ItineraryRating}
+
+
+def _purge_moderation_records(db: Session, settings, counters: dict) -> list[str]:
+    """Delete the moderation decisions and reports about an account, a trip or
+    a review that no longer exists, once the newest of them is
+    MODERATION_RECORD_RETENTION_YEARS old (Privacy §10). While it exists they
+    stay with it; whatever a legal escalation names stays regardless — how long
+    that evidence is kept is a lawyer's question. Returns the covers of the
+    purged trips, kept as evidence at the erasure, for after the commit.
+    """
+    # The SLA step may just have closed a report: let the queries below see it,
+    # and never bulk-delete a row the session still has to write.
+    db.flush()
+    now = datetime.now(timezone.utc)
+    # 365-day years: never later than the "at the latest" the policy promises.
+    cutoff = now - timedelta(days=365 * settings.MODERATION_RECORD_RETENTION_YEARS)
+
+    # The newest decision or report per target.
+    newest: dict[tuple, datetime] = {}
+
+    def seen(kind, target_id, *dates) -> None:
+        when = max(as_aware_utc(d) for d in dates if d is not None)
+        key = (kind, target_id)
+        newest[key] = max(newest[key], when) if key in newest else when
+
+    for kind, target_id, last in db.execute(
+        select(ModerationLog.target_type, ModerationLog.target_id,
+               func.max(ModerationLog.created_at))
+        .where(ModerationLog.target_id.is_not(None))
+        .group_by(ModerationLog.target_type, ModerationLog.target_id)
+    ):
+        seen(kind, target_id, last)
+    for kind, target_id, filed, resolved in db.execute(
+        select(ContentReport.target_type, ContentReport.target_id,
+               func.max(ContentReport.created_at), func.max(ContentReport.resolved_at))
+        .where(ContentReport.target_id.is_not(None))
+        .group_by(ContentReport.target_type, ContentReport.target_id)
+    ):
+        seen(kind, target_id, filed, resolved)
+
+    held = {
+        (kind, target_id) for kind, target_id in db.execute(
+            select(LegalEscalation.target_type, LegalEscalation.target_id)
+            .where(LegalEscalation.target_id.is_not(None))
+        )
+    }
+    old = [key for key, when in newest.items() if when < cutoff and key not in held]
+
+    gone: dict[str, list] = {}
+    for kind, model in _TARGET_TABLES.items():
+        ids = [target_id for k, target_id in old if k == kind]
+        for start in range(0, len(ids), 500):
+            chunk = ids[start:start + 500]
+            alive = set(db.execute(select(model.id).where(model.id.in_(chunk))).scalars())
+            gone.setdefault(kind, []).extend(t for t in chunk if t not in alive)
+
+    # A report an escalation points at keeps its link: deleting it would null it.
+    escalated_reports = select(LegalEscalation.report_id).where(
+        LegalEscalation.report_id.is_not(None)
+    )
+    records = reports = 0
+    for kind, ids in gone.items():
+        for start in range(0, len(ids), 500):
+            chunk = ids[start:start + 500]
+            records += db.execute(delete(ModerationLog).where(
+                ModerationLog.target_type == kind, ModerationLog.target_id.in_(chunk),
+            ).execution_options(synchronize_session=False)).rowcount or 0
+            reports += db.execute(delete(ContentReport).where(
+                ContentReport.target_type == kind, ContentReport.target_id.in_(chunk),
+                ContentReport.id.notin_(escalated_reports),
+            ).execution_options(synchronize_session=False)).rowcount or 0
+    # A record that never named its target can only go by its own date.
+    # synchronize_session=False throughout: reconciling the session compares the
+    # dates in Python, and the SLA step loaded rows SQLite returned naive.
+    records += db.execute(delete(ModerationLog).where(
+        ModerationLog.target_id.is_(None), ModerationLog.created_at < cutoff,
+    ).execution_options(synchronize_session=False)).rowcount or 0
+    reports += db.execute(delete(ContentReport).where(
+        ContentReport.target_id.is_(None),
+        func.coalesce(ContentReport.resolved_at, ContentReport.created_at) < cutoff,
+        ContentReport.id.notin_(escalated_reports),
+    ).execution_options(synchronize_session=False)).rowcount or 0
+
+    counters["moderation_records_purged"] = records
+    counters["reports_purged"] = reports
+    return [itinerary_cover_key(t) for t in gone.get("itinerary", [])]
 
 
 # ---------------------------------------------------------------------------

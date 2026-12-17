@@ -55,9 +55,10 @@ def _authenticated_user(credentials: HTTPAuthorizationCredentials, db: Session) 
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    user_id_str = decode_access_token(credentials.credentials)
-    if user_id_str is None:
+    claims = decode_access_token(credentials.credentials)
+    if claims is None:
         raise credentials_exception
+    user_id_str, session_version = claims
     try:
         user_id = uuid.UUID(user_id_str)
     except ValueError:
@@ -65,6 +66,11 @@ def _authenticated_user(credentials: HTTPAuthorizationCredentials, db: Session) 
 
     user = db.get(User, user_id)
     if user is None:
+        raise credentials_exception
+    # Signed out everywhere since this token was made (sign_out_everywhere): the
+    # same codeless 401 as an expired token, so the app refreshes — which the
+    # revoked refresh token refuses — and signs out.
+    if session_version != user.session_version:
         raise credentials_exception
 
     if not user.is_active:

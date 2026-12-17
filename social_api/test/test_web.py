@@ -272,7 +272,7 @@ class TestStoreLinksInjection:
 
     def test_the_web_build_declares_both_tags(self):
         # Without them the server has nowhere to write the URLs, and the web
-        # app's Download silently falls back to the waitlist.
+        # app's Download silently stays on the homepage once a store is live.
         index = _FLUTTER_INDEX_HTML.read_text(encoding="utf-8")
         for name in (PLAY_STORE_META, APP_STORE_META):
             assert f'<meta name="{name}" content="">' in index, name

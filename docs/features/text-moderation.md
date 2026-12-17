@@ -120,11 +120,12 @@ approved the row, so text written during an outage went live unscanned.
 with `ON CONFLICT DO NOTHING`: two people posting the same short text at once
 both saw no cache row, and the second commit hit the primary key as a 500.
 
-**The seven exceptions, each with its reason:** `content_reports.notes`,
+**The five exceptions, each with its reason:** `content_reports.notes`,
 `appeals.user_reason` and `bug_reports.message` (with its device details and
 screenshot) — a 422 there would block someone reporting hate speech who quotes
-it, a safety regression; admin-written text, waitlist email/WhatsApp and a
-session's User-Agent — no other user ever reads them. The four gaps found
+it, a safety regression; admin-written text and a session's User-Agent — no
+other user ever reads them. (The waitlist's email and WhatsApp were two more,
+until the waitlist was removed on 2026-12-13.) The four gaps found
 beside them on 2026-11-08 were closed on 2026-11-09 (decisions.md): a Google
 sign-up's username and photo (above, and google-sign-in.md), the words in a
 stop's map link (above), a trip's currency — no longer text at all, but a code

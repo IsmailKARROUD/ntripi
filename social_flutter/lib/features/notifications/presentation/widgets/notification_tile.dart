@@ -142,9 +142,11 @@ class _Leading extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     if (!isModeration && notification.actorId != null) {
+      // The photo opens who did it; the rest of the row opens what they did.
       return AvatarInitials(
         name: notification.actorName(l10n),
         avatarUrl: notification.actorAvatarUrl,
+        userId: notification.actorId,
       );
     }
 

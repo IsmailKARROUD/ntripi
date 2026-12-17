@@ -127,7 +127,43 @@ RELEASES: tuple[Release, ...] = (
             "**Appuyez sur la carte d’un voyage pour l’ouvrir dans Google Maps.** Dans la vue **Carte** d’un voyage, appuyer sur la carte fait désormais comme la flèche au-dessus des étapes : elle demande d’où partir, puis ouvre le trajet dans Google Maps. Une carte d’un seul lieu ouvre ce lieu.",
             "**Des roues que l’on sent tourner.** Sur Android, les roues du temps à passer d’une étape, de la durée d’un transport et du temps recommandé d’un voyage donnent désormais une légère impulsion à chaque cran, comme sur iPhone — sauf si les **retours haptiques** sont désactivés.",
             "**Les problèmes de connexion avec Google disent quoi faire.** Quand un téléphone ne peut pas utiliser la connexion avec Google, le message propose une autre façon d’entrer — votre mot de passe, l’e-mail de vérification ou un navigateur — au lieu de « réessayez » ; une connexion coupée par le réseau le dit, et une adresse e-mail que Google n’a pas vérifiée est expliquée dans votre langue.",
-            "**Téléchargez Ntripi sur Google Play.** Sur un téléphone Android, chaque bouton de téléchargement de ntripi.app — y compris dans l’application web — ouvre désormais Ntripi sur Google Play. Sur un ordinateur, il mène aux boutons Google Play et App Store de la page d’accueil. Sur un iPhone, il demande toujours votre e-mail ou votre numéro WhatsApp, pour vous prévenir dès que Ntripi arrive sur l’App Store.",
+            "**Téléchargez Ntripi sur Google Play.** Sur un téléphone Android, chaque bouton de téléchargement de ntripi.app — y compris dans l’application web — ouvre désormais Ntripi sur Google Play. Sur un ordinateur, il mène aux boutons Google Play et App Store de la page d’accueil. Sur un iPhone, il indique que Ntripi arrive bientôt sur l’App Store, et ne demande plus votre e-mail ni votre numéro WhatsApp.",
+            "**Politique de confidentialité mise à jour.** Elle indique "
+            "désormais qui exploite Ntripi, combien de temps le journal "
+            "de sécurité et les enregistrements de connexion sont "
+            "conservés, et comment demander une copie de vos données ou "
+            "une rectification : c’est gratuit, avec une réponse sous un "
+            "mois.",
+            "**Changez votre adresse e-mail dans l’application.** Profil "
+            "▸ modifier ▸ Sécurité ▸ Adresse e-mail : un lien part vers "
+            "la nouvelle adresse et un autre vers l’actuelle, et "
+            "l’adresse change une fois les deux ouverts. Vous n’avez "
+            "plus accès à l’ancienne boîte ? Le changement attend alors "
+            "7 jours, et peut être annulé d’ici là. Une fois l’adresse "
+            "changée, tous les appareils sont déconnectés, et l’ancienne "
+            "adresse ne permet plus de se connecter, même avec Google.",
+            "**Corrigez votre date de naissance dans l’application.** "
+            "Profil ▸ modifier ▸ Sécurité ▸ Date de naissance : une "
+            "personne examine chaque demande, et aucune preuve d’âge "
+            "n’est jamais demandée.",
+            "**Touchez une photo pour ouvrir le profil.** La photo d’une "
+            "personne — sur un voyage, dans une notification, à côté d’une "
+            "demande d’abonnement, sous **Qui peut modifier** — ouvre "
+            "désormais son profil. Votre propre photo ouvre votre onglet "
+            "**Profil**.",
+            "**Le Fil s’ouvre sur Top.** Les voyages les mieux évalués "
+            "d’abord ; **Récents** est juste à côté.",
+            "**Mot de passe oublié répond aux comptes créés avec Google.** "
+            "Au lieu de ne rien envoyer, il envoie un lien pour choisir un "
+            "mot de passe — un tel compte n’en a pas besoin, mais peut en "
+            "avoir un, par exemple pour un téléphone qui ne peut pas utiliser "
+            "la connexion avec Google. Chaque e-mail de réinitialisation "
+            "arrive désormais dans la langue de l’application.",
+            "**Les dossiers de modération ont une fin.** Une fois un compte, "
+            "un voyage ou un avis supprimé, les décisions de modération et les "
+            "signalements le concernant, ainsi que les photos conservées comme "
+            "preuves, sont supprimés au plus tard cinq ans après le dernier "
+            "d’entre eux.",
         ),
     ),
     Release(
@@ -1074,7 +1110,7 @@ Ce que vous ne pouvez pas défaire, c’est une capture d’écran : traitez don
                 anchor="how-to-follow",
                 heading="Comment suivre quelqu’un ?",
                 kind=KIND_FAQ,
-                body="""Trouvez la personne dans l’onglet **Recherche** — il cherche parmi les noms d’utilisateur — et utilisez Suivre sur son profil.
+                body="""Trouvez la personne dans l’onglet **Recherche** — il cherche parmi les noms d’utilisateur — et utilisez Suivre sur son profil. Toucher la **photo** de quelqu’un ouvre aussi son profil : sur un voyage, dans une notification, à côté d’une demande d’abonnement.
 
 Si son compte est public, vous la suivez immédiatement. S’il est privé, le bouton devient **Demandé** jusqu’à sa décision.""",
             ),
@@ -1090,7 +1126,7 @@ Les voyages que vous réglez sur **public** restent publics — privé concerne 
                 anchor="handling-requests",
                 heading="Où approuver les demandes ?",
                 kind=KIND_FAQ,
-                body="""Une bannière sur votre profil affiche le compte, et **Paramètres ▸ Demandes d’abonnement** les liste. Acceptez ou refusez chacune.
+                body="""Une bannière sur votre profil affiche le compte, et **Paramètres ▸ Demandes d’abonnement** les liste. Touchez une photo pour voir le profil de la personne avant de décider, puis acceptez ou refusez chacune.
 
 Le refus n’est pas annoncé. La demande cesse simplement d’être en attente et la personne peut redemander.""",
             ),
@@ -1134,9 +1170,11 @@ Dans l’autre sens, de public à privé, vos abonnés existants ne sont pas ret
             "retirer un abonné",
             "supprimer un abonné",
             "retirer",
+            "photo",
+            "photo de profil",
         ),
         related=("share-an-itinerary-privately", "report-and-block"),
-        updated="2026-10-18",
+        updated="2026-12-14",
         cta="Trouvez les gens dont vous voulez piquer les voyages.",
     ),
     Article(
@@ -1245,9 +1283,9 @@ Si l’auteur en restreint la visibilité ou le supprime, il quitte votre onglet
                 anchor="top-vs-recent",
                 heading="Quelle différence entre Top et Récents ?",
                 kind=KIND_FAQ,
-                body="""**Récents**, c’est tout ce qui est public, du plus récent au plus ancien. **Top** est trié par évaluation, et un voyage a besoin de quelques évaluations avant de pouvoir y apparaître.
+                body="""Le **Fil** s’ouvre sur **Top** : les voyages publics triés par évaluation, et un voyage a besoin de quelques évaluations avant de pouvoir y apparaître. **Récents**, juste à côté, c’est tout ce qui est public, du plus récent au plus ancien.
 
-Récents, c’est là qu’on trouve du nouveau ; Top, c’est là qu’on trouve ce que d’autres ont approuvé.""",
+Récents, c’est là qu’on trouve du nouveau ; Top, c’est là qu’on trouve ce que d’autres ont approuvé. Si Top est vide, trop peu de voyages ont encore été évalués — passez à Récents.""",
             ),
             Block(
                 anchor="not-in-top",
@@ -1285,12 +1323,14 @@ Un voyage privé n’est dans aucun fil ni aucune recherche, par conception ; le
             "récents",
             "tendances",
             "parcourir",
+            "mieux notés",
+            "par défaut",
         ),
         related=(
             "rate-a-trip", "share-an-itinerary-privately",
             "read-trips-in-another-language",
         ),
-        updated="2026-10-07",
+        updated="2026-12-14",
         cta="Trouvez un voyage qui mérite d’être piqué.",
     ),
     Article(
@@ -1617,13 +1657,28 @@ Cela compte surtout pour les notifications, qu’iOS ne redemandera pas : une fo
                 anchor="what-is-stored",
                 heading="Quelles données Ntripi conserve-t-il sur moi ?",
                 kind=KIND_FAQ,
-                body="""- **Votre compte** — nom affiché, nom d’utilisateur, adresse e-mail et date de naissance (jamais montrée à personne).
-- **Ce que vous créez** — voyages, étapes, notes, évaluations et toutes les images que vous envoyez.
-- **Un lieu trouvé dans Google Maps** — seulement l’identifiant que Google lui attribue et les mots que vous avez cherchés, jamais le nom ni l’adresse de Google.
-- **Vos liens** — qui vous suivez, qui vous suit, qui vous avez bloqué.
-- **Données de session** — de quoi vous garder connecté, et un jeton d’appareil si vous avez activé les notifications push.
-
-Les images envoyées voient leurs métadonnées EXIF supprimées, y compris les coordonnées GPS du lieu de la prise de vue.""",
+                body="- **Votre compte** — nom affiché, nom d’utilisateur, "
+                "adresse e-mail et date de naissance (jamais montrée à "
+                "personne), avec toute correction que vous en avez demandée.\n"
+                "- **Ce que vous créez** — voyages, étapes, notes, "
+                "évaluations et toutes les images que vous envoyez.\n"
+                "- **Un lieu trouvé dans Google Maps** — seulement "
+                "l’identifiant que Google lui attribue et les mots que vous "
+                "avez cherchés, jamais le nom ni l’adresse de Google.\n"
+                "- **Vos liens** — qui vous suivez, qui vous suit, qui vous "
+                "avez bloqué.\n"
+                "- **Données de session** — de quoi vous garder connecté, le "
+                "navigateur ou l’application depuis lequel chaque session a "
+                "été ouverte, et un jeton d’appareil si vous avez activé les "
+                "notifications push. L’enregistrement d’une session est "
+                "supprimé 30 jours après son expiration.\n"
+                "- **Un journal de sécurité** — chaque changement de votre "
+                "mot de passe, et chaque tentative échouée, avec l’adresse "
+                "IP et le navigateur d’origine. Chaque entrée est supprimée "
+                "au bout d’un an.\n\n"
+                "Les images envoyées voient leurs métadonnées EXIF "
+                "supprimées, y compris les coordonnées GPS du lieu de la "
+                "prise de vue.",
             ),
             Block(
                 anchor="who-sees-it",
@@ -1660,9 +1715,11 @@ La suppression est définitive et emporte vos voyages, votre photo de profil, vo
                 body="""La suppression efface votre profil, votre adresse e-mail et votre date de naissance, vos voyages et leurs photos, vos abonnements, vos blocages et vos voyages enregistrés, vos notifications et tout recours en cours. Quelques éléments restent, parce que d’autres personnes en dépendent ou parce qu’ils servent de preuve :
 
 - **Vos évaluations et vos avis** restent sur les voyages évalués — la note et le texte —, sans votre nom ni aucun lien avec vous, pour que ces voyages gardent leur évaluation.
-- **Les dossiers de modération** — les signalements que vous avez faits ou qui visaient vos contenus, et les décisions prises au sujet de votre compte ou de vos contenus — sont conservés sans limite de durée. Une décision prise par un modérateur garde une copie de ce qu’elle visait, c’est-à-dire, pour un compte, son adresse e-mail et son nom d’utilisateur.
-- **Les photos retirées par un modérateur** sont conservées comme preuves.
+- **Les dossiers de modération** — les signalements que vous avez faits ou qui visaient vos contenus, et les décisions prises au sujet de votre compte ou de vos contenus. Une décision prise par un modérateur garde une copie de ce qu’elle visait, c’est-à-dire, pour un compte, son adresse e-mail et son nom d’utilisateur.
+- **Les photos retirées par un modérateur**, conservées comme preuves.
 - **Les rapports de bogue** que vous avez envoyés restent jusqu’à leur clôture et leur expiration, sans plus être liés à vous.
+
+Les dossiers de modération et ces photos sont supprimés au plus tard cinq ans après la dernière décision ou le dernier signalement concernant votre compte ou vos contenus — sauf ce qui a fait l’objet d’un examen juridique, conservé comme preuve d’une possible infraction.
 
 Si votre compte est **suspendu** au moment de sa suppression, un code à sens unique tiré de son adresse e-mail est conservé, pour que cette adresse ne puisse pas servir à une nouvelle inscription tant que nous ne levons pas ce blocage.
 
@@ -1672,9 +1729,24 @@ Si une partie de votre compte fait l’objet d’un **examen juridique**, la sup
                 anchor="requests",
                 heading="Comment demander une copie de mes données ?",
                 kind=KIND_FAQ,
-                body="""Écrivez à **[privacy@ntripi.app](mailto:privacy@ntripi.app)**. Cette adresse est le contact de protection des données nommé dans la [politique de confidentialité](/privacy), et elle atteint les personnes capables de traiter réellement une demande.
-
-La même adresse couvre les demandes de rectification, de limitation et d’opposition.""",
+                body="Écrivez à **[privacy@ntripi.app](mailto:privacy@ntripi.app)*"
+                "*, le contact de protection des données nommé dans la "
+                "[politique de confidentialité](/privacy), qui indique aussi "
+                "qui exploite Ntripi.\n\n"
+                "Votre adresse e-mail, vous la changez vous-même dans "
+                "l’application ([comment](/help/sign-in-and-account-security#"
+                "changing-email)), et c’est là aussi que vous demandez la "
+                "correction de votre date de naissance ([comment](/help/"
+                "sign-in-and-account-security#age)). La même adresse traite "
+                "les rectifications de votre nom d’utilisateur, "
+                "et les demandes de limitation ou d’opposition. Chaque "
+                "demande est gratuite et reçoit une réponse dans un délai "
+                "d’un mois ; une demande complexe peut prendre jusqu’à deux "
+                "mois de plus, et vous en êtes informé dans le premier.\n\n"
+                "Vous pouvez aussi saisir une autorité de protection des "
+                "données : celle de Belgique, puisque Ntripi est exploité "
+                "depuis la Belgique, ou celle du pays où vous vivez ou "
+                "travaillez.",
             ),
         ),
         keywords=(
@@ -1691,12 +1763,13 @@ La même adresse couvre les demandes de rectification, de limitation et d’oppo
             "pistage",
             "publicité",
             "qui peut voir",
+            "réclamation", "autorité de protection des données", "rectifier mes données",
         ),
         related=(
             "permissions", "sign-in-and-account-security",
             "share-an-itinerary-privately", "read-trips-in-another-language",
         ),
-        updated="2026-12-09",
+        updated="2026-12-15",
     ),
     Article(
         slug="sign-in-and-account-security",
@@ -1704,15 +1777,17 @@ La même adresse couvre les demandes de rectification, de limitation et d’oppo
         summary="Connexion par e-mail ou Google, réinitialisation d’un mot de passe, pourquoi certaines actions exigent un e-mail vérifié, et comment partir.",
         category="account",
         schema=SCHEMA_FAQ,
-        intro="Vous pouvez vous connecter avec une adresse e-mail et un mot de passe, ou avec Google. Les deux mènent au même compte. Si vous avez créé votre compte avec Google, il n’a pas de mot de passe : vous vous connectez toujours avec Google.",
+        intro="Vous pouvez vous connecter avec une adresse e-mail et un mot de passe, ou avec Google. Les deux mènent au même compte. Si vous avez créé votre compte avec Google, il n’a pas de mot de passe et n’en a pas besoin, mais vous pouvez en choisir un avec Mot de passe oublié sur l’écran de connexion.",
         blocks=(
             Block(
                 anchor="forgot-password",
                 heading="J’ai oublié mon mot de passe",
                 kind=KIND_FAQ,
-                body="""Utilisez **Mot de passe oublié** sur l’écran de connexion. Un lien de réinitialisation arrive par e-mail et reste valable un court moment.
+                body="""Utilisez **Mot de passe oublié** sur l’écran de connexion. Un lien arrive par e-mail, dans la langue de l’application, et reste valable un court moment.
 
-Si aucun message n’arrive, regardez dans les indésirables et vérifiez que vous utilisez bien l’adresse avec laquelle vous vous êtes inscrit. Si vous vous êtes inscrit avec Google, vous n’avez peut-être aucun mot de passe — connectez-vous avec Google.
+Si aucun message n’arrive, regardez dans les indésirables et vérifiez que vous utilisez bien l’adresse actuelle de votre compte.
+
+Un compte créé avec Google n’a pas de mot de passe et n’en a pas besoin : continuez à vous connecter avec Google. **Mot de passe oublié** lui envoie tout de même un lien pour en choisir un — utile sur un téléphone qui ne peut pas utiliser la connexion avec Google. Si vous avez changé d’adresse e-mail sans vous reconnecter avec Google depuis, ce mot de passe est votre moyen de revenir.
 
 Chaque demande envoie un nouveau lien, dans la limite de deux par heure et cinq par jour. Dès que vous avez choisi un nouveau mot de passe, tous les liens plus anciens cessent de fonctionner.""",
             ),
@@ -1735,12 +1810,38 @@ Si vous aviez créé un mot de passe sur un compte jamais vérifié, vous connec
 Le changer déconnecte toutes les **autres** sessions et conserve celle que vous utilisez — si vous le changez parce que vous pensez que quelqu’un s’est introduit, cela seul l’expulse.""",
             ),
             Block(
+                anchor="changing-email",
+                heading="Comment changer mon adresse e-mail ?",
+                kind=KIND_FAQ,
+                body=(
+                    "Profil ▸ modifier ▸ **Sécurité ▸ Adresse e-mail**. Vous "
+                    "confirmez avec votre mot de passe, ou avec Google si c’est "
+                    "ainsi que vous vous connectez.\n\n"
+                    "Nous envoyons un lien à la nouvelle adresse et un autre à "
+                    "votre adresse actuelle ; l’adresse change une fois les deux "
+                    "ouverts, dans les 24 heures. Si vous ne pouvez plus ouvrir "
+                    "votre adresse actuelle, activez **Je ne peux plus ouvrir "
+                    "mon adresse actuelle** : le changement a alors lieu après 7 "
+                    "jours, et d’ici là il peut être annulé depuis votre adresse "
+                    "actuelle ou sur le même écran.\n\n"
+                    "Une fois l’adresse changée, tous les appareils sont "
+                    "déconnectés : reconnectez-vous avec la nouvelle adresse. "
+                    "La connexion avec Google était liée à l’ancienne adresse "
+                    "et prend fin avec elle : connectez-vous avec votre mot de "
+                    "passe, ou avec Google si la nouvelle adresse est un compte "
+                    "Google. Pas de mot de passe ? Choisissez-en un avec **Mot "
+                    "de passe oublié** sur l’écran de connexion.\n\n"
+                    "Vous pouvez demander un changement deux fois par jour, et "
+                    "changer d’adresse une fois par jour."
+                ),
+            ),
+            Block(
                 anchor="age",
                 heading="Pourquoi Ntripi demande-t-il ma date de naissance ?",
                 kind=KIND_FAQ,
                 body="""Ntripi impose un âge minimum de **16 ans**, et les [conditions](/terms) le disent, ce qui suppose de le demander plutôt que de le supposer.
 
-Elle n’apparaît jamais sur votre profil et n’est jamais visible par un autre utilisateur. Elle est demandée une fois et ne l’est plus.""",
+Elle n’apparaît jamais sur votre profil et n’est jamais visible par un autre utilisateur. Elle est demandée une fois. Si la vôtre est fausse, demandez une correction : Profil ▸ modifier ▸ **Sécurité ▸ Date de naissance**. Une personne examine chaque demande, et aucune preuve d’âge n’est jamais demandée : si la correction ne peut pas être confirmée, votre compte garde la date que vous avez donnée. Une date indiquant moins de 16 ans entraîne la suspension du compte, puis sa suppression avec son contenu 30 jours plus tard, sauf si vous contestez la décision.""",
             ),
             Block(
                 anchor="suspended",
@@ -1780,9 +1881,11 @@ C’est définitif, et cela emporte vos voyages. Si vous voulez seulement dispar
             "âge",
             "16 ans",
             "supprimer mon compte sans l’application",
+            "changer d’adresse e-mail", "nouvelle adresse e-mail",
+            "date de naissance", "anniversaire", "corriger la date de naissance",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
-        updated="2026-12-09",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-and-block",
@@ -2006,7 +2109,7 @@ Se connecter avec Google sur la même adresse la vérifie aussi.""",
                 kind=KIND_FAQ,
                 body="""Votre téléphone ne peut pas utiliser la connexion avec Google pour le moment. Sur Android, cela veut presque toujours dire que les **services Google Play** sont absents, désactivés ou pas à jour : mettez-les à jour depuis le Play Store, ou réactivez-les dans les réglages du téléphone, puis réessayez. Sur iPhone ou iPad, c’est plus rare, et cela vient du trousseau de l’appareil ou d’un profil installé par un employeur ou un établissement scolaire.
 
-En attendant, connectez-vous avec votre e-mail et votre mot de passe. Un compte créé avec Google n’a pas de mot de passe : connectez-vous plutôt depuis un navigateur, sur [ntripi.app/app](/app/), où la connexion avec Google fonctionne sans les services Google Play. Un tel compte se supprime aussi sans Google : [ntripi.app/delete-account](/delete-account) vous envoie un lien par e-mail.""",
+En attendant, connectez-vous avec votre e-mail et votre mot de passe. Un compte créé avec Google n’a pas de mot de passe : choisissez-en un avec **Mot de passe oublié** sur l’écran de connexion, ou connectez-vous plutôt depuis un navigateur, sur [ntripi.app/app](/app/), où la connexion avec Google fonctionne sans les services Google Play. Un tel compte se supprime aussi sans Google : [ntripi.app/delete-account](/delete-account) vous envoie un lien par e-mail.""",
             ),
             Block(
                 anchor="google-email-in-use",
@@ -2065,7 +2168,7 @@ La barre disparaît d’elle-même au retour de la connexion — il n’y a rien
             "non vérifiée",
         ),
         related=("contact", "getting-started"),
-        updated="2026-12-08",
+        updated="2026-12-15",
     ),
     Article(
         slug="report-a-bug",

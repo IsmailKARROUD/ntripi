@@ -161,14 +161,14 @@ PRIVACY = """Diese Erklärung beschreibt, was Ntripi erhebt, warum, wer es auße
 
 1. WER WIR SIND
 
-Ntripi ist der Betreiber dieses Dienstes und Verantwortlicher für die hier beschriebenen personenbezogenen Daten. Bei Fragen zu Ihren Daten oder zur Ausübung eines der Rechte aus Abschnitt 11 schreiben Sie an privacy@ntripi.app.
+Ntripi wird von Ismail KARROUD betrieben, der Person, die für die hier beschriebenen personenbezogenen Daten verantwortlich ist. Bei Fragen zu Ihren Daten oder zur Ausübung eines der Rechte aus Abschnitt 11 schreiben Sie an privacy@ntripi.app.
 
 
 2. WELCHE DATEN WIR ERHEBEN
 
 Konto: Ihre E-Mail-Adresse, Ihren gewählten Benutzernamen, Ihren Anzeigenamen, Ihr Geburtsdatum und — falls Sie ein Passwort festlegen — dessen bcrypt-Hash. Ihr Passwort speichern wir niemals im Klartext. Melden Sie sich mit Google an, speichern wir die Kennung, die Google uns für Ihr Konto gibt, sowie den von Google gelieferten Profilnamen und das Profilbild.
 
-Ihr Geburtsdatum: Wir fragen es einmalig bei der Kontoerstellung ab, um zu prüfen, ob Sie unser Mindestalter erfüllen. Melden Sie sich mit Google an und erteilen die Berechtigung, lesen wir es aus Ihrem Google-Profil; Sie können diese Berechtigung verweigern und es selbst eingeben. Es erscheint nie in Ihrem Profil und ist für andere Nutzer nie sichtbar. Wir halten fest, ob es von Google oder von Ihnen stammt, damit wir Fragen dazu beantworten können, wie das Alter eines Kontos festgestellt wurde.
+Ihr Geburtsdatum: Wir fragen es einmalig bei der Kontoerstellung ab, um zu prüfen, ob Sie unser Mindestalter erfüllen. Melden Sie sich mit Google an und erteilen die Berechtigung, lesen wir es aus Ihrem Google-Profil; Sie können diese Berechtigung verweigern und es selbst eingeben. Es erscheint nie in Ihrem Profil und ist für andere Nutzer nie sichtbar. Wir halten fest, ob es von Google, von Ihnen oder aus einer von uns angenommenen Korrektur stammt, damit wir Fragen dazu beantworten können, wie das Alter eines Kontos festgestellt wurde. Bitten Sie uns, es zu korrigieren (Abschnitt 11), bewahren wir das angefragte Datum und unsere Entscheidung bei Ihrem Konto auf.
 
 Von Ihnen erstellte Inhalte: Reiserouten, Stationsnamen, Adressen, Notizen, Anmerkungen, Verkehrsangaben, Bewertungen und Rezensionen sowie hochgeladene Fotos.
 
@@ -176,7 +176,7 @@ Von Ihnen eingegebene Standorte: die Koordinaten der Stationen, die Sie hinzufü
 
 Google-Orte: Wenn Sie einen über Google Maps gefundenen Ort auswählen, speichern wir nur die Kennung, die Google diesem Ort gibt, und die Suchwörter, die Sie eingegeben haben — niemals den Namen, die Adresse oder andere Angaben, die Google zurückgibt. Die Suchwörter werden mit der Station gespeichert, wo jeder sie sehen kann, der die Station sehen kann, und dienen dazu, den Ort in Google Maps wiederzufinden, falls die Kennung einmal nicht mehr funktioniert.
 
-Technische Daten: Ihre IP-Adresse zum Zeitpunkt einer Anfrage sowie Geräte- und App-Angaben, wenn Sie einen Fehlerbericht senden.
+Technische Daten: Ihre IP-Adresse zum Zeitpunkt einer Anfrage sowie Geräte- und App-Angaben, wenn Sie einen Fehlerbericht senden. Jede Anmeldesitzung speichert den Browser oder die App, mit dem oder der sie begonnen wurde. Ein Sicherheitsprotokoll hält mit IP-Adresse und Browser fest, wann Ihr Passwort geändert wurde, wann eine Änderung fehlschlug, wann ein Passwort entfernt wurde, weil eine Anmeldung mit Google ein Konto übernahm, dessen E-Mail-Adresse nie bestätigt worden war, sowie jede Anfrage zur Änderung Ihrer E-Mail-Adresse, ihren Abbruch und die Änderung selbst.
 
 Moderations- und Sicherheitsaufzeichnungen: Meldungen, die Sie einreichen oder die zu Ihren Inhalten eingehen, und das Ergebnis jeder Moderationsentscheidung, die Sie betrifft.
 
@@ -266,7 +266,7 @@ Wir nutzen dies ausschließlich, um das gemeldete Problem nachzustellen und zu b
 
 8. MELDUNGEN, BLOCKIEREN UND BENACHRICHTIGUNGEN
 
-Wenn Sie Inhalte melden, speichern wir die Meldung, den gewählten Grund, eine etwaige Notiz und einen mit einem Schlüssel gebildeten Einweg-Hash Ihrer IP-Adresse — verwendet, damit dieselbe Person nicht dieselbe Meldung mehrfach einreicht, und nicht auf die Adresse rückführbar. Die Meldung bleibt erhalten, auch wenn der betroffene Inhalt später gelöscht wird, denn sie ist der Beleg für die getroffene Entscheidung. Der gemeldeten Person wird nie mitgeteilt, wer sie gemeldet hat.
+Wenn Sie Inhalte melden, speichern wir die Meldung, den gewählten Grund, eine etwaige Notiz und einen mit einem Schlüssel gebildeten Einweg-Hash Ihrer IP-Adresse — verwendet, damit dieselbe Person nicht dieselbe Meldung mehrfach einreicht, und nicht auf die Adresse rückführbar. Die Meldung bleibt erhalten, auch wenn der betroffene Inhalt später gelöscht wird, denn sie ist der Beleg für die getroffene Entscheidung — höchstens fünf Jahre lang, wie Abschnitt 10 erklärt. Der gemeldeten Person wird nie mitgeteilt, wer sie gemeldet hat.
 
 Wenn Sie jemanden blockieren, speichern wir die Blockierung, damit sie in beide Richtungen greift. Das Aufheben löscht sie.
 
@@ -290,9 +290,9 @@ Wir verwenden weder Analyse- noch Werbe-Cookies noch Tracking-Skripte Dritter.
 
 Ihre Kontodaten und Inhalte bleiben gespeichert, bis Sie sie oder Ihr Konto löschen.
 
-Sie können Ihr Konto jederzeit löschen: in der App im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, Konto löschen, oder ohne die App unter ntripi.app/delete-account, das einen Link zur einmaligen Verwendung an die Adresse des Kontos sendet. Die Kontolöschung entfernt Ihr Profil, Ihre Reiserouten und Ihre identifizierenden Angaben dauerhaft, außer dem, was dieser Abschnitt als aufbewahrt nennt.
+Sie können Ihr Konto jederzeit löschen: in der App im Bearbeitungsbildschirm Ihres Profils unter Gefahrenzone, Konto löschen, oder ohne die App unter ntripi.app/delete-account, das einen Link zur einmaligen Verwendung an die Adresse des Kontos sendet. Die Kontolöschung entfernt Ihr Profil, Ihre Reiserouten und Ihre identifizierenden Angaben dauerhaft, außer dem, was dieser Abschnitt als aufbewahrt nennt.
 
-Ihr Geburtsdatum wird für die Dauer des Kontos gespeichert und mit ihm gelöscht. Wir speichern es statt nur der Antwort, die es uns gegeben hat, weil sich das Mindestalter im Lauf der Zeit ändert und ein gespeichertes Ja oder Nein unbemerkt veralten würde.
+Ihr Geburtsdatum wird für die Dauer des Kontos gespeichert und mit ihm gelöscht. Wir speichern es statt nur der Antwort, die es uns gegeben hat, weil sich das Mindestalter im Lauf der Zeit ändert und ein gespeichertes Ja oder Nein unbemerkt veralten würde. Ihre Anfragen zur Korrektur werden ebenso gespeichert und gelöscht. Ein Konto, dessen korrigiertes Geburtsdatum unter 16 Jahren liegt, wird gesperrt und 30 Tage später gelöscht, sofern Sie keinen Einspruch einlegen.
 
 Von Ihnen geschriebene Bewertungen und Rezensionen werden nach der Löschung Ihres Kontos ohne jede Zuordnung zu Ihnen aufbewahrt: Die Punktzahlen und der Text bleiben bei der Reiseroute, um die Aussagekraft der Community-Bewertungen zu erhalten. Sie stimmen dem bei der Kontoerstellung zu, wie in unseren Nutzungsbedingungen beschrieben.
 
@@ -302,9 +302,11 @@ Ist ein Konto bei seiner Löschung gesperrt, bewahren wir einen Einweg-Code auf,
 
 Die Aufzeichnungen unserer automatischen Prüfungen von Texten und Bildern werden 90 Tage nach ihrer Erstellung gelöscht — später, wenn eine noch auf die Prüfung durch einen Menschen wartet —, mit einer Ausnahme: Hat ein Bild mit einer Datenbank bekannter rechtswidriger Bilder übereingestimmt, werden die Aufzeichnung der Übereinstimmung und der Hash des Bildes unbefristet aufbewahrt. Das Bild selbst wird gelöscht; die Aufzeichnung ist der einzige Beleg dafür, dass die Entfernung stattgefunden hat, und ihre Aufbewahrung ist eine gesetzliche Pflicht, auf die wir auf Ihren Wunsch nicht verzichten können.
 
-Moderationsentscheidungen — was über ein Konto oder einen Inhalt entschieden wurde, und warum — werden ohne zeitliche Begrenzung aufbewahrt, auch nach der Löschung des Kontos, zusammen mit den Meldungen, auf denen sie beruhen, und, wenn ein Moderator entschieden hat, einer Kopie dessen, worauf sich die Entscheidung bezog: des Textes des Inhalts oder der E-Mail-Adresse und des Benutzernamens des Kontos. Sie sind der Beleg für Entscheidungen, gegen die Einspruch erhoben oder die überprüft werden können. Wird ein Konto gelöscht, bleiben außerdem die Fotos von Inhalten, die ein Moderator entfernt hat, und alle seine Fotos, solange das Konto Gegenstand einer rechtlichen Prüfung ist, als Beleg erhalten.
+Moderationsentscheidungen — was über ein Konto oder einen Inhalt entschieden wurde, und warum — werden aufbewahrt, solange dieses Konto oder dieser Inhalt besteht, zusammen mit den Meldungen, auf denen sie beruhen, und, wenn ein Moderator entschieden hat, einer Kopie dessen, worauf sich die Entscheidung bezog: des Textes des Inhalts oder der E-Mail-Adresse und des Benutzernamens des Kontos. Sie sind der Beleg für Entscheidungen, gegen die Einspruch erhoben oder die überprüft werden können. Wird ein Konto gelöscht, bleiben außerdem die Fotos von Inhalten, die ein Moderator entfernt hat, und alle seine Fotos, solange das Konto Gegenstand einer rechtlichen Prüfung ist, als Beleg erhalten. Ist das Konto oder der Inhalt gelöscht, wird all dies spätestens fünf Jahre nach der letzten Entscheidung oder Meldung dazu gelöscht — außer was ein Konto oder einen Inhalt betrifft, der Gegenstand einer rechtlichen Prüfung war: Das bleibt als Beleg einer möglichen Straftat erhalten.
 
-Benachrichtigungen in der App werden 90 Tage nach dem Lesen gelöscht. Ungelesene bleiben erhalten.
+Benachrichtigungen in der App werden 90 Tage nach dem Lesen gelöscht und nach einem Jahr auch ungelesen.
+
+Jeder Eintrag im Sicherheitsprotokoll wird ein Jahr nach seiner Erstellung gelöscht. Die Aufzeichnungen Ihrer Anmeldesitzungen und der Links, die wir Ihnen per E-Mail senden, werden 30 Tage nach ihrem Ablauf gelöscht. Eine Anfrage zur Änderung Ihrer E-Mail-Adresse wird 30 Tage nach der Änderung, ihrem Abbruch oder ihrem Ablauf gelöscht.
 
 Fehlerberichte und ihre Aufnahmen werden gelöscht, sobald der Bericht geschlossen und ausgelaufen ist.
 
@@ -315,9 +317,15 @@ Die Google-Kennung eines von Ihnen ausgewählten Orts und die damit gespeicherte
 
 11. IHRE RECHTE
 
-Die meisten Ihrer Daten können Sie direkt in der App einsehen, berichtigen, exportieren oder löschen: Ihr Profil ist bearbeitbar, Ihre Inhalte sind bearbeit- und löschbar, und Konto löschen, im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, entfernt das Konto. Ohne die App leistet ntripi.app/delete-account dasselbe.
+Die meisten Ihrer Daten können Sie direkt in der App einsehen, berichtigen und löschen: Ihr Profil ist bearbeitbar, Ihre Inhalte sind bearbeit- und löschbar, und Konto löschen, im Bearbeitungsbildschirm Ihres Profils unter Gefahrenzone, entfernt das Konto. Ohne die App leistet ntripi.app/delete-account dasselbe.
 
-Je nach Wohnort haben Sie unter Umständen zusätzlich das Recht, eine Kopie Ihrer Daten zu verlangen, sie berichtigen oder löschen zu lassen, ihre Verarbeitung einzuschränken oder ihr zu widersprechen und sich bei Ihrer nationalen Datenschutzbehörde zu beschweren. Schreiben Sie an privacy@ntripi.app, und wir antworten Ihnen.
+Ihre E-Mail-Adresse können Sie ebenfalls in der App ändern, im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, E-Mail-Adresse. Wir senden einen Link an die neue Adresse und einen an Ihre aktuelle, und die Adresse ändert sich, sobald beide geöffnet wurden. Können Sie Ihre aktuelle Adresse nicht mehr öffnen, erfolgt die Änderung nach 7 Tagen, und bis dahin kann sie über Ihre aktuelle Adresse oder in der App abgebrochen werden.
+
+Ihr Geburtsdatum können Sie in der App korrigieren lassen, im Bearbeitungsbildschirm Ihres Profils unter Sicherheit, Geburtsdatum. Jede Anfrage prüft eine Person. Einen Altersnachweis verlangen wir nie: Können wir die Korrektur nicht bestätigen, behält Ihr Konto das Datum, das Sie angegeben haben. Ein Datum unter 16 Jahren führt zur Sperrung Ihres Kontos und, sofern Sie nicht innerhalb von 30 Tagen Einspruch einlegen, zu seiner Löschung mit allen Inhalten.
+
+Für alles andere schreiben Sie an privacy@ntripi.app: um eine Kopie Ihrer Daten zu erhalten, Ihren Benutzernamen berichtigen zu lassen oder die Verarbeitung Ihrer Daten einzuschränken oder ihr zu widersprechen. Das ist kostenlos, und wir antworten innerhalb eines Monats. Ist eine Anfrage komplex, brauchen wir unter Umständen bis zu zwei weitere Monate; dann teilen wir Ihnen das innerhalb des ersten Monats mit und erklären den Grund.
+
+Sie können sich außerdem bei einer Datenschutzbehörde beschweren: bei der belgischen Datenschutzbehörde (www.dataprotectionauthority.be), da Ntripi von Belgien aus betrieben wird, oder bei der Behörde des Landes, in dem Sie wohnen oder arbeiten.
 
 Wir werden Ihr Konto nicht als Vergeltung für die Ausübung eines dieser Rechte sperren oder kündigen.
 

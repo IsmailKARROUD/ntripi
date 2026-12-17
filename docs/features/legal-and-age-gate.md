@@ -18,7 +18,7 @@ for one.
 | Document | Version | Date |
 |---|---|---|
 | Terms of Service | **3.3** | 2026-11-03 |
-| Privacy Policy | **2.6** | 2026-11-03 |
+| Privacy Policy | **2.10** | 2026-12-15 |
 | Community Guidelines | **1.1** | 2026-08-06 |
 
 - **Bodies live in `app/constants/legal/<lang>.py`, one module per *language*
@@ -66,6 +66,55 @@ for one.
 
 ### Acceptance
 
+- **Moderation records have an end date (Privacy 2.10, 2026-12-15).** §10's
+  moderation paragraph: decisions, the reports behind them, a moderator's copy
+  and the photos kept as evidence stay while the account or content exists, and
+  are deleted at the latest five years after the last decision or report once it
+  is gone — except what has been under legal review, kept as evidence of a
+  possible offence. §8: a report outlives its content for at most five years. The
+  number is `privacy.MODERATION_RECORDS_MAX_YEARS`; `MODERATION_RECORD_RETENTION_YEARS`
+  may be lower, never higher (startup refuses), and
+  `test_moderation_record_retention.py` names the words each language uses for
+  it. Under Law 09-08 keeping data past the period a declaration states is an
+  offence (Art. 55). No ToS bump. See
+  [admin-and-appeals.md](admin-and-appeals.md).
+- **The date-of-birth correction in the app (Privacy 2.9, 2026-12-14).** §11
+  says the date is corrected in the app — Security, Date of birth: a person
+  checks each request, no proof of age is ever asked, a date that cannot be
+  confirmed stays as declared, and a date under 16 suspends the account and
+  deletes it 30 days later unless the person appeals — and privacy@ keeps only
+  the username correction. §2 adds the corrected source and that a request is
+  kept with the account; §10 that requests go with the account, and the
+  under-16 deletion. `test_privacy_names_the_apps_own_labels` now reads the
+  row's label too (`dobCorrectionTitle`). No ToS bump. See
+  [dob-correction.md](dob-correction.md).
+- **The email change in the app (Privacy 2.8, 2026-12-13).** §11 says the
+  address is changed in the app — Security, Email address: both addresses
+  confirm, or a 7-day wait anyone can cancel — and privacy@ keeps only the
+  username and date-of-birth corrections. §2 lists the email-change events in
+  the security log, §10 keeps a request 30 days after it closes, and §10–11
+  put Delete account under **Danger zone**, where the screen shows it (2.7
+  still said Security). `test_privacy_names_the_apps_own_labels` reads the
+  app's `.arb` files and fails a language whose policy does not name the
+  screen's own labels; the Chinese policy now quotes 删除账号 as the button
+  does. No ToS bump. See [email-change.md](email-change.md).
+- **Who runs Ntripi, and the rights as they really work (Privacy 2.7,
+  2026-12-13).** From the check against Moroccan Law 09-08 and the GDPR's
+  information duties (Art. 13). §1 names Ismail KARROUD as the person who runs
+  Ntripi and is the controller, with privacy@ntripi.app as the only contact: no
+  postal address, the owner's choice. §2 lists the security log (password
+  events, with the IP address and browser) and the browser each sign-in session
+  keeps. §10 states the periods the sweep keeps (the log a year, session and
+  email-link records 30 days after they expire) and stops saying unread
+  notifications are kept: they go after a year. §11 no longer promises an in-app
+  export, which never existed. privacy@ gives a copy of the data and corrects the
+  email address, username or date of birth, free, within one month (two more
+  for a complex request, said within the first). A complaint goes to the Belgian
+  Data Protection Authority, named while Ntripi is run from Belgium, or to the
+  authority where the user lives or works. No ToS bump, so nobody is asked to
+  accept again. `test_privacy_promises_no_in_app_export` and
+  `test_privacy_names_who_runs_ntripi_and_where_to_complain` hold every
+  language to it.
 - **Deletion without the app, and what deletion keeps (Terms 3.3, Privacy
   2.6, 2026-11-03).** The web route at ntripi.app/delete-account is named in
   ToS §7 and Privacy §10–11, and §11's "Settings, Delete account" became the
@@ -186,7 +235,10 @@ for one.
   `AcceptTermsScreen` shows the field exactly when
   `UserPrivateProfile.date_of_birth` is null, and `accept-tos` 400s `dob_required`
   until one arrives. **An existing date is never overwritten** — it is a
-  declaration of record, and re-declaring on demand would defeat the gate.
+  declaration of record, and re-declaring on demand would defeat the gate —
+  **except by a correction a moderator approves** (since 2026-12-14,
+  [dob-correction.md](dob-correction.md)): `dob_source` then reads `corrected`,
+  no proof of age is asked, and a date under 16 is never approved.
 - **`date_of_birth` is on `UserPrivateProfile` only** — never on `UserBase` or
   `UserPublicProfile`.
 
@@ -230,7 +282,7 @@ New error codes: `tos_required`, `underage`, `dob_required`.
 - **`legalDocumentsProvider`** — `FutureProvider`
   (`features/auth/providers/legal_provider.dart`), subscribed from inside the
   sheet's own route.
-- `DateOfBirthField` — mirrors `is_old_enough`, including the leap-year rule.
+- `DateOfBirthField` — mirrors `is_old_enough`, including the leap-year rule. Four places collect a date through it: register, the Google consent sheet, the terms gate and the date-of-birth correction, the only one that passes `refuseUnderMinimumAge: false` (it warns instead; [dob-correction.md](dob-correction.md)). `formatBirthDate` beside it is the one way a date of birth is written on screen.
 - l10n keys: `registerDob`, `registerDobHelp`, `registerDobHint`,
   `registerDobRequired`, `registerDobTooYoung`, `dobPickerHelp`, `dobFromGoogle`,
   `acceptTermsDobPrompt`, `googleConsentDobLabel`, plus `errorUnderage` /
@@ -247,8 +299,9 @@ New error codes: `tos_required`, `underage`, `dob_required`.
   declared** — outstanding.
 - **The six-language translations still need counsel review**, and English is
   authoritative in the meantime — the 2.3 translation paragraphs, the 2.4
-  image-moderation paragraphs, and what Terms 3.3 and Privacy 2.6 added on
-  deletion and retention included.
+  image-moderation paragraphs, what Terms 3.3 and Privacy 2.6 added on
+  deletion and retention, and Privacy 2.7's operator, periods and rights
+  included.
 - **Play Data safety's account-deletion field** takes
   `https://ntripi.app/delete-account` — see
   [account-deletion.md](account-deletion.md).
@@ -270,3 +323,4 @@ New error codes: `tos_required`, `underage`, `dob_required`.
 - [image-moderation.md](image-moderation.md) — the two image scanners Privacy §4 and §5 disclose
 - [places-and-maps.md](places-and-maps.md) — Terms 3.2 and Privacy 2.5 name Google Maps Platform
 - [account-deletion.md](account-deletion.md) — Terms 3.3 and Privacy 2.6 describe it
+- [dob-correction.md](dob-correction.md) — the one way an existing date changes: a moderator approves a correction

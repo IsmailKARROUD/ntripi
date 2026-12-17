@@ -21,9 +21,9 @@ import 'package:ntripi/core/api/store_links_io.dart'
 const kPlayStoreMetaName = 'ntripi-play-store-url';
 const kAppStoreMetaName = 'ntripi-app-store-url';
 
-/// The homepage's download section — social_api's `app_links.WAITLIST_PATH`.
-/// The page decides there: the store buttons on a computer, the waitlist for a
-/// store not yet live.
+/// The homepage's download section — social_api's `app_links.GET_THE_APP_PATH`.
+/// The page decides there: a phone's own live store, the store buttons on a
+/// computer, otherwise a message that the app is coming soon to that store.
 const kGetTheAppUrl = '$kShareBaseUrl/#get-the-app';
 
 /// The store listings the server configured; empty means not live yet.

@@ -25,9 +25,11 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.orm.attributes import flag_modified
 
+from app.storage.keys import avatar_key, itinerary_cover_key, profile_cover_key
 from app.models.appeal import Appeal
 from app.models.bug_report import BugReport
 from app.models.content_report import ContentReport
+from app.models.dob_correction_request import RESTORED, SUSPENDED, DobCorrectionRequest
 from app.models.image_moderation_log import ImageModerationLog
 from app.models.itinerary import Itinerary
 from app.models.itinerary_rating import ItineraryRating
@@ -370,15 +372,44 @@ def deactivate_account(db: Session, user: User) -> None:
     refresh_token_service.revoke_all_for_user(db, user.id)
 
 
+def reactivate_account(db: Session, user: User) -> None:
+    """The end of a suspension, the twin of deactivate_account, with no audit row
+    and no commit: an unban and an appeal that lifts a ban both come here. An
+    under-age suspension (dob_correction_service) ends with it — its request
+    reads "restored" — so the deletion that would have followed can never fire,
+    whatever happens to the account later."""
+    user.is_active = True
+    db.execute(
+        update(DobCorrectionRequest)
+        .where(
+            DobCorrectionRequest.user_id == user.id,
+            DobCorrectionRequest.status == SUSPENDED,
+        )
+        .values(status=RESTORED)
+        .execution_options(synchronize_session=False)
+    )
+
+
+def suspend_account(
+    db: Session, admin: User, user: User, reason: str,
+    report: ContentReport | None = None,
+) -> ModerationLog:
+    """An operator's suspension: the account locked, the report resolved, the
+    audit row written — its id is what an appeal link names. No commit and no
+    email: ban_user adds its own, and so does a date of birth under the minimum
+    age (dob_correction_service), in the person's language."""
+    snapshot = snapshot_user(user, report)
+    deactivate_account(db, user)
+    _resolve_report(report, "user_banned")
+    return log_action(db, admin, TARGET_USER, user.id, "ban", reason, snapshot)
+
+
 def ban_user(
     db: Session, admin: User, user: User, reason: str,
     report: ContentReport | None = None,
 ) -> None:
     """Suspend an account by operator decision, then tell the user how to appeal."""
-    snapshot = snapshot_user(user, report)
-    deactivate_account(db, user)
-    _resolve_report(report, "user_banned")
-    log = log_action(db, admin, TARGET_USER, user.id, "ban", reason, snapshot)
+    log = suspend_account(db, admin, user, reason, report)
     db.commit()
 
     _send_moderation_email(
@@ -391,7 +422,7 @@ def ban_user(
 
 def unban_user(db: Session, admin: User, user: User, reason: str) -> None:
     snapshot = snapshot_user(user)
-    user.is_active = True
+    reactivate_account(db, user)
     log_action(db, admin, TARGET_USER, user.id, "unban", reason, snapshot)
     db.commit()
 
@@ -518,11 +549,11 @@ def has_queued_image(db: Session, itinerary_id, *, except_log=None) -> bool:
 
 def _flagged_image_key(log_row: ImageModerationLog) -> str | None:
     if log_row.target_kind == "itinerary_cover":
-        return f"itineraries/{log_row.target_itinerary_id}.jpg" if log_row.target_itinerary_id else None
+        return itinerary_cover_key(log_row.target_itinerary_id) if log_row.target_itinerary_id else None
     if log_row.uploader_user_id is None:
         return None
-    folder = "avatars" if log_row.target_kind == "avatar" else "covers"
-    return f"{folder}/{log_row.uploader_user_id}.jpg"
+    key_of = avatar_key if log_row.target_kind == "avatar" else profile_cover_key
+    return key_of(log_row.uploader_user_id)
 
 
 async def remove_flagged_image(
@@ -564,7 +595,7 @@ async def remove_flagged_image(
         )
         if itinerary is not None:
             snapshot["cover_image_url"] = itinerary.cover_image_url
-            key = f"itineraries/{itinerary.id}.jpg"
+            key = itinerary_cover_key(itinerary.id)
             set_preserving_etag(
                 itinerary, cover_image_url=None, moderation_status="rejected"
             )
@@ -575,11 +606,11 @@ async def remove_flagged_image(
             if log_row.target_kind == "avatar":
                 snapshot["avatar_url"] = user.avatar_url
                 user.avatar_url = None
-                key = f"avatars/{user.id}.jpg"
+                key = avatar_key(user.id)
             else:  # user_cover
                 snapshot["cover_image_url"] = user.cover_image_url
                 user.cover_image_url = None
-                key = f"covers/{user.id}.jpg"
+                key = profile_cover_key(user.id)
 
     log_action(db, admin, target_type, target_id, "delete", reason, snapshot)
     db.commit()
@@ -1082,6 +1113,10 @@ def nav_counts(db: Session) -> dict:
                 LegalEscalation.closed_at.is_(None)
             )
         ),
+        "dob_corrections": _count(
+            select(func.count(DobCorrectionRequest.id))
+            .where(DobCorrectionRequest.status == "pending")
+        ),
     }
 
 
@@ -1141,6 +1176,10 @@ def overview_counts(db: Session) -> dict:
         # open_bug_reports() caps the page at 100 rows.
         "open_bug_reports": _count(
             select(func.count(BugReport.id)).where(BugReport.status == "open")
+        ),
+        "dob_corrections": _count(
+            select(func.count(DobCorrectionRequest.id))
+            .where(DobCorrectionRequest.status == "pending")
         ),
     }
 

@@ -362,7 +362,7 @@ def decide_appeal(
         elif takedown:
             _restore_non_itinerary_target(db, appeal)
         if original_action == "ban" and user is not None:
-            user.is_active = True
+            admin_service.reactivate_account(db, user)
         if takedown:
             # A restored item is no longer a queue item — leaving the decision
             # unreviewed would keep it in the moderator's list forever. Nor may
@@ -382,7 +382,7 @@ def decide_appeal(
 
     else:  # reduce — ban becomes a warning, a removal becomes a hide
         if original_action == "ban" and user is not None:
-            user.is_active = True
+            admin_service.reactivate_account(db, user)
             body = "Your suspension was lifted and replaced with a warning."
         elif original_action in HIDE_FAMILY:
             # Already the lightest content penalty — there is nothing to reduce
@@ -441,11 +441,10 @@ def _mark_decisions_reviewed(db: Session, target_type: str, target_id) -> None:
 
 
 def _send_decision_email(user: User, heading: str, body: str) -> None:
-    from app.config import get_settings
     email_service.send_email(
         to=user.email,
         subject=f"Ntripi — {heading}",
         html=email_service.branded_email_html(
-            heading, body, "Open Ntripi", f"{get_settings().share_base_url}/app/",
+            heading, body, "Open Ntripi", email_service.web_app_link(),
         ),
     )

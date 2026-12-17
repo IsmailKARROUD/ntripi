@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ntripi/core/api/api_client.dart';
+import 'package:ntripi/core/providers/locale_provider.dart';
 import 'package:ntripi/core/ui/app_theme.dart';
 import 'package:ntripi/features/auth/providers/auth_provider.dart';
 import 'package:ntripi/l10n/app_localizations.dart';
@@ -44,9 +45,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       _errorMessage = null;
     });
     try {
-      await ref
-          .read(authRepositoryProvider)
-          .forgotPassword(email: _emailController.text.trim());
+      await ref.read(authRepositoryProvider).forgotPassword(
+            email: _emailController.text.trim(),
+            // The email arrives in the app's language.
+            lang: ref.read(localeProvider).languageCode,
+          );
       // Enumeration-safe: success regardless of whether the email exists.
       if (mounted) setState(() => _sent = true);
     } on DioException catch (e) {

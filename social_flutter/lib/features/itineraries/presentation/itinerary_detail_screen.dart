@@ -73,6 +73,7 @@ import 'package:ntripi/features/itineraries/domain/trip_arrangement.dart';
 import 'package:ntripi/features/itineraries/domain/recommended_period.dart';
 import 'package:ntripi/features/itineraries/presentation/annotation_screen.dart';
 import 'package:ntripi/features/itineraries/presentation/recommended_period_screen.dart';
+import 'package:ntripi/features/profile/presentation/open_profile.dart';
 import 'package:ntripi/features/profile/providers/profile_provider.dart';
 import 'package:ntripi/shared/widgets/duration_picker_sheet.dart';
 import 'package:ntripi/shared/utils/duration_format.dart';
@@ -95,6 +96,7 @@ import 'package:ntripi/features/itineraries/presentation/widgets/share_link_acti
 import 'package:ntripi/features/itineraries/presentation/widgets/arrange_trip_view.dart';
 import 'package:ntripi/features/itineraries/presentation/widgets/order_by_distance_sheet.dart';
 import 'package:ntripi/shared/widgets/content_column.dart';
+import 'package:ntripi/shared/widgets/editorial_widgets.dart';
 import 'package:ntripi/shared/widgets/field_help.dart';
 import 'package:ntripi/shared/widgets/fullscreen_image_viewer.dart';
 import 'package:ntripi/shared/widgets/loaders.dart';
@@ -2462,6 +2464,7 @@ class _GlassButton extends StatelessWidget {
 // Visibility badge styled for the dark hero overlay.
 // ─── Owner row ────────────────────────────────────────────────────────────────
 // Owner avatar + name + personal rating (viewer) + community rating.
+// Avatar + name (left) taps → the owner's profile.
 // Community rating (right) taps → ratings screen.
 // Personal rating (middle) taps → rate dialog.
 class _OwnerRow extends ConsumerWidget {
@@ -2478,8 +2481,6 @@ class _OwnerRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final nt = context.nt;
-    final avatarUrl =
-        owner.avatarUrl != null ? absoluteImageUrl(owner.avatarUrl!) : null;
     final ratingAvg = itinerary.ratingAvg;
     final myRating = ref.watch(myRatingProvider(itineraryId)).value;
 
@@ -2487,44 +2488,46 @@ class _OwnerRow extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Row(
         children: [
-          // Owner avatar
-          CircleAvatar(
-            radius: 18,
-            backgroundColor: nt.mist,
-            backgroundImage: avatarUrl != null
-                ? CachedNetworkImageProvider(
-                    avatarUrl,
-                    cacheManager: NtripiImageCacheManager(),
-                  )
-                : null,
-            child: avatarUrl == null
-                ? Text(
-                    owner.nameForDisplay.isNotEmpty
-                        ? owner.nameForDisplay[0].toUpperCase()
-                        : '?',
-                    style: TextStyle(
-                        color: nt.forest, fontWeight: FontWeight.w700),
-                  )
-                : null,
-          ),
-          const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  owner.nameForDisplay,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: nt.bark,
-                  ),
+            // The target hugs the photo and the name, so the empty width
+            // before the ratings opens nothing.
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OpensProfile(
+                userId: owner.id,
+                circle: false,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AvatarInitials(
+                      name: owner.nameForDisplay,
+                      avatarUrl: owner.avatarUrl,
+                      userId: null, // the photo and the name open it as one
+                      size: 36,
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            owner.nameForDisplay,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: nt.bark,
+                            ),
+                          ),
+                          Text(
+                            owner.handle,
+                            style: TextStyle(fontSize: 11, color: nt.text2),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  owner.handle,
-                  style: TextStyle(fontSize: 11, color: nt.text2),
-                ),
-              ],
+              ),
             ),
           ),
 

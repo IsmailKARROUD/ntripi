@@ -1,9 +1,10 @@
 // shared/widgets/date_of_birth_field.dart
 //
-// The birthdate input, shared by all three places that collect one: the
-// register screen, the Google consent sheet, and the ToS re-acceptance gate.
-// One widget rather than three, because the minimum-age rule and the "no
-// default date" property below have to hold identically everywhere.
+// The birthdate input, shared by all four places that collect one: the
+// register screen, the Google consent sheet, the ToS re-acceptance gate and the
+// date-of-birth correction. One widget rather than four, because the
+// minimum-age rule and the "no default date" property below have to hold
+// identically everywhere.
 //
 // A FormField<DateTime> rather than a TextFormField: it participates in the
 // register screen's existing Form validation without asking the user to parse
@@ -20,6 +21,12 @@ const int kMinimumAge = 16;
 
 const int _maxPlausibleAge = 120;
 
+/// A date of birth as the person reads it — "12 March 2001" in their language,
+/// never 8/8/2026 meaning August to a French reader. A date from the server is
+/// a calendar day, never shifted by a time zone.
+String formatBirthDate(BuildContext context, DateTime day) =>
+    DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(day);
+
 class DateOfBirthField extends StatelessWidget {
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
@@ -31,12 +38,18 @@ class DateOfBirthField extends StatelessWidget {
 
   final bool enabled;
 
+  /// The correction screen takes a date under the minimum age — the person
+  /// may be telling the truth — and warns before sending it. Every other
+  /// place refuses one here, sparing a round trip to the server's 400.
+  final bool refuseUnderMinimumAge;
+
   const DateOfBirthField({
     super.key,
     required this.value,
     required this.onChanged,
     this.hintOverride,
     this.enabled = true,
+    this.refuseUnderMinimumAge = true,
   });
 
   static bool isOldEnough(DateTime dob, {DateTime? now}) {
@@ -71,15 +84,14 @@ class DateOfBirthField extends StatelessWidget {
   Widget build(BuildContext context) {
     final nt = context.nt;
     final l10n = AppLocalizations.of(context)!;
-    // Locale-aware so a French user is never shown 8/8/2026 meaning August.
-    final formatter = DateFormat.yMMMMd(Localizations.localeOf(context).toString());
-
     return FormField<DateTime>(
       initialValue: value,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: (_) {
         if (value == null) return l10n.registerDobRequired;
-        if (!isOldEnough(value!)) return l10n.registerDobTooYoung(kMinimumAge);
+        if (refuseUnderMinimumAge && !isOldEnough(value!)) {
+          return l10n.registerDobTooYoung(kMinimumAge);
+        }
         return null;
       },
       builder: (state) {
@@ -97,7 +109,7 @@ class DateOfBirthField extends StatelessWidget {
                 ),
                 child: Text(
                   value != null
-                      ? formatter.format(value!)
+                      ? formatBirthDate(context, value!)
                       : (hintOverride ?? l10n.registerDobHint),
                   style: TextStyle(
                     fontSize: 15,

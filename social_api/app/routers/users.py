@@ -13,12 +13,15 @@ Endpoints:
 
 import uuid
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import (
+    APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile, status,
+)
 from fastapi.responses import Response
 from sqlalchemy import case, select, or_, update
 from sqlalchemy.orm import Session, selectinload
 from starlette.requests import Request
 
+from app.storage.keys import avatar_key, profile_cover_key
 from app.config import get_settings
 from app.database import get_db
 from app.dependencies import get_current_user, wants_counts
@@ -30,6 +33,10 @@ from app.models.user import User
 from app.routers.follows import counts_answer
 from app.schemas.user import (
     DeleteAccountRequest,
+    DobCorrectionBody,
+    DobCorrectionState,
+    EmailChangeBody,
+    EmailChangeState,
     UserImageResponse,
     UserPrivateProfile,
     UserPublicProfile,
@@ -38,7 +45,6 @@ from app.schemas.user import (
     VisitedLocationItem,
     VisitedLocationsResponse,
 )
-from app.services.auth import verify_google_id_token, verify_password
 from app.services.user_service import (
     bump_follow_counters,
     get_active_user_by_username_or_404,
@@ -46,6 +52,7 @@ from app.services.user_service import (
     get_follow,
     is_accepted_follower,
     public_profile_text,
+    reauthenticate,
 )
 from app.services.image_service import (
     ImageProcessingError,
@@ -54,7 +61,10 @@ from app.services.image_service import (
     process_cover_image,
 )
 from app.services.moderation_service import ModerationContext, ModerationRejectedError
-from app.services import account_service, block_service, notification_service
+from app.services import (
+    account_service, block_service, dob_correction_service, email_change_service,
+    email_service, notification_service,
+)
 from app.services.itinerary_access import can_view_itinerary
 from app.services.text_moderation_service import (
     apply_author_edit_status, moderate_or_422,
@@ -242,59 +252,144 @@ def delete_my_account(
     The erasure itself is account_service.erase_account, shared with the web
     flow at /delete-account and the sweep, so the three cannot drift apart.
     """
-    # Step 1 — re-authenticate before an irreversible delete. Dual-method
-    # accounts (password + linked Google) may present EITHER credential; the
-    # branch is picked by which one the client sent, not by account precedence.
-    # Truthy checks mean an empty-string password counts as "not given," so a
-    # dual-method user sending only a Google token still reaches the Google path.
-    if payload.password and current_user.has_password:
-        # has_password guarantees password_hash is not None — keeps
-        # verify_password None-safe (it can't hash a None).
-        if not verify_password(payload.password, current_user.password_hash):
-            raise ApiError(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                code="incorrect_password", detail="Incorrect password.",
-            )
-    elif payload.google_id_token and current_user.google_sub:
-        # Verify a fresh Google ID token whose `sub` matches this account
-        # (mirrors the /auth/google re-auth path).
-        try:
-            claims = verify_google_id_token(payload.google_id_token)
-        except Exception:
-            # Any verification failure is an auth failure — never leak details.
-            raise ApiError(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                code="google_token_invalid", detail="Invalid Google token.",
-            )
-        if claims.get("sub") != current_user.google_sub:
-            raise ApiError(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                code="google_account_mismatch",
-                detail="Google account does not match.",
-            )
-    # No usable credential was supplied — report by what the account expects.
-    # Future providers (Apple/Facebook) add an `elif current_user.apple_sub:` /
-    # `elif current_user.facebook_id:` branch above, verifying that provider's
-    # credential from a new optional field on DeleteAccountRequest.
-    elif current_user.has_password:
-        raise ApiError(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            code="incorrect_password", detail="Incorrect password.",
-        )
-    elif current_user.google_sub:
-        raise ApiError(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            code="google_reauth_required",
-            detail="Google re-authentication required.",
-        )
-    else:
-        # No password and no known provider — should be unreachable; fail closed.
-        raise ApiError(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            code="reauth_required", detail="Re-authentication required.",
-        )
+    # Step 1 — re-authenticate before an irreversible delete.
+    reauthenticate(current_user, payload.password, payload.google_id_token)
 
     account_service.erase_account(db, current_user)
+
+
+def _email_change_state(req) -> EmailChangeState | None:
+    if req is None:
+        return None
+    return EmailChangeState(
+        new_email=req.new_email,
+        mode=req.mode,
+        created_at=req.created_at,
+        available_at=req.available_at,
+        expires_at=req.expires_at,
+        old_confirmed=req.old_confirmed_at is not None,
+        new_confirmed=req.new_confirmed_at is not None,
+    )
+
+
+@router.get(
+    "/me/email-change",
+    response_model=EmailChangeState | None,
+    summary="The signed-in user's email change in progress, if any",
+)
+def get_my_email_change(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> EmailChangeState | None:
+    return _email_change_state(email_change_service.open_request(db, current_user.id))
+
+
+@router.post(
+    "/me/email-change",
+    response_model=EmailChangeState,
+    status_code=status.HTTP_201_CREATED,
+    summary="Ask to change the signed-in user's email address",
+)
+@limiter.limit("10/hour")
+def request_email_change(
+    request: Request,  # required first positional for slowapi rate limiting
+    payload: EmailChangeBody,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> EmailChangeState:
+    """Both addresses confirm, or — the old inbox lost — the new one confirms
+    after a 7-day wait anyone can cancel (email_change_service). Answers the
+    change as the screen shows it next; the emails go out after the response."""
+    reauthenticate(current_user, payload.password, payload.google_id_token)
+    req, mails = email_change_service.request_change(
+        db, current_user, payload.new_email,
+        lost_old_address=payload.lost_old_address,
+        lang=payload.lang,
+        ip=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent"),
+    )
+    background_tasks.add_task(email_service.send_mails, mails)
+    return _email_change_state(req)
+
+
+@router.delete(
+    "/me/email-change",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Cancel the signed-in user's email change",
+)
+def cancel_my_email_change(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    """Idempotent: nothing to cancel answers the same."""
+    email_change_service.cancel_in_app(
+        db, current_user,
+        ip=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent"),
+    )
+
+
+def _dob_correction_state(req) -> DobCorrectionState | None:
+    if req is None:
+        return None
+    return DobCorrectionState(
+        requested_date=req.requested_date,
+        under_minimum_age=req.under_minimum_age,
+        status=req.status,
+        created_at=req.created_at,
+        decided_at=req.decided_at,
+    )
+
+
+@router.get(
+    "/me/dob-correction",
+    response_model=DobCorrectionState | None,
+    summary="The signed-in user's date-of-birth correction: the pending one, else the latest decision",
+)
+def get_my_dob_correction(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> DobCorrectionState | None:
+    return _dob_correction_state(dob_correction_service.current(db, current_user.id))
+
+
+@router.post(
+    "/me/dob-correction",
+    response_model=DobCorrectionState,
+    status_code=status.HTTP_201_CREATED,
+    summary="Ask a moderator to correct the signed-in user's date of birth",
+)
+@limiter.limit("10/hour")
+def request_dob_correction(
+    request: Request,  # required first positional for slowapi rate limiting
+    payload: DobCorrectionBody,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> DobCorrectionState:
+    """A moderator decides; no proof of age is asked (dob_correction_service).
+    A date under the minimum age needs `confirm_under_minimum_age`. Answers the
+    request as the screen shows it next."""
+    req = dob_correction_service.request_correction(
+        db, current_user, payload.date_of_birth,
+        confirm_under_minimum_age=payload.confirm_under_minimum_age,
+        lang=payload.lang,
+    )
+    return _dob_correction_state(req)
+
+
+@router.delete(
+    "/me/dob-correction",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Withdraw the signed-in user's pending date-of-birth correction",
+)
+def cancel_my_dob_correction(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> None:
+    """Idempotent: nothing to withdraw answers the same."""
+    dob_correction_service.cancel(db, current_user)
 
 
 @router.get(
@@ -407,7 +502,7 @@ async def upload_my_avatar(
     current_user: User = Depends(get_current_user),
 ) -> UserImageResponse:
     raw_bytes = await file.read()
-    key = f"avatars/{current_user.id}.jpg"
+    key = avatar_key(current_user.id)
     moderation = ModerationContext(
         db=db, settings=get_settings(), target_kind="avatar",
         uploader=current_user, storage_key=key,
@@ -441,7 +536,7 @@ async def delete_my_avatar(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
-    key = f"avatars/{current_user.id}.jpg"
+    key = avatar_key(current_user.id)
     await storage().delete(key)
     current_user.avatar_url = None
     db.commit()
@@ -460,7 +555,7 @@ async def upload_my_cover_image(
     current_user: User = Depends(get_current_user),
 ) -> UserImageResponse:
     raw_bytes = await file.read()
-    key = f"covers/{current_user.id}.jpg"
+    key = profile_cover_key(current_user.id)
     moderation = ModerationContext(
         db=db, settings=get_settings(), target_kind="user_cover",
         uploader=current_user, storage_key=key,
@@ -494,7 +589,7 @@ async def delete_my_cover_image(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
-    key = f"covers/{current_user.id}.jpg"
+    key = profile_cover_key(current_user.id)
     await storage().delete(key)
     current_user.cover_image_url = None
     db.commit()

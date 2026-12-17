@@ -62,7 +62,7 @@ returning 401/403 — the feature is invisible, not merely locked:
 | any of the four `JIRA_*` | the "Create Jira issue" button is not rendered |
 | `FCM_PROJECT_ID` / `FCM_SERVICE_ACCOUNT_JSON` | push is off; nothing sent, nothing raised |
 | `TRANSLATION_PROVIDERS` | `POST /translations` 404s; `GET /translations/config` answers `enabled: false`, so no client offers the button |
-| `IOS_APP_IDS` / `ANDROID_APP_PACKAGE` + `ANDROID_CERT_SHA256` | `/.well-known/apple-app-site-association` / `assetlinks.json` 404, so no phone hands a shared link to the app. Unset `APP_STORE_URL` / `PLAY_STORE_URL` point every download button on the web at the waitlist — the share pages, the homepage, the help centre's and the web app's banner |
+| `IOS_APP_IDS` / `ANDROID_APP_PACKAGE` + `ANDROID_CERT_SHA256` | `/.well-known/apple-app-site-association` / `assetlinks.json` 404, so no phone hands a shared link to the app. Unset `APP_STORE_URL` / `PLAY_STORE_URL` mean that store's download button, on the share pages and the homepage, says the app is coming soon there and asks for nothing; the help centre's Download and the web app's banner lead to the homepage, which says the same to a phone of that store |
 
 ### `OPERATOR_EMAIL` is the one to actually set
 
@@ -119,15 +119,17 @@ the constraints. Logged in [backlog.md](backlog.md).
 | **Email is always lowercased** before storage and comparison | ditto |
 | **Direct bcrypt, never `passlib`** | Python 3.13+ compatibility |
 | **Timing-safe login** — always call `verify_password`, even for an unknown user | response time must not reveal whether an account exists (`_DUMMY_HASH`) |
-| **Access token claims are `{sub, exp, iat}` only — no `scope`** | that *absence* is what the admin session and the appeal token check against |
+| **Access token claims are `{sub, exp, iat, sv}` only — no `scope`** | that *absence* is what the admin session and the appeal token check against; `sv` (the account's `session_version`) is what lets `sign_out_everywhere` end sessions whose access tokens have not expired |
 | **A missing `Authorization` header is 403, not 401** | the Flutter `AuthInterceptor` only logs out on a *codeless* 401 |
 | **Never store tokens in Riverpod state** — `flutter_secure_storage` only | and `ref.invalidate()` every user-specific provider on logout |
 | **Sign-out must `DELETE /devices/{token}` before discarding the access token** | otherwise the next user on that phone inherits these notifications |
-| **An emailed link is limited per account, silently** — `email_token_service.within_limits` counts the account's `email_tokens` rows (reset 2/hour and 5/24 h, deletion 2/24 h); over a limit nothing is sent and the answer does not change. Both request routes take no database session and send from a background job | a per-IP limit is reset by a deploy and dodged by switching connections; a different answer or a slower one would reveal that the address has an account |
+| **An emailed link is limited per account, silently** — `email_token_service.within_limits` counts the account's `email_tokens` rows (reset 2/hour and 5/24 h, deletion 2/24 h; an email change's requests 2/24 h, said rather than silent, since the person is signed in); over a limit nothing is sent and the answer does not change. Both request routes take no database session and send from a background job | a per-IP limit is reset by a deploy and dodged by switching connections; a different answer or a slower one would reveal that the address has an account |
+| **An account's email address changes only in `email_change_service`**, once both addresses agree, or — the old inbox lost — once the new one confirms after a 7-day wait the old address and the app can cancel; re-authentication first (`user_service.reauthenticate`), the old address only ever sees the new one masked, and a completed change signs every session out (`user_service.sign_out_everywhere`) and ends the Google sign-in (`google_sub`, the old address's) | an account whose password leaked must not be taken over by swapping its address; the old inbox is the owner's alarm; Google sign-in matches the Google ID, not the address, so a kept link let the old address go on signing in |
 
 → [authentication.md](features/authentication.md) ·
 [google-sign-in.md](features/google-sign-in.md) ·
-[passwords-and-email.md](features/passwords-and-email.md)
+[passwords-and-email.md](features/passwords-and-email.md) ·
+[email-change.md](features/email-change.md)
 
 ---
 
@@ -227,8 +229,8 @@ the constraints. Logged in [backlog.md](backlog.md).
 | **A sign-in provider's photo is copied in through `process_and_store`, never stored as its URL** (`services/google_avatar.py`) | a URL outside our storage skips the image scan, the EXIF strip and Cloudflare's CSAM scan, and can change on the provider's side after any check |
 | **A notification names a trip only while it is listed** (`public_listing_criteria` in the feed, `itinerary_access.is_listed` for a push) — to its owner too | a taken-down title is often the very text taken down, and a push shows on a lock screen; the owner finds which trip on Account status |
 | **Always call `escalate_if_flagged` after consuming `ctx.escalate`** | hiding without the `legal_escalations` row keeps a CSAM signal out of `/admin/legal` |
-| **The server moderates everything users write** — seven named exceptions, below | the owner's rule (decisions.md 2026-11-08). Every stored user text, and every text shown to someone else, passes server-side moderation; a new text field is moderated or added to the exceptions, with its reason, never left out silently |
-| **The exceptions: report notes, appeal reasons, bug-report messages (with their device details and screenshot), admin-written text, waitlist email and WhatsApp, a session's User-Agent** | the first three: a 422 there would block someone reporting hate speech who quotes it — a safety regression; the rest: no other user ever reads them |
+| **The server moderates everything users write** — five named exceptions, below | the owner's rule (decisions.md 2026-11-08). Every stored user text, and every text shown to someone else, passes server-side moderation; a new text field is moderated or added to the exceptions, with its reason, never left out silently |
+| **The exceptions: report notes, appeal reasons, bug-report messages (with their device details and screenshot), admin-written text, a session's User-Agent** | the first three: a 422 there would block someone reporting hate speech who quotes it — a safety regression; the rest: no other user ever reads them. The waitlist's email and WhatsApp were two more until the waitlist was removed (2026-12-13) |
 | **Moderate a long text in pieces** (`text_moderation_service.score_text` / `score_texts`: ≤ 2,000 characters and ≤ 4,000 UTF-8 bytes each, the worst piece deciding) | one long input dilutes a bad sentence, and the endpoint has been reported refusing long non-Latin input outright — a 10,000-character description, or the sweep's whole-trip re-check, would fall to the word list |
 | **No user text carries a link, except a stop's map link** (`validators/links.py` `refuse_new_links`, 422 `text_contains_link`; the app's `text_rules.dart`) | the owner's rule: schemes, `www.`, markdown link/image syntax, e-mail addresses and bare site names (a real TLD) are refused — in a field whose value changed only, so an old link stays until its text is edited. The operator-only texts above keep links: a reporter pastes one as evidence |
 | **Formatted user text never loads an image or makes a link** (`InertMarkdownBody`'s `imageBuilder`; `markdown_render.USER_MD` on the web) | an image there skips the image check, Cloudflare's CSAM scan and tells its host who is reading |
@@ -264,7 +266,11 @@ external scheduler) **or SLA auto-hide and post-outage re-checks never run.**
 - **Automated `moderation_log` rows carry `content_snapshot=None`** and no raw
   text, email or display name. Operator rows keep their snapshot.
 - **`privacy@ntripi.app` is the GDPR controller contact**, hardcoded in all six
-  legal modules.
+  legal modules, and the only one: Privacy §1 names Ismail KARROUD as the person
+  who runs Ntripi, with no postal address and no personal mailbox (the owner's
+  choice, 2026-12-13). §11 names the Belgian Data Protection Authority while
+  Ntripi is run from Belgium; both change when it is run from Morocco
+  ([backlog.md](backlog.md)).
 - **Every third party that receives user data is named in Privacy §5, in all six
   languages, before it receives any.** An undisclosed processor is a GDPR breach
   and a store-label mismatch, so a new one ships behind its config flag until
@@ -272,6 +278,13 @@ external scheduler) **or SLA auto-hide and post-outage re-checks never run.**
   `test_privacy_names_every_translation_engine`, every `MODERATION_PROVIDER`
   value by `test_privacy_names_every_image_moderation_provider`, and Google
   Maps Platform by `test_privacy_names_google_maps_platform`.
+- **The record of processing is [reference/processing-register.md](reference/processing-register.md)**
+  — every activity, processor, transfer and retention period (GDPR Art. 30; the
+  CNDP declaration's content under Law 09-08 Art. 15 once Ntripi is run from
+  Morocco). A change that adds a table or a processor updates it in the same
+  change (`test_processing_register.py` holds both), and after the CNDP filing
+  any change to what the declaration says is reported to the CNDP without delay
+  (Art. 15). Law 09-08 in full: the `moroccan-law-09-08` skill.
 - **Google's maps and place search bind users to Google's terms**: ToS §12
   names the Google Maps/Google Earth Additional Terms of Service and the Google
   Privacy Policy by URL, in every language
@@ -334,6 +347,14 @@ external scheduler) **or SLA auto-hide and post-outage re-checks never run.**
   and the object is deleted before the row.
 - **Unread notifications are never purged inside the read-retention window** — an
   unread notice is the recipient's only record that something happened to them.
+- **Every table has a stated retention period.** `test_retention_coverage.py`
+  classifies each one — purged after a period (naming the test that proves
+  it), deleted with its owner (it checks the ON DELETE CASCADE path to
+  `users`), or kept for a stated reason — and fails on a new table until it
+  is classified (GDPR Art. 5(1)(e), Law 09-08 Art. 3.1.e). The privacy
+  policy's §10 must say the same. Since 2026-12-13 the sweep deletes
+  security-log rows after `SECURITY_LOG_RETENTION_DAYS` (365) and session
+  and email-link tokens 30 days after they expire.
 - **`date_of_birth` is owner-visible only** and is never backfilled — inventing
   one fakes the evidence the gate exists to produce.
 - **Never put the bug reporter's email in the Jira payload**, and never log
@@ -347,6 +368,11 @@ external scheduler) **or SLA auto-hide and post-outage re-checks never run.**
 
 - **The 16+ age gate is enforced on all three write paths**, and the arithmetic
   lives only in `age_service.py`.
+- **An existing `date_of_birth` changes only through a correction a moderator
+  approves** (`dob_correction_service.decide`, `dob_source` `corrected`), with no
+  proof of age asked. A date under 16 is never approved: the account is
+  suspended and the sweep deletes it 30 days later unless it was restored or an
+  appeal is waiting.
 - **`tos_accepted` must never default `True` anywhere** — an account created
   without an explicit acceptance is the App Store 1.2 / Play UGC violation this was
   built to close.
@@ -564,6 +590,7 @@ block appears a second time anywhere, extract it instead of copying.**
 | **Never run `dart format`** | the repo predates Dart 3.7 tall style; it reflows whole files |
 | **Every "view more" is `ExpandableText`** (`shared/widgets/expandable_text.dart`) — never re-inline a `TextPainter` overflow check, and never place one under `IntrinsicHeight`. A markdown text folds through `FoldedMarkdown`: its words without the markup while folded, formatted when open or short enough to need no fold. **A text folded to one line ends in "…" alone** — no "view more": a tap on it opens it, and a tap on it or anywhere else on its page folds it (a scroll, See translation's `KeepFoldsOpen`, a sheet above and the selection's toolbar do not). **Every fold brings the text's top back into view** when it had scrolled off. Nothing a person wrote is cut with no way to the rest | a check that measures with less than `Text` renders with — no inherited style, no text scaler — says "fits" while the text is ellipsised, and the rest is unreachable; the two private copies it replaced had done exactly that. Its `LayoutBuilder` throws on an intrinsic query. A note chip is one line tall, with no room for a link; until 2026-12-04 a trip-wide note longer than the screen could be read in full only by its editors |
 | **A screen opened from outside the app is never alone, and always has a way out.** A notification tap enters through `GoRouter.pushOverHome` / `openFromOutside` (`core/router/navigation_ext.dart`), never `go()`; so does a shared link, through `appLinkOnEnter` and `landHome` (`core/router/app_links.dart`), parked rather than dropped while splash is up or nobody is signed in; every screen `notificationRoute` can open leaves through `popOr`, in every state | `go()` left the tapped screen alone on its navigator — a back arrow that did nothing, an Android back that closed the app — and destroyed the screen the user had left. `tap_routing_test.dart` and `notification_destinations_exit_test.dart` hold the two halves, and the second fails until a new destination has a case |
+| **A person's photo opens their profile, and every tap on a person goes through `openProfile`** (`features/profile/presentation/open_profile.dart`): someone else's is pushed at `/profile/<id>` (`/search/profile/<id>` inside the Search tab), your own is your Profile tab — never `/profile/<own id>`. `UserAvatar`, `AvatarInitials` and `OwnerAttributionRow` take a required, nullable `userId`, and a null carries its reason on its line. `test/profile_photo_guard_test.dart` fails on a `CircleAvatar` with a picture anywhere but `UserAvatar` | seven places drew a photo that opened nothing — a trip's owner, a notification's sender, a follow request — and the rows that did open one showed your own as a stranger's view of you, with a Follow button the server refuses; the self profile pushed over a root-level page collides with the tab shell (2026-12-14) |
 | **On the web every screen is a URL the app can start on, and the app never starts on an editing form.** The address bar shows the screen on top (`GoRouter.optionURLReflectsImperativeAPIs`, `main.dart`); a reload or a pasted address on a form that saves under an edit claim lands on what it edits (`editingRouteLaunchRedirect`), and a trip or profile URL opened signed out is parked through the sign-in (`signInRedirect`). `test/core/router/landing_routes_test.dart` classifies every route as one or the other | the bar used to show the screen beneath the pushes — `#/profile/me` over a shared profile — so a reload or a copied URL lost the screen; showing the screen on top made forms reachable on a fresh start, where they hold no claim and their Save could only fail (2026-10-26) |
 | **Every picture is picked through `pickImageToCrop`** (`core/media/image_pick.dart`) — never `ImagePicker` directly, held by `test/image_pick_guard_test.dart`. Its format is read from the file's first bytes (`sniffImageFormat`), never its name; JPEG, PNG, WebP, GIF, BMP and AVIF are accepted everywhere, anything else is named and refused before the NSFW model or the crop editor; in a browser an AVIF is re-encoded to PNG by the browser first | a HEIC picked on the web loaded for seconds before a generic "Could not load image"; Android's picker re-encodes HEIC to JPEG and keeps the `.heic` name, so a name check would refuse a good picture; Flutter's web engine cannot open AVIF in Edge (WebCodecs refuses it) while the browser can |
 | **Share a link only through `shareLink` / `ShareService`**, never share_plus directly | the phone builds' share popup carries a Copy link row only through the `ntripi/share` channel; share_plus alone has no way to add it |
@@ -618,6 +645,12 @@ block appears a second time anywhere, extract it instead of copying.**
   `nt.ratingRed` and not `colorScheme.error`. Note **`Theme.of(context).dividerColor`
   is NOT `nt.border`** — the theme sets `dividerTheme.color` but never
   `dividerColor`, so that getter falls through to M3's `outlineVariant` grey.
+  **What is drawn straight on `NtripiBrand.backdrop` takes a brand color
+  (`NtripiBrand.chrome`), never a `context.nt` token** — the photo viewer's and
+  the cropper's ground is black in both themes, so a theme token vanishes in one
+  of them: dark mode's `nt.sand` left the cropper's "Pinch to zoom" hint and its
+  frame near-black on black until 2026-12-14
+  (`test/widgets/cover_crop_overlay_test.dart`).
 - **The brand green is `NtripiBrand.forest` (#1F6E3A), and no copy of it goes
   unchecked.** The copies that cannot read Dart are held to it by tests. The
   launch screens and the web app's manifest and favicon: the iOS storyboard,

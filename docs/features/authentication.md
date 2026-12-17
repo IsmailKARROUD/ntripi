@@ -15,11 +15,20 @@ see [google-sign-in.md](google-sign-in.md).
 
 ### Tokens
 
-- **JWT HS256**, signed with `SECRET_KEY`. Claims are `{sub, exp, iat}` **and
+- **JWT HS256**, signed with `SECRET_KEY`. Claims are `{sub, exp, iat, sv}` **and
   nothing else** — in particular **no `scope`**, and that absence is what the
   admin session (`admin.py:160`) and the appeal token
   (`appeal_token.py:57`) check against to make sure an API token cannot be used
   as one of theirs.
+- **`sv` is the account's `session_version` when the token was made**, and
+  `get_current_user` refuses a token carrying an older one with the codeless 401
+  of an expired token (since 2026-12-13). `user_service.sign_out_everywhere`
+  raises it, revokes every refresh token and drops the push registrations: that
+  ends every session **at once**, where revoking the refresh tokens alone left
+  each device working until its access token expired. A token made before the
+  claim existed reads as 0, which every account started at. The admin
+  dashboard's cookie carries `sv` too, so an open dashboard ends with the rest.
+  The email change calls it; the password reset does not yet (backlog).
 - **Access tokens are short** — `ACCESS_TOKEN_EXPIRE_MINUTES=15`. The refresh
   token is what keeps the session alive, so a leaked access token has a narrow
   window.
@@ -32,6 +41,13 @@ see [google-sign-in.md](google-sign-in.md).
   (`refresh_token_service.py:244`) — the standard response to a stolen refresh
   token. Rotation marks `revoked_at` + `rotated_to` atomically with issuing the
   successor.
+- **The sweep deletes a refresh token 30 days after it expires** (since
+  2026-12-13; `refresh_token_service.purge_expired`,
+  `token_util.EXPIRED_TOKEN_KEPT`) — each row holds the browser of a sign-in.
+  Theft detection loses nothing: `rotate()` refuses an expired token before it
+  reads `revoked_at`, so only an unexpired row can revoke a family, and the
+  sweep never touches one. An unknown token and an expired one both answer
+  401 `invalid_grant`.
 - **`revoke()` no-ops on an unknown or already-revoked token**
   (`refresh_token_service.py:274`) — it must not become a validity oracle.
 - `POST /auth/logout` **always answers 204**, whatever the token was.
@@ -102,7 +118,8 @@ itinerary image, and following someone. Reading and editing never require it.
 
 `refresh_tokens` — `token_hash` UNIQUE, `family_id` indexed, `revoked_at`,
 `rotated_to` (**written, never read** — forensics only), `user_agent` (captured
-for a "list active sessions" UI that does not exist).
+for a "list active sessions" UI that does not exist). The sweep deletes a row
+30 days after it expires.
 
 Full columns:
 [reference/data-model.md](../reference/data-model.md#users). Migration:
@@ -222,6 +239,7 @@ username, refresh_expires_at}`.
 - [reference/error-codes.md](../reference/error-codes.md#authentication-and-session)
 - [reference/data-model.md](../reference/data-model.md)
 - [account-deletion.md](account-deletion.md) — the sign-up block on `/auth/register`, and erasure
+- [email-change.md](email-change.md) — changing the address signs every session out
 
 ## OPEN QUESTIONS
 

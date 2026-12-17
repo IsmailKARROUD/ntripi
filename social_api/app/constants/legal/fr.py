@@ -161,14 +161,14 @@ PRIVACY = """Cette politique explique ce que Ntripi collecte, pourquoi, qui d'au
 
 1. QUI NOUS SOMMES
 
-Ntripi est l'exploitant de ce service et le responsable du traitement des données personnelles décrites ici. Pour toute question relative à vos données, ou pour exercer l'un des droits mentionnés à la section 11, écrivez à privacy@ntripi.app.
+Ntripi est exploité par Ismail KARROUD, responsable du traitement des données personnelles décrites ici. Pour toute question relative à vos données, ou pour exercer l'un des droits mentionnés à la section 11, écrivez à privacy@ntripi.app.
 
 
 2. INFORMATIONS QUE NOUS COLLECTONS
 
 Compte : votre adresse e-mail, le nom d'utilisateur que vous choisissez, votre nom affiché, votre date de naissance et — si vous définissez un mot de passe — une empreinte bcrypt de celui-ci. Nous ne stockons jamais votre mot de passe en clair. Si vous vous connectez avec Google, nous stockons l'identifiant que Google nous communique pour votre compte, ainsi que le nom et la photo de profil fournis par Google.
 
-Votre date de naissance : nous la demandons une seule fois, à la création de votre compte, pour vérifier que vous avez l'âge minimum requis. Si vous vous connectez avec Google et accordez l'autorisation, nous la lisons depuis votre profil Google ; vous pouvez refuser cette autorisation et la saisir vous-même. Elle n'apparaît jamais sur votre profil et n'est jamais visible par les autres utilisateurs. Nous enregistrons si elle provient de Google ou de vous, afin de pouvoir répondre aux questions sur la manière dont l'âge d'un compte a été établi.
+Votre date de naissance : nous la demandons une seule fois, à la création de votre compte, pour vérifier que vous avez l'âge minimum requis. Si vous vous connectez avec Google et accordez l'autorisation, nous la lisons depuis votre profil Google ; vous pouvez refuser cette autorisation et la saisir vous-même. Elle n'apparaît jamais sur votre profil et n'est jamais visible par les autres utilisateurs. Nous enregistrons si elle provient de Google, de vous ou d'une correction que nous avons acceptée, afin de pouvoir répondre aux questions sur la manière dont l'âge d'un compte a été établi. Si vous nous demandez de la corriger (section 11), nous conservons avec votre compte la date demandée et notre décision.
 
 Contenu que vous créez : itinéraires, noms d'étapes, adresses, notes, annotations, informations de transport, évaluations et avis, et les photos que vous téléversez.
 
@@ -176,7 +176,7 @@ Localisation que vous saisissez : les coordonnées des étapes que vous ajoutez.
 
 Lieux Google : lorsque vous choisissez un lieu trouvé via Google Maps, nous ne conservons que l'identifiant que Google attribue à ce lieu et les mots de recherche que vous avez saisis — jamais le nom, l'adresse ni aucune autre information renvoyée par Google. Les mots de recherche sont conservés avec l'étape, où toute personne qui peut voir l'étape peut les voir, et servent à retrouver le lieu dans Google Maps si l'identifiant cesse un jour de fonctionner.
 
-Données techniques : votre adresse IP au moment d'une requête, ainsi que les informations sur votre appareil et l'application lorsque vous envoyez un rapport de bogue.
+Données techniques : votre adresse IP au moment d'une requête, ainsi que les informations sur votre appareil et l'application lorsque vous envoyez un rapport de bogue. Chaque session de connexion enregistre le navigateur ou l'application depuis lequel elle a été ouverte. Un journal de sécurité enregistre, avec l'adresse IP et le navigateur, chaque changement de votre mot de passe, chaque tentative de changement échouée, la suppression d'un mot de passe lorsqu'une connexion avec Google reprend un compte dont l'adresse e-mail n'avait jamais été confirmée, ainsi que chaque demande de changement de votre adresse e-mail, son annulation et le changement lui-même.
 
 Enregistrements de modération et de sécurité : les signalements que vous déposez ou qui concernent votre contenu, et l'issue de toute décision de modération vous concernant.
 
@@ -266,7 +266,7 @@ Nous n'utilisons ces éléments que pour reproduire et corriger le problème sig
 
 8. SIGNALEMENTS, BLOCAGE ET NOTIFICATIONS
 
-Lorsque vous signalez un contenu, nous enregistrons le signalement, le motif choisi, la note éventuelle et une empreinte à sens unique et clé de votre adresse IP — utilisée pour empêcher une même personne de déposer plusieurs fois le même signalement, et non réversible en adresse. Le signalement est conservé même si le contenu concerné est ensuite supprimé, car il constitue la preuve de la décision prise. La personne signalée n'apprend jamais qui l'a signalée.
+Lorsque vous signalez un contenu, nous enregistrons le signalement, le motif choisi, la note éventuelle et une empreinte à sens unique et clé de votre adresse IP — utilisée pour empêcher une même personne de déposer plusieurs fois le même signalement, et non réversible en adresse. Le signalement est conservé même si le contenu concerné est ensuite supprimé, car il constitue la preuve de la décision prise — cinq ans au plus, comme l'explique la section 10. La personne signalée n'apprend jamais qui l'a signalée.
 
 Lorsque vous bloquez quelqu'un, nous enregistrons ce blocage afin de pouvoir l'appliquer dans les deux sens. Le déblocage le supprime.
 
@@ -290,9 +290,9 @@ Nous n'utilisons ni cookies de mesure d'audience, ni cookies publicitaires, ni a
 
 Les données de votre compte et votre contenu sont conservés jusqu'à ce que vous les supprimiez, ou jusqu'à ce que vous supprimiez votre compte.
 
-Vous pouvez supprimer votre compte à tout moment : dans l'application, sur l'écran de modification de votre profil, sous Sécurité, Supprimer le compte ; ou sans l'application sur ntripi.app/delete-account, qui envoie un lien à usage unique à l'adresse du compte. La suppression efface définitivement votre profil, vos itinéraires et vos informations identifiantes, hormis ce que cette section indique comme conservé.
+Vous pouvez supprimer votre compte à tout moment : dans l'application, sur l'écran de modification de votre profil, sous Zone de danger, Supprimer le compte ; ou sans l'application sur ntripi.app/delete-account, qui envoie un lien à usage unique à l'adresse du compte. La suppression efface définitivement votre profil, vos itinéraires et vos informations identifiantes, hormis ce que cette section indique comme conservé.
 
-Votre date de naissance est conservée aussi longtemps que le compte existe et est supprimée avec lui. Nous la conservons plutôt que la seule réponse qu'elle nous a donnée, car l'âge minimum évolue avec le temps et un simple oui ou non enregistré deviendrait silencieusement obsolète.
+Votre date de naissance est conservée aussi longtemps que le compte existe et est supprimée avec lui. Nous la conservons plutôt que la seule réponse qu'elle nous a donnée, car l'âge minimum évolue avec le temps et un simple oui ou non enregistré deviendrait silencieusement obsolète. Vos demandes de correction sont conservées et supprimées de la même manière. Un compte dont la date de naissance corrigée indique moins de 16 ans est suspendu, puis supprimé 30 jours plus tard, sauf si vous contestez la décision.
 
 Les évaluations et les avis que vous avez rédigés sont conservés après la suppression de votre compte, sans aucun lien avec vous : les notes et le texte restent avec l'itinéraire, afin de préserver l'intégrité des scores communautaires. Vous y consentez lors de la création de votre compte, comme indiqué dans nos Conditions d'utilisation.
 
@@ -302,9 +302,11 @@ Si un compte est suspendu au moment de sa suppression, nous conservons un code �
 
 Les enregistrements de nos vérifications automatiques des textes et des images sont supprimés 90 jours après leur création — plus tard si l'un d'eux attend encore l'examen d'une personne —, à une exception près : lorsqu'une image a correspondu à une base d'images illégales connues, l'enregistrement de cette correspondance et l'empreinte de l'image sont conservés indéfiniment. L'image elle-même est supprimée ; l'enregistrement est la seule preuve que le retrait a eu lieu, et sa conservation est une obligation légale à laquelle nous ne pouvons renoncer à votre demande.
 
-Les décisions de modération — ce qui a été décidé au sujet d'un compte ou d'un contenu, et pourquoi — sont conservées sans limite de durée, y compris après la suppression du compte, avec les signalements qui les ont motivées et, lorsqu'un modérateur a décidé, une copie de ce que la décision concernait : le texte du contenu, ou l'adresse e-mail et le nom d'utilisateur du compte. Elles sont la preuve de décisions qui peuvent être contestées ou réexaminées. Lorsqu'un compte est supprimé, les photos des contenus retirés par un modérateur, et toutes ses photos tant que le compte fait l'objet d'un examen juridique, sont également conservées comme preuves.
+Les décisions de modération — ce qui a été décidé au sujet d'un compte ou d'un contenu, et pourquoi — sont conservées tant que ce compte ou ce contenu existe, avec les signalements qui les ont motivées et, lorsqu'un modérateur a décidé, une copie de ce que la décision concernait : le texte du contenu, ou l'adresse e-mail et le nom d'utilisateur du compte. Elles sont la preuve de décisions qui peuvent être contestées ou réexaminées. Lorsqu'un compte est supprimé, les photos des contenus retirés par un modérateur, et toutes ses photos tant que le compte fait l'objet d'un examen juridique, sont également conservées comme preuves. Une fois le compte ou le contenu supprimé, tout cela est supprimé au plus tard cinq ans après la dernière décision ou le dernier signalement le concernant — sauf ce qui concerne un compte ou un contenu ayant fait l'objet d'un examen juridique, conservé comme preuve d'une possible infraction.
 
-Les notifications dans l'application sont supprimées 90 jours après leur lecture. Celles qui n'ont pas été lues sont conservées.
+Les notifications dans l'application sont supprimées 90 jours après leur lecture, et au bout d'un an même si vous ne les avez pas lues.
+
+Chaque entrée du journal de sécurité est supprimée un an après sa création. Les enregistrements de vos sessions de connexion, et des liens que nous vous envoyons par e-mail, sont supprimés 30 jours après leur expiration. Une demande de changement d'adresse e-mail est supprimée 30 jours après que le changement a eu lieu, a été annulé ou a expiré.
 
 Les rapports de bogue et leurs captures sont supprimés une fois le rapport clos et sorti des archives.
 
@@ -315,9 +317,15 @@ L'identifiant Google d'un lieu que vous avez choisi, et les mots de recherche co
 
 11. VOS DROITS
 
-Vous pouvez consulter, corriger, exporter ou supprimer la plupart de vos données directement dans l'application : votre profil est modifiable, votre contenu est modifiable et supprimable, et Supprimer le compte, sur l'écran de modification de votre profil sous Sécurité, efface le compte. Sans l'application, ntripi.app/delete-account fait de même.
+Vous pouvez consulter, corriger et supprimer la plupart de vos données directement dans l'application : votre profil est modifiable, votre contenu est modifiable et supprimable, et Supprimer le compte, sur l'écran de modification de votre profil sous Zone de danger, efface le compte. Sans l'application, ntripi.app/delete-account fait de même.
 
-Selon votre lieu de résidence, vous pouvez également avoir le droit de nous demander une copie de vos données, de les faire rectifier ou effacer, de limiter ou de vous opposer à leur utilisation, et d'introduire une réclamation auprès de votre autorité nationale de protection des données. Écrivez à privacy@ntripi.app et nous vous répondrons.
+Vous pouvez aussi changer votre adresse e-mail dans l'application, sur l'écran de modification de votre profil, sous Sécurité, Adresse e-mail. Nous envoyons un lien à la nouvelle adresse et un autre à votre adresse actuelle, et l'adresse change une fois les deux ouverts. Si vous ne pouvez plus ouvrir votre adresse actuelle, le changement a lieu après 7 jours, et d'ici là il peut être annulé depuis votre adresse actuelle ou dans l'application.
+
+Vous pouvez aussi nous demander de corriger votre date de naissance dans l'application, sur l'écran de modification de votre profil, sous Sécurité, Date de naissance. Une personne examine chaque demande. Nous ne demandons jamais de preuve d'âge : si nous ne pouvons pas confirmer la correction, votre compte garde la date que vous avez déclarée. Une date indiquant moins de 16 ans entraîne la suspension de votre compte et, sauf si vous contestez la décision dans les 30 jours, sa suppression avec son contenu.
+
+Pour tout le reste, écrivez à privacy@ntripi.app : pour recevoir une copie de vos données, faire corriger votre nom d'utilisateur, ou limiter l'utilisation de vos données ou vous y opposer. C'est gratuit, et nous répondons dans un délai d'un mois. Si une demande est complexe, il peut nous falloir jusqu'à deux mois de plus ; dans ce cas, nous vous en informons dans le premier mois en expliquant pourquoi.
+
+Vous pouvez aussi introduire une réclamation auprès d'une autorité de protection des données : l'Autorité de protection des données de Belgique (www.autoriteprotectiondonnees.be), puisque Ntripi est exploité depuis la Belgique, ou l'autorité du pays où vous vivez ou travaillez.
 
 Nous ne suspendrons ni ne résilierons votre compte en représailles à l'exercice de l'un de ces droits.
 

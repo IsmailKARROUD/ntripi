@@ -20,13 +20,20 @@ from conftest import (
 )
 from app.config import get_settings
 from app.models.content_report import ContentReport
+from app.models.email_token import EmailToken
 from app.models.itinerary import Itinerary
 from app.models.moderation_log import ModerationLog
+from app.models.refresh_token import RefreshToken
+from app.models.security_audit_log import SecurityAuditLog
 from app.models.text_moderation_cache import TextModerationCache
 from app.models.text_moderation_decision import TextModerationDecision
 from app.models.user import User
-from app.services import sweep_service, text_moderation_service as tms
+from app.services import (
+    account_service, auth_service, email_token_service, sweep_service,
+    text_moderation_service as tms,
+)
 from app.services.text_moderation_providers import ProviderResult
+from app.services.token_util import EXPIRED_TOKEN_KEPT
 
 SWEEP_URL = "/internal/moderation-sweep"
 TOKEN = "sweep-token-for-tests"
@@ -522,6 +529,122 @@ def test_purge_never_removes_an_unreviewed_queue_item(client):
     finally:
         db.close()
     assert remaining == {"a" * 64}
+
+
+def _account(client, name: str) -> uuid.UUID:
+    return uuid.UUID(register_user(client, name, f"{name}@example.com")["user_id"])
+
+
+def test_security_log_rows_past_retention_are_purged(client):
+    """Each row holds an IP address and a browser: kept for the stated period,
+    then deleted."""
+    user_id = _account(client, "logged")
+    days = get_settings().SECURITY_LOG_RETENTION_DAYS
+    now = datetime.now(timezone.utc)
+    db = TestingSessionLocal()
+    try:
+        db.add_all([
+            SecurityAuditLog(user_id=user_id, event_type="password_change",
+                             ip_address="203.0.113.1", created_at=now - timedelta(days=days + 1)),
+            SecurityAuditLog(user_id=user_id, event_type="password_change",
+                             ip_address="203.0.113.2", created_at=now - timedelta(days=days - 1)),
+        ])
+        db.commit()
+    finally:
+        db.close()
+
+    assert _run_sweep()["security_log_purged"] == 1
+
+    db = TestingSessionLocal()
+    try:
+        left = db.query(SecurityAuditLog).filter(SecurityAuditLog.user_id == user_id).all()
+    finally:
+        db.close()
+    assert [row.ip_address for row in left] == ["203.0.113.2"]
+
+
+def test_refresh_tokens_go_a_month_after_they_expire(client):
+    """A rotated token that has not expired is the theft tripwire — replaying it
+    revokes the family — so it stays; rotate() refuses an expired one before it
+    reads revoked_at, so deleting those changes nothing a client can see."""
+    user_id = _account(client, "sessions")
+    family = uuid.uuid4()
+    now = datetime.now(timezone.utc)
+    db = TestingSessionLocal()
+    try:
+        db.add_all([
+            RefreshToken(user_id=user_id, family_id=family, token_hash="a" * 64,
+                         expires_at=now - EXPIRED_TOKEN_KEPT - timedelta(days=1),
+                         revoked_at=now - EXPIRED_TOKEN_KEPT - timedelta(days=5)),
+            RefreshToken(user_id=user_id, family_id=family, token_hash="b" * 64,
+                         expires_at=now - EXPIRED_TOKEN_KEPT + timedelta(days=1)),
+            RefreshToken(user_id=user_id, family_id=family, token_hash="c" * 64,
+                         expires_at=now + timedelta(days=10), revoked_at=now - timedelta(days=1)),
+        ])
+        db.commit()
+    finally:
+        db.close()
+
+    assert _run_sweep()["refresh_tokens_purged"] == 1
+
+    db = TestingSessionLocal()
+    try:
+        left = {row.token_hash for row in
+                db.query(RefreshToken).filter(RefreshToken.family_id == family).all()}
+    finally:
+        db.close()
+    assert left == {"b" * 64, "c" * 64}
+
+
+def test_email_links_go_a_month_after_they_expire(client):
+    user_id = _account(client, "linked")
+    now = datetime.now(timezone.utc)
+    long_expired = now - EXPIRED_TOKEN_KEPT - timedelta(days=1)
+    db = TestingSessionLocal()
+    try:
+        db.add_all([
+            EmailToken(user_id=user_id, purpose="password_reset", token_hash="d" * 64,
+                       created_at=long_expired - timedelta(minutes=30), expires_at=long_expired),
+            EmailToken(user_id=user_id, purpose="password_reset", token_hash="e" * 64,
+                       expires_at=now - timedelta(days=1), used_at=now - timedelta(days=1)),
+            EmailToken(user_id=user_id, purpose="account_delete", token_hash="f" * 64,
+                       expires_at=now + timedelta(minutes=20)),
+        ])
+        db.commit()
+    finally:
+        db.close()
+
+    assert _run_sweep()["email_tokens_purged"] == 1
+
+    db = TestingSessionLocal()
+    try:
+        left = {row.token_hash for row in
+                db.query(EmailToken).filter(EmailToken.user_id == user_id).all()
+                if row.token_hash in {"d" * 64, "e" * 64, "f" * 64}}
+    finally:
+        db.close()
+    assert left == {"e" * 64, "f" * 64}
+
+
+def test_no_email_link_limit_looks_back_past_the_purge(client):
+    """The purge deletes a link a month after it expires. A limit window longer
+    than that would count fewer links than were sent, so within_limits refuses
+    one — and the two real limits fit."""
+    for _, window in auth_service.PASSWORD_RESET_EMAIL_LIMITS + account_service.DELETION_EMAIL_LIMITS:
+        assert window <= EXPIRED_TOKEN_KEPT
+
+    db = TestingSessionLocal()
+    try:
+        assert email_token_service.within_limits(
+            db, uuid.uuid4(), "password_reset", [(1, EXPIRED_TOKEN_KEPT)]
+        )
+        with pytest.raises(ValueError):
+            email_token_service.within_limits(
+                db, uuid.uuid4(), "password_reset",
+                [(1, EXPIRED_TOKEN_KEPT + timedelta(seconds=1))],
+            )
+    finally:
+        db.close()
 
 
 # ---------------------------------------------------------------------------

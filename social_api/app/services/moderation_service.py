@@ -451,9 +451,17 @@ def _log_decision(
         labels=labels,
     )
     db.add(ctx.log)
-    cutoff = datetime.now(timezone.utc) - LOG_RETENTION
-    db.execute(delete(ImageModerationLog).where(
-        ImageModerationLog.created_at < cutoff,
+    purge_expired_logs(db, datetime.now(timezone.utc))
+
+
+def purge_expired_logs(db: Session, now: datetime) -> int:
+    """Delete image-check records older than LOG_RETENTION; the count deleted.
+
+    Each scan calls it, and so does the sweep — without the sweep a quiet week
+    left records past the 90 days Privacy §10 states. Caller commits.
+    """
+    result = db.execute(delete(ImageModerationLog).where(
+        ImageModerationLog.created_at < now - LOG_RETENTION,
         # CSAM hash matches are preserved indefinitely — the image was never
         # stored, so this row and its hash are the only surviving evidence of a
         # reportable event. See docs/csam_response_runbook.md.
@@ -465,7 +473,10 @@ def _log_decision(
             ImageModerationLog.reviewed_at.is_not(None),
             ImageModerationLog.action.notin_(("flagged", "error_allowed")),
         ),
-    ))
+    # No in-session reconciliation: it compares the dates in Python, against
+    # rows SQLite returned without a timezone.
+    ).execution_options(synchronize_session=False))
+    return result.rowcount or 0
 
 
 def label_text(label: dict[str, Any]) -> str:

@@ -189,6 +189,35 @@ itinerary_id, stop_id}]}` — derived from the user's stops, filtered by
   when it fails to load and when nobody is signed in, the tab shows the person
   icon it always had. A changed or removed photo shows at once: the tab reads
   the same state the profile adopts.
+- **A person's photo opens their profile** (since 2026-12-14) — a trip's owner
+  on a feed card, a Shared card and the trip page (photo and name, one tap
+  target), a notification's sender (the rest of the row still opens what it is
+  about), a follow request, the editors list and the "is editing" banner.
+  `openProfile` (`features/profile/presentation/open_profile.dart`) is the one
+  way a tap on a person opens a profile: someone else's is pushed at
+  `/profile/<id>` (at `/search/profile/<id>` from the Search tab, which keeps
+  the bar). **Your own opens your Profile tab** (`go('/profile/me')`) — never
+  `/profile/<own id>`, a stranger's view of you with a Follow button the server
+  refuses, and never the self profile pushed over a root-level page, whose
+  settings rows push routes inside the tab shell (the second-shell collision).
+  It knows who you are from `myProfileProvider` only when that is already
+  loaded, so a tap sends no request. The rows that already opened a profile —
+  a review, a follow list, a search result — go through it too.
+  `UserAvatar`, `AvatarInitials` and `OwnerAttributionRow` take a **required,
+  nullable** `userId`, which `OpensProfile` turns into a tap target read out as
+  a "View profile" button; a null says on its line why that photo opens
+  nothing: the profile's own photo (it opens full screen), the edit form's (a
+  tap changes it), the add-editor dialog (a tap adds the person), Blocked
+  accounts (a blocked profile cannot be opened), a deleted account, and a photo
+  inside a row that opens the profile itself. `test/profile_photo_guard_test.dart`
+  fails on a `CircleAvatar` with a picture anywhere but `UserAvatar`; the taps:
+  `test/widgets/profile_photo_opens_profile_test.dart`.
+- **Initials split on any run of spaces** (since 2026-12-14) — a person with no
+  photo shows their initials (`AvatarInitials`). A display name may hold two
+  spaces in a row (the server trims only its ends), and the old split on one
+  space indexed the empty word between them: the feed card failed to build.
+  Each initial is a whole character, so an emoji is never halved
+  (`test/widgets/avatar_initials_test.dart`).
 - Profile screens use the Editorial layout; the map is `flutter_map` +
   OpenStreetMap.
 - The delete flow is Tier-3 destructive: `confirmTypedDestructiveAction()`.
@@ -246,4 +275,5 @@ itinerary_id, stop_id}]}` — derived from the user's stops, filtered by
 - [app-links.md](app-links.md) — a shared profile link opening the profile in the app
 - [translations.md](translations.md) — account deletion cascades a user's trips' translations
 - [account-deletion.md](account-deletion.md) — the erasure, the web route without the app, the deferral and the sign-up block
+- [email-change.md](email-change.md) — changing the account's email address
 - [reference/data-model.md](../reference/data-model.md)

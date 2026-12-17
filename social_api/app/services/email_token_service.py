@@ -12,17 +12,24 @@ import uuid
 from collections.abc import Sequence
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models.email_token import EmailToken
-from app.services.token_util import as_aware_utc, hash_token, new_raw_token
+from app.services.token_util import (
+    EXPIRED_TOKEN_KEPT, as_aware_utc, hash_token, new_raw_token,
+)
 
 PURPOSE_PASSWORD_RESET = "password_reset"
 PURPOSE_EMAIL_VERIFY = "email_verify"
 # The /delete-account link. email_tokens.purpose is VARCHAR(20) with no CHECK,
 # so a new purpose needs no migration.
 PURPOSE_ACCOUNT_DELETE = "account_delete"
+# The email-change links (email_change_service), each tied to its request by
+# email_change_id: the old address's approve-or-cancel page, and the new
+# address's confirmation.
+PURPOSE_EMAIL_CHANGE_OLD = "email_change_old"
+PURPOSE_EMAIL_CHANGE_NEW = "email_change_new"
 
 
 class InvalidTokenError(Exception):
@@ -38,15 +45,21 @@ def within_limits(
     """True when one more `purpose` link for this user stays within every
     (count, window) limit — counted from the links already issued.
 
-    The one email-link limit. Every link sent is a row here and no row is ever
-    deleted (a retired link is only stamped used), so the rows are the record:
-    the windows roll, and a deploy resets nothing — unlike slowapi's in-memory
-    count. The caller reads the user row FOR UPDATE first, which makes two
-    requests for one account take turns, so the second's count sees the first's
-    link. Over a limit the caller sends nothing and says nothing different.
+    The one email-link limit. Every link sent is a row here until the sweep
+    deletes it, EXPIRED_TOKEN_KEPT after it expires (a retired link is only
+    stamped used), so the rows are the record: the windows roll, and a deploy
+    resets nothing — unlike slowapi's in-memory count. A window longer than that
+    would miss purged links, so it is refused. The caller reads the user row FOR
+    UPDATE first, which makes two requests for one account take turns, so the
+    second's count sees the first's link. Over a limit the caller sends nothing
+    and says nothing different.
     """
     now = datetime.now(timezone.utc)
     for count, window in limits:
+        if window > EXPIRED_TOKEN_KEPT:
+            raise ValueError(
+                f"a limit window over {EXPIRED_TOKEN_KEPT} outlives the rows it counts"
+            )
         issued = db.execute(
             select(func.count())
             .select_from(EmailToken)
@@ -66,6 +79,8 @@ def issue(
     user_id: uuid.UUID,
     purpose: str,
     ttl: timedelta,
+    *,
+    email_change_id: uuid.UUID | None = None,
 ) -> str:
     """Create a token row and return the raw token (never readable again)."""
     raw = new_raw_token()
@@ -74,6 +89,7 @@ def issue(
         token_hash=hash_token(raw),
         purpose=purpose,
         expires_at=datetime.now(timezone.utc) + ttl,
+        email_change_id=email_change_id,
     )
     db.add(row)
     db.flush()
@@ -104,6 +120,19 @@ def peek(db: Session, raw_token: str, purpose: str) -> uuid.UUID:
     return _valid_row(db, raw_token, purpose).user_id
 
 
+def peek_row(db: Session, raw_token: str, purpose: str) -> EmailToken:
+    """peek() for a link that carries more than its user (email_change_id):
+    the still-valid row itself, unspent."""
+    return _valid_row(db, raw_token, purpose)
+
+
+def consume_row(db: Session, raw_token: str, purpose: str) -> EmailToken:
+    """consume() returning the spent row. The caller commits."""
+    row = _valid_row(db, raw_token, purpose)
+    row.used_at = datetime.now(timezone.utc)
+    return row
+
+
 def consume(db: Session, raw_token: str, purpose: str) -> uuid.UUID:
     """
     Validate and single-use-consume a token for the given purpose. Returns the
@@ -132,3 +161,15 @@ def retire_unused(db: Session, user_id: uuid.UUID, purpose: str) -> None:
         )
         .values(used_at=datetime.now(timezone.utc))
     )
+
+
+def purge_expired(db: Session, now: datetime) -> int:
+    """Delete links EXPIRED_TOKEN_KEPT past their expiry; returns how many went.
+
+    No limit can miss one: a deleted row was created before its expiry, so more
+    than EXPIRED_TOKEN_KEPT ago — outside every window within_limits accepts.
+    The caller commits."""
+    result = db.execute(
+        delete(EmailToken).where(EmailToken.expires_at < now - EXPIRED_TOKEN_KEPT)
+    )
+    return result.rowcount or 0

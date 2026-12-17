@@ -25,8 +25,10 @@ enum FeedSort {
 }
 
 class FeedSortNotifier extends Notifier<FeedSort> {
+  // The feed opens on Top, the best-rated trips first (the owner's choice,
+  // 2026-12-14). An empty Top says so and stays: no quiet fallback to Recent.
   @override
-  FeedSort build() => FeedSort.recent;
+  FeedSort build() => FeedSort.top;
 
   void set(FeedSort sort) => state = sort;
 }

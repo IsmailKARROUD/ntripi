@@ -32,6 +32,8 @@ import 'package:ntripi/shared/widgets/loaders.dart';
 import 'package:ntripi/features/reports/presentation/ugc_actions.dart';
 import 'package:ntripi/shared/models/follow.dart';
 import 'package:ntripi/shared/models/user.dart';
+import 'package:ntripi/features/profile/domain/dob_correction.dart';
+import 'package:ntripi/features/profile/domain/email_change.dart';
 
 // ── Test fixtures ─────────────────────────────────────────────────────────
 
@@ -147,9 +149,19 @@ class _FakeMyProfileRefusingSave extends _FakeMyProfile {
 /// The profile's own reads — what a reload of it sends — answered with the
 /// test user, or failed with [failWith].
 class _FakeProfileRepo extends ProfileRepository {
-  _FakeProfileRepo({this.failWith}) : super(Dio());
+  _FakeProfileRepo({this.failWith, this.change, this.dobCorrection}) : super(Dio());
 
   final Object? failWith;
+  // The email change in progress the editor's Security row reads.
+  final EmailChange? change;
+  // The date-of-birth correction the editor's Date of birth row reads.
+  final DobCorrection? dobCorrection;
+
+  @override
+  Future<EmailChange?> getEmailChange() async => change;
+
+  @override
+  Future<DobCorrection?> getDobCorrection() async => dobCorrection;
 
   @override
   Future<User> getMyProfile({bool forceRefresh = false}) async {
@@ -643,6 +655,83 @@ void main() {
     });
 
     // ── Layout coverage introduced by the unified ProfileScreen ──────────
+
+    group('edit mode: Security', () {
+      Future<void> openEditor(WidgetTester tester, User user,
+          {EmailChange? change, DobCorrection? dobCorrection}) async {
+        tester.view.physicalSize = const Size(1080, 1920);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(_buildScreen(
+            user: user,
+            profileRepo:
+                _FakeProfileRepo(change: change, dobCorrection: dobCorrection)));
+        await tester.pump();
+        await tester.pump();
+        await tester.tap(find.byTooltip('Edit profile'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets(
+          'Given a Google-only account, When the editor opens, '
+          'Then Security shows the email address and no password row',
+          (tester) async {
+        await openEditor(
+            tester,
+            _testUser.copyWith(
+                email: 'ismauo@example.com', hasPassword: false, hasGoogle: true));
+
+        expect(find.text('Email address'), findsOneWidget);
+        expect(find.text('ismauo@example.com'), findsOneWidget);
+        expect(find.text('Change password'), findsNothing);
+        // No date yet (an account from before the age gate): nothing to correct.
+        expect(find.text('Date of birth'), findsNothing);
+      });
+
+      final withDate = _testUser.copyWith(
+          email: 'ismauo@example.com',
+          hasPassword: true,
+          dateOfBirth: DateTime(2000, 1, 1),
+          dobSource: 'self');
+
+      testWidgets(
+          'Given an account with a date of birth, When the editor opens, '
+          'Then Security shows it', (tester) async {
+        await openEditor(tester, withDate);
+        expect(find.text('Date of birth'), findsOneWidget);
+        expect(find.text('January 1, 2000'), findsOneWidget);
+      });
+
+      testWidgets(
+          'Given a correction waiting, When the editor opens, '
+          'Then the date of birth row says which date was asked for',
+          (tester) async {
+        await openEditor(tester, withDate,
+            dobCorrection: DobCorrection(
+                requestedDate: DateTime(2001, 3, 12),
+                underMinimumAge: false,
+                status: DobCorrectionStatus.pending,
+                createdAt: DateTime(2026, 12, 14)));
+        expect(find.text('Correction asked for: March 12, 2001'), findsOneWidget);
+      });
+
+      testWidgets(
+          'Given a change in progress, When the editor opens, '
+          'Then the email row says what the address is changing to',
+          (tester) async {
+        await openEditor(
+            tester,
+            _testUser.copyWith(email: 'ismauo@example.com', hasPassword: true),
+            change: EmailChange(
+                newEmail: 'new@example.com',
+                waitMode: false,
+                createdAt: DateTime(2026, 12, 13)));
+
+        expect(find.text('Changing to new@example.com'), findsOneWidget);
+        expect(find.text('Change password'), findsOneWidget);
+      });
+    });
 
     group('self-only layout (merged screen)', () {
       // The other half of the profile ugc-actions invariant: the menu offers

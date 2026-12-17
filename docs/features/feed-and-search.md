@@ -113,7 +113,15 @@ page.
     one and repeated the last card), drops a page that belongs to a list rebuilt
     under it by a sort change, and never throws — it runs from the scroll
     listener.
-  - `feedSortProvider` — `NotifierProvider`, the Top/Recent toggle.
+  - `feedSortProvider` — `NotifierProvider`, the Top/Recent toggle. **The
+    feed opens on Top** (since 2026-12-14; it opened on Recent), and the
+    sort is reset with every account's data (`_userScopedProviders`), so the
+    next account on the device opens on Top too. An empty Top shows
+    `feedTopEmpty` and stays on Top — no quiet fallback to Recent (the
+    owner's choice); lowering `FEED_TOP_MIN_RATINGS` is the lever while few
+    trips have three ratings. The endpoint's own default stays `recent`: the
+    app always sends `sort`, so installed builds are unchanged. Regression
+    test: `test/widgets/feed_default_sort_test.dart`.
   - **A pull keeps the cards on screen** — `refresh()` goes through
     `ReloadKeepsContent` ([itineraries.md](itineraries.md)): the answer replaces
     page 0 in place and restarts paging; a failed pull keeps the cards and says
@@ -128,13 +136,22 @@ page.
     written when its language is among the reader's profile `languages`, else
     the translation with a lit marker — either way one tap, with no request,
     flips it ([translations.md](translations.md#flutter-surface)).
+  - **The owner's photo and name open the owner's profile** (since
+    2026-12-14) — one tap target, through `openProfile`; on your own trip,
+    your Profile tab. The space beside them opens nothing, and the trip card
+    below still opens the trip
+    ([accounts-and-profiles.md](accounts-and-profiles.md#flutter-surface)).
 - **`SearchScreen`** — route `/search`, shell branch 2, with nested
   `/search/profile/:userId` and its `followers` / `following` children.
   - `searchQueryProvider` — `NotifierProvider`, the query string.
   - `searchResultsProvider` — `AsyncNotifierProvider`.
   - `searchRepositoryProvider` → `SearchRepository`.
+  - A result opens its profile at `/search/profile/<id>`, inside the tab,
+    through `openProfile`; your own account, found by a search, opens your
+    Profile tab (since 2026-12-14).
 - `OwnerAttributionRow` (`shared/widgets/editorial_widgets.dart`) takes plain
-  nullable strings rather than a `FeedOwner`, so `shared/` never imports a
+  nullable strings and the owner's `userId` (required, null for an account
+  that is gone) rather than a `FeedOwner`, so `shared/` never imports a
   feature's domain layer.
 
 ## Known gaps / TODOs

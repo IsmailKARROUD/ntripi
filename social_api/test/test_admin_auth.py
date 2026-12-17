@@ -148,6 +148,38 @@ class TestSessionLayer:
         resp = client.get("/admin", auth=ADMIN_BASIC, follow_redirects=False)
         assert resp.status_code == 303
 
+    def test_signing_out_everywhere_ends_the_dashboard_session(
+        self, client: TestClient, admin_enabled,
+    ):
+        """A completed email change signs every session of the account out
+        (user_service.sign_out_everywhere), an open dashboard included; the
+        admin signs in again and gets a working one."""
+        from sqlalchemy import select
+        from conftest import TestingSessionLocal
+        from app.models.user import User
+        from app.services import user_service
+
+        _admin_user(client)
+        admin_session(client, "ops@test.com")
+        assert client.get("/admin", auth=ADMIN_BASIC).status_code == 200
+
+        db = TestingSessionLocal()
+        try:
+            user = db.execute(
+                select(User).where(User.email == "ops@test.com")
+            ).scalar_one()
+            user_service.sign_out_everywhere(db, user)
+            db.commit()
+        finally:
+            db.close()
+
+        resp = client.get("/admin", auth=ADMIN_BASIC, follow_redirects=False)
+        assert resp.status_code == 303
+        assert resp.headers["location"] == "/admin/login"
+
+        admin_session(client, "ops@test.com")
+        assert client.get("/admin", auth=ADMIN_BASIC).status_code == 200
+
     def test_logout_clears_the_session(self, client: TestClient, admin_enabled):
         _admin_user(client)
         admin_session(client, "ops@test.com")

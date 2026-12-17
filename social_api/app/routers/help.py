@@ -1,8 +1,8 @@
 """
 routers/help.py — the public help centre.
 
-Its own module rather than more routes on web.py, matching share.py / waitlist.py
-/ appeals.py. The machine-readable siblings that are not under /help —
+Its own module rather than more routes on web.py, matching share.py /
+appeals.py. The machine-readable siblings that are not under /help —
 /sitemap.xml, /llms.txt, /llms-full.txt — stay in web.py next to robots.txt,
 which is what they belong with.
 

@@ -445,6 +445,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editProfileTooltip => 'Edit profile';
 
   @override
+  String get openProfileTooltip => 'View profile';
+
+  @override
   String get settingsTooltip => 'Settings';
 
   @override
@@ -2672,10 +2675,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The itinerary was modified — please reload.';
 
   @override
-  String get apiErrorWaitlistContactRequired =>
-      'Provide at least an email or a WhatsApp number.';
-
-  @override
   String get apiErrorGoogleTokenInvalid => 'Invalid Google token.';
 
   @override
@@ -3678,4 +3677,219 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get durationLongSeparator => ', ';
+
+  @override
+  String get changeEmailTitle => 'Email address';
+
+  @override
+  String changeEmailRowPending(String email) {
+    return 'Changing to $email';
+  }
+
+  @override
+  String get changeEmailCurrentLabel => 'Current address';
+
+  @override
+  String get changeEmailIntro =>
+      'We\'ll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours. Every device is then signed out, and you sign in again with the new address.';
+
+  @override
+  String get changeEmailGoogleEndsWithPassword =>
+      'Your Google sign-in is tied to your current address and ends with the change. Then sign in with your password, or with Google if the new address is a Google account.';
+
+  @override
+  String get changeEmailGoogleEndsNoPassword =>
+      'Your Google sign-in is tied to your current address and ends with the change. Then sign in with Google if the new address is a Google account; if it isn\'t, choose a password with “Forgot password?” on the sign-in screen.';
+
+  @override
+  String get dobCorrectionTitle => 'Date of birth';
+
+  @override
+  String dobCorrectionRowPending(String date) {
+    return 'Correction asked for: $date';
+  }
+
+  @override
+  String get dobCorrectionCurrentLabel => 'On your account';
+
+  @override
+  String get dobSourceSelf => 'You entered it';
+
+  @override
+  String get dobSourceGoogle => 'From your Google account';
+
+  @override
+  String get dobSourceCorrected => 'Corrected by a moderator';
+
+  @override
+  String get dobCorrectionIntro =>
+      'If this date is wrong, ask for a correction. A person checks each request, and we never ask for proof of age. If the correction can\'t be confirmed, your account keeps this date.';
+
+  @override
+  String get dobCorrectionNewLabel => 'Correct date';
+
+  @override
+  String get dobCorrectionSubmit => 'Ask for the correction';
+
+  @override
+  String dobCorrectionUnderageTitle(int age) {
+    return 'Younger than $age?';
+  }
+
+  @override
+  String dobCorrectionUnderageBody(int age, int days) {
+    return 'This date makes you younger than $age, the minimum age for Ntripi. If you send it, a moderator will suspend your account, and it will be deleted with its content $days days later unless you appeal.';
+  }
+
+  @override
+  String get dobCorrectionUnderageSend => 'Send anyway';
+
+  @override
+  String get dobCorrectionPendingTitle => 'Correction asked for';
+
+  @override
+  String dobCorrectionPendingBody(String date) {
+    return 'A moderator will check the date you asked for: $date. We\'ll email you the decision.';
+  }
+
+  @override
+  String dobCorrectionPendingUnderage(int age) {
+    return 'You confirmed that this date makes you younger than $age: a moderator will suspend your account.';
+  }
+
+  @override
+  String get dobCorrectionWithdraw => 'Withdraw the request';
+
+  @override
+  String dobCorrectionWithdrawConfirm(String date) {
+    return 'Withdraw your request to change your date of birth to $date?';
+  }
+
+  @override
+  String get dobCorrectionKeep => 'Keep it';
+
+  @override
+  String get dobCorrectionWithdrawn => 'Request withdrawn';
+
+  @override
+  String dobCorrectionLastApproved(String date) {
+    return 'Your last correction was approved on $date.';
+  }
+
+  @override
+  String dobCorrectionLastDeclined(String date) {
+    return 'Your last request was declined on $date, so your account kept its date.';
+  }
+
+  @override
+  String get apiErrorDobNotDeclared =>
+      'This account has no date of birth to correct yet.';
+
+  @override
+  String get apiErrorDobSameAsCurrent =>
+      'This is already the date of birth on your account.';
+
+  @override
+  String get apiErrorUnderageConfirmationRequired =>
+      'This date is under the minimum age: confirm the warning first.';
+
+  @override
+  String get apiErrorDobCorrectionLimited =>
+      'A date-of-birth correction can be asked for twice a day. Try again tomorrow.';
+
+  @override
+  String get changeEmailNewLabel => 'New email address';
+
+  @override
+  String get changeEmailLostOld => 'I can no longer open my current address';
+
+  @override
+  String get changeEmailLostOldHelp =>
+      'Then the change happens after 7 days. We tell your current address, and until then the change can be cancelled from there or here.';
+
+  @override
+  String get changeEmailPasswordLabel => 'Your password';
+
+  @override
+  String get changeEmailSubmit => 'Send the links';
+
+  @override
+  String get changeEmailGoogleExplain =>
+      'You sign in with Google, so confirm it\'s you with Google.';
+
+  @override
+  String get changeEmailGoogleButton => 'Confirm with Google and send';
+
+  @override
+  String get changeEmailGoogleAlternative =>
+      'Or confirm with Google instead of your password.';
+
+  @override
+  String get changeEmailPendingBothTitle => 'Waiting for both addresses';
+
+  @override
+  String changeEmailPendingBothBody(String email) {
+    return 'Open the link we sent to $email, and the one we sent to your current address. Both links work for 24 hours.';
+  }
+
+  @override
+  String get changeEmailOldApproved => 'Approved from your current address';
+
+  @override
+  String get changeEmailOldWaiting =>
+      'Not yet approved from your current address';
+
+  @override
+  String get changeEmailNewConfirmed => 'Confirmed from the new address';
+
+  @override
+  String get changeEmailNewWaiting => 'Not yet confirmed from the new address';
+
+  @override
+  String changeEmailPendingWaitTitle(String date) {
+    return 'Your address changes on $date';
+  }
+
+  @override
+  String changeEmailPendingWaitBody(String email) {
+    return 'We told your current address. Unless the change is cancelled, we\'ll email a link to $email then; open it to finish.';
+  }
+
+  @override
+  String get changeEmailPendingLinkSentTitle => 'One last step';
+
+  @override
+  String changeEmailPendingLinkSentBody(String email) {
+    return 'We emailed a link to $email. Open it within 24 hours to finish the change.';
+  }
+
+  @override
+  String get changeEmailCancel => 'Cancel this change';
+
+  @override
+  String changeEmailCancelConfirm(String email) {
+    return 'Cancel the change to $email? You can ask again, twice a day at most.';
+  }
+
+  @override
+  String get changeEmailKeep => 'Keep the change';
+
+  @override
+  String get changeEmailCancelled => 'The change was cancelled.';
+
+  @override
+  String get changeEmailUnavailable => 'This email address can\'t be used.';
+
+  @override
+  String get apiErrorEmailSameAsCurrent =>
+      'This is already your email address.';
+
+  @override
+  String get apiErrorEmailChangeLimited =>
+      'You can ask for an email change twice a day and change it once a day. Please try again tomorrow.';
+
+  @override
+  String googleSignInUnavailableChangeEmailInBrowser(String address) {
+    return 'Google sign-in isn\'t available on this device. You can still change your email address in the web app, at $address.';
+  }
 }

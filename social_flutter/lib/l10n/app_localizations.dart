@@ -886,6 +886,12 @@ abstract class AppLocalizations {
   /// **'Edit profile'**
   String get editProfileTooltip;
 
+  /// No description provided for @openProfileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get openProfileTooltip;
+
   /// No description provided for @settingsTooltip.
   ///
   /// In en, this message translates to:
@@ -4660,12 +4666,6 @@ abstract class AppLocalizations {
   /// **'The itinerary was modified — please reload.'**
   String get apiErrorItineraryStale;
 
-  /// No description provided for @apiErrorWaitlistContactRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Provide at least an email or a WhatsApp number.'**
-  String get apiErrorWaitlistContactRequired;
-
   /// No description provided for @apiErrorGoogleTokenInvalid.
   ///
   /// In en, this message translates to:
@@ -6327,6 +6327,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **', '**
   String get durationLongSeparator;
+
+  /// Profile editor's Security row and the change-email screen's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get changeEmailTitle;
+
+  /// Security row subtitle while a change is in progress. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing to {email}'**
+  String changeEmailRowPending(String email);
+
+  /// Change-email screen: label above the account's current address.
+  ///
+  /// In en, this message translates to:
+  /// **'Current address'**
+  String get changeEmailCurrentLabel;
+
+  /// Change-email screen: what happens when they ask.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll email a link to your new address and another to your current one. Your address changes once both are opened, within 24 hours. Every device is then signed out, and you sign in again with the new address.'**
+  String get changeEmailIntro;
+
+  /// Change-email screen, under the intro, account linked to Google that has a password: the Google sign-in belongs to the current address and ends with the change (the server clears it), so the password signs in, or Google with the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google sign-in is tied to your current address and ends with the change. Then sign in with your password, or with Google if the new address is a Google account.'**
+  String get changeEmailGoogleEndsWithPassword;
+
+  /// Change-email screen, under the intro, account linked to Google with no password: the Google sign-in ends with the change, so Google with the new address signs in, or the login screen's Forgot password? sets a first password. Quote loginForgotPassword exactly.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google sign-in is tied to your current address and ends with the change. Then sign in with Google if the new address is a Google account; if it isn\'t, choose a password with “Forgot password?” on the sign-in screen.'**
+  String get changeEmailGoogleEndsNoPassword;
+
+  /// Profile editor's Security row and the date-of-birth screen's title. Privacy §11 names it, word for word.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get dobCorrectionTitle;
+
+  /// Security row's second line while a correction waits for a moderator. {date} is the date asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction asked for: {date}'**
+  String dobCorrectionRowPending(String date);
+
+  /// Date-of-birth screen: label above the account's date.
+  ///
+  /// In en, this message translates to:
+  /// **'On your account'**
+  String get dobCorrectionCurrentLabel;
+
+  /// Where the date came from: typed at sign-up or at the terms screen.
+  ///
+  /// In en, this message translates to:
+  /// **'You entered it'**
+  String get dobSourceSelf;
+
+  /// Where the date came from: Google's People API at sign-up.
+  ///
+  /// In en, this message translates to:
+  /// **'From your Google account'**
+  String get dobSourceGoogle;
+
+  /// Where the date came from: a moderator approved a correction.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected by a moderator'**
+  String get dobSourceCorrected;
+
+  /// Date-of-birth screen: what a correction is. No proof of age is ever asked (the owner's choice).
+  ///
+  /// In en, this message translates to:
+  /// **'If this date is wrong, ask for a correction. A person checks each request, and we never ask for proof of age. If the correction can\'t be confirmed, your account keeps this date.'**
+  String get dobCorrectionIntro;
+
+  /// Date-of-birth screen: label above the date picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct date'**
+  String get dobCorrectionNewLabel;
+
+  /// Date-of-birth screen: send the request to a moderator.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for the correction'**
+  String get dobCorrectionSubmit;
+
+  /// Warning dialog's title before sending a date under the minimum age.
+  ///
+  /// In en, this message translates to:
+  /// **'Younger than {age}?'**
+  String dobCorrectionUnderageTitle(int age);
+
+  /// Warning dialog: what a date under the minimum age leads to. The server suspends the account, and deletes it {days} days later unless an appeal is waiting.
+  ///
+  /// In en, this message translates to:
+  /// **'This date makes you younger than {age}, the minimum age for Ntripi. If you send it, a moderator will suspend your account, and it will be deleted with its content {days} days later unless you appeal.'**
+  String dobCorrectionUnderageBody(int age, int days);
+
+  /// Warning dialog: send the date under the minimum age all the same.
+  ///
+  /// In en, this message translates to:
+  /// **'Send anyway'**
+  String get dobCorrectionUnderageSend;
+
+  /// Date-of-birth screen: a correction waits for a moderator.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction asked for'**
+  String get dobCorrectionPendingTitle;
+
+  /// Date-of-birth screen while a correction waits. {date} is the date asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator will check the date you asked for: {date}. We\'ll email you the decision.'**
+  String dobCorrectionPendingBody(String date);
+
+  /// Date-of-birth screen while a correction under the minimum age waits: what the person confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'You confirmed that this date makes you younger than {age}: a moderator will suspend your account.'**
+  String dobCorrectionPendingUnderage(int age);
+
+  /// Date-of-birth screen: withdraw the waiting request (and its dialog's title and button).
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw the request'**
+  String get dobCorrectionWithdraw;
+
+  /// Withdraw dialog's question. {date} is the date asked for.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw your request to change your date of birth to {date}?'**
+  String dobCorrectionWithdrawConfirm(String date);
+
+  /// Withdraw dialog: keep the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get dobCorrectionKeep;
+
+  /// Snackbar after withdrawing the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Request withdrawn'**
+  String get dobCorrectionWithdrawn;
+
+  /// Date-of-birth screen, above the form: the last request was approved. {date} is when.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last correction was approved on {date}.'**
+  String dobCorrectionLastApproved(String date);
+
+  /// Date-of-birth screen, above the form: the last request was declined. {date} is when.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last request was declined on {date}, so your account kept its date.'**
+  String dobCorrectionLastDeclined(String date);
+
+  /// Server 409 dob_not_declared: the account has no date yet (it declares one at the terms screen).
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no date of birth to correct yet.'**
+  String get apiErrorDobNotDeclared;
+
+  /// Server 400 dob_same_as_current, and the field's own check.
+  ///
+  /// In en, this message translates to:
+  /// **'This is already the date of birth on your account.'**
+  String get apiErrorDobSameAsCurrent;
+
+  /// Server 400 underage_confirmation_required: a date under the minimum age sent without the warning confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'This date is under the minimum age: confirm the warning first.'**
+  String get apiErrorUnderageConfirmationRequired;
+
+  /// Server 429 dob_correction_limited: at most 2 requests in 24 hours.
+  ///
+  /// In en, this message translates to:
+  /// **'A date-of-birth correction can be asked for twice a day. Try again tomorrow.'**
+  String get apiErrorDobCorrectionLimited;
+
+  /// Change-email screen: the new address field.
+  ///
+  /// In en, this message translates to:
+  /// **'New email address'**
+  String get changeEmailNewLabel;
+
+  /// Change-email screen: switch for someone who lost their old inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'I can no longer open my current address'**
+  String get changeEmailLostOld;
+
+  /// Under the switch above: the 7-day wait.
+  ///
+  /// In en, this message translates to:
+  /// **'Then the change happens after 7 days. We tell your current address, and until then the change can be cancelled from there or here.'**
+  String get changeEmailLostOldHelp;
+
+  /// Change-email screen: the password asked again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get changeEmailPasswordLabel;
+
+  /// Change-email screen: the button that asks for the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the links'**
+  String get changeEmailSubmit;
+
+  /// Change-email screen, account without a password: confirm with Google.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with Google, so confirm it\'s you with Google.'**
+  String get changeEmailGoogleExplain;
+
+  /// Change-email screen: the button that confirms with Google, then asks.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with Google and send'**
+  String get changeEmailGoogleButton;
+
+  /// Change-email screen, password + Google account: the alternative.
+  ///
+  /// In en, this message translates to:
+  /// **'Or confirm with Google instead of your password.'**
+  String get changeEmailGoogleAlternative;
+
+  /// Change-email screen: both addresses must still open their link.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for both addresses'**
+  String get changeEmailPendingBothTitle;
+
+  /// Under the title above. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link we sent to {email}, and the one we sent to your current address. Both links work for 24 hours.'**
+  String changeEmailPendingBothBody(String email);
+
+  /// Status line: the current address approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved from your current address'**
+  String get changeEmailOldApproved;
+
+  /// Status line: the current address has not approved yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet approved from your current address'**
+  String get changeEmailOldWaiting;
+
+  /// Status line: the new address confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed from the new address'**
+  String get changeEmailNewConfirmed;
+
+  /// Status line: the new address has not confirmed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet confirmed from the new address'**
+  String get changeEmailNewWaiting;
+
+  /// The 7-day wait. {date} is when the new address gets its link.
+  ///
+  /// In en, this message translates to:
+  /// **'Your address changes on {date}'**
+  String changeEmailPendingWaitTitle(String date);
+
+  /// Under the title above. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'We told your current address. Unless the change is cancelled, we\'ll email a link to {email} then; open it to finish.'**
+  String changeEmailPendingWaitBody(String email);
+
+  /// The wait is over and the new address has its link.
+  ///
+  /// In en, this message translates to:
+  /// **'One last step'**
+  String get changeEmailPendingLinkSentTitle;
+
+  /// Under the title above. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'We emailed a link to {email}. Open it within 24 hours to finish the change.'**
+  String changeEmailPendingLinkSentBody(String email);
+
+  /// Button: cancel the change in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this change'**
+  String get changeEmailCancel;
+
+  /// Confirm dialog before cancelling. {email} is the new address.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel the change to {email}? You can ask again, twice a day at most.'**
+  String changeEmailCancelConfirm(String email);
+
+  /// Confirm dialog's other button: keep the change going.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the change'**
+  String get changeEmailKeep;
+
+  /// Snackbar after a cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'The change was cancelled.'**
+  String get changeEmailCancelled;
+
+  /// Change-email screen: the server answered email_unavailable (never says why).
+  ///
+  /// In en, this message translates to:
+  /// **'This email address can\'t be used.'**
+  String get changeEmailUnavailable;
+
+  /// API error email_same_as_current.
+  ///
+  /// In en, this message translates to:
+  /// **'This is already your email address.'**
+  String get apiErrorEmailSameAsCurrent;
+
+  /// API error email_change_limited.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for an email change twice a day and change it once a day. Please try again tomorrow.'**
+  String get apiErrorEmailChangeLimited;
+
+  /// Change-email screen, account without a password: this device cannot run Google sign-in. The web app (Google's web button) still works. {address} is the web app's host and path, written as text.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t available on this device. You can still change your email address in the web app, at {address}.'**
+  String googleSignInUnavailableChangeEmailInBrowser(String address);
 }
 
 class _AppLocalizationsDelegate

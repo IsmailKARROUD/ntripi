@@ -1,7 +1,7 @@
 # Data model — all tables
 
 Every table in the schema, extracted from `social_api/app/models/` via SQLAlchemy
-metadata. **35 tables.** Each row links to the feature doc that owns it.
+metadata. **36 tables.** Each row links to the feature doc that owns it.
 
 Conventions that hold everywhere:
 
@@ -13,6 +13,10 @@ Conventions that hold everywhere:
   never the referencing column — see [constraints.md](../constraints.md#database).
 - **`rank` columns are `TEXT COLLATE "C"`** — lexicographic fractional-index keys,
   never numbers. See [tracks-and-stops.md](../features/tracks-and-stops.md).
+- **Every table has a stated retention period** — purged after a period, deleted
+  with its owner (an ON DELETE CASCADE path to `users`), or kept for a stated
+  reason. `social_api/test/test_retention_coverage.py` holds the list and fails
+  on a new table until it is classified.
 - **Some schema objects exist only in migrations, not in the ORM models.** They
   are listed in [Migration-only objects](#migration-only-objects) and are
   invisible to the test suite — see the warning there.
@@ -26,7 +30,9 @@ Conventions that hold everywhere:
 | `user_blocks` | [blocking.md](../features/blocking.md) | one-way block row, consulted in both directions |
 | `signup_blocks` | [account-deletion.md](../features/account-deletion.md) | keyed hash of an erased suspended account's address, refused at sign-up |
 | `refresh_tokens` | [authentication.md](../features/authentication.md) | rotating refresh-token family |
-| `email_tokens` | [passwords-and-email.md](../features/passwords-and-email.md) | password-reset, email-verification and account-deletion tokens |
+| `email_tokens` | [passwords-and-email.md](../features/passwords-and-email.md) | password-reset, email-verification, account-deletion and email-change tokens |
+| `email_change_requests` | [email-change.md](../features/email-change.md) | an email-address change in progress: both addresses agree, or the 7-day wait |
+| `dob_correction_requests` | [dob-correction.md](../features/dob-correction.md) | a date-of-birth correction a moderator decides, and the record of what was declared |
 | `password_history` | [passwords-and-email.md](../features/passwords-and-email.md) | previous hashes, for reuse rejection |
 | `security_audit_log` | [passwords-and-email.md](../features/passwords-and-email.md) | security-event trail |
 | `itineraries` | [itineraries.md](../features/itineraries.md) | the trip: title, cost, visibility, soft-delete state |
@@ -55,7 +61,6 @@ Conventions that hold everywhere:
 | `translation_provider_usage` | [translations.md](../features/translations.md) | characters sent to each engine, per UTC day |
 | `place_search_usage` | [places-and-maps.md](../features/places-and-maps.md) | Google place searches one user sent, per clock hour |
 | `bug_reports` | [bug-reports.md](../features/bug-reports.md) | in-app bug ticket + screenshot key |
-| `waitlist` | [web-and-platform.md](../features/web-and-platform.md) | pre-launch signup |
 
 ---
 
@@ -70,8 +75,9 @@ Conventions that hold everywhere:
 | `username_lower` | VARCHAR(30) | NOT NULL, **UNIQUE** — the only lookup key |
 | `email` | VARCHAR(255) | NOT NULL, UNIQUE — always stored lowercased |
 | `password_hash` | VARCHAR(255) | nullable — null on a Google-only account |
-| `google_sub` | VARCHAR(255) | UNIQUE, nullable — Google's stable subject id |
+| `google_sub` | VARCHAR(255) | UNIQUE, nullable — Google's stable subject id; cleared by a completed email change (the Google account was the old address's) |
 | `email_verified` | BOOLEAN | NOT NULL, default `false` |
+| `session_version` | INTEGER | NOT NULL, default `0` — written into every access token as `sv`; raised by `user_service.sign_out_everywhere` to end every session at once. Migration `e7603efc783c` |
 | `display_name` | VARCHAR(50) | nullable — free Unicode, falls back to `@username` |
 | `bio` | TEXT | nullable |
 | `avatar_url`, `cover_image_url` | TEXT | nullable |
@@ -86,7 +92,7 @@ Conventions that hold everywhere:
 | `tos_accepted_at` | TIMESTAMPTZ | nullable |
 | `tos_accepted_version` | VARCHAR(16) | nullable — the version string verbatim, never backfilled |
 | `date_of_birth` | DATE | nullable — **never backfilled**; owner-visible only |
-| `dob_source` | VARCHAR(16) | nullable — which source supplied the date |
+| `dob_source` | VARCHAR(16) | nullable — which source supplied the date: `self`, `google`, or `corrected` (a moderator approved a correction) |
 | `erasure_requested_at` | TIMESTAMPTZ | nullable — a web deletion held by an open legal escalation; the first request's time ([account-deletion.md](../features/account-deletion.md)) |
 | `erasure_request_lang` | VARCHAR(8) | nullable — the latest request's language, for the email sent when the sweep erases it |
 | `moderation_status` | VARCHAR(20) | NOT NULL, default `approved` |
@@ -150,6 +156,9 @@ Conventions that hold everywhere:
 | `rotated_to` | UUID | nullable — the successor token |
 | `user_agent` | VARCHAR(255) | nullable — captured for a *future* "active sessions" UI (unbuilt) |
 
+The sweep deletes a row 30 days after `expires_at`
+(`refresh_token_service.purge_expired`).
+
 ### `email_tokens`
 
 | Column | Type | Notes |
@@ -159,6 +168,31 @@ Conventions that hold everywhere:
 | `token_hash` | VARCHAR(64) | NOT NULL, UNIQUE (indexed) |
 | `purpose` | VARCHAR(20) | NOT NULL — `password_reset`, `email_verify` or `account_delete`; no CHECK, so a new purpose needs no migration |
 | `expires_at`, `used_at` | TIMESTAMPTZ | `used_at` non-null = spent |
+| `email_change_id` | UUID | nullable, indexed, FK → `email_change_requests.id` CASCADE — set on the two email-change purposes only |
+
+The sweep deletes a row 30 days after `expires_at`
+(`email_token_service.purge_expired`).
+
+### `email_change_requests`
+
+`id` PK · `user_id` FK → `users.id` CASCADE (indexed) · `new_email` VARCHAR(255),
+lowercased · `mode` VARCHAR(8) (`both` | `wait`) · `lang` VARCHAR(8) · `created_at` ·
+`available_at` (`wait` only) · `expires_at` · `old_confirmed_at` ·
+`new_link_sent_at` · `new_confirmed_at` · `completed_at` · `cancelled_at`.
+The sweep deletes a row 30 days after it completes, is cancelled or expires;
+its links go with it. Migration `b1f903310c4b`. See
+[email-change.md](../features/email-change.md).
+
+### `dob_correction_requests`
+
+`id` PK · `user_id` FK → `users.id` CASCADE (indexed) · `previous_date` DATE and
+`previous_source` VARCHAR(16) (what stood when it was asked) · `requested_date`
+DATE · `under_minimum_age` BOOLEAN · `status` VARCHAR(16) (`pending` |
+`approved` | `declined` | `cancelled` | `suspended` | `restored`,
+`ck_dob_correction_status`) · `lang` VARCHAR(8) · `created_at` · `decided_at` ·
+`decided_by` FK → `users.id` SET NULL (indexed). Kept with the account and
+deleted with it. Migration `c69ed48493ec`. See
+[dob-correction.md](../features/dob-correction.md).
 
 ### `password_history`
 
@@ -167,7 +201,8 @@ Conventions that hold everywhere:
 ### `security_audit_log`
 
 `id` PK · `user_id` FK → `users.id` CASCADE (indexed) · `event_type` VARCHAR(64) ·
-`ip_address` VARCHAR(64) · `user_agent` VARCHAR(255) · `created_at`.
+`ip_address` VARCHAR(64) · `user_agent` VARCHAR(255) · `created_at`. The sweep
+deletes a row `SECURITY_LOG_RETENTION_DAYS` (default 365) after `created_at`.
 
 ---
 
@@ -569,12 +604,6 @@ would leave two people sharing a phone receiving each other's notifications.
 - Index `ix_bug_reports_status_created (status, created_at)`
 - Only **closed** reports are ever purged.
 
-### `waitlist`
-
-`id` PK · `email` VARCHAR(255) UNIQUE nullable · `whatsapp` VARCHAR(50) nullable ·
-`platform` VARCHAR(10) NOT NULL · `created_at`. One contact field is required at
-the schema layer, not by a CHECK — see `waitlist_contact_required`.
-
 ---
 
 ## Migration-only objects
@@ -619,10 +648,6 @@ guarded on the dialect being PostgreSQL. See
   does. It is the leading column of `uq_segment_stops`, so `WHERE from_stop_id = ?`
   can use that index and `to_stop_id` cannot — which explains the asymmetry, but
   no comment states it.
-- **`waitlist.email` is nullable and UNIQUE.** PostgreSQL permits many NULLs under
-  a UNIQUE constraint, so multiple WhatsApp-only signups are possible while
-  email-only signups are deduplicated. Whether that asymmetry is intended is not
-  stated anywhere.
 - **`security_audit_log` is written but never read.** Three `event_type`
   values are ever stored (`"password_change"`, `"password_change_failed"`,
   and — since 2026-09-28 — `"unverified_password_dropped_on_google_link"`, all in
@@ -633,8 +658,6 @@ guarded on the dialect being PostgreSQL. See
   (`refresh_token_service.py:109`); its docstring calls it informational.
   `user_agent` is likewise captured for a "list active sessions" UI that does not
   exist.
-- **`waitlist.platform` is written and read nowhere in `app/`** — no admin lane,
-  no export, no query.
 - **`MODERATION_LOG_SYSTEM_ACTIONS` declares `"recheck"`**
   (`models/moderation_log.py:57`) and the CHECK permits it, but nothing writes
   it — `_hide_after_recheck` writes `auto_reject` (`sweep_service.py:259`).

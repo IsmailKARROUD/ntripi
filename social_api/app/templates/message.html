@@ -1,11 +1,13 @@
 {% extends "_base.html" %}
 {% block content %}
 
-{# Every answer in the /delete-account flow that is only words: check your email,
-   done, deferred, too many requests. web.py _deletion_message. #}
+{# Every answer that is only words — the /delete-account and email-change flows:
+   check your email, done, deferred, cancelled, too many requests.
+   web.py _message_page. #}
 <section class="card" style="max-width:460px;margin:0 auto;text-align:center">
   <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:12px">{{ heading }}</h2>
   <p style="color:var(--text2)">{{ body }}</p>
+  {% if note %}<p style="color:var(--text2);margin-top:12px">{{ note }}</p>{% endif %}
 </section>
 
 {% endblock %}

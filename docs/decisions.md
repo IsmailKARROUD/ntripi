@@ -4714,3 +4714,775 @@ the owner deletes it (backlog).
 - **Deleting the volume at once**: a deleted volume can be restored for 48 hours
   only, and a delete may reach both environments at once; detaching ended the
   gap without losing anything.
+
+### 2026-12-13 — The homepage's waitlist is removed
+
+**Context.** The homepage's waitlist (`POST /waitlist/join`, since 2026-05-16)
+took an email address or a WhatsApp number from anyone who tapped a store button
+before that store was live. A review against Moroccan Law 09-08 and the GDPR —
+the owner will soon run Ntripi from Morocco — found that it collected contact
+details with no notice at collection and no link to the privacy policy, that the
+policy never mentioned it, and that nothing ever deleted a row (09-08 Arts. 5
+and 3.1.e; GDPR Arts. 13 and 5(1)(e)). Android is on Google Play, and the iOS
+app ships once Apple's review is done. The table was empty.
+
+**Decision.** Remove it (the owner's choice): the form, the route, the
+`waitlist` table (`5fb6421fc58a`), the `waitlist_contact_required` code and its
+strings. A store not yet live now has no button anywhere on the web: the
+homepage's hero and the share pages' badges show only live stores, which
+supersedes the "waitlist for a store not yet live" half of the
+[2026-12-09 entry](#2026-12-09--every-download-on-the-web-follows-the-store-urls).
+Every link that names no store — the help centre's Download, the share pages'
+**Get the app**, the web app's banner — still leads to `/#get-the-app`
+(`app_links.GET_THE_APP_PATH`, renamed from `WAITLIST_PATH`), which is now the
+hero: its badge says which store is live and which is coming soon.
+
+**Consequences.**
+- Nobody is told when the iOS app ships: the badge says "coming soon on iOS"
+  until `APP_STORE_URL` is set, and then the App Store button appears with no
+  deploy.
+- The migration refuses while the table holds a row. The form stays live until
+  the release that drops it, so a late sign-up stops that deploy (the running
+  version stays) instead of being dropped unseen; the message gives the count,
+  never an address.
+- The web app's banner is unchanged: on an iPhone before `APP_STORE_URL` is
+  set, its Download lands on the hero saying iOS is coming soon.
+- The moderation exceptions go from seven to five, and the privacy policy needs
+  no waitlist paragraph.
+- `test_app_links.py` holds it: no store button for a store not yet live on the
+  homepage or any share page, every live store in the HTML, no `openWaitlist`,
+  and `POST /waitlist/join` answering 404.
+
+**Alternatives rejected.**
+- **Keeping the waitlist, with a notice and a purge**: a notice at collection,
+  a privacy-policy paragraph in six languages, a retention period and a sweep
+  purge, for a list that was empty and would have been used once.
+- **Removing the form but keeping the table**: personal data with no purpose
+  left. Keeping data no longer needed is the retention breach either way.
+- **Hiding the web app's banner where there is nothing to download**: a second
+  rule for one surface. The banner already leads where every link that names no
+  store leads, and the gap closes when `APP_STORE_URL` is set.
+
+### 2026-12-13 — A store not yet live keeps its button, which says the app is coming soon
+
+**Context.** The [waitlist's removal](#2026-12-13--the-homepages-waitlist-is-removed)
+took the button of a store not yet live away with it, on the homepage and the
+share pages: an iPhone was shown a badge saying iOS is coming soon and no App
+Store button at all. The owner asked for the button back as it was, with a
+message saying the app is coming soon where the waitlist form used to open.
+
+**Decision.** Every store keeps its button, live or not (the owner's choice),
+which supersedes the "no button for a store not yet live" half of the
+waitlist's entry; the removal itself stands. A store not yet live is marked
+`data-coming-soon`, and a tap opens one native `<dialog>` where it was tapped:
+"Coming soon", one sentence naming that store (`soon_ios`, `soon_android`, or
+`soon_both` for a computer while neither is live) and **OK**. It asks for
+nothing and sends nothing. `_app_links.html` holds it (`coming_soon_style` in
+`<head>`, `coming_soon` in the body); the homepage and `_share_layout.html` each
+render it once, and only while a store is not live. `/#get-the-app` is the
+store buttons again (`.hero-downloads`) and decides as it did before the
+removal, with the message where the form opened: a phone whose store is live
+goes to it, a computer with a store live is shown the two buttons, anyone else
+is told the app is coming soon. A share page's **Get the app**, on a phone whose
+store is not live, opens the same message in place.
+
+**Consequences.**
+- On an iPhone before `APP_STORE_URL` is set, the App Store button — on the
+  homepage, on a share page, or reached through the help centre's Download or
+  the web app's banner — says the app is coming soon to the App Store. Launch
+  day is still setting `APP_STORE_URL`, with no deploy: the button becomes a
+  link, and the message is no longer rendered.
+- The dialog carries only the sentences true today, so no page says a live
+  store is coming soon, not even in hidden markup a crawler reads.
+- Without JS, or in a browser with no `<dialog>`, a store not yet live is a
+  link to `/#get-the-app`, as it was before the waitlist went.
+- The homepage's `scroll-padding-top` (the sticky nav's 64 px, plus air) keeps
+  an arrival at `#get-the-app` out from under the nav.
+- What's New had kept saying an iPhone is asked for an email or a WhatsApp
+  number (0.4.0, "Get Ntripi on Google Play"); in all six languages it now says
+  the app is coming soon there and asks for neither.
+- `test_app_links.py` holds it (`TestComingSoon` and the store tests): both
+  buttons on every page with store buttons, `data-coming-soon` exactly on the
+  stores not live, one dialog per page and none once both are live, only the
+  true sentences, all six languages, no `<form>` or `<input>` on the homepage,
+  and `POST /waitlist/join` still answering 404.
+
+**Alternatives rejected.**
+- **No button for a store not yet live** (the waitlist entry's rule): an iPhone
+  had no way to the App Store at all, only a badge; the owner wanted the button.
+- **Sending a share page's taps to the homepage, as its badges did while the
+  waitlist lived there**: the form needed the homepage, the message does not,
+  and the reader would leave the trip they were reading to learn one sentence.
+- **A message that offers to tell you when**: that is the waitlist again, with
+  the notice, the policy paragraph and the retention it lacked.
+
+### 2026-12-13 — Every table has a stated retention period; old security-log rows and spent tokens go
+
+**Context.** Checking Ntripi against Moroccan Law 09-08 (Art. 3.1.e) and the
+GDPR (Art. 5(1)(e)) — personal data is kept no longer than its purpose needs —
+found three tables that kept rows for as long as the account existed:
+`security_audit_log` (the IP address and browser of every password event),
+`refresh_tokens` (the browser of every sign-in, long after the session ended)
+and `email_tokens` (every link ever emailed). Nothing listed how long each
+table keeps its rows, so a new table could repeat it unnoticed.
+
+**Decision.**
+- **The sweep deletes a security-log row `SECURITY_LOG_RETENTION_DAYS` after the
+  event** — a new setting, default 365, at least 1: long enough to answer a
+  "was that me?" months later.
+- **The sweep deletes a session or email-link token 30 days after it expires**
+  (`token_util.EXPIRED_TOKEN_KEPT`; `refresh_token_service.purge_expired`,
+  `email_token_service.purge_expired`).
+  - Theft detection loses nothing: `rotate()` refuses an expired token before
+    it reads `revoked_at`, so only an unexpired row can revoke a family, and the
+    sweep never touches one. An unknown token and an expired one both answer
+    401 `invalid_grant`.
+  - The email-link limits lose nothing: their longest window is 24 hours, and
+    `within_limits` raises on any window longer than `EXPIRED_TOKEN_KEPT`.
+    This supersedes one clause of
+    [the 2026-12-09 entry](#2026-12-09--emailed-links-are-limited-per-account-counted-from-email_tokens):
+    a row is no longer kept forever, only long enough for every window that
+    counts it.
+- **`test_retention_coverage.py` classifies every table exactly once**:
+  - purged after a period, naming the tests that prove it (13 tables);
+  - deleted with its owner, checked as an ON DELETE CASCADE path to `users`
+    (16 tables);
+  - kept for a stated reason (5 tables).
+  A new table fails the suite until it is classified, like
+  `test_public_surface.py`.
+
+**Consequences.**
+- Writing the list found the place-search counters' purge untested; it has a
+  test now (`test_places_proxy.py`).
+- Three tables keep personal data with no end date: `moderation_log`,
+  `content_reports` and `legal_escalations`. Their period is the owner's call,
+  ideally with a lawyer; the test names them, and the backlog holds the item.
+- Two purges run only when the next row is written: image moderation logs, and
+  an anonymous reporter's IP hash. Moving them to the sweep is a backlog idea.
+- Privacy §10 still says account data is kept until it is deleted, which stays
+  true: these rows now go sooner. The next policy version states the periods.
+
+**Alternatives rejected.**
+- **A setting for the 30 days**: it is a margin past a token's expiry, not a
+  policy choice, and the email-link limits depend on it; a constant beside the
+  token helpers keeps the two together.
+- **Deleting a token as soon as it expires**: support could no longer see the
+  browser of a session that ended yesterday, or answer "I asked for a link
+  last week"; a month costs little.
+- **Listing retention in the docs only**: a list nothing checks drifts the first
+  time someone adds a table.
+
+### 2026-12-13 — The privacy policy names who runs Ntripi, and its rights say how they really work (2.7)
+
+**Context.** Checked against Moroccan Law 09-08 (Art. 5) and the GDPR's
+information duties (Arts. 12–13), Privacy 2.6:
+- named no operator ("Ntripi is the operator");
+- promised an in-app export that never existed;
+- gave no reply time and named no authority to complain to;
+- said unread notifications are kept, although the sweep deletes them after a
+  year.
+It also left out the security log and the session records, and the periods
+the sweep has kept them for since
+[the retention entry](#2026-12-13--every-table-has-a-stated-retention-period-old-security-log-rows-and-spent-tokens-go).
+
+**Decision.** The owner's answers:
+- §1 names **Ismail KARROUD** as the person who runs Ntripi and is the
+  controller. The contact stays **privacy@ntripi.app alone**: no postal address
+  on the site, and no personal mailbox.
+- §11 says what the app does: see, correct and delete; delete the account in
+  the app or at ntripi.app/delete-account. Everything else goes to privacy@:
+  - a copy of the data;
+  - corrections to the email address, username or date of birth;
+  - restriction and objection.
+  Requests are **free and answered within one month**, two more for a complex
+  one, with notice inside the first.
+- A complaint goes to the **Belgian Data Protection Authority**, named because
+  Ntripi is run from Belgium, or to the authority where the user lives or
+  works. Naming it does not conflict with a CNDP filing, which describes the
+  processing to be run from Morocco. At the move, the CNDP takes Belgium's
+  place ([backlog.md](backlog.md)).
+- §2 and §10 add the security log and the session records, with their periods,
+  and correct what they said about unread notifications.
+- Version 2.7. The Terms do not change, so nobody is asked to accept again. The
+  help article and What's New say the same in six languages.
+
+**Consequences.**
+- Two tests hold every language: no in-app export; and the operator,
+  privacy@ntripi.app and the Belgian authority named.
+- The operator's name is public on the site in six languages, which the GDPR
+  requires (the controller's identity).
+- The CNDP filing will still need a street address; the policy does not.
+
+**Alternatives rejected.**
+- **The owner's personal email address as the contact**: privacy@ already
+  reaches them, and an address on a public page draws spam.
+- **A postal address on the site**: the GDPR asks for the controller's contact
+  details, which the email address gives; the owner chose not to publish one.
+- **Naming no authority, only "your country's"**: true, but less useful. The
+  Belgian authority is the competent one while Ntripi is run from Belgium.
+
+### 2026-12-13 — The email address changes in the app: both addresses agree, or a 7-day wait
+
+**Context.** Nobody could correct their own email address; only privacy@ could
+(Privacy 2.7 §11). The GDPR (Art. 16) and Moroccan Law 09-08 (Art. 8, within 10
+days) give a right to correction. Changing an account's address is also the
+classic takeover step: whoever holds the address holds the password resets.
+
+**Decision.** The owner's design:
+- **Both addresses agree.** The old address approves and the new one confirms,
+  each from its own link, within 24 hours.
+- **The old inbox is lost: a 7-day wait.** The old address is told and can
+  cancel, and so can the app; then the new address gets its link.
+- **Limits:** two requests a day, one completed change a day.
+- **Re-authentication first**, through `user_service.reauthenticate`, now
+  shared with account deletion.
+- **The old address only ever sees the new one masked** (`n***@example.com`).
+- **What a change does:**
+  - the new address becomes verified;
+  - the links that went to the old address are retired;
+  - both addresses are told;
+  - sessions stay signed in.
+- **How it is built:**
+  - `email_change_service` is the only code that changes `users.email`;
+  - its links are `email_tokens` rows (`email_change_old`, `email_change_new`)
+    tied to an `email_change_requests` row;
+  - the sweep sends the `wait`-mode link, and deletes requests 30 days after
+    they close.
+- This entry is the backend (E1). The app's screen and Privacy 2.8 follow.
+
+**Consequences.**
+- The deletion route's re-authentication moved into `user_service.reauthenticate`
+  unchanged; tests that fake Google's check now patch `user_service`.
+- The security log gains three events. Privacy §2 names them in 2.8, with the
+  screen.
+- `_deletion_message` became `_message_page`, and its template `message.html`,
+  shared by both flows.
+- The ASCII-only email check moved to `validators/email.py`, shared by sign-up,
+  the password reset and the email change.
+
+**Alternatives rejected.**
+- **Confirming the new address only**, the common pattern: a leaked password
+  would be enough to take the account. The old inbox is the owner's alarm.
+- **No change without the old inbox**: someone who lost it would depend on
+  privacy@. The wait gives the real owner a week to see the warning and cancel.
+- **Signing out every session after a change**: the owner's own devices would be
+  signed out by their own change. The two emails are the alarm instead.
+- **A silent limit, like the password reset's**: that one hides whether an
+  address has an account from anyone who types it. Here the person is signed in
+  and asking about their own account, so the 429 says so.
+- **The pending address on `users`**: a row of its own keeps the request's
+  state and its links together, and the sweep can delete it.
+
+### 2026-12-13 — The email change in the app; the policy names the screen's own labels (Privacy 2.8)
+
+**Context.** The backend for the email change shipped earlier the same day
+([the email-change entry](#2026-12-13--the-email-address-changes-in-the-app-both-addresses-agree-or-a-7-day-wait)).
+Privacy 2.7 §11 still sent email corrections to privacy@, and §10–11 put Delete
+account "under Security", a section the edit screen had stopped using for it,
+and showed only on password accounts.
+
+**Decision.**
+- **The Security section of the profile editor shows on every account**, with an
+  **Email address** row: the address, or "Changing to …" while a change is open.
+  Change password stays on password accounts only. Both rows are the shared
+  `EditorialRow`, no longer a hand-built row.
+- **`ChangeEmailScreen`** (`/settings/change-email`):
+  - re-authenticates as the delete-account screen does;
+  - shows the change in progress, which it reads again on opening and on the
+    app's resume, since the change completes in a browser;
+  - cancels behind a confirm dialog.
+- **Privacy 2.8:**
+  - §11 sends the address change to the app; privacy@ keeps the username and
+    date-of-birth corrections;
+  - §2 and §10 add the email-change events and how long a request is kept;
+  - §10–11 put Delete account under Danger zone.
+- **`test_privacy_names_the_apps_own_labels`** reads the app's `.arb` files and
+  fails a language whose policy does not name the screen's labels. It found the
+  Chinese policy quoting 删除账户 where the button says 删除账号.
+
+**Consequences.**
+- The help centre answers "How do I change my email address?" in six
+  languages, and What's New has the entry.
+- The backlog item on "under Security" is done. The sentence on backups, waiting
+  on counsel, stays out.
+
+**Alternatives rejected.**
+- **A new "Account" section for the email row**: Security already holds what
+  proves who you are, and a section on every account costs nothing.
+- **Checking the labels by eye at each revision**: the "under Security" mistake
+  survived three policy versions that way.
+
+### 2026-12-13 — A completed email change signs every session out, at once
+
+**Context.** The email change kept every session signed in
+([the email-change entry](#2026-12-13--the-email-address-changes-in-the-app-both-addresses-agree-or-a-7-day-wait)).
+The owner asked for the opposite: once both addresses confirm, every open
+session ends, and the old address no longer signs in, before or after the new
+one does. Revoking the refresh tokens, as the password reset does, ends a device
+only when it next renews its session. Its access token keeps working until it
+expires: 15 minutes by default, 24 hours in the Railway list `CLAUDE.md` gives.
+
+**Decision.** This supersedes "sessions stay signed in" in that entry.
+- **`users.session_version`** (migration `e7603efc783c`, default 0) is written
+  into every access token as the `sv` claim.
+- **`get_current_user` refuses a token whose `sv` is older**, with the codeless 401
+  of an expired token. The app then renews, which the revoked refresh token
+  refuses, and signs out.
+- **`user_service.sign_out_everywhere`** is the one way to end every session:
+  - `session_version` goes up, by an atomic UPDATE;
+  - every refresh token is revoked;
+  - the push registrations go, since no signed-in device remains.
+- **The email change calls it** when both ends agree. Nothing is signed out
+  while the change waits.
+- **The admin dashboard's cookie carries `sv` too**, checked on every page, so
+  an admin's open dashboard (12 hours, `ADMIN_SESSION_EXPIRE_MINUTES`) ends with
+  the rest. Pinned in `test_admin_auth.py`.
+- **Login matches the email exactly**, so the old address no longer signs in.
+  Pinned by `TestSignOut` in `test_email_change.py`, which fails without the
+  call. The emails, the page, the app's intro and the help answer say it.
+
+**Consequences.**
+- The access token claims are `{sub, exp, iat, sv}`, still with no `scope`.
+- A token made before the claim existed reads as version 0, which every
+  account started at, so the deploy signs nobody out.
+- Token renewal reads the account row, to put its version in the new token.
+- The password reset still ends sessions only at their next renewal. The
+  backlog holds it for the owner to decide.
+
+**Alternatives rejected.**
+- **Revoking the refresh tokens alone**: each device keeps working until its
+  access token expires.
+- **A cutoff time instead of a version**: token times are whole seconds, so a
+  token made in the same second as the change, the test's or a quick sign-in
+  again, falls on the wrong side either way.
+- **Checking the refresh-token family on every request**: one more query on
+  every authenticated request, where the version needs none; the account row is
+  already read.
+
+### 2026-12-14 — A completed email change ends the Google sign-in too
+
+**Context.** The owner found that after a completed email change, "Continue
+with Google" with the old address's Google account still opened the account.
+It stopped only once Google with the new address had signed in. Google sign-in
+finds an account by the Google account's ID (`users.google_sub`,
+`auth_service.login_or_register_google` step 1), never by its address.
+`email_change_service._apply` changed the address and kept the ID. Step 2,
+which links by address, then replaced the ID at the new Google account's first
+sign-in. The
+[sign-out entry](#2026-12-13--a-completed-email-change-signs-every-session-out-at-once)
+said the old address no longer signs in, but its test checked email and
+password only, and `google-sign-in.md` described the old Google account working
+after a change as normal. The owner called it a bug.
+
+**Decision.** This completes "the old address no longer signs in" in that entry.
+- **`_apply` clears `google_sub`** in the same commit as the address. From the
+  change on, the old Google account finds no account: the app offers it a new
+  one ("You're creating a new Ntripi account"), and Cancel creates nothing.
+- **Google with the new address links itself** at its first sign-in, through
+  step 2 as before: the address matches, and both Google and the change have
+  verified it. A password stays.
+- **An account that signed in with Google alone** is then left with neither a
+  password nor Google. `auth_service.send_password_reset` now sends it the
+  reset link, and the password it sets is its way back in (the owner's
+  choice). An account linked to Google with no password still gets nothing.
+- **The person is told**, only when the account had Google: before, under the
+  change-email form's intro; after, on the last link's page and in the new
+  address's email. Each says one of two things: sign in with your password, or,
+  without one, choose a password with "Forgot password?".
+
+**Consequences.**
+- Nothing about the old Google account is kept. It can sign up like any
+  unknown Google account, with the old address, which is now free.
+- No production account needs a fix: the email change has not reached `main`.
+  On staging, an account changed before this fix keeps the link it has now.
+- Tests: `TestGoogle` in `test_email_change.py` (the old Google account before
+  and after the new one signs in; a Google-only account's password through
+  forgot-password; the words) and `change_email_screen_test.dart`. Each fails
+  without its fix.
+- Help centre: `sign-in-and-account-security` (the intro, `forgot-password`,
+  `changing-email`) and the 0.4.0 entry, in six languages.
+
+**Alternatives rejected.**
+- **Checking the token's address in step 1** instead of clearing the link: the
+  old Google account would still match by its ID and need a refusal of its
+  own, and a Google account whose address changes at Google would stop signing
+  in.
+- **Refusing the old Google account with a message of its own**: Ntripi would
+  have to keep the old Google ID to recognise it.
+- **A password on the new address's confirmation page**, for an account without
+  one: the password would have to wait on the request until both addresses
+  agree, and it would be asked even when the new address is a Google account.
+- **Keeping the Google link for accounts without a password**: the old address
+  would go on signing in for exactly the accounts that use Google.
+
+### 2026-12-14 — A moderator can correct a date of birth; a date under 16 suspends the account, and the sweep deletes it 30 days later
+
+**Context.** A date of birth was "never overwritten": a declaration of record,
+which re-declaring on demand would defeat (the age-gate entries). Moroccan Law
+09-08 (Art. 8) and the GDPR (Art. 16) give a right to have it corrected, and
+until now only an email to privacy@ did. The owner chose a request in the app,
+decided by a moderator, with no proof of age ever asked, and a date under 16
+shown with a warning the person must confirm, then marked for the moderator.
+The plan said such an account would be suspended, but the privacy policy
+promises to remove a child's account, and a suspended account keeps all its
+data.
+
+**Decision.** This narrows "an existing date is never overwritten" to: except a
+correction a moderator approves.
+- **`dob_correction_service`** owns it, with `dob_correction_requests` (migration
+  `c69ed48493ec`): one pending request per account, a new one cancelling it, at
+  most 2 a day (429 `dob_correction_limited`, the owner's choice).
+- **Approve** sets the date and `dob_source` `corrected`; **Decline** changes
+  nothing. No proof of age is asked: the moderator approves an obvious typo and
+  declines when unsure.
+- **A date under 16 is never approved.** It needs `confirm_under_minimum_age`
+  (400 `underage_confirmation_required` without), and the age is checked again
+  on the day of the decision.
+- **Its Suspend** goes through `admin_service.suspend_account`, now the shared
+  steps of `ban_user`, and **the sweep deletes the account 30 days later**
+  (`erase_underage`, through `account_service.erase_account`, which blocks the
+  address from signing up again) — the owner's choice over suspending only or
+  deleting at once. A restored account stays (its request becomes `restored`);
+  an appeal waiting or a legal hold makes the sweep ask again. The account keeps
+  its old date while suspended, so a restore never leaves an active account
+  holding a date under 16.
+- **A suspension ends only through `admin_service.reactivate_account`**, the
+  twin of `deactivate_account`, which the unban and an appeal that lifts a ban
+  now share. It marks an under-age request `restored` at once: marked by the
+  sweep instead, a restore and a new suspension inside the 30 days would still
+  have deleted the account.
+- **The person is emailed each decision in their language**: approved,
+  declined, suspended (with the appeal link), deleted.
+
+**Consequences.**
+- `UserPrivateProfile` gains `dob_source`, last, for the app's screen.
+- The requests are kept with the account and deleted with it (`WITH_OWNER`).
+- `email_service` gains `Mail`, `send_mails` and `web_app_link`, which the email
+  change and the appeal email had as private copies; the date-of-birth shape
+  check moves to `validators/date_of_birth.py`.
+- The sweep's answer gains `underage_erasures`, appended last.
+- The app's screen, Privacy 2.9 and the help centre follow in D2; until then
+  the four new codes are unmapped.
+- Tests: `test_dob_correction.py` (23), each rule proven to fail without its
+  check; `test_retention_coverage.py` classifies the table.
+
+**Alternatives rejected.**
+- **Asking for proof of age** (an ID copy): a processing activity of its own,
+  which the CNDP calls "manifestly excessive" outside specific needs.
+- **Suspending only**: a child's data would stay until someone deleted the
+  account, against the policy's promise to remove it.
+- **Deleting at once**: a mistaken date could not be appealed.
+- **Writing the under-16 date onto the suspended account**: an appeal that
+  restores the account would leave an active account holding it.
+- **Writing the deletion to `moderation_log`**: its actions are a fixed list,
+  and the suspension's `ban` row already stays as the record.
+
+### 2026-12-14 — The date-of-birth correction in the app; Privacy 2.9
+
+**Context.** D1 gave the date-of-birth correction its backend and moderator
+page ([the D1 entry](#2026-12-14--a-moderator-can-correct-a-date-of-birth-a-date-under-16-suspends-the-account-and-the-sweep-deletes-it-30-days-later));
+no screen asked for one, and the policy still sent the correction to privacy@
+and said nothing of an under-16 account's deletion.
+
+**Decision.**
+- **A Date of birth row in Security**, on every account that has a date,
+  opening `DateOfBirthScreen` (`/settings/date-of-birth`): the date and where it
+  came from, the last decision, and the form — or, while a request waits, the
+  date asked for and Withdraw.
+- **A date under 16 is sent only after a warning the person confirms**: the
+  account is suspended and deleted 30 days later unless they appeal. Confirming
+  sends `confirm_under_minimum_age`, the server's half of the same warning.
+  `DateOfBirthField` gains `refuseUnderMinimumAge`, false on this screen only:
+  everywhere else a date under 16 is refused on the spot.
+- **Privacy 2.9**, six languages: §11 says the correction is asked for in the
+  app (Security, Date of birth), checked by a person with no proof of age, and
+  that a date under 16 suspends the account and deletes it after 30 days unless
+  the person appeals; privacy@ keeps only the username correction. §2 adds the
+  corrected source and that a request is kept with the account; §10 the
+  requests' retention and the under-16 deletion. No ToS bump.
+- **Help centre**, six languages: the age answer, the requests answer, "what
+  is stored", and What's New 0.4.0.
+
+**Consequences.**
+- The four codes are localized; the unmapped list is back to 13.
+- `test_privacy_names_the_apps_own_labels` reads the row's label
+  (`dobCorrectionTitle`) too.
+- `formatBirthDate` and `FormErrorBox` are shared; the change-email screen's
+  private error box is gone.
+- `kUnderageErasureDays` and `kMinimumAge` are held equal to the server's by
+  `test_dob_correction.py`, which reads the Dart source.
+- Tests: `date_of_birth_screen_test.dart` (10), two Security-row cases in
+  `my_profile_screen_test.dart`, `api_error_codes_test.dart`; the field
+  accepting a date under 16, the warning and the same-date check are each
+  proven to fail without their code.
+
+**Alternatives rejected.**
+- **Refusing a date under 16 in the field**, as the other three places do: the
+  person may be telling the truth, and the policy promises to remove a child's
+  account, not to keep it behind a refusal.
+- **Sending a date under 16 without a warning**: the person would lose their
+  account over a mistyped year.
+- **Keeping the correction at privacy@**: an email per typo, answered by hand,
+  where the app can say what happens next.
+
+### 2026-12-14 — A person's photo opens their profile; yours opens your Profile tab
+
+**Context.** The owner asked that wherever a profile photo is shown, a tap on it
+opens that person's profile. Most photos opened nothing: a trip's owner on a
+feed card, a Shared card and the trip page, a notification's sender, a follow
+request, the editors list and the "is editing" banner. The rows that did open a
+profile — a review, a follow list — pushed `/profile/<id>` whatever the id, so
+your own row showed a stranger's view of you, with a Follow button the server
+refuses (`cannot_follow_self`). Each surface drew its photo its own way: the
+trip page by hand, the rest through `UserAvatar` or `AvatarInitials`, which did
+not know whose photo they drew.
+
+**Decision.**
+- **One way to open a profile from a person**: `openProfile(context, userId,
+  {base})` (`features/profile/presentation/open_profile.dart`). Someone else's
+  is pushed at `/profile/<id>` — at `/search/profile/<id>` from the Search tab,
+  which keeps the bar. **Your own opens your Profile tab** (`go('/profile/me')`,
+  the owner's choice); from a full-screen page such as a trip, that page is
+  left behind. It knows who you are from `myProfileProvider` only when that is
+  already loaded, so a tap sends no request.
+- **The photo is the tap target.** `UserAvatar`, `AvatarInitials` and
+  `OwnerAttributionRow` take a **required, nullable** `userId`; `OpensProfile`
+  turns it into a tap target read out as a "View profile" button — a ripple
+  over a photo alone, or photo and name as one target in an owner's row.
+  Required, so the compiler makes every call site decide; a null carries its
+  reason on its line.
+- **Where a photo opens nothing**: the profile's own photo (it opens full
+  screen), the edit form's (a tap changes it), the add-editor dialog (a tap adds
+  the person), Blocked accounts (a blocked profile cannot be opened), a deleted
+  account, and a photo inside a row that opens the profile itself.
+- **In a notification the photo opens the sender**; the rest of the row still
+  opens what the notification is about.
+- `test/profile_photo_guard_test.dart` fails on a `CircleAvatar` with a picture
+  anywhere but `UserAvatar`, so a new photo cannot skip the rule.
+
+**Consequences.**
+- Your own review, your row in someone else's follow list and your account
+  found by a search open your Profile tab, no longer the stranger's view.
+- The trip page's owner row is drawn with `AvatarInitials` (`size: 36`): with no
+  photo it shows the name's initials on the colours the feed already uses,
+  where it showed one letter on `nt.mist`.
+- `AvatarInitials` split a name on single spaces, and a display name may hold
+  two in a row (the server trims only its ends): the empty word between them
+  threw a RangeError and the feed card failed to build. It now splits on any
+  run of spaces and takes whole characters (`avatar_initials_test.dart`).
+- New string `openProfileTooltip` ("View profile") in the six languages.
+- Tests: `profile_photo_opens_profile_test.dart` — the self-branch tests fail
+  without the self check, the tap tests without the tap target — and the guard,
+  which fails on the trip page's former hand-drawn photo.
+- Help centre: `follow-and-private-accounts` and the 0.4.0 entry, in six
+  languages.
+
+**Alternatives rejected.**
+- **Pushing your own profile like anyone else's** (`/profile/me` over the
+  current page): from a root-level page such as a trip, its settings rows push
+  routes inside the tab shell, and go_router appends a second shell whose
+  navigator keys collide (`navigation_ext.dart`).
+- **Your own photo opening nothing**: the same photo would answer for everyone
+  but you, with nothing on screen to say why.
+- **An optional `userId`, null by default**: a call site that forgets it still
+  compiles and opens nothing, which is where seven surfaces stood.
+- **The whole notification row opening the sender**: the row opens what
+  happened (the rating, the request); only the photo is the person.
+
+### 2026-12-14 — The feed opens on Top
+
+**Context.** The owner asked that the feed open on the top trips rather than
+the most recent. `FeedSortNotifier` started on Recent, and the sort was not
+among the providers reset between accounts, so a choice of Recent outlived a
+sign-out.
+
+**Decision.**
+- **The app opens the feed on Top** (`FeedSortNotifier.build`): best-rated
+  first, Recent one tap away. Only the app's start changes: `GET
+  /itineraries/feed` keeps `recent` as its own default, and the app always
+  sends `sort`, so installed builds open as before until they update.
+- **Always Top, with no fallback** (the owner's choice). While no trip has
+  `FEED_TOP_MIN_RATINGS` ratings (3 by default), Top is empty and says so
+  ("Not enough rated trips yet — check Recent.").
+- **`feedSortProvider` is reset with every account's data**
+  (`_userScopedProviders`), so whoever signs in next opens on Top too.
+
+**Consequences.**
+- A young catalogue can open on an empty feed. Lowering
+  `FEED_TOP_MIN_RATINGS` on Railway is the lever, with no release.
+- Tests: `feed_default_sort_test.dart` — the first request asks for Top, Recent
+  is one tap away, an empty Top stays on Top, and a new sign-in starts on Top.
+  Each fails without its change.
+- Help centre: `save-trips-and-find-new-ones` (`top-vs-recent`) and the 0.4.0
+  entry, in six languages.
+
+**Alternatives rejected.**
+- **Falling back to Recent when Top is empty**: the reader would be told the
+  feed opens on Top and see something else, with nothing on screen saying why.
+- **Changing the endpoint's default instead**: installed builds always send
+  `sort`, so it would change nothing for them, and it would change the API's
+  answer for any caller relying on the default.
+- **Remembering the reader's last choice across launches**: the owner asked
+  for Top as what the feed opens on; a remembered Recent would undo that from
+  the second launch on.
+
+### 2026-12-15 — "Forgot password?" answers an account without a password, in the app's language
+
+**Context.** The owner reported that "Forgot password?" never reached their
+Gmail and asked whether that was a feature or a bug. Their account was made
+with Google: `send_password_reset` sent nothing to an account linked to Google
+with no password, by a rule as old as the feature ("Google-only accounts have
+none"), while the screen said a link was on its way. The silence read as a
+bug. It also left a documented gap: a Google-only account on a phone that
+cannot run Google sign-in had no way in but a browser. And every reset email
+was English: the request carried the address alone.
+
+**Decision.**
+- **Every active account gets a link** (the owner's choice over an email that
+  only says "sign in with Google"). With a password, the reset email; without,
+  "Choose a password", worded for the case — the account signs in with Google
+  and needs none (the email quotes the sign-in screen's own "Continue with
+  Google"), or it lost Google with an email change. The password sits beside
+  Google; both sign in. Unknown, suspended and over-the-limit addresses stay
+  silent, as before.
+- **In the app's language.** `ForgotPasswordRequest.lang` (optional; missing or
+  unknown → English, so installed builds get today's email), six languages in
+  `app/i18n.py`, `&lang=` on the link so the reset page follows.
+
+**Consequences.**
+- Reverses "an account linked to Google without a password gets nothing"
+  ([the 2026-12-14 entry](#2026-12-14--a-completed-email-change-ends-the-google-sign-in-too)).
+  The gap in `google-sign-in.md` is closed: a phone without Google sign-in
+  takes the password.
+- The three emails share the reset limits (2 an hour, 5 a day) and the
+  30-minute single-use link.
+- Help centre, six languages: `sign-in-and-account-security` (intro,
+  `#forgot-password`), `troubleshooting#google-unavailable`, What's New 0.4.0.
+- Tests: `test_password_reset.py` (the Google account's link and the password
+  it sets, the language, English for no or an unknown language, the shared
+  limit), `TestGoogle` in `test_email_change.py`, and
+  `test/widgets/forgot_password_screen_test.dart`; the old rule and an ignored
+  language each fail them.
+
+**Alternatives rejected.**
+- **An email that only says the account signs in with Google**: it ends the
+  silence but leaves a phone without Google sign-in with no way in.
+- **Telling the screen which case applied**: the answer must not say whether an
+  address has an account, or how it signs in.
+
+### 2026-12-15 — Moderation records end five years after what they concern is gone; Privacy 2.10
+
+**Context.** Privacy §10 kept moderation decisions "without a time limit", with
+the reports behind them, a moderator's copy of what they were about — a
+deleted account's email address and username — and the photos kept as evidence
+at an erasure. The GDPR (Art. 5(1)(e)) and Moroccan Law 09-08 (Art. 3.1.e;
+keeping data past its period is an offence, Art. 55) ask for a period. Asked how
+many years, the owner chose a variable they can change like a request limit
+(step 4 of the Morocco plan). Two smaller purges — image-check records after 90
+days, a reporter's IP hash after a day — ran only on the next scan or report,
+so a quiet week kept them past the periods the policy states.
+
+**Decision.**
+- **While an account, trip or review exists, its records stay with it**
+  (Account status, appeals, repeat offences). **Once it is gone**, the sweep
+  deletes its `moderation_log` rows, the `content_reports` about it and a trip's
+  cover kept as evidence, **`MODERATION_RECORD_RETENTION_YEARS` after the newest
+  decision or report about it** (`_purge_moderation_records`). "Gone" is
+  `target_type` + `target_id` naming no row; the clock is the newest of a row's
+  `created_at` and a report's `resolved_at`.
+- **Whatever a legal escalation names stays**, open or closed, and so does a
+  report an escalation points at (`report_id` is SET NULL on delete): every
+  escalation is a possible child-safety offence, and how long that evidence
+  lives is the lawyer's question in the Morocco entry. The known-illegal-image
+  match records stay as before.
+- **The variable is bounded by the policy.** Privacy 2.10 promises "at the
+  latest five years" (`privacy.MODERATION_RECORDS_MAX_YEARS`); the variable
+  (default 5, at least 1) may be lower and the policy stays true, and a higher
+  one refuses startup — data already kept was promised the shorter period, so
+  raising it is a new policy version first.
+- **The sweep runs the two next-write purges too**
+  (`moderation_service.purge_expired_logs`,
+  `report_service.scrub_expired_ip_hashes`).
+- **The storage keys have one builder each** (`app/storage/keys.py`): the purge
+  would have been the fifth copy of the trip-cover key, so all thirteen inline
+  copies of the three key shapes went.
+
+**Consequences.**
+- Privacy 2.10, six languages: §10's moderation paragraph and §8's report
+  sentence. Help: `your-data-and-privacy#what-deletion-keeps` (also on
+  `/delete-account`) and What's New 0.4.0, six languages. `/admin/log` and the
+  admin itinerary page say how long a snapshot lasts.
+- `test_retention_coverage.py`: `moderation_log` and `content_reports` move from
+  KEPT to PURGED; five sweep counters are appended.
+- The purge flushes first and its bulk statements skip in-session
+  reconciliation: a test found that a report the SLA step had just closed was
+  deleted under the session's pending write and the whole sweep failed on
+  commit, and SQLAlchemy's in-Python date comparison raised on SQLite's naive
+  datetimes.
+- Production: nothing is old enough to go yet; the first deletions come five
+  years after the first erasures.
+- Tests: `test_moderation_record_retention.py` (the rule, the clock, the
+  escalation holds, the variable and its bound, the six policy texts, the
+  admin page, the two purges); eight rules each proven to fail its test when
+  removed.
+
+**Alternatives rejected.**
+- **A number typed into the policy only**: the owner wants to change it without
+  a release; a variable the policy could silently contradict would be worse.
+- **Rendering the configured number into the policy**: the policy's version and
+  date would not move when the period did, and a longer period is a change
+  people must be told about.
+- **Clearing only the copy (`content_snapshot`) and keeping the rows**: the
+  `reason` keeps personal data too (an appeal's own words, an operator's note),
+  and a row about something gone serves nothing after the period.
+- **Counting from the decision regardless of whether the target exists**: an
+  account's own history (warnings, appeals) would vanish while it is still in
+  use.
+
+### 2026-12-15 — Law 09-08 as a project skill; the record of processing and the CNDP filing kit
+
+**Context.** Steps 5 and 6 of the Morocco plan: Ntripi needs a record of its
+processing (GDPR Art. 30, required now) whose content is also what the CNDP
+declaration asks for (Law 09-08 Art. 15), and a way to file it before the move.
+The owner asked that the law itself be in the `.claude` folder, so that Claude
+reads it before a change and Ntripi stays legal.
+
+**Decision.**
+- **The law is a project skill**, `.claude/skills/moroccan-law-09-08/`: the
+  French text of Articles 1–67 word for word (extracted from the PDF the owner
+  supplied: 9,273 words, every one checked against the PDF, and Articles 31–67
+  against the owner's pasted copy), the CNDP's two forms decoded once
+  (`cndp-forms.md`), and `SKILL.md` — when the law applies, where Ntripi's
+  compliance lives, an English map of the articles, a checklist for a change
+  that touches personal data, and the questions for a Moroccan lawyer. A skill,
+  not a plain file, because Claude Code offers a skill by its description: a
+  personal-data change brings the law up without anyone remembering it exists.
+  `CLAUDE.md`'s "before any feature work" list points to it.
+- **One register serves both laws**: `docs/reference/processing-register.md`,
+  in the order of the CNDP's standard declaration (F-211) with its French labels
+  — the controller, twelve processing activities, the processors (named exactly
+  as Privacy §5 names them) and transfers, every table's retention, the security
+  measures in F-211 §IX's rows, and the filing kit (F-211, F-118 per recipient
+  abroad, the attachments, the numbers, the lawyer, and the policy edits after
+  the receipt).
+- **Held to the code** by `test_processing_register.py`: every table in the
+  models and every processor Privacy §5 names must appear in it.
+
+**Consequences.**
+- A new table or processor fails the suite until the register says what it
+  holds and who receives it; `docs/README.md`, `CLAUDE.md` and
+  `constraints.md` say a new purpose, data category or retention period goes
+  there in the same change.
+- What only the owner knows (regions, DPAs, two-factor sign-in, disk
+  encryption, mailbox retention) is under the register's OPEN QUESTIONS, not
+  guessed.
+- The filing itself, the lawyer and the DPAs stay the owner's; the policy edits
+  after the receipt stay in the backlog's Morocco entry.
+
+**Alternatives rejected.**
+- **The law as a plain file in `.claude/`**: read only by someone who already
+  knows it is there.
+- **A translated law**: the French text is the one the CNDP and a lawyer read;
+  an English map points into it instead of replacing it.
+- **Separate documents for the GDPR record and the CNDP declaration**: the same
+  facts in two places drift apart; the F-211 order serves both.

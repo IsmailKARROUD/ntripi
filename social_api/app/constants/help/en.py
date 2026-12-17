@@ -276,9 +276,37 @@ RELEASES: tuple[Release, ...] = (
             "**Get Ntripi on Google Play.** On an Android phone, every download "
             "button on ntripi.app — in the web app too — now opens Ntripi on "
             "Google Play. On a computer it leads to the home page's Google Play "
-            "and App Store buttons. On an iPhone it still asks for your email or "
-            "WhatsApp number, so we can tell you the moment Ntripi reaches the "
-            "App Store.",
+            "and App Store buttons. On an iPhone it says Ntripi is coming soon to "
+            "the App Store, and no longer asks for your email or WhatsApp number.",
+            "**Updated Privacy Policy.** It now says who runs Ntripi, "
+            "how long the security log and sign-in records are kept, and "
+            "how to ask for a copy of your data or a correction: free, "
+            "and answered within a month.",
+            "**Change your email address in the app.** Profile ▸ edit ▸ "
+            "Security ▸ Email address: a link goes to the new address "
+            "and another to your current one, and the address changes "
+            "once both are opened. Lost your old inbox? The change then "
+            "waits 7 days, and can be cancelled until then. Once it "
+            "changes, every device is signed out, and the old address "
+            "no longer signs in, not even with Google.",
+            "**Correct your date of birth in the app.** Profile ▸ edit ▸ "
+            "Security ▸ Date of birth: a person checks each request, and "
+            "no proof of age is ever asked.",
+            "**Tap a photo to open the profile.** A person's photo — on a "
+            "trip, in a notification, beside a follow request, under **Who "
+            "can edit** — now opens their profile. Your own photo opens your "
+            "**Profile** tab.",
+            "**The Feed opens on Top.** The best-rated trips come first; "
+            "**Recent** is right beside it.",
+            "**Forgot password answers accounts made with Google.** Instead "
+            "of sending nothing, it emails a link to choose a password — such "
+            "an account needs none, but can have one, for a phone that can't "
+            "sign in with Google, for example. Every reset email now arrives "
+            "in your app's language.",
+            "**Moderation records have an end date.** Once an account, a "
+            "trip or a review is deleted, the moderation decisions and reports "
+            "about it, and the photos kept as evidence, are deleted at the "
+            "latest five years after the last of them.",
         ),
     ),
     Release(
@@ -1599,11 +1627,12 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="community",
         schema=SCHEMA_FAQ,
-        updated="2026-10-18",
+        updated="2026-12-14",
         keywords=(
             "follow", "follower", "followers", "following", "request", "private",
             "public account", "approve", "accept", "unfollow", "block",
-            "remove follower", "remove followers", "remove",
+            "remove follower", "remove followers", "remove", "photo",
+            "profile picture",
         ),
         related=("share-an-itinerary-privately", "report-and-block"),
         cta="Find the people whose trips you want to steal.",
@@ -1619,7 +1648,9 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body=(
                     "Find them in the **Search** tab — it searches usernames — and "
-                    "use Follow on their profile.\n\n"
+                    "use Follow on their profile. A tap on someone's **photo** opens "
+                    "their profile too: on a trip, in a notification, beside a "
+                    "follow request.\n\n"
                     "If their account is public you are following straight away. If "
                     "it is private the button becomes **Requested** until they "
                     "decide."
@@ -1645,7 +1676,9 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body=(
                     "A banner on your profile shows the count, and **Settings ▸ "
-                    "Follow requests** lists them. Accept or refuse each one.\n\n"
+                    "Follow requests** lists them. Tap someone's photo to look at "
+                    "their profile before you decide, then accept or refuse each "
+                    "one.\n\n"
                     "Refusing does not tell them. They simply stop being requested "
                     "and can ask again."
                 ),
@@ -1799,10 +1832,11 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="community",
         schema=SCHEMA_FAQ,
-        updated="2026-10-07",
+        updated="2026-12-14",
         keywords=(
             "save", "saved", "bookmark", "favourite", "favorite", "feed",
             "discover", "explore", "top", "recent", "trending", "browse",
+            "top rated", "default",
         ),
         related=(
             "rate-a-trip", "share-an-itinerary-privately",
@@ -1843,11 +1877,13 @@ ARTICLES: tuple[Article, ...] = (
                 heading="What's the difference between Top and Recent?",
                 kind=KIND_FAQ,
                 body=(
-                    "**Recent** is everything public, newest first. **Top** is "
-                    "sorted by rating, and a trip needs a few ratings before it can "
-                    "appear there at all.\n\n"
+                    "The **Feed** opens on **Top**: public trips sorted by rating, "
+                    "and a trip needs a few ratings before it can appear there at "
+                    "all. **Recent**, right beside it, is everything public, newest "
+                    "first.\n\n"
                     "Recent is where you find new work; Top is where you find work "
-                    "other people have vouched for."
+                    "other people have vouched for. If Top is empty, not enough "
+                    "trips have been rated yet — switch to Recent."
                 ),
             ),
             Block(
@@ -2328,12 +2364,13 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-12-09",
+        updated="2026-12-15",
         keywords=(
             "privacy", "data", "gdpr", "delete account",
             "delete account without app", "request deletion", "erase my data",
             "remove", "export", "personal data", "tracking", "ads", "advertising",
             "who can see",
+            "complaint", "data protection authority", "correct my data",
         ),
         related=(
             "permissions", "sign-in-and-account-security",
@@ -2352,7 +2389,8 @@ ARTICLES: tuple[Article, ...] = (
                 kind=KIND_FAQ,
                 body=(
                     "- **Your account** — display name, username, email address, "
-                    "and date of birth (never shown to anyone).\n"
+                    "and date of birth (never shown to anyone), with any "
+                    "correction of it you asked for.\n"
                     "- **What you create** — trips, stops, notes, ratings, and any "
                     "images you upload.\n"
                     "- **A place found on Google Maps** — only Google's identifier "
@@ -2360,8 +2398,13 @@ ARTICLES: tuple[Article, ...] = (
                     "address.\n"
                     "- **Your connections** — who you follow, who follows you, who "
                     "you have blocked.\n"
-                    "- **Session data** — enough to keep you signed in, and a "
-                    "device token if you turned push notifications on.\n\n"
+                    "- **Session data** — enough to keep you signed in, the "
+                    "browser or app each session was started from, and a device "
+                    "token if you turned push notifications on. A session's "
+                    "record is deleted 30 days after it expires.\n"
+                    "- **A security log** — each change of your password, and "
+                    "each failed attempt, with the IP address and browser it "
+                    "came from. Each entry is deleted after a year.\n\n"
                     "Uploaded images have their EXIF metadata stripped, including "
                     "the GPS coordinates of where a photo was taken."
                 ),
@@ -2431,12 +2474,17 @@ ARTICLES: tuple[Article, ...] = (
                     "you, so those trips keep their ratings.\n"
                     "- **Moderation records** — reports you filed or that were "
                     "filed about your content, and decisions taken about your "
-                    "account or content — are kept without a time limit. A "
-                    "decision a moderator took keeps a copy of what it was about, "
-                    "which for an account is its email address and username.\n"
-                    "- **Photos a moderator removed** are kept as evidence.\n"
+                    "account or content. A decision a moderator took keeps a copy "
+                    "of what it was about, which for an account is its email "
+                    "address and username.\n"
+                    "- **Photos a moderator removed**, kept as evidence.\n"
                     "- **Bug reports** you sent stay until they are closed and "
                     "have aged out, no longer linked to you.\n\n"
+                    "Moderation records and those photos are deleted at the latest "
+                    "five years after the last decision or report about your "
+                    "account or content — except anything that has been under "
+                    "legal review, which is kept as evidence of a possible "
+                    "offence.\n\n"
                     "If your account is **suspended** when it is deleted, a "
                     "one-way code made from its email address is kept, so that "
                     "address cannot be used to sign up again until we lift the "
@@ -2452,12 +2500,21 @@ ARTICLES: tuple[Article, ...] = (
                 heading="How do I ask for a copy of my data?",
                 kind=KIND_FAQ,
                 body=(
-                    "Write to **[privacy@ntripi.app](mailto:privacy@ntripi.app)**. "
-                    "That address is the data-protection contact named in the "
-                    "[privacy policy](/privacy), and it reaches the people who can "
-                    "actually action a request.\n\n"
-                    "The same address covers correction, restriction and objection "
-                    "requests."
+                    "Write to **[privacy@ntripi.app](mailto:privacy@ntripi.app)**"
+                    ", the data-protection contact named in the [privacy "
+                    "policy](/privacy), which also says who runs Ntripi.\n\n"
+                    "You change your email address yourself, in the app "
+                    "([how](/help/sign-in-and-account-security#changing-email)), "
+                    "and ask there for a correction of your date of birth "
+                    "([how](/help/sign-in-and-account-security#age)). "
+                    "The same address handles corrections to your username, "
+                    "and requests to restrict or object to how "
+                    "your data is used. Every request is free and "
+                    "answered within one month; a complex one can take up to two "
+                    "more months, and you are told so within the first.\n\n"
+                    "You can also complain to a data protection authority: "
+                    "Belgium's, since Ntripi is run from Belgium, or the one in "
+                    "the country where you live or work."
                 ),
             ),
         ),
@@ -2471,17 +2528,20 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="account",
         schema=SCHEMA_FAQ,
-        updated="2026-12-09",
+        updated="2026-12-15",
         keywords=(
             "login", "log in", "sign in", "password", "forgot password", "reset",
             "google", "apple", "verify", "verification", "email", "locked out",
             "delete account", "age", "16", "delete account without app",
+            "change email", "new email address", "date of birth", "birthday",
+            "wrong date of birth",
         ),
         related=("your-data-and-privacy", "troubleshooting"),
         intro=(
             "You can sign in with an email address and password, or with Google. "
             "Both reach the same account. If you created your account with "
-            "Google, it has no password: you always sign in with Google."
+            "Google, it has no password and needs none, but you can choose one "
+            "with Forgot password on the sign-in screen."
         ),
         blocks=(
             Block(
@@ -2489,12 +2549,17 @@ ARTICLES: tuple[Article, ...] = (
                 heading="I've forgotten my password",
                 kind=KIND_FAQ,
                 body=(
-                    "Use **Forgot password** on the sign-in screen. A reset link "
-                    "arrives by email and is valid for a short window.\n\n"
+                    "Use **Forgot password** on the sign-in screen. A link "
+                    "arrives by email, in your app's language, and is valid for a "
+                    "short window.\n\n"
                     "If no mail arrives, check the spam folder and confirm you are "
-                    "using the address you signed up with. If you signed up with "
-                    "Google, you may have no password at all — sign in with Google "
-                    "instead.\n\n"
+                    "using your account's current address.\n\n"
+                    "An account created with Google has no password and needs "
+                    "none: keep signing in with Google. **Forgot password** still "
+                    "emails it a link, to choose a password as well — useful on a "
+                    "phone that can't sign in with Google. If you have changed "
+                    "your email address and not signed in with Google since, that "
+                    "password is your way back in.\n\n"
                     "Each request sends a fresh link, up to two an hour and five a "
                     "day. Once you have set a new "
                     "password, every older link stops working."
@@ -2531,6 +2596,31 @@ ARTICLES: tuple[Article, ...] = (
                 ),
             ),
             Block(
+                anchor="changing-email",
+                heading="How do I change my email address?",
+                kind=KIND_FAQ,
+                body=(
+                    "Profile ▸ edit ▸ **Security ▸ Email address**. You confirm "
+                    "with your password, or with Google if that is how you sign "
+                    "in.\n\n"
+                    "We email a link to the new address and another to your "
+                    "current one; the address changes once both are opened, "
+                    "within 24 hours. If you can no longer open your current "
+                    "address, turn on **I can no longer open my current "
+                    "address**: the change then happens after 7 days, and until "
+                    "then it can be cancelled from your current address or on "
+                    "the same screen.\n\n"
+                    "Once the address changes, every device is signed out: sign "
+                    "in again with the new address. Signing in with Google "
+                    "belonged to the old address and ends with it: sign in with "
+                    "your password, or with Google if the new address is a "
+                    "Google account. No password? Choose one with **Forgot "
+                    "password** on the sign-in screen.\n\n"
+                    "You can ask for a change twice a day, and change your "
+                    "address once a day."
+                ),
+            ),
+            Block(
                 anchor="age",
                 heading="Why does Ntripi ask my date of birth?",
                 kind=KIND_FAQ,
@@ -2538,7 +2628,13 @@ ARTICLES: tuple[Article, ...] = (
                     "Ntripi has a minimum age of **16**, and the [terms](/terms) "
                     "say so, which means it has to be asked rather than assumed.\n\n"
                     "It is never shown on your profile and never visible to another "
-                    "user. It is asked once and not asked again."
+                    "user. It is asked once. If yours is wrong, ask for a "
+                    "correction: Profile ▸ edit ▸ **Security ▸ Date of birth**. "
+                    "A person checks each request, and no proof of age is ever "
+                    "asked: if the correction can't be confirmed, your account "
+                    "keeps the date you gave. A date under 16 means the account "
+                    "is suspended, then deleted with its content 30 days later "
+                    "unless you appeal."
                 ),
             ),
             Block(
@@ -2781,7 +2877,7 @@ ARTICLES: tuple[Article, ...] = (
         ),
         category="troubleshooting",
         schema=SCHEMA_FAQ,
-        updated="2026-12-08",
+        updated="2026-12-15",
         keywords=(
             "error", "problem", "problems", "broken", "not working", "failed",
             "failing", "stuck", "cannot save", "can not save", "reload",
@@ -2923,7 +3019,8 @@ ARTICLES: tuple[Article, ...] = (
                     "iPhone or iPad it is rarer, and comes from the device's keychain "
                     "or from a profile installed by an employer or school.\n\n"
                     "Meanwhile, sign in with your email and password. An account "
-                    "created with Google has no password: sign in from a browser "
+                    "created with Google has no password: choose one with **Forgot "
+                    "password** on the sign-in screen, or sign in from a browser "
                     "instead, at [ntripi.app/app](/app/), where Google sign-in works "
                     "without Play services. Deleting such an account works without "
                     "Google too: [ntripi.app/delete-account](/delete-account) emails "

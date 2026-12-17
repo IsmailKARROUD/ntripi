@@ -1,8 +1,8 @@
 // test/core/api/store_links_test.dart — where the web app's Download sends a
 // visitor: their own store once the server says it is live, otherwise the
-// homepage's download section, which decides for a computer and keeps the
-// waitlist for a store not yet live. The same rule as every download button on
-// the site (social_api app_links.store_links).
+// homepage's download section, which shows a computer the store buttons and
+// tells a phone its store is coming soon. The same rule as every download
+// button on the site (social_api app_links.store_links).
 
 import 'dart:io';
 
@@ -22,7 +22,7 @@ void main() {
 
   test(
     'Given the share host, Then the homepage\'s download section is its '
-    '#get-the-app, the server\'s WAITLIST_PATH',
+    '#get-the-app, the server\'s GET_THE_APP_PATH',
     () => expect(kGetTheAppUrl, '$kShareBaseUrl/#get-the-app'),
   );
 

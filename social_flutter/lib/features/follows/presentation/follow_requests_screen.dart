@@ -240,13 +240,16 @@ class _FollowRequestTileState extends ConsumerState<_FollowRequestTile> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              AvatarInitials(name: name, avatarUrl: r.avatarUrl),
+              // A look at the requester before answering.
+              AvatarInitials(
+                  name: name, avatarUrl: r.avatarUrl, userId: r.followerId),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Wraps: this row opens no profile where the rest could be read.
+                    // Wraps: only the photo opens the profile, so the whole
+                    // name is read here.
                     Text(
                       name,
                       style: TextStyle(

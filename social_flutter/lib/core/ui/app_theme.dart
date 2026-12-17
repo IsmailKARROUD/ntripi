@@ -65,7 +65,10 @@ abstract final class NtripiBrand {
   static const chrome66 = Color(0xA8FFFFFF); // 66% chrome — splash tagline
   static const chrome40 = Color(0x66FFFFFF); // 40% chrome — splash motto
   static const scrimInk = _bark; // gradient scrim base over photos
-  static const backdrop = Colors.black;      // fullscreen photo-viewer bg, over-tile shadows
+  // The photo viewer's and the cropper's ground, over-tile shadows. Black in
+  // both themes, so what is drawn straight on it takes a brand color (chrome),
+  // never a context.nt token — one of the two themes would lose it.
+  static const backdrop = Colors.black;
 
   // The bug reporter's pens: feedback keeps the pen it started with for good
   // and asserts it is still on offer, so they never flip with brightness.

@@ -180,9 +180,9 @@ strips the Arabic definite article from tokens ≥5 chars.
   it.
 - **The CTA's download button points at `/#get-the-app`, never a store URL.** The
   homepage decides there, from `PLAY_STORE_URL` / `APP_STORE_URL` and the
-  visitor's platform: a phone's own store once it is live, the two store buttons
-  on a computer, the waitlist for a store not yet live (since 2026-12-09; see
-  [web-and-platform.md](web-and-platform.md#waitlist-and-the-store-buttons)). The
+  visitor's platform: a phone's own store once it is live, the store buttons on
+  a computer, otherwise a message that the app is coming soon to that store (see
+  [web-and-platform.md](web-and-platform.md#the-store-buttons)). The
   help pages need neither the settings nor the platform, and a hardcoded store
   link would send an iPhone to Google Play.
 - **The contact strip prints each address as text beside its `mailto:`.** A

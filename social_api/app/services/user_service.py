@@ -15,8 +15,11 @@ from sqlalchemy import case, delete, select, update
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
+from app.models.device_token import DeviceToken
 from app.models.follow import Follow, FollowStatus
 from app.models.user import User
+from app.services.auth import verify_google_id_token, verify_password
+from app.services import refresh_token_service
 
 
 def _user_not_found() -> ApiError:
@@ -166,3 +169,82 @@ def delete_follow(db: Session, follow: Follow, follower: User | None,
     if deleted_status == FollowStatus.accepted:
         bump_follow_counters(db, follower, followed, -1)
     return True
+
+
+def reauthenticate(user: User, password: str | None, google_id_token: str | None) -> None:
+    """The one re-authentication before a write that changes who owns the account:
+    deleting it (DELETE /users/me) and changing its email address. Password
+    accounts give their password; passwordless (SSO) accounts a fresh Google ID
+    token whose `sub` is this account's. Raises ApiError 401 with a code the app
+    reads — coded, so the app's interceptor never mistakes it for an expired
+    session.
+
+    Dual-method accounts (password + linked Google) may present EITHER: the
+    branch is picked by what the client sent, not by account precedence. Truthy
+    checks mean an empty-string password counts as "not given", so a dual-method
+    user sending only a Google token still reaches the Google path.
+    """
+    if password and user.has_password:
+        # has_password guarantees password_hash is not None — keeps
+        # verify_password None-safe (it can't hash a None).
+        if not verify_password(password, user.password_hash):
+            raise ApiError(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                code="incorrect_password", detail="Incorrect password.",
+            )
+    elif google_id_token and user.google_sub:
+        try:
+            claims = verify_google_id_token(google_id_token)
+        except Exception:
+            # Any verification failure is an auth failure — never leak details.
+            raise ApiError(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                code="google_token_invalid", detail="Invalid Google token.",
+            )
+        if claims.get("sub") != user.google_sub:
+            raise ApiError(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                code="google_account_mismatch",
+                detail="Google account does not match.",
+            )
+    # No usable credential was supplied — report by what the account expects.
+    # A future provider (Apple) adds an `elif user.apple_sub:` branch above.
+    elif user.has_password:
+        raise ApiError(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            code="incorrect_password", detail="Incorrect password.",
+        )
+    elif user.google_sub:
+        raise ApiError(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            code="google_reauth_required",
+            detail="Google re-authentication required.",
+        )
+    else:
+        # No password and no known provider — should be unreachable; fail closed.
+        raise ApiError(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            code="reauth_required", detail="Re-authentication required.",
+        )
+
+
+def sign_out_everywhere(db: Session, user: User) -> None:
+    """End every session of the account at once. The caller commits.
+
+    - The refresh tokens are revoked, so no device can renew its session.
+    - session_version goes up (an atomic UPDATE, like the counters), so
+      get_current_user refuses the access tokens already out — otherwise each
+      device would keep working until its access token expired.
+    - The push registrations go: no device is signed in any more, and a token
+      that outlives its session puts this account's notifications on a lock
+      screen. A device registers again when someone signs in on it.
+    """
+    db.execute(
+        update(User)
+        .where(User.id == user.id)
+        .values(session_version=User.session_version + 1)
+        .execution_options(synchronize_session=False)
+    )
+    db.expire(user, ["session_version"])
+    refresh_token_service.revoke_all_for_user(db, user.id)
+    db.execute(delete(DeviceToken).where(DeviceToken.user_id == user.id))

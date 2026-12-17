@@ -242,6 +242,9 @@ snackbar.
   `flagged` / `error_allowed` row is the moderator queue; purging it (as happened
   until 2026-09-28) left the image live and quietly out of review — the text purge
   already kept unreviewed decisions for the same reason.
+- **`moderation_service.purge_expired_logs`** runs on every scan and, since
+  2026-12-15, from the sweep: before, a quiet week kept rows past the 90 days
+  Privacy §10 states.
 - **`PRESERVED_ACTION = "rejected_csam"` rows** are **never purged, downgraded, or
   touched**. On a CSAM takedown the object is
   deleted in the same action, so the row and its SHA-256 are the only surviving

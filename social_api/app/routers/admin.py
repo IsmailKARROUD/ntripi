@@ -26,7 +26,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from jose import JWTError, jwt
@@ -46,9 +46,10 @@ from app.models.moderation_log import HIDE_FAMILY
 from app.models.text_moderation_decision import TextModerationDecision
 from app.models.user import User
 from app.services import (
-    account_service, admin_service, appeal_service, auth_service, jira_service,
-    moderation_actions,
+    account_service, admin_service, appeal_service, auth_service,
+    dob_correction_service, email_service, jira_service, moderation_actions,
 )
+from app.services.age_service import MINIMUM_AGE, calculate_age, is_old_enough
 from app.services.share_service import build_share_url
 from app.storage.factory import storage
 from app.templating import templates
@@ -123,6 +124,8 @@ def _mint_admin_session(user: User, settings: Settings) -> str:
         {
             "sub": str(user.id),
             "scope": _ADMIN_SCOPE,
+            # The account's session version, as in an API access token.
+            "sv": user.session_version,
             "iat": now,
             "exp": now + timedelta(minutes=settings.ADMIN_SESSION_EXPIRE_MINUTES),
         },
@@ -169,6 +172,10 @@ def _require_admin_page(
     user = db.get(User, user_id)
     if user is None or not user.is_admin or not user.is_active:
         raise _login_redirect()
+    # Signed out everywhere since this cookie was made (sign_out_everywhere); a
+    # cookie made before the claim existed reads as 0, where every account started.
+    if payload.get("sv", 0) != user.session_version:
+        raise _login_redirect()
     return user
 
 
@@ -181,6 +188,11 @@ def _page(request: Request, name: str, context: dict, status_code: int = 200) ->
         db = getattr(request.state, "db", None)
         if db is not None:
             context = {**context, "nav_counts": admin_service.nav_counts(db)}
+        # How long the log outlives what it decided about (the sweep, Privacy §10).
+        context = {
+            **context,
+            "record_years": get_settings().MODERATION_RECORD_RETENTION_YEARS,
+        }
     return templates.TemplateResponse(
         request, f"admin/{name}", context, status_code=status_code
     )
@@ -697,6 +709,71 @@ def admin_appeal_decide(
         return _redirect("/admin/appeals", notice=exc.message)
 
     return _redirect("/admin/appeals", notice="Appeal decided.")
+
+
+# ---------------------------------------------------------------------------
+# Date-of-birth corrections
+# ---------------------------------------------------------------------------
+
+@router.get("/dob-corrections", response_class=HTMLResponse)
+def admin_dob_corrections(
+    request: Request,
+    error: str | None = None,
+    notice: str | None = None,
+    db: Session = Depends(get_db),
+    admin: User = Depends(_require_admin_page),
+) -> HTMLResponse:
+    queue = dob_correction_service.pending(db)
+    earlier = dob_correction_service.history(db, [user.id for _, user in queue])
+    rows = [{
+        "req": req,
+        "user": user,
+        # Today's answer, which decides the buttons; the request's own marker
+        # says what it was on the day it was asked.
+        "under": not is_old_enough(req.requested_date),
+        "current_age": calculate_age(req.previous_date),
+        "requested_age": calculate_age(req.requested_date),
+        "history": earlier.get(user.id, {}),
+        "age": admin_service.humanize_age(req.created_at),
+        "sla": admin_service.sla_class(req.created_at),
+    } for req, user in queue]
+    return _page(request, "dob_corrections.html", {
+        "page_title": "Date-of-birth corrections",
+        "admin": admin,
+        "rows": rows,
+        "minimum_age": MINIMUM_AGE,
+        "erasure_days": dob_correction_service.UNDERAGE_ERASURE_DELAY.days,
+        "error_message": error,
+        "notice_message": notice,
+    })
+
+
+_DOB_DECIDED = {
+    dob_correction_service.APPROVE: "Approved: the account has the new date.",
+    dob_correction_service.DECLINE: "Declined: the account keeps its date.",
+    dob_correction_service.SUSPEND: (
+        "Suspended: the account is deleted in "
+        f"{dob_correction_service.UNDERAGE_ERASURE_DELAY.days} days unless restored "
+        "or an appeal is waiting."
+    ),
+}
+
+
+@router.post("/dob-corrections/{request_id}/decide")
+def admin_dob_correction_decide(
+    request_id: uuid.UUID,
+    background_tasks: BackgroundTasks,
+    decision: str = Form(...),
+    db: Session = Depends(get_db),
+    admin: User = Depends(_require_admin_page),
+):
+    try:
+        mails = dob_correction_service.decide(db, admin, request_id, decision)
+    except dob_correction_service.DobCorrectionError as exc:
+        return _redirect("/admin/dob-corrections", error=exc.message)
+    # After the commit, like every decision email.
+    background_tasks.add_task(email_service.send_mails, mails)
+    return _redirect("/admin/dob-corrections", notice=_DOB_DECIDED[decision])
 
 
 # ---------------------------------------------------------------------------

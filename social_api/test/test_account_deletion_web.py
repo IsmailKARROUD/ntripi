@@ -357,7 +357,7 @@ class TestDeferral:
         [(to, subject, _)] = outbox
         assert (to, subject) == ("held@x.com", _tr("deleted_email_subject", "es"))
 
-    def test_the_sweep_counter_is_the_last_key(self, client):
+    def test_the_sweep_counters_are_the_last_keys(self, client):
         from app.config import get_settings
         from app.services import sweep_service
 
@@ -366,7 +366,14 @@ class TestDeferral:
             counters = sweep_service.run_moderation_sweep(db, get_settings())
         finally:
             db.close()
-        assert list(counters)[-1] == "deferred_erasures"
+        # Appended in the order the jobs were added: the answer's keys never move.
+        assert list(counters)[-7:] == [
+            "deferred_erasures", "underage_erasures",
+            # 2026-12-15: the two purges that ran only on the next write, and
+            # the moderation records past MODERATION_RECORD_RETENTION_YEARS.
+            "image_logs_purged", "report_ip_hashes_cleared",
+            "moderation_records_purged", "reports_purged", "evidence_images_deleted",
+        ]
 
 
 # ---------------------------------------------------------------------------
