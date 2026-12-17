@@ -2,9 +2,11 @@
 
 **This folder is the single source of truth for what this project does.**
 
-`CLAUDE.md` at the repo root is the *rules* file — terse, agent-facing,
-prescriptive. This folder is the *reference* — what exists, how it behaves, why it
-was built that way, and what is still missing.
+`CLAUDE.md` at the repo root and the files in `.claude/rules/` are the *rules* —
+agent-facing, prescriptive. The root holds what applies to every change and is
+loaded in every session; each rule file holds one area's rules and is loaded by
+Claude Code when a file of that area is opened. This folder is the *reference* —
+what exists, how it behaves, why it was built that way, and what is still missing.
 
 Ntripi is a full-stack social app for sharing travel itineraries, live at
 <https://ntripi.app>. Backend: FastAPI + PostgreSQL (`social_api/`). Frontend:
@@ -156,8 +158,8 @@ last month's behaviour is worse than none, because the reader follows it.**
 
 ## External specs (not in this folder)
 
-These live beside the backend and are cited by `CLAUDE.md` by path, so they stay
-where they are:
+These live beside the backend and are cited by path from the rule files in
+`.claude/rules/`, so they stay where they are:
 
 | Document | What it covers |
 |---|---|

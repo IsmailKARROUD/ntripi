@@ -5486,3 +5486,66 @@ reads it before a change and Ntripi stays legal.
   an English map points into it instead of replacing it.
 - **Separate documents for the GDPR record and the CNDP declaration**: the same
   facts in two places drift apart; the F-211 order serves both.
+
+### 2026-12-17 — The rules split by area: a short root `CLAUDE.md`, and rule files that load with their code
+
+Supersedes the rejected alternative "per-directory convention files" of
+[2026-04-23 — `CLAUDE.md` as the conventions file, and a portability rule set](#2026-04-23--claudemd-as-the-conventions-file-and-a-portability-rule-set).
+
+**Context.** `CLAUDE.md` had grown to 1,447 lines and 253,768 characters (about
+60–70k tokens), all of it loaded into every session: 12k characters in May, 134k
+in September, 254k in December, across 132 commits. Each feature added its rules
+to the one file, often twice — a section, then a "What NOT To Do" bullet saying
+it again (360 bullets, about 72% restating a rule above them). Anthropic's
+guidance for these files is under 200 lines, because a longer file costs context
+and lowers adherence: most of every session's context was rules for other areas,
+and their length weakened the ones that applied. The 2026-04-23 entry rejected
+per-directory files because an agent reads the root first; Claude Code now loads
+a path-scoped rule file by itself when a file it covers is opened.
+
+**Decision.**
+- **The root keeps only what holds for every change**: the overview, the
+  docs-first workflow, the tech stack, portability, code comments, the
+  help-centre rule (its how-to moved to `help-centre.md`) and the ten
+  "Do NOT"s that hold everywhere — plus a table of the rule files. 168 lines,
+  12,069 characters.
+- **Everything else moved word for word into 18 files in `.claude/rules/`**,
+  one per area. Each opens with a `paths:` list of globs, and Claude Code loads
+  it when it reads, writes or edits a matching file. `backend/core.md` and
+  `flutter/core.md` cover every file of their side, so any backend or Flutter
+  file brings at least its side's core.
+- **Two new lines in the root**: read the rule file of each area a change
+  touches before planning it (a plan is made before the code is opened); a new
+  rule goes in the file whose `paths` cover the code it governs, the root only
+  if it holds for every change.
+- Nothing was reworded. Merging the bullets that say a rule twice is a later,
+  separate step.
+
+**Consequences.**
+- A session starts with 12,069 characters of rules instead of 253,768 (−95%).
+  Opening a file adds its area's files: `routers/itineraries.py` brings the
+  total to 27% of the old size, `push_service.py` to 22%,
+  `itinerary_detail_screen.dart` to 39%.
+- Checked before the commit: each of the old file's 1,213 lines of content
+  appears in the new files as often as before; every glob matches a tracked
+  file; a headless session that read one file per area received each rule file
+  right after that read and none at launch; after `/compact` the root came back
+  at once, and a rule file with the next read that matched it.
+- Rule files load only for files inside the session's own checkout. A session
+  that edits another worktree through an added directory gets no rule file —
+  neither its own nor the worktree's, even with
+  `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`, which brings only the
+  worktree's root `CLAUDE.md`. Work on a worktree starts inside it.
+- Code comments and skills that say "see `CLAUDE.md`" still lead there: the
+  root's table names the file that holds the rule.
+
+**Alternatives rejected.**
+- **`@` imports from the root**: an imported file loads at launch, so it saves
+  nothing.
+- **The rules in `docs/` or a skill**: either reaches Claude only when Claude
+  decides to read it; a rule file arrives with the code it governs.
+- **One `CLAUDE.md` per side**: many rules span both sides — an endpoint's
+  answer and the screen that reads it — and each side's file would still bring
+  every area of that side to every task.
+- **One file, trimmed**: merging the duplicates helps, but every task would
+  still load every area's rules.

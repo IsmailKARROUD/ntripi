@@ -3,9 +3,10 @@
 Rules that cut across features. **A new feature must not violate any of these.**
 Each rule states what it is, why it exists, and where it is enforced.
 
-`CLAUDE.md` at the repo root is the agent-facing rules file and says much of this
-more tersely. This document is the human-readable version, verified against the
-code, with links to the feature that exercises each rule.
+`CLAUDE.md` at the repo root and the rule files in `.claude/rules/` are the
+agent-facing rules and say much of this more tersely. This document is the
+human-readable version, verified against the code, with links to the feature
+that exercises each rule.
 
 ---
 
@@ -728,7 +729,8 @@ excused.
 
 - **Is the in-memory rate limiter's single-instance assumption still safe?** The
   same assumption is recorded in four places (`limiter.py:12`, `main.py:219`,
-  `social_api/README.md:535`, `CLAUDE.md:87`) plus the operator-alert throttle
+  `social_api/README.md:535`, the **Rate limiting** rule in
+  `.claude/rules/backend/http-and-config.md`) plus the operator-alert throttle
   (`operator_alerts.py:30`). Nothing records a threshold at which Redis
   becomes required, or who would notice.
 - **Should the four client-less backend endpoints be retired?**

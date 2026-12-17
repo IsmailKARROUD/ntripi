@@ -323,10 +323,11 @@ they rated at ban time. → [features/ratings.md](features/ratings.md)
 
 ### idea — a replaced itinerary cover keeps its URL
 
-Itinerary covers use `cache_bust=False` by design (documented in CLAUDE.md), so
-a replacement reuses `itineraries/{id}.jpg` and URL-keyed image caches
-(CachedNetworkImage, the browser) keep the old picture until they expire. R2's
-`max-age=3600` bounds only the CDN. → [features/image-pipeline.md](features/image-pipeline.md)
+Itinerary covers use `cache_bust=False` by design (documented in
+`.claude/rules/images-and-storage.md`), so a replacement reuses
+`itineraries/{id}.jpg` and URL-keyed image caches (CachedNetworkImage, the
+browser) keep the old picture until they expire. R2's `max-age=3600` bounds only
+the CDN. → [features/image-pipeline.md](features/image-pipeline.md)
 
 ### idea — password reset skips the reuse and breach checks
 
@@ -362,9 +363,9 @@ enumeration-safe body (`/web/appeal-request` has the same shape). →
 
 The radius scale ([decisions](decisions.md), 2026-10-28) made every corner a
 token, so these copies can no longer drift on their corners. Everything else in
-them can: margins, insets, borders. CLAUDE.md forbids each of them, and each
-differs a little from the widget it copies, so replacing them is a structural
-change, not a find-and-replace:
+them can: margins, insets, borders. The rules forbid each of them
+(`.claude/rules/flutter/ui.md`), and each differs a little from the widget it
+copies, so replacing them is a structural change, not a find-and-replace:
 
 - `stop_detail_screen.dart`'s private `_SectionCard` (one child,
   `Clip.antiAlias`) and `_SectionLabel` (16 from the edge instead of 22, and it
@@ -379,7 +380,7 @@ change, not a find-and-replace:
 - 22 per-call `OutlineInputBorder` copies of `inputDecorationTheme` (e.g.
   `stop_form_screen.dart`, `map_picker_screen.dart`, `visibility_screen.dart`,
   `language_picker_sheet.dart`).
-- 8 hand-rolled 36×4 drag handles where CLAUDE.md asks for
+- 8 hand-rolled 36×4 drag handles where `.claude/rules/flutter/ui.md` asks for
   `showDragHandle: true`: `google_tos_consent_sheet.dart`,
   `legal_doc_sheet.dart`, `stop_form_screen.dart` (place type),
   `itinerary_form_screen.dart` (currency), `recommended_period_screen.dart`,
@@ -808,7 +809,8 @@ blocked it, `shake`, is gone (decisions.md, 2026-12-07). With the upgrade:
 ### idea — Redis-backed rate limiting, gated on horizontal scaling
 
 The in-memory store is documented as single-instance-only in **four** places
-(`limiter.py:12`, `main.py:219`, `social_api/README.md:535`, `CLAUDE.md:87`), plus
+(`limiter.py:12`, `main.py:219`, `social_api/README.md:535`, the
+**Rate limiting** rule in `.claude/rules/backend/http-and-config.md`), plus
 the operator-alert throttle (`operator_alerts.py:30`). Nothing records the
 threshold at which it becomes necessary.
 
@@ -836,11 +838,12 @@ visible from the repository — it is DNS state. → [constraints.md](constraint
 `auth_service.reset_password` revokes every refresh token, so each device signs
 out when it next renews its session; its access token keeps working until it
 expires (`ACCESS_TOKEN_EXPIRE_MINUTES`, 15 by default, 1440 in the Railway list
-`CLAUDE.md` gives), and its push registration stays. A reset after a break-in is
-the case where that matters. `user_service.sign_out_everywhere` (2026-12-13, the
-email change) ends them at once; the password change would need the same minus
-the current device, whose new tokens already carry the raised version, though
-its push registration cannot be told from the others'. The owner's call. →
+`.claude/rules/deployment.md` gives), and its push registration stays. A reset
+after a break-in is the case where that matters.
+`user_service.sign_out_everywhere` (2026-12-13, the email change) ends them at
+once; the password change would need the same minus the current device, whose
+new tokens already carry the raised version, though its push registration
+cannot be told from the others'. The owner's call. →
 [features/authentication.md](features/authentication.md),
 [features/passwords-and-email.md](features/passwords-and-email.md)
 
