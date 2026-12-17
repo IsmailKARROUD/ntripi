@@ -28,14 +28,17 @@ and the sitemap. Nothing is authored twice.
   an empty help centre and nothing would fail until production served a blank
   page. Same one-module-per-language shape as `constants/legal/`.
 - **The dataclasses live in `constants/help/models.py`, not `__init__.py`** — the
-  language modules import them and `__init__.py` imports the language modules.
-  `constants/legal/` dodges this only because its modules export bare strings.
+  language modules import them and `__init__.py` imports the language modules;
+  that is an import cycle at boot. `constants/legal/` dodges this only because
+  its modules export bare strings.
 - **Structure in dataclasses, prose in Markdown.** A `Block` carries its
   `anchor`, `heading` and `kind` as fields, and its `body` **must contain no
-  headings**. `FAQPage.mainEntity` and `HowTo.step` are built from `kind`, so
-  deriving them by scanning rendered HTML for `<h2>` would let a translator
-  writing `###` silently empty the structured data while the page still looked
-  perfect. Pinned by `test_help_content.py`.
+  headings**: the anchor, the table of contents and the JSON-LD all key off
+  `Block.heading`, so a stray `##` is invisible to every one of them.
+  `FAQPage.mainEntity` and `HowTo.step` are built from `kind`, so deriving them
+  by scanning rendered HTML for `<h2>` would let a translator writing `###`
+  silently empty the structured data while the page still looked perfect.
+  Pinned by `test_help_content.py`.
 - **`articles(lang)` falls back per *slug*, not per module** — a half-finished
   translation ships what it has beside English for the rest, the same way
   `translator()` falls back per key. This is also what makes hreflang and the
@@ -63,15 +66,16 @@ and the sitemap. Nothing is authored twice.
   carries a query: short 2-character terms in `keywords` are what make the
   keyword tier fire at all.
 - **Every prose invariant runs per language**: `summary` ≤ 160 characters (German
-  needs real rewrites here, not translations), no `#` heading inside a
-  `Block.body`, `mailto:` limited to the four real mailboxes, external links
-  host-allowlisted.
-- **`/help/app-map`'s diagram labels are `help_diag_*` i18n keys**, and
-  `article.html` imports the macro `{% from "help/_diagrams.html" import diagram
-  with context %}`. `_` is a context-processor value (`templating.py`), not
-  `env.globals`, so a plain `import` leaves it undefined and every `_()` in the
-  macro raises. The SVG geometry stays left-to-right in every language including
-  Arabic — the diagram is decoration, the legend beneath it is the content.
+  runs ~20% longer and needs real rewrites here, not translations), no `#`
+  heading inside a `Block.body`, `mailto:` limited to the four real mailboxes,
+  external links host-allowlisted.
+- **`/help/app-map`'s diagram labels are `help_diag_*` i18n keys**, never text
+  hardcoded in `_diagrams.html`, and `article.html` imports the macro
+  `{% from "help/_diagrams.html" import diagram with context %}`. `_` is a
+  context-processor value (`templating.py`), not `env.globals`, so a plain
+  `import` leaves it undefined and every `_()` in the macro raises. The SVG
+  geometry stays left-to-right in every language including Arabic — the
+  diagram is decoration, the legend beneath it is the content.
 - **`fold()` normalises Arabic and falls back to bigrams for CJK.** Both are
   recall fixes, not polish. `_score_token` asks whether the token is *in* the
   field, so a search for `المسار` scores zero against a title carrying `مسار`
@@ -79,20 +83,23 @@ and the sitemap. Nothing is authored twice.
   table and the stripped `ال`. And CJK has no spaces, so a Chinese question
   folds to one long token that appears verbatim nowhere: `_score_token` scores
   it by its character bigrams, but only when a **majority** of them are present,
-  so sharing one character is not a match. The `_search_js.html` mirror carries
-  both rules, and its punctuation class must be `\p{L}\p{N}` with the `u` flag
-  — JavaScript's `\w` is ASCII-only and would erase every Arabic and Chinese
-  character.
-- **The CTA and the contact strip are included by `_layout.html`, not by each
-  page**, so they reach the hub, every article, the search page and the 404 —
-  the last two being exactly where a reader is most likely to leave. A page that
-  also includes one renders it twice; `test_furniture_is_not_duplicated` pins it.
-- **The CTA's download button points at `/#get-the-app`, never a store URL.**
-  The homepage decides there, from `PLAY_STORE_URL` / `APP_STORE_URL` and the
-  visitor's platform: a phone's own store once it is live, the store buttons on
-  a computer, otherwise a message that the app is coming soon to that store. The
-  help pages need neither the settings nor the platform, and a hardcoded store
-  link would send an iPhone to Google Play.
+  so sharing one character is not a match — "any gram hits" would match a large
+  share of the corpus, worse than the empty result the fallback exists to fix.
+  The `_search_js.html` mirror carries both rules, and its punctuation class
+  must be `\p{L}\p{N}` with the `u` flag — JavaScript's `\w` is ASCII-only and
+  would erase every Arabic and Chinese character.
+- **The CTA and the contact strip (`_cta.html`, `_contact_strip.html`) are
+  included by `_layout.html`, not by each page**, so they reach the hub, every
+  article, the search page and the 404 — the last two being exactly where a
+  reader is most likely to leave. A page that also includes one renders it
+  twice; `test_furniture_is_not_duplicated` pins it.
+- **The CTA's download button points at `/#get-the-app`, never a store URL**,
+  like any other link to the homepage's download section. The homepage decides
+  there, from `PLAY_STORE_URL` / `APP_STORE_URL` and the visitor's platform: a
+  phone's own store once it is live, the store buttons on a computer, otherwise
+  a message that the app is coming soon to that store. The help pages need
+  neither the settings nor the platform, and a hardcoded store link would send
+  an iPhone to Google Play.
 - **The contact strip prints each address as text beside its `mailto:`.** A
   `mailto:` with no registered handler does nothing at all — the common case on
   desktop — which silently turned all four support routes into dead ends. The
@@ -130,13 +137,15 @@ and the sitemap. Nothing is authored twice.
   endpoint-set `Cache-Control`, the same way it already preserved a set `ETag`.
 - **`.md` is served as `text/plain`, not `text/markdown`** — browsers download
   the latter, and a link an assistant is meant to follow should render.
-- **No named crawler groups in `robots.txt`.** A named user-agent group
-  *replaces* the `*` group rather than adding to it, so an `Allow: /` block
-  written to welcome an AI crawler would also hand it `/admin`.
-- **Diagrams are inline SVG in the template, never `/static/*.svg`.** An
-  `<img src="…svg">` is opaque to a screen reader and to the crawlers this
-  section exists to serve, and cannot inherit `currentColor`. Every diagram is
-  followed by a text legend — the diagram is decoration, the legend is content.
+- **No named crawler groups in `robots.txt`**, such as `GPTBot` or `ClaudeBot`.
+  A named user-agent group *replaces* the `*` group rather than adding to it, so
+  an `Allow: /` block written to welcome an AI crawler would also hand it
+  `/admin`.
+- **Diagrams are inline SVG in the template, never `/static/*.svg`.** Their
+  text translates; an `<img src="…svg">` does not, is opaque to a screen reader
+  and to the crawlers this section exists to serve, and cannot inherit
+  `currentColor`. Every diagram is followed by a text legend — the diagram is
+  decoration, the legend is content.
 - **Deep links into the app use the hash form** (`/app/#/settings/help`). Flutter
   web has no `usePathUrlStrategy()` call, so the path form lands on the app's
   home screen instead.
@@ -144,18 +153,18 @@ and the sitemap. Nothing is authored twice.
   homepage and legal pages need them too. `templating.py`'s context processor
   injects `canonical_url`, `alternates` and `switch_lang` into every render,
   because Starlette applies context processors *after* the caller's context, so
-  a route cannot override what the processor sets. `alternates_for()` therefore
-  makes the per-path decision: help articles advertise only the languages whose
-  prose is translated; everything else advertises all six.
+  a route cannot override what the processor sets. `seo.alternates_for()`
+  therefore makes the per-path decision: help articles advertise only the
+  languages whose prose is translated; everything else advertises all six.
 - **The language switcher uses `switch_lang(code)`, not a bare `?lang=`** — the
   bare form replaces the whole query string, which drops `q` on `/help/search`.
 - The in-app FAQ in `social_flutter/lib/features/help/` stays as it is and is
   *not* replaced by this. Its eight answers ship with the binary so they cannot
   describe a version the reader is not holding; the web centre is the fuller,
   deploy-updated resource, reached from one row in `HelpCenterScreen`.
-- The "Do NOT ship a legal document in HTML" rule below is specific to *legal*
-  documents, whose strings must also render in a bare Flutter `Text` widget.
-  Help articles have no such consumer, which is why Markdown is free here.
+- Legal documents are plain text, never HTML (`accounts-and-legal.md`), because
+  their strings must also render in a bare Flutter `Text` widget. Help articles
+  have no such consumer, which is why Markdown is free here.
 
 ### Every user-facing change updates the help centre (CRITICAL)
 
@@ -188,39 +197,6 @@ For each article the change touches:
 
 ## What NOT To Do
 
-- Do NOT move help content into `.md` files on disk — `.dockerignore` strips `**/*.md`, so the image would ship an empty help centre and nothing would fail until production served a blank page
-- Do NOT declare the help dataclasses in `constants/help/__init__.py` — the language modules import them and `__init__.py` imports the language modules; that is an import cycle at boot
-- Do NOT put a heading inside a `Block.body` — the anchor, the table of contents and the JSON-LD all key off `Block.heading`, so a stray `##` is invisible to every one of them while the page still looks right
-- Do NOT derive `FAQPage` questions or `HowTo` steps by scanning rendered HTML — a translator writing `###` would empty the structured data silently; `Block.kind` is the contract
-- Do NOT set `MarkdownIt(html=True)` for a one-off embed — it turns every article into an injection point, and `frame-ancestors`-only CSP would not catch it
-- Do NOT declare a literal `/help/*` route below `/help/{slug}`, or `{slug}` above `{slug}.md` — the catch-all swallows them and the page still renders, just the wrong one
-- Do NOT put `Cache-Control: public` on help HTML — its language can come from a cookie, and Cloudflare honours `Vary` only on `Accept-Encoding`, so one visitor's language would be served to everyone
-- Do NOT read the language cookie on `.md`, `search-index.json` or `llms-full.txt` — `?lang=` alone is what makes the URL the whole cache key and public caching safe
-- Do NOT serve `/help/{slug}.md` as `text/markdown` — browsers download it instead of rendering it
-- Do NOT add a named `GPTBot` / `ClaudeBot` group to `robots.txt` — a named group replaces the `*` group wholesale, so an `Allow: /` written to welcome a crawler also hands it `/admin`
-- Do NOT put a help diagram in `/static` as an `<img>` — inline SVG text nodes translate, reach the accessibility tree, and are extractable by the crawlers this section exists for; always pair a diagram with a text legend
-- Do NOT link into the app with a path deep link — Flutter web is on the hash strategy, so `/app/#/…` is the only form that arrives
-- Do NOT advertise an hreflang alternate for a language whose *content* is not translated — six alternates all serving English is a duplicate-content signal, not a localisation one
-- Do NOT pass `alternates` or `canonical_url` from a route — Starlette applies context processors after the caller's context, so the processor always wins; make the decision in `seo.alternates_for()`
-- Do NOT use a bare `?lang=` for the language switcher — it replaces the whole query string and drops `q` on `/help/search`
 - Do NOT add a "was this helpful" form — free text from the public site drags in `moderate_or_422`, rate limits, a retention policy and a new table, for a signal nothing consumes; a `mailto:` with the slug in the subject costs nothing
 - Do NOT rate-limit `/help/search` — the limiter is in-memory and single-instance, the endpoint touches no DB, and a 429 on a crawler-facing page is a self-inflicted SEO wound
-- Do NOT replace the in-app FAQ with the web one — its answers ship with the binary so they cannot describe a version the reader is not holding
-- Do NOT include `_cta.html` or `_contact_strip.html` from a help page — `_layout.html` includes both, so a page that adds one renders it twice
-- Do NOT put a store URL in the help CTA, or in any other link to the homepage's download section — `/#get-the-app` is where the homepage picks the visitor's own live store, shows a computer the store buttons, or says the app is coming soon; a fixed store link sends an iPhone to Google Play
-- Do NOT offer a support address as a bare `mailto:` — with no registered mail handler it does nothing at all, so the address must also be on screen as selectable text
-- Do NOT give a hover lift to a `.hc-card` that is not a link — a category card has no destination, and the affordance makes its blurb read as a link that cannot be clicked
-- Do NOT register a `constants/help/<lang>.py` in `_MODULES` until every slug in it is translated — registration is what advertises the language in hreflang, the sitemap and `llms.txt`, so a partial module claims a localisation that is mostly English
-- Do NOT change a `Block.anchor`, a `kind`, a `slug`, a `category`, a `schema`, a `related` list or an `updated` date when translating — the anchor is the in-page fragment *and* the `HowToStep.url`, and `kind` is what the structured data is built from; the page still renders perfectly, which is why only a test catches it
-- Do NOT translate `keywords` word for word — they are search synonyms and have to be what someone types in that language; in Chinese they are what makes the keyword tier fire at all
-- Do NOT let a translated `summary` exceed 160 characters — German runs ~20% longer, so several of them are rewrites rather than translations
-- Do NOT import the diagram macro without `with context` — `_` comes from a context processor, not `env.globals`, so every label inside it would raise
-- Do NOT hardcode a label inside `_diagrams.html` — inline SVG text is translatable text, which is the entire reason the diagrams are not `<img>`
-- Do NOT use `\w` in the search JS — JavaScript's is ASCII-only, so `[^\w\s]` erases every Arabic and Chinese character rather than the punctuation; use `\p{L}\p{N}` with the `u` flag
-- Do NOT drop the Arabic normalisation from `fold()` — `_score_token` tests containment in one direction only, so a query carrying `ال` can never match a title without it
-- Do NOT relax the CJK bigram rule to "any gram hits" — one shared character would match a large share of the corpus, which is worse than the empty result the fallback exists to fix
-- Do NOT serve `llms.txt` in English under another `?lang=` — the index is what an assistant reads first, and its links must carry the language they name
 - Do NOT name internal state (`edit_lock_lost`, a status code) in a troubleshooting article — describe the message the user saw and what to do; the internal name goes stale on the next refactor
-- Do NOT edit help prose in `en.py` alone — `articles()` falls back per slug, so each translated module keeps serving its own stale text and only a *missing* slug fails the suite
-- Do NOT leave `updated` untouched after editing an article — bumping it in all six is what makes the structure test catch a one-language edit, and it is `dateModified` in the JSON-LD
-- Do NOT add a `Release` entry to `en.py` only — `releases()` falls back whole rather than per entry, so the other five languages go on showing an outdated What's New; `test_every_language_lists_every_release` now fails for it
