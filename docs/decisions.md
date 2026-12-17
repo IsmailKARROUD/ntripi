@@ -5549,3 +5549,41 @@ a path-scoped rule file by itself when a file it covers is opened.
   every area of that side to every task.
 - **One file, trimmed**: merging the duplicates helps, but every task would
   still load every area's rules.
+
+### 2026-12-17 — A guard test holds the rules' layout
+
+**Context.** The split of
+[the entry above](#2026-12-17--the-rules-split-by-area-a-short-root-claudemd-and-rule-files-that-load-with-their-code)
+fails without a sound in three ways: the root grows back and every session pays
+for it; a rule file whose header Claude Code cannot parse loads in every session
+(checked: a header with an unquoted `**/*.py` loaded its rule at launch); and a
+glob that a rename left behind matches nothing, so opening the renamed file no
+longer brings its rules.
+
+**Decision.** `social_api/test/test_claude_rules.py`, in the backend suite every
+pull request runs:
+- the root stays within 200 lines (Anthropic's guidance) and 25,000 characters
+  (about twice its size at the split) and is the repository's only `CLAUDE.md`;
+  a rule file stays within 40,000 characters (the largest was 29,319);
+- each rule file opens with one header shape — `---`, `paths:`, a
+  `  - "<glob>"` line per glob, `---` — read by the test's own parser;
+- each glob, and each `{a,b}` alternative of it, matches a file of the
+  repository: tracked or new, never ignored (`git ls-files`; a copy without
+  `.git` is walked instead). A wildcard does not match a leading dot — the strict
+  reading — so a dot-file is named outright;
+- no `@path` outside code names a file: an import would load beside the file
+  that names it, outside the budgets;
+- the root's table lists exactly the files in `.claude/rules/`. The root names
+  the test, so a session that adds a rule file knows its row is due.
+
+**Consequences.** A rename that orphans a glob, a header that would not parse, a
+second `CLAUDE.md`, an import and a root that regrows each fail the suite, naming
+the file and what to do. Checked by breaking seven things at once in a throwaway
+worktree: each failure named its file.
+
+**Alternatives rejected.**
+- **PyYAML to read the header**: not in `requirements.txt`, so CI has none; and
+  one fixed shape is easier to hold than everything YAML accepts.
+- **A check outside the suite** (a git hook, a separate CI step): `.githooks/`
+  runs only in a clone where someone installed it, and the suite is what every
+  pull request already waits for.
