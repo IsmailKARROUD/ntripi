@@ -17,8 +17,8 @@ of its recommendations do not apply here. Everything else in this file stands.
 * **Blocking `requests` is correct here, not HTTPX.** Ignore `references/other-tools.md`
   "HTTPX". Seven services (`push_service`, `jira_service`, `text_moderation_providers`,
   `email_service`, `pwned_service`, `google_people`, `auth`) call `requests` from sync
-  `def` endpoints, which FastAPI runs in a threadpool — CLAUDE.md documents this as the
-  correct shape. `httpx` is not even a dependency.
+  `def` endpoints, which FastAPI runs in a threadpool — `.claude/rules/backend/core.md`
+  documents this as the correct shape. `httpx` is not even a dependency.
 * **Never `app.frontend()`.** The Flutter web build is served by `_SPAStaticFiles`
   (`app/main.py:62`), a `StaticFiles` subclass that injects `GOOGLE_WEB_CLIENT_ID` into
   `index.html` at serve time. Replacing it with `app.frontend()` silently breaks Google
@@ -27,17 +27,18 @@ of its recommendations do not apply here. Everything else in this file stands.
   `fastapi dev` / `fastapi run`, and do not add a `[tool.fastapi]` entrypoint. Railway
   builds from the root Dockerfile.
 
-Where the skill and CLAUDE.md **agree**, and the agreement is load-bearing:
+Where the skill and the rules (`CLAUDE.md` and `.claude/rules/`) **agree**, and the
+agreement is load-bearing:
 
-* **Default to sync `def`** (the "Async vs Sync" section below). CLAUDE.md states the
-  same rule more sharply: sync SQLAlchemy on the event loop is the real hazard, so text
-  write endpoints must never become `async def`. The four multipart upload endpoints are
-  the known exception — they are `async` for `await file.read()`.
+* **Default to sync `def`** (the "Async vs Sync" section below). `backend/core.md` states
+  the same rule more sharply: sync SQLAlchemy on the event loop is the real hazard, so
+  text write endpoints must never become `async def`. The four multipart upload endpoints
+  are the known exception — they are `async` for `await file.read()`.
 * **Return a Pydantic schema, never a raw ORM object** (the "Return Type or Response
-  Model" section). CLAUDE.md requires this of every endpoint.
+  Model" section). `backend/core.md` requires this of every endpoint.
 * One caveat the skill does not know: **JSON key order is part of this API's contract.**
   Pydantic serializes in field-definition order, so do not merge Response classes into a
-  shared base to deduplicate them — see CLAUDE.md on `app/schemas/itinerary.py`.
+  shared base to deduplicate them — see `itineraries.md` on `app/schemas/itinerary.py`.
 
 ## Quick Reference
 

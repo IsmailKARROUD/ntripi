@@ -56,7 +56,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     // Consequential action — it signs out every other device — so confirm
-    // first via the shared Tier 2 helper (CLAUDE.md: never inline showDialog).
+    // first via the shared Tier 2 helper (.claude/rules/flutter/ui.md: never
+    // inline showDialog).
     final confirmed = await confirmDestructiveAction(
       context: context,
       title: l10n.changePasswordTitle,

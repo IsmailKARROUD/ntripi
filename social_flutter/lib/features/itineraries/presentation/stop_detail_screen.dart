@@ -67,7 +67,7 @@ class _StopDetailScreenState extends ConsumerState<StopDetailScreen> {
   // Editing from here can start the trip's editing session, so the claim has
   // to follow this screen as it follows the trip page — opened from a link with
   // no trip page underneath, nothing else would ever hand it back. A field
-  // because dispose() must not touch ref (see CLAUDE.md).
+  // because dispose() must not touch ref (.claude/rules/flutter/core.md).
   EditLockNotifier? _lockNotifier;
 
   @override

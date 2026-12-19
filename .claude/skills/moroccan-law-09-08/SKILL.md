@@ -39,8 +39,8 @@ a Moroccan lawyer**, and stays a lawyer's call.
 
 1. **Purpose and minimisation** (Art. 3.1.b–c). Collect only what the feature needs;
    prefer an identifier or a keyed hash to the value; send a processor the content
-   and nothing that names the person (the moderation and translation rules in
-   `CLAUDE.md`).
+   and nothing that names the person (the rules in `.claude/rules/moderation.md`
+   and `translation.md`).
 2. **A basis** (Art. 4). Consent at sign-up covers the Terms and the privacy policy.
    Using data **for another purpose** than the one it was collected for needs the
    CNDP's prior authorisation (Art. 12.1.b) once the law applies — not just a policy
