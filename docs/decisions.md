@@ -5587,3 +5587,44 @@ worktree: each failure named its file.
 - **A check outside the suite** (a git hook, a separate CI step): `.githooks/`
   runs only in a clone where someone installed it, and the suite is what every
   pull request already waits for.
+
+### 2026-12-19 — A rule file states each ban once, where a reader sees it
+
+**Context.** The rule files of
+[the split](#2026-12-17--the-rules-split-by-area-a-short-root-claudemd-and-rule-files-that-load-with-their-code)
+were the monolith's sections moved word for word, and most ended with a "What
+NOT To Do" list whose bullets restated, as bans, rules already written above
+them: 349 bullets. Each bullet that had a twin was then folded into it — its
+reason, names and numbers moved into the rule, the bullet removed — which left
+66 and took the rule files from 260,728 to 224,263 characters. A question on
+2026-12-19 about two deployment bullets that seemed to have gone showed what the
+fold cost: the ban on a volume for the API service had become a clause in the
+middle of a long paragraph. A review by hand of every folded ban in a rule of
+800 characters or more found 73: 23 in the rule's bold opening, 11 in bold
+further on, and 39 in plain text mid-rule, 5 of them enforced by a test or a
+startup check.
+
+**Decision.** A rule file states each ban once, where a reader sees it: in the
+rule's bold opening, or in a bold sentence of its own beside its reason — never
+again as a "Do NOT" bullet that repeats a rule above it, and never as a clause
+mid-way through a long paragraph. The 34 plain bans with nothing behind them
+were rewritten so, each where it sat and in its rule's own words; the volume ban
+has a paragraph of its own (`deployment.md`), and `flutter/ui.md`'s width rule,
+which held four of them in 2,531 characters, became a lead with sub-bullets. The
+root `CLAUDE.md` states the convention under "Where the rules are", which every
+session loads.
+
+**Consequences.** Each ban has one copy, so nothing drifts and a session pays
+for it once. A "Do NOT" bullet stays only where no rule states its ban (66 of
+them). The folded bans in rules of 500 to 800 characters were not reviewed by
+hand: in a rule of three to five lines, a ban past the first sentence is still
+near its top. No test holds the convention — whether a sentence is a ban is a
+matter of reading.
+
+**Alternatives rejected.**
+- **Restoring the "Do NOT" bullets**: two copies of each rule drift apart, and
+  every session that loads the file pays for both.
+- **Leaving the folded clauses as they were**: each ban was still in its file,
+  but a ban mid-way through a paragraph of more than 800 characters is the
+  sentence a reader is likeliest to miss — the question that started this review
+  was about one.

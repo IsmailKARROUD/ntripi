@@ -234,14 +234,14 @@ fails the suite.
   carries it goes through `ItineraryDetailNotifier._write`, which hands it the
   token (readable nowhere else) and counts it until its answer is adopted — a
   save answers with the whole trip, so no refresh follows it.
-  ✓ and Back call `_requestExitEditMode`, never `_exitEditMode()` straight from
-  a user action: nothing running → leave at once;
-  otherwise `SavingOverlay` with `editModeLeaveAfterSave`, no new edit, and leave
-  once `writesSettled()` answers — a failed write keeps edit mode and the claim,
+  **✓ and Back call `_requestExitEditMode`, never `_exitEditMode()` straight
+  from a user action**: nothing running → leave at once; otherwise
+  `SavingOverlay` with `editModeLeaveAfterSave`, no new edit, and leave once
+  `writesSettled()` answers — a failed write keeps edit mode and the claim,
   under its own error, then `editModeStayedAfterFailedSave` (the only word on it
-  when the save came from a stop page that has already gone). Released first, the write was refused after the card that
-  would show its error had gone. Regression test:
-  `test/widgets/edit_mode_exit_while_saving_test.dart`.
+  when the save came from a stop page that has already gone). Released first,
+  the write was refused after the card that would show its error had gone.
+  Regression test: `test/widgets/edit_mode_exit_while_saving_test.dart`.
 - `mayEdit = isOwner || itinerary.canEdit`. Ownership is OR-ed in because it is
   the one case the client can derive itself, and a summary payload (no `can_edit`
   key) must not take the owner's own pencil away.
@@ -276,9 +276,10 @@ fails the suite.
   `_inEditMode`: acquire when this device holds no claim, never with `takeover`,
   and **keep** it after the edit — the user leaves edit mode with ✓ on the trip
   page; claim-per-edit is how a stop got edited while the trip sat in read
-  mode. A refused claim is a pop-up in the banner's words (`editLockCopy`)
-  offering the takeover the banner would (owner always, own other device
-  always, an editor only when `takeable`); confirming takes over and opens
+  mode. A refused claim is a pop-up in the banner's words (`editLockCopy`).
+  **The stop page takes over only when that pop-up is confirmed, and offers the
+  takeover only as the banner would** (owner always, own other device always, an
+  editor only when the server says `takeable`); confirming takes over and opens
   nothing, and a disallowed takeover is `ConfirmDialog.inform`. While the claim
   is held the page shows originals. Regression test:
   `test/widgets/stop_detail_edit_lock_test.dart`.

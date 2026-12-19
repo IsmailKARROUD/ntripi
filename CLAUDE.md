@@ -70,6 +70,7 @@ Each file in `.claude/rules/` names, in its `paths:` header, the files it govern
 
 - **Before planning a change, read the rule file of each area it touches** (table below): they load by themselves once the code is opened, but a plan is made before that.
 - **A new rule goes in the rule file whose `paths` cover the code it governs** — in this file only if it holds for every change. A new area gets its own file, `paths` that match its code, and a row in this table. Shared helpers sit in each file's **Shared Helpers** section.
+- **A rule file states each ban once, where a reader sees it** — in the rule's bold opening or in a bold sentence of its own, beside its reason; never again as a "Do NOT" bullet that repeats a rule above it, and never as a clause mid-way through a long paragraph.
 - **`social_api/test/test_claude_rules.py` holds this layout**: this file stays within 200 lines and 25,000 characters and is the only `CLAUDE.md`; a rule file stays within 40,000 characters and opens with a `paths:` list of double-quoted globs, each matching a file; no file is imported with `@`; and this table lists exactly the files in `.claude/rules/`.
 
 | Rule file (in `.claude/rules/`) | Covers | Loaded when Claude opens |

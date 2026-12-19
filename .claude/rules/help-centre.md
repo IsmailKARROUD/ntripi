@@ -85,9 +85,9 @@ and the sitemap. Nothing is authored twice.
   it by its character bigrams, but only when a **majority** of them are present,
   so sharing one character is not a match — "any gram hits" would match a large
   share of the corpus, worse than the empty result the fallback exists to fix.
-  The `_search_js.html` mirror carries both rules, and its punctuation class
-  must be `\p{L}\p{N}` with the `u` flag — JavaScript's `\w` is ASCII-only and
-  would erase every Arabic and Chinese character.
+  The `_search_js.html` mirror carries both rules. **Its punctuation class is
+  `\p{L}\p{N}` with the `u` flag, never `\w`**: JavaScript's `\w` is ASCII-only
+  and would erase every Arabic and Chinese character.
 - **The CTA and the contact strip (`_cta.html`, `_contact_strip.html`) are
   included by `_layout.html`, not by each page**, so they reach the hub, every
   article, the search page and the 404 — the last two being exactly where a
