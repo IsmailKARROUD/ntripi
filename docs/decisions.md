@@ -5628,3 +5628,72 @@ matter of reading.
   but a ban mid-way through a paragraph of more than 800 characters is the
   sentence a reader is likeliest to miss — the question that started this review
   was about one.
+
+### 2026-12-19 — The phones' NSFW model runs on `flutter_litert`
+
+**Context.** The client pre-check
+([image-moderation.md](features/image-moderation.md#the-client-pre-check)) ran
+its model on the phones through `tflite_flutter` 0.12.1. On 2026-12-19 pub.dev
+listed that package as discontinued and "replaced by" `flutter_litert`, and its
+repository's README (2026-12-08) says it is no longer maintained. Its last
+release (2025-10-28) had put Android on LiteRT 1.4.0 for Google Play's 16 KB
+pages, but iOS stayed on TensorFlowLiteSwift 2.12.0 — the last pods in the
+app's `Podfile.lock`, every other plugin being a Swift package, while CocoaPods'
+trunk went read-only on 2026-12-02 — and it has no Swift Package Manager support
+(its issue #303). Its `IsolateInterpreter` also returned at once from a run
+asked for while another was under way, leaving the zero-filled output the
+pre-check reads as a clean picture.
+
+**Decision.** `flutter_litert` ^4.5.0 replaces it: published by Google's
+verified publisher `google.dev` from `google-ai-edge/flutter_litert`, with the
+`Interpreter` API source-compatible, so `nsfw_precheck_io.dart` changed one
+import. It runs TF Lite 2.22.0 on iOS through Swift Package Manager
+(checksummed binaries) and LiteRT 2.4.1 on Android, and overlapping runs queue.
+`flutterLitert.bundleGpuAccelerator=false` (`android/gradle.properties`) leaves
+out the GPU accelerator, which only its `CompiledModel` API uses. A device test,
+`integration_test/nsfw_precheck_device_test.dart`, proves the model answers on a
+phone and that overlapping scans keep their scores — the pre-check fails open,
+so nothing else can tell a model that never runs from a clean picture. The
+owner chose to switch at once and to check iOS on an iPhone.
+
+**Consequences.**
+- **The iOS Simulator cannot build the app on an Intel Mac**: the TensorFlow
+  Lite simulator frameworks are arm64-only under Swift Package Manager. Until
+  the build machine is Apple silicon (Xcode 27 requires it from April 2027), iOS
+  is tried on an iPhone.
+- Measured on freshly packaged profile APKs (`flutter build apk --profile
+  --target-platform android-arm64`, before and after): 78.91 → 77.12 MB. The
+  TensorFlow Lite libraries, which ship for all three ABIs whatever the target
+  platform, went from 19.93 to 18.07 MB uncompressed (arm64-v8a 6.82 → 5.95 MB),
+  every one 16 KB-aligned (`LOAD` at `0x4000`, `zipalign -c -P 16` passes). On iOS, `Podfile.lock` now lists only `Flutter`,
+  and a Release archive exports the TF Lite C API from `flutter-litert.framework`,
+  which the plugin finds with `DynamicLibrary.process()`.
+- The native libraries are fetched at build time: Android's from Google's Maven
+  (`dl.google.com`), iOS's from the package's GitHub releases. The first iOS
+  resolution can wait on a Keychain prompt for a github.com credential;
+  `xcodebuild -resolvePackageDependencies … -packageAuthorizationProvider netrc`
+  resolves without it. The plugin compiles CMake libraries but sets no
+  `ndkVersion`, so Gradle installs the Android Gradle Plugin's default, NDK
+  27.0.12077973 (2.4 GB), beside the app's 28.2.
+- The package releases often (98 versions between 2026-02-11 and 2026-12-16,
+  4.0.0 to 4.5.0 in the last five weeks): `pubspec.lock` pins it, and an
+  upgrade is made on purpose and followed by the device test on both platforms
+  (`.claude/rules/moderation.md`).
+- The root `android/build.gradle.kts` Java 17 pin stays, for the plugins still on
+  Java 11 or 1.8 (`vibration`, `jni`, `jni_flutter`, `geolocator_android`).
+- Nothing changed on the web: the plugin's web registrant does nothing, and none
+  of its web code or CDN addresses is in the release build — the web keeps
+  NSFWJS. Nothing a user sees changed either, so the help centre did not.
+
+**Alternatives rejected.**
+- **Staying on `tflite_flutter` 0.12.1**: it works today and meets the 16 KB
+  rule, but nothing will fix it — no Swift Package Manager, iOS on a 2023 runtime
+  through a read-only CocoaPods, and the dropped runs.
+- **`mediapipe_vision`** (Google): a higher-level image classifier, but it needs
+  metadata written into the model and build hooks, for an API the pre-check does
+  not need.
+- **ONNX Runtime, or an ML Kit custom model**: the model converted or annotated,
+  and bigger or closed binaries, for one MobileNetV2.
+- **Turning Swift Package Manager off to keep the Intel simulator**: Firebase and
+  Google Sign-In would go back to CocoaPods, the other way from Flutter and from
+  CocoaPods' own end.

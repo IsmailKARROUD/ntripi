@@ -92,10 +92,12 @@ dependencies:
   webview_flutter: ^4.13.0
   web: ^1.1.1
 
-  # On-device NSFW pre-check (mobile) — runs a bundled TFLite model as the
-  # client tier of image moderation. Web uses NSFWJS via JS interop instead
+  # On-device NSFW pre-check (mobile) — runs a bundled TFLite model on LiteRT as
+  # the client tier of image moderation. Web uses NSFWJS via JS interop instead
   # (lib/core/moderation/). Never-block: a missing model disables the check.
-  tflite_flutter: ^0.12.1
+  # Google's successor to the discontinued tflite_flutter. It releases often:
+  # upgrade on purpose, then run integration_test/nsfw_precheck_device_test.dart.
+  flutter_litert: ^4.5.0
   # Shake-to-report-a-bug (lib/features/bug_report/). sensors_plus feeds the
   # accelerometer to our own ShakeDetector (domain/shake_detector.dart) — the
   # `shake` package pinned sensors_plus to 6.x, which always applies the Kotlin

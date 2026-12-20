@@ -1,6 +1,7 @@
 // Mobile/desktop NSFW pre-check — runs the GantMan MobileNetV2 NSFW model
-// (5 classes) through tflite_flutter, off the UI thread via IsolateInterpreter.
-// It only scores a picture; nsfw_precheck.dart decides, for both platforms.
+// (5 classes) on LiteRT through flutter_litert, off the UI thread via
+// IsolateInterpreter. It only scores a picture; nsfw_precheck.dart decides, for
+// both platforms.
 //
 // Never-block contract: if the model asset is absent or anything throws, this
 // silently disables itself and nsfwScores() returns null — the backend image
@@ -12,7 +13,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:tflite_flutter/tflite_flutter.dart';
+import 'package:flutter_litert/flutter_litert.dart';
 
 // GantMan/nsfw_model output is 5 alphabetical classes:
 //   0 drawings · 1 hentai · 2 neutral · 3 porn · 4 sexy
@@ -66,7 +67,9 @@ Future<({double porn, double hentai, double sexy})?> nsfwScores(
     // Pre-allocate the buffer the model writes results into: shape [1, 5], i.e.
     // one row of 5 softmax probabilities (one per class) that the run() call fills.
     final output = List.filled(5, 0.0).reshape([1, 5]);
-    await interpreter.run(input, output); // runs on the background isolate
+    // Runs on the background isolate; a run asked for while another is under
+    // way waits its turn (tflite_flutter returned at once, output still zeros).
+    await interpreter.run(input, output);
 
     // output[0] = [drawings, hentai, neutral, porn, sexy], each 0.0–1.0, summing ≈1.
     // `drawings` and `neutral` never refuse, so only these three leave here.

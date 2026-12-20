@@ -207,10 +207,22 @@ snackbar.
 - **One model on both platforms**, committed since 2026-07-28 (`f9a8ceb`): the
   GantMan MobileNetV2 (input `[1,224,224,3]` float32 RGB `/255`, a softmax over
   `drawings, hentai, neutral, porn, sexy`). The phones run
-  `assets/models/nsfw_mobilenet.tflite` through `tflite_flutter`
-  (`nsfw_precheck_io.dart`); the web runs the same network as a TensorFlow.js
+  `assets/models/nsfw_mobilenet.tflite` on LiteRT through `flutter_litert`
+  (`nsfw_precheck_io.dart`) — `tflite_flutter` until 2026-12-19, when pub.dev
+  marked it discontinued; the web runs the same network as a TensorFlow.js
   graph model through NSFWJS (`nsfw_precheck_web.dart` →
   `web/nsfw/nsfw_glue.js`).
+- **Overlapping scans wait their turn.** The phones' model runs on one
+  background isolate (`IsolateInterpreter`); a scan asked for while another is
+  under way is queued. `tflite_flutter` returned at once instead, leaving the
+  zero-filled output that reads as a clean picture.
+- **Only a phone can show the model runs.** A model that never loads answers
+  like a clean picture, so no screen and no VM test tells the two apart.
+  `integration_test/nsfw_precheck_device_test.dart` scores a picture drawn in
+  the test on the device and fails when the model does not answer, or when
+  overlapping scans get anything but a single scan's scores. Run it on Android
+  and on an iPhone, as a profile build, after every `flutter_litert` upgrade —
+  the package releases often (98 versions in its first ten months).
 - **One decision** (`nsfw_precheck.dart`). The platform files only return the
   porn, hentai and sexy scores; the facade refuses when porn or hentai is above
   `kNsfwThreshold` (0.6), or sexy above `kNsfwSexyThreshold` (0.999 — the
@@ -310,6 +322,11 @@ code.
   typically the first pick on a slow connection, while the web's model is still
   downloading. The backend scan still refuses the picture at save; only the
   instant message is missed.
+- **The iOS Simulator cannot build the app on an Intel Mac** (since
+  2026-12-19). `flutter_litert`'s TensorFlow Lite simulator frameworks are
+  arm64-only under Swift Package Manager, which the app uses; its README offers
+  a real device or CocoaPods. iOS is checked on an iPhone until the build
+  machine is Apple silicon — which Xcode 27 requires anyway.
 - **The post-outage re-check does not re-scan images.** An `error_allowed` image
   scan sets `itinerary.moderation_status = 'pending'`, and the sweep's re-check
   then re-scans only the **text** fields of that itinerary. A fail-open image is

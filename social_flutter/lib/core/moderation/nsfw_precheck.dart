@@ -5,7 +5,7 @@
 //
 // The platform files only score a picture (conditional import, the same shape
 // as api_connection_pool.dart):
-//   - mobile/desktop → nsfw_precheck_io.dart   (tflite_flutter + bundled model)
+//   - mobile/desktop → nsfw_precheck_io.dart   (flutter_litert + bundled model)
 //   - web            → nsfw_precheck_web.dart   (NSFWJS via JS interop)
 // Both run the same network (GantMan MobileNetV2, 5 classes). This file is the
 // one decision over its scores — thresholds and time budget — so a picture a

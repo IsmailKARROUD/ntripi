@@ -802,9 +802,31 @@ blocked it, `shake`, is gone (decisions.md, 2026-12-07). With the upgrade:
 - `android.builtInKotlin=true` in `gradle.properties` (and decide
   `android.newDsl`);
 - rework the root `android/build.gradle.kts` block that names `KotlinCompile` and
-  `BaseExtension` (it pins every module to Java/Kotlin 17 for `tflite_flutter`),
-  since KGP leaves the build classpath;
+  `BaseExtension` (it pins every module to Java/Kotlin 17 for the plugins still
+  on Java 11 or 1.8 — `vibration`, `jni`, `jni_flutter`, `geolocator_android`;
+  `tflite_flutter`, which it was written for, left on 2026-12-19, and its
+  successor `flutter_litert` pins 17 itself and is ready for AGP 9), since KGP
+  leaves the build classpath;
 - confirm the build no longer lists any plugin that applies KGP.
+
+### idea — Remove CocoaPods from the iOS project
+
+Since `flutter_litert` replaced `tflite_flutter` (decisions.md, 2026-12-19),
+every iOS plugin is a Swift package and `ios/Podfile.lock` lists only
+`Flutter`; CocoaPods' trunk is read-only since 2026-12-02. Every iOS build still
+runs `pod install`, and Flutter says so: "All plugins found for ios are Swift
+Packages, but your project still has CocoaPods integration … Removing CocoaPods
+integration will improve the project's build time." Its steps, for this
+project's Podfile, which it calls non-standard:
+- `pod deintegrate` in `ios/`, then delete `ios/Podfile` and `ios/Podfile.lock`;
+- remove the `#include? "Pods/Target Support Files/Pods-Runner/…"` line from
+  `ios/Flutter/Debug.xcconfig` and `ios/Flutter/Release.xcconfig`;
+- keep the iOS 15.0 floor, which the Xcode project already sets
+  (`IPHONEOS_DEPLOYMENT_TARGET`), not only the Podfile's `platform` line;
+- confirm a release archive and `integration_test/nsfw_precheck_device_test.dart`
+  on an iPhone afterwards.
+A plugin added later that has no Swift package would bring CocoaPods back.
+→ [image-moderation.md](features/image-moderation.md)
 
 ### idea — Redis-backed rate limiting, gated on horizontal scaling
 
