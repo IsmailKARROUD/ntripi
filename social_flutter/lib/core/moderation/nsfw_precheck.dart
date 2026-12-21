@@ -6,10 +6,11 @@
 // The platform files only score a picture (conditional import, the same shape
 // as api_connection_pool.dart):
 //   - mobile/desktop → nsfw_precheck_io.dart   (flutter_litert + bundled model)
-//   - web            → nsfw_precheck_web.dart   (NSFWJS via JS interop)
-// Both run the same network (GantMan MobileNetV2, 5 classes). This file is the
-// one decision over its scores — thresholds and time budget — so a picture a
-// phone refuses is refused on the web too.
+//   - web            → nsfw_precheck_web.dart   (ONNX Runtime Web via JS interop)
+// Both run the same network (Marqo's ViT-tiny/16 at 384, 2 classes — see
+// assets/models/README.md) and return its NSFW probability. This file is the
+// one decision over it — threshold and time budget — so a picture a phone
+// refuses is refused on the web too.
 //
 // CONTRACT: isLikelyNsfw answers false on ANY failure (model missing, load
 // error, inference error, unsupported platform) and when the model cannot
@@ -24,18 +25,14 @@ import 'package:ntripi/core/moderation/nsfw_precheck_io.dart'
     if (dart.library.js_interop) 'package:ntripi/core/moderation/nsfw_precheck_web.dart'
     as platform;
 
-/// One picture's scores from the model, each 0..1.
-typedef NsfwScores = ({double porn, double hentai, double sexy});
-
-/// A porn or hentai score above this refuses the picture.
-const double kNsfwThreshold = 0.6;
-
-/// A sexy score refuses only above this — the owner's tuning (9d57ebf).
-const double kNsfwSexyThreshold = 0.999;
+/// An NSFW probability above this refuses the picture. The model was trained
+/// with label smoothing 0.1, so its confident answers sit near 0.95: a line
+/// close to 1 would almost never refuse.
+const double kNsfwThreshold = 0.75;
 
 /// The longest the pre-check may hold the picker. The model loads in the
 /// background when an upload screen opens; a pick made before it is ready (on
-/// the web it is about 20 MB to download) goes on unchecked to the server's
+/// the web it is about 27 MB to download) goes on unchecked to the server's
 /// scan rather than wait on a spinner.
 const Duration kNsfwPrecheckBudget = Duration(seconds: 5);
 
@@ -45,20 +42,19 @@ void warmUpNsfwPrecheck() => platform.warmUpNsfwModel();
 
 /// True when [imageBytes] should be refused before it is uploaded.
 Future<bool> isLikelyNsfw(Uint8List imageBytes) =>
-    nsfwVerdict(platform.nsfwScores(imageBytes));
+    nsfwVerdict(platform.nsfwScore(imageBytes));
 
 /// The decision over a scoring that may fail, never answer, or answer null.
 @visibleForTesting
 Future<bool> nsfwVerdict(
-  Future<NsfwScores?> scoring, {
+  Future<double?> scoring, {
   Duration budget = kNsfwPrecheckBudget,
 }) async {
   try {
-    final scores = await scoring.timeout(budget, onTimeout: () => null);
-    if (scores == null) return false;
-    return scores.porn > kNsfwThreshold ||
-        scores.hentai > kNsfwThreshold ||
-        scores.sexy > kNsfwSexyThreshold;
+    final score = await scoring.timeout(budget, onTimeout: () => null);
+    if (kDebugMode) print("NSFW score: $score");
+    if (score == null) return false;
+    return score > kNsfwThreshold;
   } catch (e) {
     // Any failure → allow the upload; the backend scan is authoritative.
     if (kDebugMode) debugPrint('NSFW pre-check errored (allowing): $e');

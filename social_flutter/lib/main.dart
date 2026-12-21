@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:ntripi/core/api/api_client.dart';
 import 'package:ntripi/core/auth/token_manager.dart';
 import 'package:ntripi/core/connectivity/connectivity_service.dart';
+import 'package:ntripi/core/licenses/bundled_licenses.dart';
 import 'package:ntripi/core/providers/locale_provider.dart';
 import 'package:ntripi/core/providers/theme_mode_provider.dart';
 import 'package:ntripi/core/push/push_gateway.dart';
@@ -31,6 +32,9 @@ Future<void> main() async {
   // included — so a reload stays on it and a copied URL opens it. go_router's
   // default shows the screen the pushes sit on. No effect off the web.
   GoRouter.optionURLReflectsImperativeAPIs = true;
+
+  // About → Licences lists what ships outside pub packages too: the NSFW model.
+  registerBundledLicenses();
 
   // A session from before the share pages' hint existed gets one now.
   if (kIsWeb) unawaited(syncWebSessionHint());

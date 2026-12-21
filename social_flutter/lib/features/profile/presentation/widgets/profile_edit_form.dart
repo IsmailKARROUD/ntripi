@@ -437,7 +437,8 @@ class _ProfileEditFormState extends ConsumerState<ProfileEditForm> {
                 ),
 
                 // Cover image section — picker only. Images are scanned on
-                // upload (NSFWJS + AWS); no raw-URL entry so nothing bypasses it.
+                // upload (on-device pre-check + server scan); no raw-URL entry
+                // so nothing bypasses it.
                 SectionLabel(
                   icon: Icons.image_outlined,
                   label: l10n.coverImageSection,

@@ -84,7 +84,7 @@ Each file in `.claude/rules/` names, in its `paths:` header, the files it govern
 | `collaborative-editing.md` | Editors, the edit lock and its guard, shared-with-me | edit-lock service, `dependencies.py`, itinerary router; the trip screens and edit-lock files |
 | `places-and-maps.md` | Place search, what may be kept from Google, map links, `/embed` maps | Places, stop-location, map-link and embed code; place and map widgets |
 | `text-rules.md` | The link rule, text caps, Markdown in user text | `validators/links.py`, schemas, `core/text/`, `text_rules.dart`, every `presentation/` folder |
-| `moderation.md` | Text and image moderation, reports, CSAM takedown, the sweep, appeals, blocking, the client pre-checks | moderation, report, admin, sweep, block and appeal code; admin templates; `core/moderation/` |
+| `moderation.md` | Text and image moderation, reports, CSAM takedown, the sweep, appeals, blocking, the client pre-checks and their model | moderation, report, admin, sweep, block and appeal code; admin templates; `core/moderation/`; the NSFW model's conversion script |
 | `images-and-storage.md` | Uploads and processing, storage keys, picking and caching pictures, R2 and the CSAM edge | `image_service.py`, `google_avatar.py`, `storage/`, `core/media/`, `core/cache/` |
 | `notifications-and-push.md` | The notification feed, polling, FCM push | notification and push code on both sides |
 | `translation.md` | "See translation" | translation services and router; `features/translation/` |

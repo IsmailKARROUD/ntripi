@@ -5,7 +5,7 @@
 // sign-in branding kit rather than an approximation.
 //
 // Drawn rather than shipped as an asset for two reasons: the project has no
-// image-asset pipeline (only json/tflite/wav) and no SVG package, and a painter
+// image-asset pipeline (only json/tflite/txt/wav) and no SVG package, and a painter
 // stays crisp at any size and pixel ratio without three density variants.
 import 'package:flutter/material.dart';
 

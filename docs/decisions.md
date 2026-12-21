@@ -5697,3 +5697,108 @@ owner chose to switch at once and to check iOS on an iPhone.
 - **Turning Swift Package Manager off to keep the Intel simulator**: Firebase and
   Google Sign-In would go back to CocoaPods, the other way from Flutter and from
   CocoaPods' own end.
+
+### 2026-12-21 — The NSFW pre-check runs Marqo's ViT-tiny on both platforms, the web on ONNX Runtime Web
+
+**Context.** The client pre-check
+([image-moderation.md](features/image-moderation.md#the-client-pre-check)) ran
+GantMan's MobileNetV2 (224×224, five classes) from 2026-07-28: on the phones a
+TFLite file whose making nothing recorded — `assets/models/README.md` offered "a
+prebuilt/community TFLite export" or a conversion snippet — and on the web the
+same network as NSFWJS's TensorFlow.js graph model. The owner asked for that
+README to link Marqo/nsfw-image-detection-384 instead. The link alone would have
+named the wrong source for the committed file, so the owner chose to replace the
+model, and set the terms: a conversion script pinned to one Hugging Face
+revision; the input kept as NHWC float32 RGB in 0..1, with the normalisation,
+read from the model's own config, inside the file and a softmax out; TFLite in
+float16 through litert-torch, and ONNX for the web; the converted files checked
+against PyTorch within 0.01; file names without "mobilenet"; the NSFW index read
+from the model's labels; one NSFW score against one threshold constant; the
+README and the app's licence page to say where the model comes from.
+
+**Decision.**
+- `social_flutter/tool/nsfw_model/convert_nsfw_model.py`, with every package
+  pinned in `requirements.txt`, builds the files from revision
+  `0c26ec22111b83f106d72a55f611ec35962bcb65`: timm loads it with plain
+  (unfused) attention, a wrapper adds the permute, `(x − mean) / std` from the
+  model's `pretrained_cfg` and the softmax, litert-torch 0.11.1 writes
+  `assets/models/nsfw_vit_tiny_384.tflite` with float16 weights, and
+  `torch.onnx` writes `web/nsfw/model/nsfw_vit_tiny_384.onnx`, whose weights the
+  script stores as float16 behind `Cast` nodes. It writes a manifest beside them
+  (`assets/models/nsfw_vit_tiny_384.json`: labels, shapes, each file's bytes,
+  SHA-256 and largest difference from PyTorch), and refuses to write when either
+  file differs from PyTorch by more than 0.01 on any sample. torch and LiteRT
+  publish no macOS x86_64 wheels, so it runs on Linux — in Docker on the Intel
+  Mac.
+- The app reads the manifest (`nsfw_model_spec.dart`): the NSFW probability is
+  found by its label, the input size comes from it, and the phones check the
+  interpreter's shapes against it; anything else turns the pre-check off.
+  `nsfwVerdict` refuses above `kNsfwThreshold`, 0.6, its one constant.
+- The web runs the ONNX file on ONNX Runtime Web 1.31.1, vendored unchanged from
+  the npm package in `web/nsfw/ort/`, on one thread and in the runtime's worker
+  (`proxy`). NSFWJS, its model and its five weight shards are deleted.
+- About → Licences shows the model's Apache-2.0 licence with what Ntripi changed
+  (its §4(b)) and, on the web, ONNX Runtime Web's MIT licence
+  (`registerBundledLicenses`, `lib/core/licenses/`).
+- `nsfw_model_assets_test.dart` holds pubspec, the manifest, the files and the
+  README's sizes and SHA-256s together; `nsfw_web_assets_test.dart` holds the
+  glue to the vendored runtime and the `.onnx` file to the manifest.
+
+**Consequences.**
+- **Sizes.** The phones' model went from 17.2 MB (GantMan's float32 TFLite) to
+  11.7 MB, and the profile arm64 APK from 77.12 to 71.67 MB (freshly packaged,
+  as on 2026-12-19). A browser downloads 26.9 MB the first time an upload field
+  mounts — the runtime's 14.8 MB `.wasm`, the 12.0 MB model and 0.1 MB of
+  script — where NSFWJS and its weights were 20.0 MB.
+- **Agreement.** On the six pictures the script draws, the TFLite file differs
+  from PyTorch by at most 0.000077 and the ONNX file by at most 0.000131. 50 of
+  the TFLite file's 839 tensors are float16, and 151 of the ONNX file's weights;
+  together they hold most of the weights, since each file is about half the
+  float32 size. Two runs on 2026-12-21, in `python:3.12-slim` (Python 3.12.16),
+  wrote byte-identical files, in under three minutes each.
+- **The web, measured** in headless Edge 159 on the Intel Mac, on a release
+  build served as `/app` is: a 2,400 × 1,800 PNG scored through `nsfwScore` took
+  1.7 s the first time (runtime and model loaded from a local server, cache
+  off), then a median of 567 ms over ten scans (561–585). The longest frame gap during five
+  scans was 67 ms — the picture is decoded and drawn on the page, the model runs
+  in the worker. An NSFW answer injected at the JS boundary showed the refusal
+  under the cover field; a plain picture reached the crop editor.
+- **The phones.** On the Medium_Tablet emulator (x86_64, two vCPUs) LiteRT
+  loads the file and answers as PyTorch does (a flat grey square: 0.2095), and
+  the device test's first two checks pass; the third fails, with a median scan
+  of 9.4 s for a 2,400 × 1,800 picture against the 5 s budget. The app runs
+  LiteRT's plain CPU kernels on one thread, and the new network does about 3.5 G
+  multiply-adds a picture (the converter's count), twelve times MobileNetV2's.
+  The XNNPACK delegate ran the same file in about 1 s; creating it in the
+  pre-check's own isolate is in the backlog, after the Pixel 9a and iPhone runs,
+  which are owed.
+- **The threshold is carried over, not tuned** (backlog). The script's drawn
+  pictures score 0.09 to 0.21, except a flat skin-coloured square: 0.54.
+- Supersedes two rules of
+  [2026-11-07](#2026-11-07--the-nsfw-pre-check-decides-once-for-every-platform-within-5-s-the-web-loads-its-model-as-a-graph-model-a-picture-the-crop-editor-cannot-decode-is-reported):
+  the five-class decision (porn or hentai above 0.6, or sexy above 0.999) and
+  the graph-model load with no `tf.min.js` beside NSFWJS. Its 5 s budget and its
+  fail-open rule stand. It also ends
+  [2026-12-19](#2026-12-19--the-phones-nsfw-model-runs-on-flutter_litert)'s
+  "the web keeps NSFWJS": the phones' runtime stays flutter_litert, as that
+  entry decided.
+- Cloudflare's default cache list has `.js` but not `.onnx`, `.wasm` or `.mjs`,
+  so a browser's first download comes from Railway, where NSFWJS's `.bin` shards
+  came from the edge (backlog).
+- Browsers without WebAssembly SIMD — Chrome and Edge before 91, Firefox before
+  89, Safari before 16.4 — have no web pre-check; the backend scan still runs.
+- What a user sees and does is unchanged, so the help centre is too.
+
+**Alternatives rejected.**
+- **Changing only the link**: the README would have credited a model that is not
+  the one in the repo.
+- **TensorFlow.js on the web** (the ONNX file converted, NSFWJS's runtime kept):
+  a second conversion (ONNX → TensorFlow → TF.js) for a transformer, and a
+  third file to check, where ONNX Runtime Web runs the very file the script
+  compared with PyTorch.
+- **Float32 ONNX**: twice the download, when float16 weights already answer
+  within the tolerance.
+- **Int8 weights**: a quarter of the file, but each weight rounded to one of 256
+  levels, against the 0.01 bar; float16 already halves both files, so int8 was
+  not tried.
+- **Keeping GantMan's model**: the owner chose Marqo's.

@@ -118,6 +118,62 @@ editor while the phones refused it on the spot. Fixed 2026-11-07, with one
 decision and a 5 s time budget for both platforms
 ([decisions.md](decisions.md)). → [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
 
+### planned — tune the NSFW pre-check's threshold on real photos
+
+`kNsfwThreshold` (0.6, `nsfw_precheck.dart`) is the old five-class model's porn
+and hentai line, carried over to Marqo's two-class model on 2026-12-21
+([decisions.md](decisions.md)): the repo holds no photos to tune it on. The model
+was trained with label smoothing 0.1, so its confident answers sit near 0.95. A
+flat skin-coloured square, one of the pictures the script draws, already scores
+0.54, so a close-up of sand or a wall of that colour may sit near the line.
+Next step: run `tool/nsfw_model/convert_nsfw_model.py --samples <folder>
+--dry-run` (the Docker command is in `social_flutter/assets/models/README.md`)
+over everyday travel photos — beaches, pools, statues, museums, swimwear — and
+over pictures that must be refused, then set the line between them. Too low
+refuses holiday photos at the pick; too high leaves them to the backend scan,
+which refuses at save. → [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
+
+### planned — the NSFW device test on both phones, for the new model
+
+`integration_test/nsfw_precheck_device_test.dart` must pass on an Android phone
+and an iPhone, as a profile build, after a new model
+(`.claude/rules/moderation.md`); it prints the scan times. No phone was attached
+when the model changed on 2026-12-21. The command is in the test's header. On
+the Medium_Tablet emulator that day the model loaded and answered, and two of
+the three checks passed; the third failed, with a median scan of 9.4 s against
+the 5 s budget (next item).
+→ [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
+
+### planned — the phones' NSFW scan on XNNPACK, in the pre-check's own isolate
+
+Marqo's ViT-tiny does about 3.5 G multiply-adds a picture, twelve times
+GantMan's MobileNetV2, and the phones run it on LiteRT's plain CPU kernels:
+`Interpreter.fromAsset` with no options, one thread, through flutter_litert's
+`IsolateInterpreter`. On the Medium_Tablet emulator (x86_64, two vCPUs, the
+Intel Mac) a 2,400 × 1,800 picture took a median of 9.4 s on 2026-12-21, over
+`kNsfwPrecheckBudget`, so the pick went on unchecked. The same file on the
+XNNPACK delegate ran in about 1.0 s on two threads and 1.8 s on one, with the
+same answer; two threads without XNNPACK changed nothing. flutter_litert keeps
+delegates out of `IsolateInterpreter` (an interpreter created on one isolate and
+run on another crashed with hardware delegates, fixed in its 0.1.0), so the way
+in is to create the interpreter and its delegate inside the pre-check's own
+worker isolate. That isolate would also answer a failed run with its error:
+today a run that throws in `IsolateInterpreter`'s isolate never answers, and
+only the time budget lets the pick through. Next step: the device test on the
+Pixel 9a, as it is — the emulator is not a phone — then this change if the
+phone's median is near the budget.
+→ [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
+
+### idea — the web pre-check's files from Cloudflare's cache
+
+Cloudflare caches by file extension, and its default list has `.js` but not
+`.onnx`, `.wasm` or `.mjs`: every browser's first upload field fetches the model
+and the runtime's 14.8 MB `.wasm` from Railway, where NSFWJS's weight shards
+(`.bin`) came from the edge. A Cache Rule on `/app/nsfw/*` would serve them from
+the edge, but the files keep their names between releases, so a new model or
+runtime would need a purge, or names that carry a version.
+→ [features/image-moderation.md](features/image-moderation.md)
+
 ### in-progress — push notifications are code-complete but not provisioned
 
 Two external blockers:

@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# The NSFW model's ONNX file opens with text-like graph definitions: git's 8,000-byte check would diff it as text.
+*.onnx binary

@@ -12,6 +12,7 @@ One of the project's rule files; the root `CLAUDE.md` lists them all. Claude Cod
 ### Shared Helpers (DRY — reuse these, never re-inline the logic)
 
 - **`lib/core/storage/secure_storage.dart` `hasLiveRefreshToken()`** — the one "is somebody signed in" check (router redirect, splash, `hasSessionProvider`, the link guard); never re-inline the refresh-token-and-expiry read, and never gate on `authNotifierProvider` — splash restores sessions without setting it; use `hasSessionProvider`.
+- **`lib/core/licenses/bundled_licenses.dart` `registerBundledLicenses()`** — the one list of licences for what the app ships outside its pub packages, which About → Licences (`showLicensePage`) cannot find by itself: the NSFW model, and on the web ONNX Runtime Web. A bundled model, font or vendored script adds its entry here, its text in `assets/licenses/` (`bundled_licenses_test.dart`).
 - **`lib/core/providers/reload_keeps_content.dart` `ReloadKeepsContent`** — the one way a notifier fetches again what a screen shows: `reloadKeepingContent(fetch, onApply:)`, behind every `refresh()` and `_adopt`'s GET. Its screen half is `shared/widgets/reload_report.dart` `reportReloads(context, [...])`, the one way a pull-to-refresh or Retry reports a failure; `refusesContent(error)` in `core/api/api_client.dart` decides which answers replace the content. Rules under **Frontend**.
 
 ### ETag / If-None-Match (cache validation, bandwidth-saving)
