@@ -40,6 +40,8 @@ os.environ["EMAIL_BACKEND"] = "console"
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -73,6 +75,23 @@ def set_sqlite_pragma(dbapi_connection, connection_record):
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.close()
+
+
+@compiles(UUID, "sqlite")
+def uuid_as_text_on_sqlite(type_, compiler, **kw):
+    """Create the models' UUID columns as CHAR(32) on SQLite.
+
+    SQLite takes a column's affinity from its declared type and gives `UUID`
+    numeric affinity, so the 32-character hex SQLAlchemy stores there became a
+    REAL whenever it read as a number (all digits, or digits around one "e":
+    about 1.5 uuid4s in a million), and loading the row failed with "'float'
+    object has no attribute 'replace'" (CI, 2026-12-21). CHAR(32) has text
+    affinity, and the stored hex and every lookup stay the same. Postgres, in
+    production, has a real uuid type. test_sqlite_column_affinity.py holds
+    every column to this.
+    """
+    return "CHAR(32)"
+
 
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

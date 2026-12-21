@@ -1,35 +1,37 @@
-// Mobile/desktop NSFW pre-check — runs the GantMan MobileNetV2 NSFW model
-// (5 classes) through tflite_flutter, off the UI thread via IsolateInterpreter.
-// It only scores a picture; nsfw_precheck.dart decides, for both platforms.
+// Mobile/desktop NSFW pre-check — runs Marqo's NSFW model (ViT-tiny/16 at
+// 384, 2 classes) on LiteRT's XNNPACK delegate, in an isolate of its own
+// (nsfw_worker_io.dart). It only scores a picture; nsfw_precheck.dart decides,
+// for both platforms.
 //
-// Never-block contract: if the model asset is absent or anything throws, this
-// silently disables itself and nsfwScores() returns null — the backend image
-// scan remains the authority.
+// Never-block contract: if the model or its manifest is absent, the two
+// disagree, the model's isolate ends, or anything throws, this silently
+// disables itself and nsfwScore() returns null — the backend image scan
+// remains the authority.
 //
-// The model file (assets/models/nsfw_mobilenet.tflite, ~17 MB) is committed;
-// see assets/models/README.md for its contract.
+// The model file (assets/models/nsfw_vit_tiny_384.tflite, fp16 weights) and
+// its manifest are committed; see assets/models/README.md for their contract.
 
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:tflite_flutter/tflite_flutter.dart';
+import 'package:flutter/services.dart';
 
-// GantMan/nsfw_model output is 5 alphabetical classes:
-//   0 drawings · 1 hentai · 2 neutral · 3 porn · 4 sexy
-const int _kHentaiIndex = 1;
-const int _kPornIndex = 3;
-const int _kSexyIndex = 4;
-const int _kModelInputSize = 224;
-const String _kModelAsset = 'assets/models/nsfw_mobilenet.tflite';
+import 'package:ntripi/core/moderation/nsfw_model_spec.dart';
+import 'package:ntripi/core/moderation/nsfw_worker_io.dart';
 
-// The loaded model (null until _load succeeds, or forever if it fails).
-IsolateInterpreter? _interpreter;
+/// The phones' model file; the device test also runs it on the plain kernels.
+@visibleForTesting
+const String kNsfwModelAsset = 'assets/models/nsfw_vit_tiny_384.tflite';
+
+// The model's isolate and its manifest (null until _load succeeds, or forever if it fails).
+NsfwWorker? _worker;
+NsfwModelSpec? _spec;
 // Holds the in-flight/finished load so we only ever load once — see _ensureLoaded.
 Future<void>? _loadFuture;
 
 void warmUpNsfwModel() {
   // Fire-and-forget: kick off the (idempotent) model load without awaiting it,
-  // so mounting the upload UI never blocks on the ~17 MB model.
+  // so mounting the upload UI never blocks on the model.
   _ensureLoaded();
 }
 
@@ -39,43 +41,46 @@ Future<void> _ensureLoaded() => _loadFuture ??= _load();
 
 Future<void> _load() async {
   try {
-    // Read the bundled .tflite file into a plain (main-isolate) interpreter…
-    final interpreter = await Interpreter.fromAsset(_kModelAsset);
-    // …then wrap its native pointer (`address`) in an isolate-backed interpreter
-    // so inference runs on a background isolate and never janks the UI thread.
-    _interpreter = await IsolateInterpreter.create(address: interpreter.address);
+    final spec = await loadNsfwModelSpec();
+    final model = await rootBundle.load(kNsfwModelAsset);
+    // The interpreter is built in the model's isolate: built here, it held the UI isolate ~0.4 s.
+    _worker = await NsfwWorker.start(
+        model.buffer.asUint8List(model.offsetInBytes, model.lengthInBytes),
+        spec);
+    _spec = spec;
   } catch (e) {
     // Missing/incompatible model → pre-check stays disabled (never-block).
-    _interpreter = null;
+    _worker = null;
+    _spec = null;
     if (kDebugMode) debugPrint('NSFW pre-check disabled (model load failed): $e');
   }
 }
 
-/// The model's scores for [imageBytes], or null when it cannot answer.
-Future<({double porn, double hentai, double sexy})?> nsfwScores(
-    Uint8List imageBytes) async {
+/// The model's NSFW probability for [imageBytes], or null when it cannot answer.
+Future<double?> nsfwScore(Uint8List imageBytes) async {
+  final probabilities = await nsfwProbabilities(imageBytes);
+  final spec = _spec;
+  if (probabilities == null || spec == null) return null;
+  return nsfwScoreFrom(probabilities, spec);
+}
+
+/// Every class's probability for [imageBytes], in the manifest's label order,
+/// or null when the model cannot answer — the device test's view of a run.
+@visibleForTesting
+Future<List<double>?> nsfwProbabilities(Uint8List imageBytes) async {
   try {
     await _ensureLoaded(); // wait for the (one-time) model load to finish
-    final interpreter = _interpreter;
-    if (interpreter == null) return null; // model unavailable → no answer
+    final worker = _worker;
+    final spec = _spec;
+    // No model, or its isolate has ended: off for the session.
+    if (worker == null || spec == null || worker.isGone) return null;
 
-    // Convert the raw image into the tensor the model expects (224×224 RGB floats).
-    final input = await _preprocess(imageBytes);
+    final input = await _preprocess(imageBytes, spec.inputSize);
     if (input == null) return null;
 
-    // Pre-allocate the buffer the model writes results into: shape [1, 5], i.e.
-    // one row of 5 softmax probabilities (one per class) that the run() call fills.
-    final output = List.filled(5, 0.0).reshape([1, 5]);
-    await interpreter.run(input, output); // runs on the background isolate
-
-    // output[0] = [drawings, hentai, neutral, porn, sexy], each 0.0–1.0, summing ≈1.
-    // `drawings` and `neutral` never refuse, so only these three leave here.
-    final scores = (output[0] as List).cast<double>();
-    return (
-      porn: scores[_kPornIndex],
-      hentai: scores[_kHentaiIndex],
-      sexy: scores[_kSexyIndex],
-    );
+    // One softmax probability per label. Scans asked for at once are answered
+    // in turn, each with its own (tflite_flutter returned at once, zeros).
+    return await worker.run(input);
   } catch (e) {
     // Any failure → no answer, which allows the upload; the backend decides.
     if (kDebugMode) debugPrint('NSFW pre-check errored (allowing): $e');
@@ -83,32 +88,60 @@ Future<({double porn, double hentai, double sexy})?> nsfwScores(
   }
 }
 
-/// Decode + resize to 224×224 and build a normalized [1,224,224,3] float input.
-/// Uses dart:ui so we don't pull in the heavy `image` package.
-Future<List?> _preprocess(Uint8List bytes) async {
-  // Decode and resize in one step — passing target dims lets the codec do the
-  // scaling for us, so we never hold the full-resolution bitmap in memory.
+/// Whether the loaded model runs on XNNPACK, or null when none loaded — the
+/// device test's check that the phone is not on the plain kernels.
+@visibleForTesting
+Future<bool?> nsfwModelAccelerated() async {
+  await _ensureLoaded();
+  return _worker?.accelerated;
+}
+
+/// The input [nsfwProbabilities] builds for [imageBytes], or null when no
+/// model loaded — the device test also runs it on the plain kernels.
+@visibleForTesting
+Future<Float32List?> nsfwInputFor(Uint8List imageBytes) async {
+  await _ensureLoaded();
+  final spec = _spec;
+  return spec == null ? null : _preprocess(imageBytes, spec.inputSize);
+}
+
+/// [nsfwProbabilities] for an [input] that [nsfwInputFor] built, or null when
+/// no model loaded; throws when the model fails. The device test scores the
+/// same inputs at once with it: two decodes of one picture can differ.
+@visibleForTesting
+Future<List<double>?> nsfwProbabilitiesOf(Float32List input) async {
+  await _ensureLoaded();
+  final worker = _worker;
+  if (worker == null || worker.isGone) return null;
+  return worker.run(input);
+}
+
+/// Decode + resize the whole picture to [side]×[side] — no crop, so nothing at
+/// the edges goes unseen — and build the [1, side, side, 3] input: RGB in
+/// 0..1, alpha dropped; the model normalises it itself. dart:ui, so the heavy
+/// `image` package stays out.
+Future<Float32List?> _preprocess(Uint8List bytes, int side) async {
+  // Passing target dims lets the codec scale while decoding, so the
+  // full-resolution bitmap is never held in memory.
   final codec = await ui.instantiateImageCodec(
     bytes,
-    targetWidth: _kModelInputSize,
-    targetHeight: _kModelInputSize,
+    targetWidth: side,
+    targetHeight: side,
   );
   final frame = await codec.getNextFrame();
+  codec.dispose();
   final image = frame.image;
-  // Pull the pixels out as a flat RGBA byte buffer: 4 bytes (R,G,B,A) per pixel.
   final byteData = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
   image.dispose(); // free the native image handle now that we have the bytes
   if (byteData == null) return null;
 
-  final rgba = byteData.buffer.asUint8List();
-  // Reshape the flat buffer into the [1, 224, 224, 3] tensor the model wants:
-  // 1 image → 224 rows → 224 pixels → [R,G,B] each scaled to 0.0–1.0 (alpha dropped).
-  return [
-    List.generate(_kModelInputSize, (y) {          // y = row (height)
-      return List.generate(_kModelInputSize, (x) {  // x = column (width)
-        final i = (y * _kModelInputSize + x) * 4;   // byte offset of pixel (x,y)
-        return [rgba[i] / 255.0, rgba[i + 1] / 255.0, rgba[i + 2] / 255.0];
-      });
-    }),
-  ];
+  final rgba = byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes);
+  // One flat buffer, built on the UI isolate: nested Lists would box ~440k doubles.
+  final input = Float32List(side * side * 3);
+  for (var pixel = 0, i = 0; pixel < side * side; pixel++, i += 4) {
+    input[pixel * 3] = rgba[i] / 255.0;
+    input[pixel * 3 + 1] = rgba[i + 1] / 255.0;
+    input[pixel * 3 + 2] = rgba[i + 2] / 255.0;
+  }
+  return input;
 }

@@ -2,7 +2,7 @@ name: ntripi
 description: Ntripi — share, discover and plan travel itineraries.
 publish_to: 'none'
 
-version: 0.3.16+27
+version: 0.4.0+28
 
 environment:
   # google_sign_in 7.x requires Dart >= 3.7 (the v7 rewrite). Local toolchain is 3.12.
@@ -92,10 +92,13 @@ dependencies:
   webview_flutter: ^4.13.0
   web: ^1.1.1
 
-  # On-device NSFW pre-check (mobile) — runs a bundled TFLite model as the
-  # client tier of image moderation. Web uses NSFWJS via JS interop instead
-  # (lib/core/moderation/). Never-block: a missing model disables the check.
-  tflite_flutter: ^0.12.1
+  # On-device NSFW pre-check (mobile) — runs a bundled TFLite model on LiteRT as
+  # the client tier of image moderation. Web runs the same model on ONNX Runtime
+  # Web through JS interop instead (lib/core/moderation/, web/nsfw/).
+  # Never-block: a missing model disables the check.
+  # Google's successor to the discontinued tflite_flutter. It releases often:
+  # upgrade on purpose, then run integration_test/nsfw_precheck_device_test.dart.
+  flutter_litert: ^4.5.0
   # Shake-to-report-a-bug (lib/features/bug_report/). sensors_plus feeds the
   # accelerometer to our own ShakeDetector (domain/shake_detector.dart) — the
   # `shake` package pinned sensors_plus to 6.x, which always applies the Kotlin
@@ -163,14 +166,22 @@ dev_dependencies:
   # fake that fails the way a device does (no Play services, a dropped
   # connection); google_sign_in re-exports only the exception and its codes.
   google_sign_in_platform_interface: ^3.1.0
+  # SHA-256 for the NSFW model guards: the README and the manifest name each
+  # model file's hash, and the tests hold them to the committed files.
+  crypto: ^3.0.7
 
 flutter:
   generate: true
   uses-material-design: true
   assets:
    - assets/data/currencies.json
-   # NSFW pre-check model (mobile), committed — see assets/models/README.md.
-   - assets/models/nsfw_mobilenet.tflite
+   # NSFW pre-check model (phones) and the manifest both platforms read — see
+   # assets/models/README.md. The web's copy is in web/nsfw/model/.
+   - assets/models/nsfw_vit_tiny_384.tflite
+   - assets/models/nsfw_vit_tiny_384.json
+   # Licences of what ships outside pub packages (lib/core/licenses/).
+   - assets/licenses/marqo-nsfw-image-detection-384.txt
+   - assets/licenses/onnxruntime-web.txt
    # UI sound cues. AssetSource paths drop the `assets/` prefix — AudioCache
    # adds it back (see sfx_service.dart).
    - assets/SFX/Open_itinerary.wav

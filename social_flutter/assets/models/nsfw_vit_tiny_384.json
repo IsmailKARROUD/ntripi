@@ -1,0 +1,45 @@
+{
+  "source": "https://huggingface.co/Marqo/nsfw-image-detection-384",
+  "revision": "0c26ec22111b83f106d72a55f611ec35962bcb65",
+  "license": "Apache-2.0",
+  "architecture": "vit_tiny_patch16_384",
+  "source_weights_sha256": "6bf2e0f64a1d20169736c2836e3a787b12379fdc08ba87f7d94a7a3d58eeefce",
+  "input": {
+    "shape": [
+      1,
+      384,
+      384,
+      3
+    ],
+    "layout": "NHWC",
+    "dtype": "float32",
+    "color": "RGB",
+    "range": [
+      0,
+      1
+    ]
+  },
+  "output": {
+    "shape": [
+      1,
+      2
+    ],
+    "activation": "softmax"
+  },
+  "labels": [
+    "NSFW",
+    "SFW"
+  ],
+  "files": {
+    "assets/models/nsfw_vit_tiny_384.tflite": {
+      "bytes": 11714528,
+      "sha256": "944b25a98507b1ab9e9d68354f4c513e39aca1ac95cbe22daf5bc2cf00c6f558",
+      "max_abs_diff_from_pytorch": 7.7e-05
+    },
+    "web/nsfw/model/nsfw_vit_tiny_384.onnx": {
+      "bytes": 11959333,
+      "sha256": "62e8bf9c71927c180c51d079657e01b5a84c7f368ae058da96eb4e2a18797052",
+      "max_abs_diff_from_pytorch": 0.000131
+    }
+  }
+}

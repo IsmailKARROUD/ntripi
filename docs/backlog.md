@@ -118,6 +118,61 @@ editor while the phones refused it on the spot. Fixed 2026-11-07, with one
 decision and a 5 s time budget for both platforms
 ([decisions.md](decisions.md)). → [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
 
+### planned — tune the NSFW pre-check's threshold on real photos
+
+`kNsfwThreshold` (0.75, `nsfw_precheck.dart`) is set from one real photo. The
+old five-class model's porn and hentai line, 0.6, carried over to Marqo's
+two-class model on 2026-12-21, refused a beach photo of a woman in a two-piece
+swimsuit, which scored about 0.73, so the owner moved the line to 0.75 the same
+day ([decisions.md](decisions.md)). The repo holds no photos to tune it on. The
+model was trained with label smoothing 0.1, so its confident answers sit near
+0.95. A flat skin-coloured square, one of the pictures the script draws, scores
+0.54. Next step: run `tool/nsfw_model/convert_nsfw_model.py --samples <folder>
+--dry-run` (the Docker command is in `social_flutter/assets/models/README.md`)
+over everyday travel photos — beaches, pools, statues, museums, swimwear — and
+over pictures that must be refused, then set the line between them. Too low
+refuses holiday photos at the pick; too high leaves them to the backend scan,
+which refuses at save. → [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
+
+### ~~planned — the NSFW device test on both phones, for the new model~~ — done 2026-12-21
+
+`integration_test/nsfw_precheck_device_test.dart` must pass on an Android phone
+and an iPhone, as a profile build, after a new model or a new engine
+(`.claude/rules/moderation.md`); it prints the scan times. No phone was attached
+when either changed on 2026-12-21; the command is in the test's header. That
+day the owner tried the new model by hand on the Pixel 9a, in a debug build on
+the plain kernels, and saw a decision in 1 to 3 s. After the move to XNNPACK
+the same day (next item), the five checks passed on the Medium_Tablet emulator,
+with a median scan of 551 ms, and then on the Pixel 9a as a profile build:
+XNNPACK took all 710 of the model's operations, a 2,400 × 1,800 scan took a
+median of 138 ms (118 to 180), the first scan 1.6 s with the model's load, and
+XNNPACK and the plain kernels agreed to 2 × 10⁻⁷. The same day an iPhone 12
+mini, also as a profile build, passed all five: a median scan of 124 ms (118 to
+125), the first scan 139 ms with the model's load, and XNNPACK and the plain
+kernels agreeing to 5 × 10⁻⁸.
+→ [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
+
+### ~~planned — the phones' NSFW scan on XNNPACK, in the pre-check's own isolate~~ — done 2026-12-21
+
+The owner asked for it on 2026-12-21, after a decision on the Pixel 9a took 1
+to 3 s on LiteRT's plain kernels. The model now has an isolate of its own
+(`nsfw_worker_io.dart`), which builds the interpreter and its XNNPACK delegate
+and is the only one to run them; `IsolateInterpreter` is gone, and with it the
+run that never answered. On the Medium_Tablet emulator a 2,400 × 1,800 scan
+went from a median of 9.4 s to 551 ms; on the Pixel 9a it takes 138 ms
+([decisions.md](decisions.md)).
+→ [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
+
+### idea — the web pre-check's files from Cloudflare's cache
+
+Cloudflare caches by file extension, and its default list has `.js` but not
+`.onnx`, `.wasm` or `.mjs`: every browser's first upload field fetches the model
+and the runtime's 14.8 MB `.wasm` from Railway, where NSFWJS's weight shards
+(`.bin`) came from the edge. A Cache Rule on `/app/nsfw/*` would serve them from
+the edge, but the files keep their names between releases, so a new model or
+runtime would need a purge, or names that carry a version.
+→ [features/image-moderation.md](features/image-moderation.md)
+
 ### in-progress — push notifications are code-complete but not provisioned
 
 Two external blockers:
@@ -323,10 +378,11 @@ they rated at ban time. → [features/ratings.md](features/ratings.md)
 
 ### idea — a replaced itinerary cover keeps its URL
 
-Itinerary covers use `cache_bust=False` by design (documented in CLAUDE.md), so
-a replacement reuses `itineraries/{id}.jpg` and URL-keyed image caches
-(CachedNetworkImage, the browser) keep the old picture until they expire. R2's
-`max-age=3600` bounds only the CDN. → [features/image-pipeline.md](features/image-pipeline.md)
+Itinerary covers use `cache_bust=False` by design (documented in
+`.claude/rules/images-and-storage.md`), so a replacement reuses
+`itineraries/{id}.jpg` and URL-keyed image caches (CachedNetworkImage, the
+browser) keep the old picture until they expire. R2's `max-age=3600` bounds only
+the CDN. → [features/image-pipeline.md](features/image-pipeline.md)
 
 ### idea — password reset skips the reuse and breach checks
 
@@ -362,9 +418,9 @@ enumeration-safe body (`/web/appeal-request` has the same shape). →
 
 The radius scale ([decisions](decisions.md), 2026-10-28) made every corner a
 token, so these copies can no longer drift on their corners. Everything else in
-them can: margins, insets, borders. CLAUDE.md forbids each of them, and each
-differs a little from the widget it copies, so replacing them is a structural
-change, not a find-and-replace:
+them can: margins, insets, borders. The rules forbid each of them
+(`.claude/rules/flutter/ui.md`), and each differs a little from the widget it
+copies, so replacing them is a structural change, not a find-and-replace:
 
 - `stop_detail_screen.dart`'s private `_SectionCard` (one child,
   `Clip.antiAlias`) and `_SectionLabel` (16 from the edge instead of 22, and it
@@ -379,7 +435,7 @@ change, not a find-and-replace:
 - 22 per-call `OutlineInputBorder` copies of `inputDecorationTheme` (e.g.
   `stop_form_screen.dart`, `map_picker_screen.dart`, `visibility_screen.dart`,
   `language_picker_sheet.dart`).
-- 8 hand-rolled 36×4 drag handles where CLAUDE.md asks for
+- 8 hand-rolled 36×4 drag handles where `.claude/rules/flutter/ui.md` asks for
   `showDragHandle: true`: `google_tos_consent_sheet.dart`,
   `legal_doc_sheet.dart`, `stop_form_screen.dart` (place type),
   `itinerary_form_screen.dart` (currency), `recommended_period_screen.dart`,
@@ -801,14 +857,37 @@ blocked it, `shake`, is gone (decisions.md, 2026-12-07). With the upgrade:
 - `android.builtInKotlin=true` in `gradle.properties` (and decide
   `android.newDsl`);
 - rework the root `android/build.gradle.kts` block that names `KotlinCompile` and
-  `BaseExtension` (it pins every module to Java/Kotlin 17 for `tflite_flutter`),
-  since KGP leaves the build classpath;
+  `BaseExtension` (it pins every module to Java/Kotlin 17 for the plugins still
+  on Java 11 or 1.8 — `vibration`, `jni`, `jni_flutter`, `geolocator_android`;
+  `tflite_flutter`, which it was written for, left on 2026-12-19, and its
+  successor `flutter_litert` pins 17 itself and is ready for AGP 9), since KGP
+  leaves the build classpath;
 - confirm the build no longer lists any plugin that applies KGP.
+
+### idea — Remove CocoaPods from the iOS project
+
+Since `flutter_litert` replaced `tflite_flutter` (decisions.md, 2026-12-19),
+every iOS plugin is a Swift package and `ios/Podfile.lock` lists only
+`Flutter`; CocoaPods' trunk is read-only since 2026-12-02. Every iOS build still
+runs `pod install`, and Flutter says so: "All plugins found for ios are Swift
+Packages, but your project still has CocoaPods integration … Removing CocoaPods
+integration will improve the project's build time." Its steps, for this
+project's Podfile, which it calls non-standard:
+- `pod deintegrate` in `ios/`, then delete `ios/Podfile` and `ios/Podfile.lock`;
+- remove the `#include? "Pods/Target Support Files/Pods-Runner/…"` line from
+  `ios/Flutter/Debug.xcconfig` and `ios/Flutter/Release.xcconfig`;
+- keep the iOS 15.0 floor, which the Xcode project already sets
+  (`IPHONEOS_DEPLOYMENT_TARGET`), not only the Podfile's `platform` line;
+- confirm a release archive and `integration_test/nsfw_precheck_device_test.dart`
+  on an iPhone afterwards.
+A plugin added later that has no Swift package would bring CocoaPods back.
+→ [image-moderation.md](features/image-moderation.md)
 
 ### idea — Redis-backed rate limiting, gated on horizontal scaling
 
 The in-memory store is documented as single-instance-only in **four** places
-(`limiter.py:12`, `main.py:219`, `social_api/README.md:535`, `CLAUDE.md:87`), plus
+(`limiter.py:12`, `main.py:219`, `social_api/README.md:535`, the
+**Rate limiting** rule in `.claude/rules/backend/http-and-config.md`), plus
 the operator-alert throttle (`operator_alerts.py:30`). Nothing records the
 threshold at which it becomes necessary.
 
@@ -836,11 +915,12 @@ visible from the repository — it is DNS state. → [constraints.md](constraint
 `auth_service.reset_password` revokes every refresh token, so each device signs
 out when it next renews its session; its access token keeps working until it
 expires (`ACCESS_TOKEN_EXPIRE_MINUTES`, 15 by default, 1440 in the Railway list
-`CLAUDE.md` gives), and its push registration stays. A reset after a break-in is
-the case where that matters. `user_service.sign_out_everywhere` (2026-12-13, the
-email change) ends them at once; the password change would need the same minus
-the current device, whose new tokens already carry the raised version, though
-its push registration cannot be told from the others'. The owner's call. →
+`.claude/rules/deployment.md` gives), and its push registration stays. A reset
+after a break-in is the case where that matters.
+`user_service.sign_out_everywhere` (2026-12-13, the email change) ends them at
+once; the password change would need the same minus the current device, whose
+new tokens already carry the raised version, though its push registration
+cannot be told from the others'. The owner's call. →
 [features/authentication.md](features/authentication.md),
 [features/passwords-and-email.md](features/passwords-and-email.md)
 

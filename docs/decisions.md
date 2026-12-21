@@ -5486,3 +5486,420 @@ reads it before a change and Ntripi stays legal.
   an English map points into it instead of replacing it.
 - **Separate documents for the GDPR record and the CNDP declaration**: the same
   facts in two places drift apart; the F-211 order serves both.
+
+### 2026-12-17 — The rules split by area: a short root `CLAUDE.md`, and rule files that load with their code
+
+Supersedes the rejected alternative "per-directory convention files" of
+[2026-04-23 — `CLAUDE.md` as the conventions file, and a portability rule set](#2026-04-23--claudemd-as-the-conventions-file-and-a-portability-rule-set).
+
+**Context.** `CLAUDE.md` had grown to 1,447 lines and 253,768 characters (about
+60–70k tokens), all of it loaded into every session: 12k characters in May, 134k
+in September, 254k in December, across 132 commits. Each feature added its rules
+to the one file, often twice — a section, then a "What NOT To Do" bullet saying
+it again (360 bullets, about 72% restating a rule above them). Anthropic's
+guidance for these files is under 200 lines, because a longer file costs context
+and lowers adherence: most of every session's context was rules for other areas,
+and their length weakened the ones that applied. The 2026-04-23 entry rejected
+per-directory files because an agent reads the root first; Claude Code now loads
+a path-scoped rule file by itself when a file it covers is opened.
+
+**Decision.**
+- **The root keeps only what holds for every change**: the overview, the
+  docs-first workflow, the tech stack, portability, code comments, the
+  help-centre rule (its how-to moved to `help-centre.md`) and the ten
+  "Do NOT"s that hold everywhere — plus a table of the rule files. 168 lines,
+  12,069 characters.
+- **Everything else moved word for word into 18 files in `.claude/rules/`**,
+  one per area. Each opens with a `paths:` list of globs, and Claude Code loads
+  it when it reads, writes or edits a matching file. `backend/core.md` and
+  `flutter/core.md` cover every file of their side, so any backend or Flutter
+  file brings at least its side's core.
+- **Two new lines in the root**: read the rule file of each area a change
+  touches before planning it (a plan is made before the code is opened); a new
+  rule goes in the file whose `paths` cover the code it governs, the root only
+  if it holds for every change.
+- Nothing was reworded. Merging the bullets that say a rule twice is a later,
+  separate step.
+
+**Consequences.**
+- A session starts with 12,069 characters of rules instead of 253,768 (−95%).
+  Opening a file adds its area's files: `routers/itineraries.py` brings the
+  total to 27% of the old size, `push_service.py` to 22%,
+  `itinerary_detail_screen.dart` to 39%.
+- Checked before the commit: each of the old file's 1,213 lines of content
+  appears in the new files as often as before; every glob matches a tracked
+  file; a headless session that read one file per area received each rule file
+  right after that read and none at launch; after `/compact` the root came back
+  at once, and a rule file with the next read that matched it.
+- Rule files load only for files inside the session's own checkout. A session
+  that edits another worktree through an added directory gets no rule file —
+  neither its own nor the worktree's, even with
+  `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1`, which brings only the
+  worktree's root `CLAUDE.md`. Work on a worktree starts inside it.
+- Code comments and skills that say "see `CLAUDE.md`" still lead there: the
+  root's table names the file that holds the rule.
+
+**Alternatives rejected.**
+- **`@` imports from the root**: an imported file loads at launch, so it saves
+  nothing.
+- **The rules in `docs/` or a skill**: either reaches Claude only when Claude
+  decides to read it; a rule file arrives with the code it governs.
+- **One `CLAUDE.md` per side**: many rules span both sides — an endpoint's
+  answer and the screen that reads it — and each side's file would still bring
+  every area of that side to every task.
+- **One file, trimmed**: merging the duplicates helps, but every task would
+  still load every area's rules.
+
+### 2026-12-17 — A guard test holds the rules' layout
+
+**Context.** The split of
+[the entry above](#2026-12-17--the-rules-split-by-area-a-short-root-claudemd-and-rule-files-that-load-with-their-code)
+fails without a sound in three ways: the root grows back and every session pays
+for it; a rule file whose header Claude Code cannot parse loads in every session
+(checked: a header with an unquoted `**/*.py` loaded its rule at launch); and a
+glob that a rename left behind matches nothing, so opening the renamed file no
+longer brings its rules.
+
+**Decision.** `social_api/test/test_claude_rules.py`, in the backend suite every
+pull request runs:
+- the root stays within 200 lines (Anthropic's guidance) and 25,000 characters
+  (about twice its size at the split) and is the repository's only `CLAUDE.md`;
+  a rule file stays within 40,000 characters (the largest was 29,319);
+- each rule file opens with one header shape — `---`, `paths:`, a
+  `  - "<glob>"` line per glob, `---` — read by the test's own parser;
+- each glob, and each `{a,b}` alternative of it, matches a file of the
+  repository: tracked or new, never ignored (`git ls-files`; a copy without
+  `.git` is walked instead). A wildcard does not match a leading dot — the strict
+  reading — so a dot-file is named outright;
+- no `@path` outside code names a file: an import would load beside the file
+  that names it, outside the budgets;
+- the root's table lists exactly the files in `.claude/rules/`. The root names
+  the test, so a session that adds a rule file knows its row is due.
+
+**Consequences.** A rename that orphans a glob, a header that would not parse, a
+second `CLAUDE.md`, an import and a root that regrows each fail the suite, naming
+the file and what to do. Checked by breaking seven things at once in a throwaway
+worktree: each failure named its file.
+
+**Alternatives rejected.**
+- **PyYAML to read the header**: not in `requirements.txt`, so CI has none; and
+  one fixed shape is easier to hold than everything YAML accepts.
+- **A check outside the suite** (a git hook, a separate CI step): `.githooks/`
+  runs only in a clone where someone installed it, and the suite is what every
+  pull request already waits for.
+
+### 2026-12-19 — A rule file states each ban once, where a reader sees it
+
+**Context.** The rule files of
+[the split](#2026-12-17--the-rules-split-by-area-a-short-root-claudemd-and-rule-files-that-load-with-their-code)
+were the monolith's sections moved word for word, and most ended with a "What
+NOT To Do" list whose bullets restated, as bans, rules already written above
+them: 349 bullets. Each bullet that had a twin was then folded into it — its
+reason, names and numbers moved into the rule, the bullet removed — which left
+66 and took the rule files from 260,728 to 224,263 characters. A question on
+2026-12-19 about two deployment bullets that seemed to have gone showed what the
+fold cost: the ban on a volume for the API service had become a clause in the
+middle of a long paragraph. A review by hand of every folded ban in a rule of
+800 characters or more found 73: 23 in the rule's bold opening, 11 in bold
+further on, and 39 in plain text mid-rule, 5 of them enforced by a test or a
+startup check.
+
+**Decision.** A rule file states each ban once, where a reader sees it: in the
+rule's bold opening, or in a bold sentence of its own beside its reason — never
+again as a "Do NOT" bullet that repeats a rule above it, and never as a clause
+mid-way through a long paragraph. The 34 plain bans with nothing behind them
+were rewritten so, each where it sat and in its rule's own words; the volume ban
+has a paragraph of its own (`deployment.md`), and `flutter/ui.md`'s width rule,
+which held four of them in 2,531 characters, became a lead with sub-bullets. The
+root `CLAUDE.md` states the convention under "Where the rules are", which every
+session loads.
+
+**Consequences.** Each ban has one copy, so nothing drifts and a session pays
+for it once. A "Do NOT" bullet stays only where no rule states its ban (66 of
+them). The folded bans in rules of 500 to 800 characters were not reviewed by
+hand: in a rule of three to five lines, a ban past the first sentence is still
+near its top. No test holds the convention — whether a sentence is a ban is a
+matter of reading.
+
+**Alternatives rejected.**
+- **Restoring the "Do NOT" bullets**: two copies of each rule drift apart, and
+  every session that loads the file pays for both.
+- **Leaving the folded clauses as they were**: each ban was still in its file,
+  but a ban mid-way through a paragraph of more than 800 characters is the
+  sentence a reader is likeliest to miss — the question that started this review
+  was about one.
+
+### 2026-12-19 — The phones' NSFW model runs on `flutter_litert`
+
+**Context.** The client pre-check
+([image-moderation.md](features/image-moderation.md#the-client-pre-check)) ran
+its model on the phones through `tflite_flutter` 0.12.1. On 2026-12-19 pub.dev
+listed that package as discontinued and "replaced by" `flutter_litert`, and its
+repository's README (2026-12-08) says it is no longer maintained. Its last
+release (2025-10-28) had put Android on LiteRT 1.4.0 for Google Play's 16 KB
+pages, but iOS stayed on TensorFlowLiteSwift 2.12.0 — the last pods in the
+app's `Podfile.lock`, every other plugin being a Swift package, while CocoaPods'
+trunk went read-only on 2026-12-02 — and it has no Swift Package Manager support
+(its issue #303). Its `IsolateInterpreter` also returned at once from a run
+asked for while another was under way, leaving the zero-filled output the
+pre-check reads as a clean picture.
+
+**Decision.** `flutter_litert` ^4.5.0 replaces it: published by Google's
+verified publisher `google.dev` from `google-ai-edge/flutter_litert`, with the
+`Interpreter` API source-compatible, so `nsfw_precheck_io.dart` changed one
+import. It runs TF Lite 2.22.0 on iOS through Swift Package Manager
+(checksummed binaries) and LiteRT 2.4.1 on Android, and overlapping runs queue.
+`flutterLitert.bundleGpuAccelerator=false` (`android/gradle.properties`) leaves
+out the GPU accelerator, which only its `CompiledModel` API uses. A device test,
+`integration_test/nsfw_precheck_device_test.dart`, proves the model answers on a
+phone and that overlapping scans keep their scores — the pre-check fails open,
+so nothing else can tell a model that never runs from a clean picture. The
+owner chose to switch at once and to check iOS on an iPhone.
+
+**Consequences.**
+- **The iOS Simulator cannot build the app on an Intel Mac**: the TensorFlow
+  Lite simulator frameworks are arm64-only under Swift Package Manager. Until
+  the build machine is Apple silicon (Xcode 27 requires it from April 2027), iOS
+  is tried on an iPhone.
+- Measured on freshly packaged profile APKs (`flutter build apk --profile
+  --target-platform android-arm64`, before and after): 78.91 → 77.12 MB. The
+  TensorFlow Lite libraries, which ship for all three ABIs whatever the target
+  platform, went from 19.93 to 18.07 MB uncompressed (arm64-v8a 6.82 → 5.95 MB),
+  every one 16 KB-aligned (`LOAD` at `0x4000`, `zipalign -c -P 16` passes). On iOS, `Podfile.lock` now lists only `Flutter`,
+  and a Release archive exports the TF Lite C API from `flutter-litert.framework`,
+  which the plugin finds with `DynamicLibrary.process()`.
+- The native libraries are fetched at build time: Android's from Google's Maven
+  (`dl.google.com`), iOS's from the package's GitHub releases. The first iOS
+  resolution can wait on a Keychain prompt for a github.com credential;
+  `xcodebuild -resolvePackageDependencies … -packageAuthorizationProvider netrc`
+  resolves without it. The plugin compiles CMake libraries but sets no
+  `ndkVersion`, so Gradle installs the Android Gradle Plugin's default, NDK
+  27.0.12077973 (2.4 GB), beside the app's 28.2.
+- The package releases often (98 versions between 2026-02-11 and 2026-12-16,
+  4.0.0 to 4.5.0 in the last five weeks): `pubspec.lock` pins it, and an
+  upgrade is made on purpose and followed by the device test on both platforms
+  (`.claude/rules/moderation.md`).
+- The root `android/build.gradle.kts` Java 17 pin stays, for the plugins still on
+  Java 11 or 1.8 (`vibration`, `jni`, `jni_flutter`, `geolocator_android`).
+- Nothing changed on the web: the plugin's web registrant does nothing, and none
+  of its web code or CDN addresses is in the release build — the web keeps
+  NSFWJS. Nothing a user sees changed either, so the help centre did not.
+
+**Alternatives rejected.**
+- **Staying on `tflite_flutter` 0.12.1**: it works today and meets the 16 KB
+  rule, but nothing will fix it — no Swift Package Manager, iOS on a 2023 runtime
+  through a read-only CocoaPods, and the dropped runs.
+- **`mediapipe_vision`** (Google): a higher-level image classifier, but it needs
+  metadata written into the model and build hooks, for an API the pre-check does
+  not need.
+- **ONNX Runtime, or an ML Kit custom model**: the model converted or annotated,
+  and bigger or closed binaries, for one MobileNetV2.
+- **Turning Swift Package Manager off to keep the Intel simulator**: Firebase and
+  Google Sign-In would go back to CocoaPods, the other way from Flutter and from
+  CocoaPods' own end.
+
+### 2026-12-21 — The NSFW pre-check runs Marqo's ViT-tiny on both platforms, the web on ONNX Runtime Web
+
+**Context.** The client pre-check
+([image-moderation.md](features/image-moderation.md#the-client-pre-check)) ran
+GantMan's MobileNetV2 (224×224, five classes) from 2026-07-28: on the phones a
+TFLite file whose making nothing recorded — `assets/models/README.md` offered "a
+prebuilt/community TFLite export" or a conversion snippet — and on the web the
+same network as NSFWJS's TensorFlow.js graph model. The owner asked for that
+README to link Marqo/nsfw-image-detection-384 instead. The link alone would have
+named the wrong source for the committed file, so the owner chose to replace the
+model, and set the terms: a conversion script pinned to one Hugging Face
+revision; the input kept as NHWC float32 RGB in 0..1, with the normalisation,
+read from the model's own config, inside the file and a softmax out; TFLite in
+float16 through litert-torch, and ONNX for the web; the converted files checked
+against PyTorch within 0.01; file names without "mobilenet"; the NSFW index read
+from the model's labels; one NSFW score against one threshold constant; the
+README and the app's licence page to say where the model comes from.
+
+**Decision.**
+- `social_flutter/tool/nsfw_model/convert_nsfw_model.py`, with every package
+  pinned in `requirements.txt`, builds the files from revision
+  `0c26ec22111b83f106d72a55f611ec35962bcb65`: timm loads it with plain
+  (unfused) attention, a wrapper adds the permute, `(x − mean) / std` from the
+  model's `pretrained_cfg` and the softmax, litert-torch 0.11.1 writes
+  `assets/models/nsfw_vit_tiny_384.tflite` with float16 weights, and
+  `torch.onnx` writes `web/nsfw/model/nsfw_vit_tiny_384.onnx`, whose weights the
+  script stores as float16 behind `Cast` nodes. It writes a manifest beside them
+  (`assets/models/nsfw_vit_tiny_384.json`: labels, shapes, each file's bytes,
+  SHA-256 and largest difference from PyTorch), and refuses to write when either
+  file differs from PyTorch by more than 0.01 on any sample. torch and LiteRT
+  publish no macOS x86_64 wheels, so it runs on Linux — in Docker on the Intel
+  Mac.
+- The app reads the manifest (`nsfw_model_spec.dart`): the NSFW probability is
+  found by its label, the input size comes from it, and the phones check the
+  interpreter's shapes against it; anything else turns the pre-check off.
+  `nsfwVerdict` refuses above `kNsfwThreshold`, 0.6, its one constant.
+- The web runs the ONNX file on ONNX Runtime Web 1.31.1, vendored unchanged from
+  the npm package in `web/nsfw/ort/`, on one thread and in the runtime's worker
+  (`proxy`). NSFWJS, its model and its five weight shards are deleted.
+- About → Licences shows the model's Apache-2.0 licence with what Ntripi changed
+  (its §4(b)) and, on the web, ONNX Runtime Web's MIT licence
+  (`registerBundledLicenses`, `lib/core/licenses/`).
+- `nsfw_model_assets_test.dart` holds pubspec, the manifest, the files and the
+  README's sizes and SHA-256s together; `nsfw_web_assets_test.dart` holds the
+  glue to the vendored runtime and the `.onnx` file to the manifest.
+
+**Consequences.**
+- **Sizes.** The phones' model went from 17.2 MB (GantMan's float32 TFLite) to
+  11.7 MB, and the profile arm64 APK from 77.12 to 71.67 MB (freshly packaged,
+  as on 2026-12-19). A browser downloads 26.9 MB the first time an upload field
+  mounts — the runtime's 14.8 MB `.wasm`, the 12.0 MB model and 0.1 MB of
+  script — where NSFWJS and its weights were 20.0 MB.
+- **Agreement.** On the six pictures the script draws, the TFLite file differs
+  from PyTorch by at most 0.000077 and the ONNX file by at most 0.000131. 50 of
+  the TFLite file's 839 tensors are float16, and 151 of the ONNX file's weights;
+  together they hold most of the weights, since each file is about half the
+  float32 size. Two runs on 2026-12-21, in `python:3.12-slim` (Python 3.12.16),
+  wrote byte-identical files, in under three minutes each.
+- **The web, measured** in headless Edge 159 on the Intel Mac, on a release
+  build served as `/app` is: a 2,400 × 1,800 PNG scored through `nsfwScore` took
+  1.7 s the first time (runtime and model loaded from a local server, cache
+  off), then a median of 567 ms over ten scans (561–585). The longest frame gap during five
+  scans was 67 ms — the picture is decoded and drawn on the page, the model runs
+  in the worker. An NSFW answer injected at the JS boundary showed the refusal
+  under the cover field; a plain picture reached the crop editor.
+- **The phones.** On the Medium_Tablet emulator (x86_64, two vCPUs) LiteRT
+  loads the file and answers as PyTorch does (a flat grey square: 0.2095), and
+  the device test's first two checks pass; the third fails, with a median scan
+  of 9.4 s for a 2,400 × 1,800 picture against the 5 s budget. The app runs
+  LiteRT's plain CPU kernels on one thread, and the new network does about 3.5 G
+  multiply-adds a picture (the converter's count), twelve times MobileNetV2's.
+  The XNNPACK delegate ran the same file in about 1 s; creating it in the
+  pre-check's own isolate is in the backlog, after the Pixel 9a and iPhone runs,
+  which are owed.
+- **The threshold is carried over, not tuned** (backlog). The script's drawn
+  pictures score 0.09 to 0.21, except a flat skin-coloured square: 0.54.
+- Supersedes two rules of
+  [2026-11-07](#2026-11-07--the-nsfw-pre-check-decides-once-for-every-platform-within-5-s-the-web-loads-its-model-as-a-graph-model-a-picture-the-crop-editor-cannot-decode-is-reported):
+  the five-class decision (porn or hentai above 0.6, or sexy above 0.999) and
+  the graph-model load with no `tf.min.js` beside NSFWJS. Its 5 s budget and its
+  fail-open rule stand. It also ends
+  [2026-12-19](#2026-12-19--the-phones-nsfw-model-runs-on-flutter_litert)'s
+  "the web keeps NSFWJS": the phones' runtime stays flutter_litert, as that
+  entry decided.
+- Cloudflare's default cache list has `.js` but not `.onnx`, `.wasm` or `.mjs`,
+  so a browser's first download comes from Railway, where NSFWJS's `.bin` shards
+  came from the edge (backlog).
+- Browsers without WebAssembly SIMD — Chrome and Edge before 91, Firefox before
+  89, Safari before 16.4 — have no web pre-check; the backend scan still runs.
+- What a user sees and does is unchanged, so the help centre is too.
+
+**Alternatives rejected.**
+- **Changing only the link**: the README would have credited a model that is not
+  the one in the repo.
+- **TensorFlow.js on the web** (the ONNX file converted, NSFWJS's runtime kept):
+  a second conversion (ONNX → TensorFlow → TF.js) for a transformer, and a
+  third file to check, where ONNX Runtime Web runs the very file the script
+  compared with PyTorch.
+- **Float32 ONNX**: twice the download, when float16 weights already answer
+  within the tolerance.
+- **Int8 weights**: a quarter of the file, but each weight rounded to one of 256
+  levels, against the 0.01 bar; float16 already halves both files, so int8 was
+  not tried.
+- **Keeping GantMan's model**: the owner chose Marqo's.
+
+### 2026-12-21 — The phones' NSFW model runs on XNNPACK, in the pre-check's own isolate
+
+**Context.** Since the model change the same day
+([above](#2026-12-21--the-nsfw-pre-check-runs-marqos-vit-tiny-on-both-platforms-the-web-on-onnx-runtime-web)),
+the phones ran Marqo's ViT-tiny on LiteRT's plain CPU kernels:
+`Interpreter.fromAsset` with no options, one thread, through flutter_litert's
+`IsolateInterpreter`. The network does about 3.5 G multiply-adds a picture. On
+the owner's Pixel 9a a decision took 1 to 3 s, in a debug build; on the
+Medium_Tablet emulator a 2,400 × 1,800 scan took a median of 9.4 s, over the
+5 s budget. There the XNNPACK delegate — Google's tuned CPU kernels, already in
+the LiteRT runtime flutter_litert bundles — took all 710 of the model's
+operations and ran it in 0.95 to 1.13 s on two threads (1.8 to 1.9 s on one),
+against 7.8 to 8.2 s, with the same answer: an NSFW probability of 0.2094682
+against 0.2094685. The owner asked for it on the phones. `IsolateInterpreter`
+could not carry it. It builds the interpreter on the UI isolate and runs it from
+a second one; flutter_litert's 0.1.0 fixed "intermittent native crashes when
+hardware delegates are active" there, and since then its factory
+(`InterpreterFactory.createIsolateIfNeeded`) never makes one for an interpreter
+with a delegate. And a run that throws inside it never answers: its isolate
+dies without the "idle" message the caller waits for, and runs are chained, so
+every later scan waited out the budget behind it for the rest of the session.
+
+**Decision.**
+- `lib/core/moderation/nsfw_worker_io.dart` gives the model an isolate of its
+  own, on flutter_litert's own request/answer protocol: `NsfwWorker` is its
+  `IsolateWorkerBase` (with `IsolateRpcClient`), and the isolate serves
+  `serveIsolateRpc`. The isolate builds the interpreter itself, with
+  `InterpreterFactory.create(PerformanceConfig.xnnpack())` on flutter_litert's
+  default thread count (the phone's cores, at most 4), from the model bytes
+  sent as `TransferableTypedData`; checks its shapes against the manifest; and
+  keeps it and its delegate until it ends. Nothing else touches them.
+- Every request gets an answer, a failure included, and requests are served
+  one at a time in the order sent. The isolate's exit, posted to the same port,
+  fails the scans waiting and turns the pre-check off for the session.
+- The picture is still decoded and resized on the UI isolate, which `dart:ui`
+  needs; the model's load no longer is — `Interpreter.fromAsset` there held it
+  about 0.4 s on the emulator.
+- `nsfw_worker_test.dart` runs the protocol on a real isolate with fake
+  engines. The device test also checks that XNNPACK is applied and that it
+  answers what LiteRT's plain kernels answer, within 0.01.
+
+**Consequences.**
+- **Measured on the Medium_Tablet emulator**, as a profile build with the
+  device test's five checks passing: a 2,400 × 1,800 scan (decode, resize and
+  model) took a median of 551 ms (463 to 1,123), against 9.4 s on the plain
+  kernels, and the first scan, the model's load included, 1.5 s, against 13.2 s.
+  XNNPACK and the plain kernels answered one input alike to 6 × 10⁻⁸. Two runs
+  while the emulator's Play Store updated apps took medians of 2.8 and 9.6 s: on
+  two virtual CPUs the emulator measures whatever else runs as much as the code.
+- **One picture can decode to slightly different inputs.** On the emulator,
+  `dart:ui`'s decode with a target size gave the test's gradient more than one
+  input: the first decode, and now and then one of several at once, differed
+  from the rest in 97 of its 147,456 pixels (by up to 24/255), and its NSFW
+  score moved between 0.158 and 0.169. The device test therefore builds each
+  input once before comparing runs; a picture right at the line can be refused
+  on one pick and let through on the next.
+- `IsolateInterpreter` is no longer used anywhere in the app.
+- On the Pixel 9a, as a profile build, the device test passed the same day:
+  XNNPACK took all 710 operations, a 2,400 × 1,800 scan took a median of
+  138 ms (118 to 180), the first scan 1.6 s with the model's load, and XNNPACK
+  and the plain kernels agreed to 2 × 10⁻⁷. The iPhone run is owed (backlog).
+- Nothing a user sees changes but the wait, so the help centre does not.
+
+**Alternatives rejected.**
+- **`IsolateInterpreter` with the delegate**: the pairing that crashed until
+  flutter_litert's 0.1.0 fixed it and that its factory still refuses, and its
+  run that never answers stays.
+- **XNNPACK on the UI isolate**, as flutter_litert's `InterpreterPool` runs a
+  model with a delegate: the screen would freeze for the load and every scan.
+- **`CompiledModel.runAsync`**, LiteRT's newer API, which runs the model on a
+  helper isolate of its own: it compiles the model on the calling isolate, and
+  flutter_litert documents LiteRT releases whose CompiledModel returned wrong
+  output, or none, with an OK status.
+- **The GPU**: flutter_litert has no GPU delegate for Android's interpreter since
+  its 4.0.0 (LiteRT 2.x has none); the GPU is only behind `CompiledModel`.
+- **Two threads without XNNPACK**: no faster on the emulator (7.6 to 9.9 s).
+
+### 2026-12-21 — The NSFW pre-check's line moves from 0.6 to 0.75
+
+**Context.** The model change the same day carried the old model's porn and
+hentai line, 0.6, over as `kNsfwThreshold`, untuned: the repo holds no photos.
+Testing on the Pixel 9a, the owner found it refused a beach photo of a woman in
+a two-piece swimsuit at the pick: the model scored it about 0.73.
+
+**Decision.** `kNsfwThreshold` is 0.75 (`nsfw_precheck.dart`, in `828ba76`),
+above that photo — a picture under the line still meets the backend scan, which
+decides.
+
+**Consequences.**
+- A picture scoring above 0.6 and up to 0.75 is no longer refused at the pick;
+  the backend scan refuses or flags it at save.
+- It supersedes the 0.6 of the day's model entry; the 5 s budget and the
+  fail-open rule stand. The line is set from one photo: tuning it on a set of
+  everyday travel photos stays in the backlog.
+- The help centre names no threshold, so it does not change.
+
+**Alternatives rejected.**
+- **Keeping 0.6**: it refused an ordinary beach photo, in an app for travel.
+- **A line near 1**: label smoothing 0.1 keeps the model's confident answers
+  near 0.95, so it would almost never refuse.

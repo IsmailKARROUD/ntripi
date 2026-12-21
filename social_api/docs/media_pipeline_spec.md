@@ -74,7 +74,7 @@ Presigned URLs would move the upload off the API — and take four guarantees wi
 ## 2. Safety & compliance strategy
 
 ### Layer 1 — client pre-check (UX only)
-NSFWJS (web) / TFLite (mobile) in `lib/core/moderation/`. Advisory; fails open; never authoritative.
+One model on both platforms (Marqo's ViT-tiny NSFW classifier): LiteRT on the phones, ONNX Runtime Web on the web, in `lib/core/moderation/`. Advisory; fails open; never authoritative.
 
 ### Layer 2 — upload-time classifier (AWS Rekognition or Google Cloud Vision)
 `app/services/moderation_service.py`, with the provider `MODERATION_PROVIDER` picks (`rekognition` by default, or `google_vision`, which checks images in the EU). Runs before storage, so a hard reject is never written to R2. Catches **new** explicit material a hash list has never seen — but it guesses, so it never acts on an account by itself. `MODERATION_ENABLED=False` by default.

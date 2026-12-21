@@ -204,37 +204,88 @@ trip's, or a profile's) says *"This image appears to contain content that isn't
 allowed."* (`imageBlockedNsfw`) under the picture; the profile photo says it in a
 snackbar.
 
-- **One model on both platforms**, committed since 2026-07-28 (`f9a8ceb`): the
-  GantMan MobileNetV2 (input `[1,224,224,3]` float32 RGB `/255`, a softmax over
-  `drawings, hentai, neutral, porn, sexy`). The phones run
-  `assets/models/nsfw_mobilenet.tflite` through `tflite_flutter`
-  (`nsfw_precheck_io.dart`); the web runs the same network as a TensorFlow.js
-  graph model through NSFWJS (`nsfw_precheck_web.dart` →
-  `web/nsfw/nsfw_glue.js`).
+- **One model on both platforms**, since 2026-12-21: Marqo's
+  [`nsfw-image-detection-384`](https://huggingface.co/Marqo/nsfw-image-detection-384)
+  (Apache-2.0), a ViT-tiny/16 at 384×384 with two classes, `NSFW` and `SFW`.
+  `tool/nsfw_model/convert_nsfw_model.py` builds both files from one pinned
+  revision: `assets/models/nsfw_vit_tiny_384.tflite` (11.7 MB, float16 weights),
+  which the phones run on LiteRT's XNNPACK delegate through `flutter_litert`
+  (`nsfw_precheck_io.dart`), and `web/nsfw/model/nsfw_vit_tiny_384.onnx` (12.0 MB,
+  its weights stored as float16, computed in float32), which the web runs on ONNX
+  Runtime Web (`nsfw_precheck_web.dart` → `web/nsfw/nsfw_glue.js`). Both take
+  `[1,384,384,3]` float32 RGB in 0..1 — the whole picture squashed to the square,
+  never cropped — and answer the two probabilities: the model's normalisation and
+  its softmax are inside the files, and the script refuses to write a file that
+  differs from PyTorch by more than 0.01 (the committed files differ by at most
+  0.00013). GantMan's MobileNetV2 (224×224, five classes, 17.2 MB) ran from
+  2026-07-28 (`f9a8ceb`) until then.
+- **The labels come from the manifest** the script writes beside the files,
+  `assets/models/nsfw_vit_tiny_384.json` (`nsfw_model_spec.dart`). The pre-check
+  finds the NSFW probability by its label, never at an index assumed in code, and
+  checks the model's input and output shapes against the manifest's: a manifest
+  without exactly one `NSFW` label, or a model of another shape, turns the
+  pre-check off. `nsfw_model_assets_test.dart` holds the manifest, the files and
+  the sizes and SHA-256s in `assets/models/README.md` to one another.
+- **The phones' model has an isolate of its own** (`nsfw_worker_io.dart`, since
+  2026-12-21). The interpreter and its XNNPACK delegate are created, run and
+  closed there and nowhere else, and the model loads there too, so the UI
+  isolate only decodes the picture. A 2,400 × 1,800 scan takes a median of
+  124 ms on an iPhone 12 mini, 138 ms on the Pixel 9a and about half a second
+  on the Medium_Tablet emulator, where the plain kernels took 9.4 s
+  ([decisions](../decisions.md)). Until then flutter_litert's
+  `IsolateInterpreter` ran it: it runs an interpreter made on another isolate,
+  a pairing that crashed with delegates until flutter_litert's 0.1.0 fixed it
+  and that its factory still never makes, and it never answered a run that
+  threw, so every later scan waited out the budget behind it.
+- **Overlapping scans wait their turn**, each answered with its own scores —
+  `tflite_flutter` returned at once instead, leaving the zero-filled output that
+  reads as a clean picture. Every request to the model's isolate gets an answer:
+  a run that throws answers at once with its error, and an isolate that ends
+  fails the scans waiting and turns the pre-check off for the session
+  (`nsfw_worker_test.dart`).
+- **Only a phone can show the model runs.** A model that never loads answers
+  like a clean picture, so no screen and no VM test tells the two apart.
+  `integration_test/nsfw_precheck_device_test.dart` scores pictures drawn in the
+  test on the device and fails when the model does not answer (its
+  probabilities must sum to 1), when XNNPACK is not applied, when it answers
+  other than LiteRT's plain kernels by more than 0.01, when overlapping scans
+  get anything but a single scan's answer, or when the median of ten scans of a
+  photo-sized picture does not fit the time budget; it prints the scan times.
+  Run it on Android and on an iPhone, as a profile build, after every
+  `flutter_litert` upgrade and every new model — the package releases often (98
+  versions in its first ten months).
 - **One decision** (`nsfw_precheck.dart`). The platform files only return the
-  porn, hentai and sexy scores; the facade refuses when porn or hentai is above
-  `kNsfwThreshold` (0.6), or sexy above `kNsfwSexyThreshold` (0.999 — the
-  owner's tuning, `9d57ebf`). Until 2026-11-07 each platform decided for itself,
-  and the web left sexy out.
+  NSFW probability; the facade refuses when it is above `kNsfwThreshold`
+  (0.75). It was 0.6 until 2026-12-21, when a beach photo of a woman in a
+  two-piece swimsuit scored about 0.73 and was refused at the pick; a picture
+  under the line still meets the backend scan, which decides. The model was
+  trained with label smoothing 0.1, so its confident answers sit near 0.95: a
+  line close to 1 would almost never refuse. The five classes' rule
+  — porn or hentai above 0.6, or sexy above 0.999 (`9d57ebf`) — went with them.
+  Until 2026-11-07 each platform decided for itself, and the web left sexy out.
 - **A time budget**, `kNsfwPrecheckBudget` (5 s). The model loads in the
   background when an upload field mounts (`warmUpNsfwPrecheck`). A pick that
   finds it still loading, or a model that does not answer, goes on unchecked to
   the backend scan rather than hold the picker on a spinner.
 - **Fails open**: a missing model, a load or inference error, or a picture the
   model cannot read all answer "allow".
-- **The web model is a graph model.** `nsfw_glue.js` must load it with
-  `{ type: 'graph' }`. Without it NSFWJS reads it as a layers model and the load
-  throws inside a catch — how the web shipped until 2026-11-07, letting every
-  picture through to the crop editor while the phones refused it.
-  `nsfwjs.min.js` carries its own TensorFlow.js, so nothing loads `tf.min.js`
-  beside it (a second copy registered every kernel twice).
-  `test/core/moderation/nsfw_web_assets_test.dart` holds the glue to the model's
-  format and to the files that are vendored.
-- On the web, the first upload field opened in a browser downloads about 20 MB
-  (NSFWJS and the weights) — no more than before the fix, since the failing load
-  fetched the weights before it threw.
-- Everything is served same-origin from `web/nsfw/` — **do not switch
-  `nsfw_glue.js` back to a CDN URL**, which would need a CSP change.
+- **The web runs ONNX Runtime Web, vendored.** `web/nsfw/ort/` holds three files
+  of one release: `ort.wasm.min.js`, the `.mjs` it imports and the `.wasm` that
+  imports. `nsfw_glue.js` loads the runtime on first use, points
+  `ort.env.wasm.wasmPaths` at that folder (a wrong folder throws inside a catch
+  and leaves the web pre-check silently off, as a misloaded model did until
+  2026-11-07), runs one thread — threads
+  need a cross-origin isolated page, and the COOP/COEP headers that make one
+  would break Google's sign-in popup and the pictures on R2 — and runs the model
+  in a worker (`proxy`), so the page keeps drawing during a scan. A browser
+  downloads about 27 MB the first time an upload field mounts — the 14.8 MB
+  runtime and the 12.0 MB model; NSFWJS and its model were 20.0 MB.
+  `test/core/moderation/nsfw_web_assets_test.dart` holds the glue to the vendored
+  files, to their sizes and SHA-256s in `web/nsfw/README.md`, and to the phones'
+  model (the `.onnx` file's SHA-256 is the manifest's).
+- Everything is served same-origin from `web/nsfw/` — **never from a CDN**: a
+  CDN copy can change or disappear under a deployed build, and the vendored files
+  are pinned and checked by that test.
 
 ### Audit retention
 
@@ -310,6 +361,33 @@ code.
   typically the first pick on a slow connection, while the web's model is still
   downloading. The backend scan still refuses the picture at save; only the
   instant message is missed.
+- **`kNsfwThreshold` (0.75) is set from one real photo, not tuned on a set.**
+  It moved from 0.6, the old model's porn and hentai line, when a beach photo of
+  a woman in a two-piece swimsuit scored about 0.73; the repo holds no photos to
+  tune it on. Of the pictures the script draws, a flat skin-coloured square
+  scores 0.54, the rest 0.09 to 0.21. To tune it, run `convert_nsfw_model.py
+  --samples <folder> --dry-run` over everyday travel photos (beaches, pools,
+  statues, museums) and over pictures that must be refused: it prints each
+  photo's NSFW probability on PyTorch, the phones' file and the web's, and
+  writes nothing (`assets/models/README.md`).
+- **One picture can score a little differently from one pick to the next.**
+  `dart:ui`'s decode with a target size does not always give the same input: on
+  the emulator the first decode of a gradient, and now and then one of several
+  at once, differed from the rest in 97 of 147,456 pixels, which moved its NSFW
+  score between 0.158 and 0.169. A picture right at the line can be refused on
+  one pick and let through on the next; the backend scan decides either way.
+- **A browser without WebAssembly SIMD has no web pre-check** — ONNX Runtime Web
+  throws on load (Chrome and Edge before 91, Firefox before 89, Safari before
+  16.4), and the pick goes on to the backend scan.
+- **The web pre-check's files are not in Cloudflare's cache.** Its default list
+  of extensions has `.js` but not `.onnx`, `.wasm` or `.mjs`, so each browser's
+  first download of the model and the runtime comes from Railway
+  ([backlog](../backlog.md)).
+- **The iOS Simulator cannot build the app on an Intel Mac** (since
+  2026-12-19). `flutter_litert`'s TensorFlow Lite simulator frameworks are
+  arm64-only under Swift Package Manager, which the app uses; its README offers
+  a real device or CocoaPods. iOS is checked on an iPhone until the build
+  machine is Apple silicon — which Xcode 27 requires anyway.
 - **The post-outage re-check does not re-scan images.** An `error_allowed` image
   scan sets `itinerary.moderation_status = 'pending'`, and the sweep's re-check
   then re-scans only the **text** fields of that itinerary. A fail-open image is

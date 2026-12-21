@@ -118,7 +118,8 @@ async def copy_photo(db: Session, user: User, url: str | None) -> str | None:
 def copy_photo_from_worker(db: Session, user: User, url: str | None) -> str | None:
     """copy_photo for a sync route on its worker thread: the pipeline is async
     and runs on the event loop while this thread waits. Never from the sweep —
-    from_thread works only on anyio's own threads (CLAUDE.md, delete_from_sync).
+    from_thread works only on anyio's own threads (delete_from_sync in
+    .claude/rules/images-and-storage.md).
     """
     if photo_source(url) is None:
         return None  # nothing to fetch: no hop onto the event loop

@@ -38,7 +38,8 @@ class SecurityAuditLog(Base):
     event_type: Mapped[str] = mapped_column(String(64), nullable=False)
 
     # Real client IP — ProxyHeadersMiddleware rewrites X-Forwarded-For into
-    # request.client.host before we read it (see CLAUDE.md middleware stack).
+    # request.client.host before we read it (the middleware stack in
+    # .claude/rules/backend/http-and-config.md).
     ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
     user_agent: Mapped[str | None] = mapped_column(String(255), nullable=True)
 

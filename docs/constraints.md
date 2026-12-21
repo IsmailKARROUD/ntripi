@@ -3,9 +3,10 @@
 Rules that cut across features. **A new feature must not violate any of these.**
 Each rule states what it is, why it exists, and where it is enforced.
 
-`CLAUDE.md` at the repo root is the agent-facing rules file and says much of this
-more tersely. This document is the human-readable version, verified against the
-code, with links to the feature that exercises each rule.
+`CLAUDE.md` at the repo root and the rule files in `.claude/rules/` are the
+agent-facing rules and say much of this more tersely. This document is the
+human-readable version, verified against the code, with links to the feature
+that exercises each rule.
 
 ---
 
@@ -717,7 +718,6 @@ excused.
 |---|---|
 | **`_VISIBILITY` is a `Literal`, not a `pattern=`** | `schemas/itinerary.py:31`, against the constrained-string rule. It is also the reason `itineraries.visibility` has no DB CHECK |
 | **Eleven `AuthError` sites share `code="auth_error"`** | including four that surface on one screen needing different UI |
-| **`CLAUDE.md`'s middleware table omits `LanguageCookieMiddleware`** | the real runtime stack has seven layers, not six |
 | **`.env.example` does not list every setting**, and six of the missing ones are validator-backed | see above |
 | **A model docstring asserts an invariant nothing enforces** | segment stop-adjacency — see [transit-segments.md](features/transit-segments.md). ("Deleting the last leg deletes the segment" is enforced since 2026-09-26) |
 | **`POST`/`DELETE /itineraries/{id}/image` write the itinerary outside the guard** | no edit lock, no `If-Match`, and they move `updated_at` when the cover changes the row — against "every itinerary-content mutation requires `If-Match`". Kept unchanged for installed builds; the app uses the form routes instead, and the pair is to be retired ([backlog.md](backlog.md)) |
@@ -728,7 +728,8 @@ excused.
 
 - **Is the in-memory rate limiter's single-instance assumption still safe?** The
   same assumption is recorded in four places (`limiter.py:12`, `main.py:219`,
-  `social_api/README.md:535`, `CLAUDE.md:87`) plus the operator-alert throttle
+  `social_api/README.md:535`, the **Rate limiting** rule in
+  `.claude/rules/backend/http-and-config.md`) plus the operator-alert throttle
   (`operator_alerts.py:30`). Nothing records a threshold at which Redis
   becomes required, or who would notice.
 - **Should the four client-less backend endpoints be retired?**

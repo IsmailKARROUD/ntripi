@@ -35,6 +35,7 @@ Ntripi/
 ├── Dockerfile              Multi-stage build for staging and production
 ├── .dockerignore
 ├── CLAUDE.md               Conventions for AI assistants
+├── .claude/rules/          Conventions per area, loaded with the area's files
 ├── README.md               This file
 ├── .github/workflows/      The backend tests, run before a deploy
 ├── .githooks/              The check that refuses a push to main
@@ -311,7 +312,8 @@ Upcoming: posts feature, real-time feed, native app store distribution.
 ## Architecture Notes
 
 For development conventions and architectural rules that all
-contributors (human and AI) must follow, see [CLAUDE.md](./CLAUDE.md).
+contributors (human and AI) must follow, see [CLAUDE.md](./CLAUDE.md) and the
+rule files it lists in [`.claude/rules/`](./.claude/rules/).
 
 ## License
 

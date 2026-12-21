@@ -189,8 +189,8 @@ class _ItineraryDetailScreenState extends ConsumerState<ItineraryDetailScreen> {
   // never re-asks would show a person who finished editing ten minutes ago.
   Timer? _lockPoll;
   // The lock notifier this screen is attached to — held in a field because
-  // dispose() must not touch ref (see CLAUDE.md), and re-pointed from build()
-  // if an invalidation (sign-out) swaps the instance.
+  // dispose() must not touch ref (.claude/rules/flutter/core.md), and
+  // re-pointed from build() if an invalidation (sign-out) swaps the instance.
   EditLockNotifier? _lockNotifier;
 
   @override

@@ -31,9 +31,9 @@ Two more things this skill cannot know:
 * **UUIDv4 PKs are not changing.** `schema-design.md` prefers UUIDv7, which needs PG18's
   built-in `uuidv7()` or the `pg_uuidv7` extension. Railway's server version is not
   pinned in this repo, and a PK scheme cannot be applied retroactively anyway.
-* **`shared-with-me`'s per-row `can_edit_itinerary` is a deliberate N+1.** CLAUDE.md
-  defends it: there must be exactly one access ladder, and that invariant outranks the
-  query count.
+* **`shared-with-me`'s per-row `can_edit_itinerary` is a deliberate N+1.**
+  `.claude/rules/collaborative-editing.md` defends it: there must be exactly one access
+  ladder, and that invariant outranks the query count.
 
 Where the skill and this codebase **agree** — do not undo these: `timestamptz`
 everywhere, `SELECT FOR UPDATE` in `require_etag` (`app/dependencies.py:169`), the 30 s
