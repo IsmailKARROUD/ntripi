@@ -7,6 +7,13 @@
 # versionCode it has already seen.
 # GOOGLE_SERVER_CLIENT_ID is the WEB OAuth client, never an Android one — Android
 # clients are matched by package name + SHA-1 and never go in the app.
+# It builds only on the committed dependency versions, never on a pubspec.lock
+# that a pub get rewrote (see release_ios.sh).
+git diff --quiet HEAD -- pubspec.lock || {
+  echo "pubspec.lock differs from the last commit: commit or discard it first." >&2
+  exit 1
+}
+flutter pub get --enforce-lockfile || exit 1
 flutter build appbundle \
   --dart-define=API_BASE_URL=https://ntripi.app \
   --dart-define=SHARE_BASE_URL=https://ntripi.app \

@@ -47,6 +47,10 @@ One of the project's rule files; the root `CLAUDE.md` lists them all. Claude Cod
 
 Flutter: always use `PlaceType.fromString()` — handles legacy values (`travel` is the pre-rename spelling of `transport`; the backend rejects it), returns null for unknowns. The other server enums follow the same rule: `AnnotationType.fromString` degrades an unknown value to `info` and `TransportMode.fromString` to `car` — never `values.byName` on a server string, which would fail the whole itinerary parse.
 
+## Builds
+
+- **Store builds come only from `scripts/release_android.sh` and `scripts/release_ios.sh`, on the committed dependency versions.** Both stop when `pubspec.lock` differs from the last commit (the iOS one also either `Package.resolved`), then run `flutter pub get --enforce-lockfile`: on 2026-12-11 a `pub get` without the lockfile, during a branch switch, fetched newer Firebase plugins, and the iOS build after it wrote their pins. **Both iOS `Package.resolved` files (`ios/Runner.xcworkspace/…` and `ios/Runner.xcodeproj/project.xcworkspace/…`) are committed together, as an iOS build resolved them from the committed `pubspec.lock` — never a copy put back over a build's resolution without checking which one fits.** The Firebase plugins pin their iOS SDK with `exact:`, so a pin of another version is stale; `test/ios_package_pins_test.dart` fails when the two files disagree, or pin Firebase at a version the resolved plugins do not ask for.
+
 ## Testing
 
 **Flutter:** `http_mock_adapter` for Dio mocking. `FlutterSecureStorage.setMockInitialValues({})` for auth state. Shared support lives in `test/support/` — `RecordingDio` (a mocked Dio that logs every request, so "no GET after the write" is an exact assertion, and whose `hold(path)` keeps a request off the wire until the test lets it through — how a test looks at the screen while a reply has not landed), `HeldClaim` (an edit claim this device holds), the trip JSON builders (`tripJson`, `stopJson`, `tripAnswer`…) and `kZeroCounts`; reuse them, never copy them into a test.
