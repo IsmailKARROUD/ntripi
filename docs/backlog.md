@@ -120,13 +120,14 @@ decision and a 5 s time budget for both platforms
 
 ### planned — tune the NSFW pre-check's threshold on real photos
 
-`kNsfwThreshold` (0.6, `nsfw_precheck.dart`) is the old five-class model's porn
-and hentai line, carried over to Marqo's two-class model on 2026-12-21
-([decisions.md](decisions.md)): the repo holds no photos to tune it on. The model
-was trained with label smoothing 0.1, so its confident answers sit near 0.95. A
-flat skin-coloured square, one of the pictures the script draws, already scores
-0.54, so a close-up of sand or a wall of that colour may sit near the line.
-Next step: run `tool/nsfw_model/convert_nsfw_model.py --samples <folder>
+`kNsfwThreshold` (0.75, `nsfw_precheck.dart`) is set from one real photo. The
+old five-class model's porn and hentai line, 0.6, carried over to Marqo's
+two-class model on 2026-12-21, refused a beach photo of a woman in a two-piece
+swimsuit, which scored about 0.73, so the owner moved the line to 0.75 the same
+day ([decisions.md](decisions.md)). The repo holds no photos to tune it on. The
+model was trained with label smoothing 0.1, so its confident answers sit near
+0.95. A flat skin-coloured square, one of the pictures the script draws, scores
+0.54. Next step: run `tool/nsfw_model/convert_nsfw_model.py --samples <folder>
 --dry-run` (the Docker command is in `social_flutter/assets/models/README.md`)
 over everyday travel photos — beaches, pools, statues, museums, swimwear — and
 over pictures that must be refused, then set the line between them. Too low
@@ -136,32 +137,27 @@ which refuses at save. → [features/image-moderation.md](features/image-moderat
 ### planned — the NSFW device test on both phones, for the new model
 
 `integration_test/nsfw_precheck_device_test.dart` must pass on an Android phone
-and an iPhone, as a profile build, after a new model
+and an iPhone, as a profile build, after a new model or a new engine
 (`.claude/rules/moderation.md`); it prints the scan times. No phone was attached
-when the model changed on 2026-12-21. The command is in the test's header. On
-the Medium_Tablet emulator that day the model loaded and answered, and two of
-the three checks passed; the third failed, with a median scan of 9.4 s against
-the 5 s budget (next item).
+when either changed on 2026-12-21; the command is in the test's header. That
+day the owner tried the new model by hand on the Pixel 9a, in a debug build on
+the plain kernels, and saw a decision in 1 to 3 s. After the move to XNNPACK
+the same day (next item), the five checks passed on the Medium_Tablet emulator,
+with a median scan of 551 ms, and then on the Pixel 9a as a profile build:
+XNNPACK took all 710 of the model's operations, a 2,400 × 1,800 scan took a
+median of 138 ms (118 to 180), the first scan 1.6 s with the model's load, and
+XNNPACK and the plain kernels agreed to 2 × 10⁻⁷. Left: the iPhone.
 → [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
 
-### planned — the phones' NSFW scan on XNNPACK, in the pre-check's own isolate
+### ~~planned — the phones' NSFW scan on XNNPACK, in the pre-check's own isolate~~ — done 2026-12-21
 
-Marqo's ViT-tiny does about 3.5 G multiply-adds a picture, twelve times
-GantMan's MobileNetV2, and the phones run it on LiteRT's plain CPU kernels:
-`Interpreter.fromAsset` with no options, one thread, through flutter_litert's
-`IsolateInterpreter`. On the Medium_Tablet emulator (x86_64, two vCPUs, the
-Intel Mac) a 2,400 × 1,800 picture took a median of 9.4 s on 2026-12-21, over
-`kNsfwPrecheckBudget`, so the pick went on unchecked. The same file on the
-XNNPACK delegate ran in about 1.0 s on two threads and 1.8 s on one, with the
-same answer; two threads without XNNPACK changed nothing. flutter_litert keeps
-delegates out of `IsolateInterpreter` (an interpreter created on one isolate and
-run on another crashed with hardware delegates, fixed in its 0.1.0), so the way
-in is to create the interpreter and its delegate inside the pre-check's own
-worker isolate. That isolate would also answer a failed run with its error:
-today a run that throws in `IsolateInterpreter`'s isolate never answers, and
-only the time budget lets the pick through. Next step: the device test on the
-Pixel 9a, as it is — the emulator is not a phone — then this change if the
-phone's median is near the budget.
+The owner asked for it on 2026-12-21, after a decision on the Pixel 9a took 1
+to 3 s on LiteRT's plain kernels. The model now has an isolate of its own
+(`nsfw_worker_io.dart`), which builds the interpreter and its XNNPACK delegate
+and is the only one to run them; `IsolateInterpreter` is gone, and with it the
+run that never answered. On the Medium_Tablet emulator a 2,400 × 1,800 scan
+went from a median of 9.4 s to 551 ms; on the Pixel 9a it takes 138 ms
+([decisions.md](decisions.md)).
 → [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
 
 ### idea — the web pre-check's files from Cloudflare's cache

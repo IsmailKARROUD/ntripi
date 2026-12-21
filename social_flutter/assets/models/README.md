@@ -2,8 +2,9 @@
 
 The client-side NSFW pre-check runs one model on every platform:
 [Marqo/nsfw-image-detection-384](https://huggingface.co/Marqo/nsfw-image-detection-384).
-The phones load `nsfw_vit_tiny_384.tflite` from this folder (LiteRT, through
-`flutter_litert`); the web loads the same network as
+The phones load `nsfw_vit_tiny_384.tflite` from this folder (LiteRT on its
+XNNPACK delegate, through `flutter_litert`, in an isolate of the pre-check's
+own: `lib/core/moderation/nsfw_worker_io.dart`); the web loads the same network as
 `web/nsfw/model/nsfw_vit_tiny_384.onnx` (ONNX Runtime Web — see
 `web/nsfw/README.md`). One script converts both from one pinned revision, and
 the manifest beside them, `nsfw_vit_tiny_384.json`, tells the app the input size
@@ -89,8 +90,11 @@ above.
 
 ## Tuning the threshold
 
-`kNsfwThreshold` (0.6) has not been tuned on real photos: the repository holds
-no photos. To see what the model answers for your own pictures —
+`kNsfwThreshold` is 0.75, set from one real photo: at 0.6, a beach photo of a
+woman in a two-piece swimsuit scored about 0.73 and was refused at the pick, so
+on 2026-12-21 the line moved above it. A picture under the line still meets the
+backend scan, which decides. The line has not been tuned on a set of photos:
+the repository holds none. To see what the model answers for your own pictures —
 the everyday travel photos the pre-check must let through, such as a beach, a
 pool, a statue or a crowd — put them in `~/nsfw-samples`, outside the
 repository, and run from the repository's root:

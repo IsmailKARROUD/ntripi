@@ -52,7 +52,7 @@ Future<bool> nsfwVerdict(
 }) async {
   try {
     final score = await scoring.timeout(budget, onTimeout: () => null);
-    if (kDebugMode) print("NSFW score: $score");
+    if (kDebugMode) debugPrint('NSFW score: $score');
     if (score == null) return false;
     return score > kNsfwThreshold;
   } catch (e) {

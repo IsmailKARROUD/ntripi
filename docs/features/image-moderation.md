@@ -209,7 +209,7 @@ snackbar.
   (Apache-2.0), a ViT-tiny/16 at 384×384 with two classes, `NSFW` and `SFW`.
   `tool/nsfw_model/convert_nsfw_model.py` builds both files from one pinned
   revision: `assets/models/nsfw_vit_tiny_384.tflite` (11.7 MB, float16 weights),
-  which the phones run on LiteRT through `flutter_litert`
+  which the phones run on LiteRT's XNNPACK delegate through `flutter_litert`
   (`nsfw_precheck_io.dart`), and `web/nsfw/model/nsfw_vit_tiny_384.onnx` (12.0 MB,
   its weights stored as float16, computed in float32), which the web runs on ONNX
   Runtime Web (`nsfw_precheck_web.dart` → `web/nsfw/nsfw_glue.js`). Both take
@@ -226,23 +226,41 @@ snackbar.
   without exactly one `NSFW` label, or a model of another shape, turns the
   pre-check off. `nsfw_model_assets_test.dart` holds the manifest, the files and
   the sizes and SHA-256s in `assets/models/README.md` to one another.
-- **Overlapping scans wait their turn.** The phones' model runs on one
-  background isolate (`IsolateInterpreter`); a scan asked for while another is
-  under way is queued. `tflite_flutter` returned at once instead, leaving the
-  zero-filled output that reads as a clean picture.
+- **The phones' model has an isolate of its own** (`nsfw_worker_io.dart`, since
+  2026-12-21). The interpreter and its XNNPACK delegate are created, run and
+  closed there and nowhere else, and the model loads there too, so the UI
+  isolate only decodes the picture. A 2,400 × 1,800 scan takes a median of
+  138 ms on the Pixel 9a and about half a second on the Medium_Tablet
+  emulator, where the plain kernels took 9.4 s ([decisions](../decisions.md)).
+  Until then flutter_litert's
+  `IsolateInterpreter` ran it: it runs an interpreter made on another isolate,
+  a pairing that crashed with delegates until flutter_litert's 0.1.0 fixed it
+  and that its factory still never makes, and it never answered a run that
+  threw, so every later scan waited out the budget behind it.
+- **Overlapping scans wait their turn**, each answered with its own scores —
+  `tflite_flutter` returned at once instead, leaving the zero-filled output that
+  reads as a clean picture. Every request to the model's isolate gets an answer:
+  a run that throws answers at once with its error, and an isolate that ends
+  fails the scans waiting and turns the pre-check off for the session
+  (`nsfw_worker_test.dart`).
 - **Only a phone can show the model runs.** A model that never loads answers
   like a clean picture, so no screen and no VM test tells the two apart.
   `integration_test/nsfw_precheck_device_test.dart` scores pictures drawn in the
   test on the device and fails when the model does not answer (its
-  probabilities must sum to 1), when overlapping scans get anything but a single
-  scan's answer, or when the median of ten scans of a photo-sized picture does
-  not fit the time budget; it prints the scan times. Run it on Android and on an
-  iPhone, as a profile build, after every `flutter_litert` upgrade and every new
-  model — the package releases often (98 versions in its first ten months).
+  probabilities must sum to 1), when XNNPACK is not applied, when it answers
+  other than LiteRT's plain kernels by more than 0.01, when overlapping scans
+  get anything but a single scan's answer, or when the median of ten scans of a
+  photo-sized picture does not fit the time budget; it prints the scan times.
+  Run it on Android and on an iPhone, as a profile build, after every
+  `flutter_litert` upgrade and every new model — the package releases often (98
+  versions in its first ten months).
 - **One decision** (`nsfw_precheck.dart`). The platform files only return the
-  NSFW probability; the facade refuses when it is above `kNsfwThreshold` (0.6).
-  The model was trained with label smoothing 0.1, so its confident answers sit
-  near 0.95: a line close to 1 would almost never refuse. The five classes' rule
+  NSFW probability; the facade refuses when it is above `kNsfwThreshold`
+  (0.75). It was 0.6 until 2026-12-21, when a beach photo of a woman in a
+  two-piece swimsuit scored about 0.73 and was refused at the pick; a picture
+  under the line still meets the backend scan, which decides. The model was
+  trained with label smoothing 0.1, so its confident answers sit near 0.95: a
+  line close to 1 would almost never refuse. The five classes' rule
   — porn or hentai above 0.6, or sexy above 0.999 (`9d57ebf`) — went with them.
   Until 2026-11-07 each platform decided for itself, and the web left sexy out.
 - **A time budget**, `kNsfwPrecheckBudget` (5 s). The model loads in the
@@ -343,23 +361,21 @@ code.
   typically the first pick on a slow connection, while the web's model is still
   downloading. The backend scan still refuses the picture at save; only the
   instant message is missed.
-- **On the phones the model runs on LiteRT's plain CPU kernels** — one thread,
-  no XNNPACK delegate — and Marqo's ViT-tiny does about 3.5 G multiply-adds a
-  picture, twelve times the old model's. On the Medium_Tablet emulator a
-  2,400 × 1,800 scan took a median of 9.4 s, over the budget; the XNNPACK
-  delegate ran the same file in about 1 s. No phone has been measured yet
-  ([backlog](../backlog.md)).
-- **A run that throws inside flutter_litert's `IsolateInterpreter` never
-  answers**: its isolate dies without a message, so `nsfwProbabilities` would
-  wait forever, and only the time budget lets the pick through.
-- **`kNsfwThreshold` (0.6) is not tuned on real photos.** It is the old model's
-  porn and hentai line, carried over, and the repo holds no photos to tune it
-  on. Of the pictures the script draws, a flat skin-coloured square scores 0.54,
-  the rest 0.09 to 0.21. To tune it, run `convert_nsfw_model.py --samples
-  <folder> --dry-run` over everyday travel photos (beaches, pools, statues,
-  museums) and over pictures that must be refused: it prints each photo's NSFW
-  probability on PyTorch, the phones' file and the web's, and writes nothing
-  (`assets/models/README.md`).
+- **`kNsfwThreshold` (0.75) is set from one real photo, not tuned on a set.**
+  It moved from 0.6, the old model's porn and hentai line, when a beach photo of
+  a woman in a two-piece swimsuit scored about 0.73; the repo holds no photos to
+  tune it on. Of the pictures the script draws, a flat skin-coloured square
+  scores 0.54, the rest 0.09 to 0.21. To tune it, run `convert_nsfw_model.py
+  --samples <folder> --dry-run` over everyday travel photos (beaches, pools,
+  statues, museums) and over pictures that must be refused: it prints each
+  photo's NSFW probability on PyTorch, the phones' file and the web's, and
+  writes nothing (`assets/models/README.md`).
+- **One picture can score a little differently from one pick to the next.**
+  `dart:ui`'s decode with a target size does not always give the same input: on
+  the emulator the first decode of a gradient, and now and then one of several
+  at once, differed from the rest in 97 of 147,456 pixels, which moved its NSFW
+  score between 0.158 and 0.169. A picture right at the line can be refused on
+  one pick and let through on the next; the backend scan decides either way.
 - **A browser without WebAssembly SIMD has no web pre-check** — ONNX Runtime Web
   throws on load (Chrome and Edge before 91, Firefox before 89, Safari before
   16.4), and the pick goes on to the backend scan.

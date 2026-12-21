@@ -5802,3 +5802,104 @@ README and the app's licence page to say where the model comes from.
   levels, against the 0.01 bar; float16 already halves both files, so int8 was
   not tried.
 - **Keeping GantMan's model**: the owner chose Marqo's.
+
+### 2026-12-21 — The phones' NSFW model runs on XNNPACK, in the pre-check's own isolate
+
+**Context.** Since the model change the same day
+([above](#2026-12-21--the-nsfw-pre-check-runs-marqos-vit-tiny-on-both-platforms-the-web-on-onnx-runtime-web)),
+the phones ran Marqo's ViT-tiny on LiteRT's plain CPU kernels:
+`Interpreter.fromAsset` with no options, one thread, through flutter_litert's
+`IsolateInterpreter`. The network does about 3.5 G multiply-adds a picture. On
+the owner's Pixel 9a a decision took 1 to 3 s, in a debug build; on the
+Medium_Tablet emulator a 2,400 × 1,800 scan took a median of 9.4 s, over the
+5 s budget. There the XNNPACK delegate — Google's tuned CPU kernels, already in
+the LiteRT runtime flutter_litert bundles — took all 710 of the model's
+operations and ran it in 0.95 to 1.13 s on two threads (1.8 to 1.9 s on one),
+against 7.8 to 8.2 s, with the same answer: an NSFW probability of 0.2094682
+against 0.2094685. The owner asked for it on the phones. `IsolateInterpreter`
+could not carry it. It builds the interpreter on the UI isolate and runs it from
+a second one; flutter_litert's 0.1.0 fixed "intermittent native crashes when
+hardware delegates are active" there, and since then its factory
+(`InterpreterFactory.createIsolateIfNeeded`) never makes one for an interpreter
+with a delegate. And a run that throws inside it never answers: its isolate
+dies without the "idle" message the caller waits for, and runs are chained, so
+every later scan waited out the budget behind it for the rest of the session.
+
+**Decision.**
+- `lib/core/moderation/nsfw_worker_io.dart` gives the model an isolate of its
+  own, on flutter_litert's own request/answer protocol: `NsfwWorker` is its
+  `IsolateWorkerBase` (with `IsolateRpcClient`), and the isolate serves
+  `serveIsolateRpc`. The isolate builds the interpreter itself, with
+  `InterpreterFactory.create(PerformanceConfig.xnnpack())` on flutter_litert's
+  default thread count (the phone's cores, at most 4), from the model bytes
+  sent as `TransferableTypedData`; checks its shapes against the manifest; and
+  keeps it and its delegate until it ends. Nothing else touches them.
+- Every request gets an answer, a failure included, and requests are served
+  one at a time in the order sent. The isolate's exit, posted to the same port,
+  fails the scans waiting and turns the pre-check off for the session.
+- The picture is still decoded and resized on the UI isolate, which `dart:ui`
+  needs; the model's load no longer is — `Interpreter.fromAsset` there held it
+  about 0.4 s on the emulator.
+- `nsfw_worker_test.dart` runs the protocol on a real isolate with fake
+  engines. The device test also checks that XNNPACK is applied and that it
+  answers what LiteRT's plain kernels answer, within 0.01.
+
+**Consequences.**
+- **Measured on the Medium_Tablet emulator**, as a profile build with the
+  device test's five checks passing: a 2,400 × 1,800 scan (decode, resize and
+  model) took a median of 551 ms (463 to 1,123), against 9.4 s on the plain
+  kernels, and the first scan, the model's load included, 1.5 s, against 13.2 s.
+  XNNPACK and the plain kernels answered one input alike to 6 × 10⁻⁸. Two runs
+  while the emulator's Play Store updated apps took medians of 2.8 and 9.6 s: on
+  two virtual CPUs the emulator measures whatever else runs as much as the code.
+- **One picture can decode to slightly different inputs.** On the emulator,
+  `dart:ui`'s decode with a target size gave the test's gradient more than one
+  input: the first decode, and now and then one of several at once, differed
+  from the rest in 97 of its 147,456 pixels (by up to 24/255), and its NSFW
+  score moved between 0.158 and 0.169. The device test therefore builds each
+  input once before comparing runs; a picture right at the line can be refused
+  on one pick and let through on the next.
+- `IsolateInterpreter` is no longer used anywhere in the app.
+- On the Pixel 9a, as a profile build, the device test passed the same day:
+  XNNPACK took all 710 operations, a 2,400 × 1,800 scan took a median of
+  138 ms (118 to 180), the first scan 1.6 s with the model's load, and XNNPACK
+  and the plain kernels agreed to 2 × 10⁻⁷. The iPhone run is owed (backlog).
+- Nothing a user sees changes but the wait, so the help centre does not.
+
+**Alternatives rejected.**
+- **`IsolateInterpreter` with the delegate**: the pairing that crashed until
+  flutter_litert's 0.1.0 fixed it and that its factory still refuses, and its
+  run that never answers stays.
+- **XNNPACK on the UI isolate**, as flutter_litert's `InterpreterPool` runs a
+  model with a delegate: the screen would freeze for the load and every scan.
+- **`CompiledModel.runAsync`**, LiteRT's newer API, which runs the model on a
+  helper isolate of its own: it compiles the model on the calling isolate, and
+  flutter_litert documents LiteRT releases whose CompiledModel returned wrong
+  output, or none, with an OK status.
+- **The GPU**: flutter_litert has no GPU delegate for Android's interpreter since
+  its 4.0.0 (LiteRT 2.x has none); the GPU is only behind `CompiledModel`.
+- **Two threads without XNNPACK**: no faster on the emulator (7.6 to 9.9 s).
+
+### 2026-12-21 — The NSFW pre-check's line moves from 0.6 to 0.75
+
+**Context.** The model change the same day carried the old model's porn and
+hentai line, 0.6, over as `kNsfwThreshold`, untuned: the repo holds no photos.
+Testing on the Pixel 9a, the owner found it refused a beach photo of a woman in
+a two-piece swimsuit at the pick: the model scored it about 0.73.
+
+**Decision.** `kNsfwThreshold` is 0.75 (`nsfw_precheck.dart`, in `828ba76`),
+above that photo — a picture under the line still meets the backend scan, which
+decides.
+
+**Consequences.**
+- A picture scoring above 0.6 and up to 0.75 is no longer refused at the pick;
+  the backend scan refuses or flags it at save.
+- It supersedes the 0.6 of the day's model entry; the 5 s budget and the
+  fail-open rule stand. The line is set from one photo: tuning it on a set of
+  everyday travel photos stays in the backlog.
+- The help centre names no threshold, so it does not change.
+
+**Alternatives rejected.**
+- **Keeping 0.6**: it refused an ordinary beach photo, in an app for travel.
+- **A line near 1**: label smoothing 0.1 keeps the model's confident answers
+  near 0.95, so it would almost never refuse.
