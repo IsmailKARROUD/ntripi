@@ -134,7 +134,7 @@ over pictures that must be refused, then set the line between them. Too low
 refuses holiday photos at the pick; too high leaves them to the backend scan,
 which refuses at save. → [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
 
-### planned — the NSFW device test on both phones, for the new model
+### ~~planned — the NSFW device test on both phones, for the new model~~ — done 2026-12-21
 
 `integration_test/nsfw_precheck_device_test.dart` must pass on an Android phone
 and an iPhone, as a profile build, after a new model or a new engine
@@ -146,7 +146,10 @@ the same day (next item), the five checks passed on the Medium_Tablet emulator,
 with a median scan of 551 ms, and then on the Pixel 9a as a profile build:
 XNNPACK took all 710 of the model's operations, a 2,400 × 1,800 scan took a
 median of 138 ms (118 to 180), the first scan 1.6 s with the model's load, and
-XNNPACK and the plain kernels agreed to 2 × 10⁻⁷. Left: the iPhone.
+XNNPACK and the plain kernels agreed to 2 × 10⁻⁷. The same day an iPhone 12
+mini, also as a profile build, passed all five: a median scan of 124 ms (118 to
+125), the first scan 139 ms with the model's load, and XNNPACK and the plain
+kernels agreeing to 5 × 10⁻⁸.
 → [features/image-moderation.md](features/image-moderation.md#the-client-pre-check)
 
 ### ~~planned — the phones' NSFW scan on XNNPACK, in the pre-check's own isolate~~ — done 2026-12-21

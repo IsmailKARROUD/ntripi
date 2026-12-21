@@ -230,9 +230,9 @@ snackbar.
   2026-12-21). The interpreter and its XNNPACK delegate are created, run and
   closed there and nowhere else, and the model loads there too, so the UI
   isolate only decodes the picture. A 2,400 × 1,800 scan takes a median of
-  138 ms on the Pixel 9a and about half a second on the Medium_Tablet
-  emulator, where the plain kernels took 9.4 s ([decisions](../decisions.md)).
-  Until then flutter_litert's
+  124 ms on an iPhone 12 mini, 138 ms on the Pixel 9a and about half a second
+  on the Medium_Tablet emulator, where the plain kernels took 9.4 s
+  ([decisions](../decisions.md)). Until then flutter_litert's
   `IsolateInterpreter` ran it: it runs an interpreter made on another isolate,
   a pairing that crashed with delegates until flutter_litert's 0.1.0 fixed it
   and that its factory still never makes, and it never answered a run that
